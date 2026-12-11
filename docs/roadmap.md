@@ -14,7 +14,7 @@ Turn web-creator from a sensible workflow outline into a plugin that is proven t
 4. **The website lives on after deploy.** Operations and maintenance are part of the product.
 5. **Capability modules, not a profile explosion.** Booking, CMS, subscriptions, and search can be combined into many profiles.
 
-Sizes are rough (S small, M medium, L large), not time promises. Version numbers in the headings are targets for each group; a release can carry items from a later group when they are ready earlier (v0.15.0 carries items 7 and 9 to 13, v0.16.0 the design combination, v0.17.0 the scroll-motion skill below, v0.18.0 item 8, v0.19.0 the fixes from the first trial run, v0.20.0 the background system, and v0.21.0 items 14 to 19).
+Sizes are rough (S small, M medium, L large), not time promises. Version numbers in the headings are targets for each group; a release can carry items from a later group when they are ready earlier (v0.15.0 carries items 7 and 9 to 13, v0.16.0 the design combination, v0.17.0 the scroll-motion skill below, v0.18.0 item 8, v0.19.0 the fixes from the first trial run, v0.20.0 the background system, v0.21.0 items 14 to 19, and v0.22.0 items 20 to 24).
 
 ## P0, v0.15: prove the workflow
 
@@ -60,11 +60,11 @@ Release goal: comfortable for small projects and for existing codebases.
 
 | # | Work | Size | Done when | Status |
 |---|---|---|---|---|
-| 20 | Combinable capability modules: booking and time slots, subscriptions, search and filters, notifications, CMS | L | A module can be added to a relevant profile without copying a whole new profile | Not started |
-| 21 | First-class profiles only when evals or users prove the need: booking, courses (LMS), events and tickets | M each | Each profile has its own brief questions, data model, status flows, and review checklist | Not started |
-| 22 | More stack guides: SvelteKit, Nuxt, WordPress or a headless CMS, Shopify for stores | M each | Each guide is tested with a real scaffold; commands and versions are proven, not only written | Not started |
-| 23 | Common integration references: shipping and rates, maps, search, file storage | M | Integrations follow the same pattern as payments: sandbox, secrets, webhooks or queues where relevant, and tests | Not started |
-| 24 | Explicit i18n support: languages, date and money formats, RTL where relevant, translation length | M | The front-end audit checks these on multilingual sites | Not started |
+| 20 | Combinable capability modules: booking and time slots, subscriptions, search and filters, notifications, CMS | L | A module can be added to a relevant profile without copying a whole new profile | Written, not tested (v0.22.0): `references/modules/` with booking, subscriptions, search, and notifications (CMS stays in `integrations/cms.md`); the brief records `- Modules:`, `architecture` merges each module's model and tests, both audits add its checklist; `check-plugin.mjs` keeps the module list in step with the files. The booking overlap constraint and the search SQL were run in PGlite (PostgreSQL 19) |
+| 21 | First-class profiles only when evals or users prove the need: booking, courses (LMS), events and tickets | M each | Each profile has its own brief questions, data model, status flows, and review checklist | Written, not tested (v0.22.0): `booking.md`, `courses.md`, and `events.md`, built on the modules. Added at the user's request before evals or user demand proved the need; scenario 11 is the planned test |
+| 22 | More stack guides: SvelteKit, Nuxt, WordPress or a headless CMS, Shopify for stores | M each | Each guide is tested with a real scaffold; commands and versions are proven, not only written | Partly done (v0.22.0): `sveltekit.md` and `nuxt.md` written from a real scaffold run on 2026-12-11 (create, build, static build, type check, lint, one test passed; pages, database, and deploy not covered). WordPress and Shopify: not written, because neither could be scaffolded in the test environment (WordPress downloads blocked, Shopify needs a store account); the stacks README explains when to suggest them and to treat them as stacks without a guide. Headless CMSs are covered by `integrations/cms.md` |
+| 23 | Common integration references: shipping and rates, maps, search, file storage | M | Integrations follow the same pattern as payments: sandbox, secrets, webhooks or queues where relevant, and tests | Written, not tested (v0.22.0): `integrations/shipping.md`, `maps.md`, `file-storage.md`; search is the search module. No provider API was called |
+| 24 | Explicit i18n support: languages, date and money formats, RTL where relevant, translation length | M | The front-end audit checks these on multilingual sites | Written, not tested (v0.22.0): `references/i18n.md`; the brief lists content languages, `build-page` follows it, and `audit-frontend` and `frontend-auditor` check `lang`, `hreflang`, the switcher, formats, RTL, and the longest language at 360 px |
 
 Stack order should follow real users. If early users are mostly in Indonesia and build static sites, SvelteKit and WordPress are probably worth more than another backend framework.
 
