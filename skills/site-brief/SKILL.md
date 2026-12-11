@@ -56,7 +56,8 @@ Then propose **one** complete stack in a table: every relevant layer (website in
 
 Basis for choosing:
 
-- No special reason: Next.js + Supabase (`nextjs-supabase.md`) for profiles that need a backend, Next.js alone (`nextjs.md`) for sites without a backend.
+- The site needs a backend (sign-in, payments, or data the site stores) and there is no special reason for another stack: Next.js + Supabase (`nextjs-supabase.md`).
+- The site needs no backend: choose the lightest stack that fits, following "Sites without a backend" in the stacks README. Static HTML (`static-html.md`) for about 3 pages or fewer whose content rarely changes; Astro (`astro.md`) for more pages or regular content such as a blog or news; Next.js (`nextjs.md`) only when sign-in or app features are already planned under "Later", or the user already works with React. Do not propose a database, sign-in, or a server for a site that needs none.
 - The user already knows a language: prefer a stack in that language when it suits the profile (for example PHP leads to Laravel, Python to Django).
 - Content will be edited by people who do not code: include a way to manage content (an admin panel or a CMS).
 - Payments: a provider that supports the buyers' countries and the user's business country. Follow `${CLAUDE_PLUGIN_ROOT}/references/integrations/payments.md`.
@@ -81,7 +82,9 @@ Once the stack is settled, fill in the Stack table in the brief (including the "
 
 ## 5. Write docs/site-brief.md
 
-Use the template below. Fill the initial sitemap from the profile's "Pages" section, then remove or add pages according to the user's answers.
+Use the template below. Fill the initial sitemap from the profile's "Pages" section, then remove or add pages according to the user's answers. Write Status values as `not started`, `in progress`, or `done` in English, because the project check reads them; the Evidence column is filled when a page is done.
+
+Choose the **Depth** from the answers: `full` when there is any sign-in, payment, or personal data stored by the site; `quick` for a content-only site of about 3 pages or fewer; otherwise `standard`. What each depth changes is in the Depth section of the `new-site` skill.
 
 ~~~markdown
 # Brief: <site name>
@@ -90,6 +93,7 @@ Use the template below. Fill the initial sitemap from the profile's "Pages" sect
 - Main profile:
 - Parts from other profiles:
 - Scope: MVP | full
+- Depth: quick | standard | full (reason)
 
 ## Goal
 - Main goal:
@@ -106,8 +110,8 @@ Use the template below. Fill the initial sitemap from the profile's "Pages" sect
 |---|---|
 
 ## Sitemap
-| Page | Path | Main content | Roles with access | Status |
-|---|---|---|---|---|
+| Page | Path | Main content | Roles with access | Status | Evidence |
+|---|---|---|---|---|---|
 
 ## Features
 - MVP:
@@ -164,11 +168,14 @@ Use the template below. Fill the initial sitemap from the profile's "Pages" sect
 Check the files yourself before showing them:
 
 - `grep -c '^## ' docs/site-brief.md` returns 14, one per template heading, and none of the headings was translated.
+- The Depth line names `quick`, `standard`, or `full` with a reason, and it is `full` when the site has sign-in, payments, or stored personal data.
 - Every row of the Stack table has a choice and says whether the user chose it or it was recommended.
 - `docs/stack.md` has the Commands table filled in, with a source for every command that did not come from a ready guide.
 - Every unanswered field is either filled with a default and listed under Assumptions, or left empty on purpose with a note.
 
-Pass: all four hold. Then show the user a summary and ask for confirmation before the next stage.
+When Node.js is available, also run `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-project.mjs"`; it checks the headings, the Depth line, and the links, and only reads files.
+
+Pass: all five hold and the project check reports no ERROR. Then show the user a summary and ask for confirmation before the next stage.
 
 ## Gotchas
 

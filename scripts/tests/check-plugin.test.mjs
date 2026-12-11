@@ -78,3 +78,15 @@ test('reports inventories that drift from the files', () => {
   assert.match(r.out, /says "all eleven skills" but there are 12 skills/);
   rmSync(dir, { recursive: true });
 });
+
+test('an auditor with a tool that can change files is reported', () => {
+  const dir = copyRepo();
+  try {
+    edit(dir, 'agents/backend-auditor.md', 'tools: Read, Grep, Glob', 'tools: Read, Grep, Glob, Bash');
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /auditor has tools that can change things: Bash/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

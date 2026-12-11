@@ -22,14 +22,17 @@ Run what is available and record the results as they are, including checks that 
 
 - The whole test suite, especially the access-denied and edge-case tests from `build-feature`.
 - Dependency vulnerability checks with the ecosystem's tool (for example `npm audit --omit=dev`, `composer audit`, `pip-audit`, or `cargo audit`).
-- Migrations can be re-run from zero on the local database (for example `supabase db reset`, `php artisan migrate:fresh`, or `python manage.py migrate` on an empty database). Never run this against a production database.
+- Migrations can be re-run from zero on the local database (for example `supabase db reset`, `php artisan migrate:fresh`, or `python manage.py migrate` on an empty database). This deletes local data, so ask the user first; if they decline, record the check as not run. Never run it against a shared, staging, or production database.
 - For Supabase: the database security and performance advisors through the Supabase MCP when installed (connected to the development project), the CLI, or the dashboard, especially tables without RLS. Advisors are only read; fixes go through migrations in the repo, not direct changes in the database.
 - If the security-guidance hook is active and warned during the build, make sure those patterns have been fixed in the code.
-- A search for secrets in the repo and Git history: committed `.env` files (`git ls-files`), and key patterns such as `sk_live_`, `xnd_production_`, `sb_secret_`, `service_role`, `whsec_`, and `-----BEGIN`. If a secret scanner such as gitleaks is already installed, use it too.
+- A search for secrets in the repo and Git history: committed `.env` files (`git ls-files`), and key patterns such as `sk_live_`, `xnd_production_`, `sb_secret_`, `service_role`, `whsec_`, and `-----BEGIN` (for example `git log -p -G '<pattern>'`). If a secret scanner such as gitleaks is already installed, use it too.
+- The project document check, when Node.js is available: `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-project.mjs"`. It also reports key patterns and committed environment files.
+
+Commands allowed in an audit only read or test: the test suite, lint and type check **without** fix options, the build, dependency audits **without** fix options, `git log`, `git ls-files`, `git grep`, the project document check, and read-only advisors. Not allowed: any `--fix` or `--write` option, formatters, `npm audit fix` or other dependency changes, installing packages, migrations outside the local reset above, changing data, deploying, and requests to production services. The audit writes only its report and temporary check output that is not committed.
 
 ## 3. Independent review
 
-Delegate the code review to the `web-creator:backend-auditor` agent so the judgment is not influenced by the context in which the code was written. Give it the project path, the audit scope, and the automated check results.
+Delegate the code review to the `web-creator:backend-auditor` agent so the judgment is not influenced by the context in which the code was written. Give it the project path, the audit scope, and the automated check results, including the Git history search and the dependency audit. The agent can only read and search files, so any result it needs from a command must come from you.
 
 ## 4. Checklist
 

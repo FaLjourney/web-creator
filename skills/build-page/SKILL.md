@@ -50,7 +50,8 @@ Pages with 3D elements are built with a poster box; their 3D elements are built 
 1. The build and lint commands from `docs/stack.md` pass.
 2. Search the page's files for `lorem` and count `TODO(content)` markers. Pass: no lorem ipsum; every `TODO(content)` is listed in the report to the user.
 3. When a browser tool is available (for example the Playwright MCP, see `${CLAUDE_PLUGIN_ROOT}/references/companions.md`), open the page on the dev server, take screenshots at mobile and desktop widths, then judge the result like a designer: is the main action clear, does the hierarchy read well, and are there no signs of the generic look from the "Avoid" list in the design system. Fix before moving on. Without a browser tool, tell the user the look has not been seen directly. For a Figma or FigCraft design source, compare with the frame image.
-4. Set that page's Status in the build plan or sitemap to done. When every page and feature item is done, tick **Pages and features** in the Progress section of the brief.
+4. Check the item's Done when criteria in the build plan, when it has them. Pass: each one is met.
+5. Set that page's Status in the build plan or sitemap to `done` and fill its Evidence in one line: the build and lint commands with their result, the widths checked, and the screenshot paths or "look not seen: no browser tool". A page without evidence stays `in progress`. When every page and feature item is done, tick **Pages and features** in the Progress section of the brief.
 
 ## Gotchas
 

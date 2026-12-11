@@ -53,7 +53,7 @@ Launch every sub-agent of a batch in **one message** with several agent calls. I
 2. Handle the reported shared needs (components, dependencies, environment variables, seeders) in the main session.
 3. Run build, lint, type check, and the full test suite. When a browser tool is available, open every new page and flow at mobile and desktop widths, as in "After the page is done" in `build-page` and step 4 of `build-feature`.
 4. For features that touch sign-in, permissions, money, or personal data, run `audit-backend` scoped to that feature.
-5. Update the item statuses in the build plan, record new components in `docs/design-system.md`, then report to the user: what is done, what was skipped, and the problems found while merging.
+5. Update the item statuses and Evidence columns in the build plan from the checks the main session ran (not from the sub-agents' reports), record new components in `docs/design-system.md`, then report to the user: what is done, what was skipped, and the problems found while merging.
 
 If one sub-agent fails, the other items in the batch are still used. The failed item is redone sequentially by the main session, not simply launched again.
 

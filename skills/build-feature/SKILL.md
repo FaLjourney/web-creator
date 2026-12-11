@@ -66,7 +66,8 @@ Run the test command from `docs/stack.md` until it passes.
 1. The build, lint, and test commands from `docs/stack.md` pass. Pass: the test run exits with code 0 and its output lists the new success, access-denied, and edge-case tests.
 2. Try the flow on the dev server when a browser tool is available (for example the Playwright MCP), including with two different test accounts for features with data ownership. For the profile's core flows (for example sign-up, checkout, or booking), add one end-to-end test with the tool from `docs/stack.md` (for example Playwright Test) when the stack already uses it, or offer to add it.
 3. For features that touch sign-in, permissions, money, or personal data, run `web-creator:audit-backend` scoped to that feature and fix Critical findings before moving to the next item.
-4. Set the item's Status in the build plan to done. If any decision differs from `docs/architecture.md`, update that document.
+4. Check every Done when criterion of the item; each one needs a passing test or a recorded check.
+5. Set the item's Status in the build plan to `done` and fill its Evidence in one line: the test command, the number of tests passed, and the names of the access-denied and edge-case tests. An item without evidence stays `in progress`. If any decision differs from `docs/architecture.md`, update that document and add an entry to `docs/decisions.md`.
 
 ## Gotchas
 

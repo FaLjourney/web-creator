@@ -14,7 +14,7 @@ Turn web-creator from a sensible workflow outline into a plugin that is proven t
 4. **The website lives on after deploy.** Operations and maintenance are part of the product.
 5. **Capability modules, not a profile explosion.** Booking, CMS, subscriptions, and search can be combined into many profiles.
 
-Sizes are rough (S small, M medium, L large), not time promises.
+Sizes are rough (S small, M medium, L large), not time promises. Version numbers in the headings are targets for each group; a release can carry items from a later group when they are ready earlier (v0.15.0 carries items 7 and 9 to 13).
 
 ## P0, v0.15: prove the workflow
 
@@ -37,13 +37,13 @@ Release goal: comfortable for small projects and for existing codebases.
 
 | # | Work | Size | Done when | Status |
 |---|---|---|---|---|
-| 7 | Depth modes `quick`, `standard`, `full`, chosen from risk: accounts, money, personal data, or content only | M | A simple landing page finishes with far fewer documents and approvals; sites that handle money keep the full gates | Not started |
+| 7 | Depth modes `quick`, `standard`, `full`, chosen from risk: accounts, money, personal data, or content only | M | A simple landing page finishes with far fewer documents and approvals; sites that handle money keep the full gates | Written, not tested: depth section in `new-site`, Depth line in the brief, approvals per depth; accounts, money, or stored personal data force `full` |
 | 8 | An `existing-site` skill: read an existing codebase, write the brief and `docs/stack.md` from what is really there, then offer fix, redesign, or migration paths | L | A project without web-creator documents can enter the workflow without a new scaffold | Not started |
-| 9 | Acceptance criteria and test evidence for every build plan item | S | An item cannot be marked done without recorded criteria and check results | Not started |
-| 10 | A light decision log for decisions that change the brief, architecture, or stack | S | The reason for an old decision can be found without reading the whole chat history | Not started |
-| 11 | A read-only validator for project documents: brief headings, progress, stack contract completeness, `TODO(content)`, `TODO(shortcut)`, secret patterns, and document links | M | The validator gives problem locations and clear exit codes, and changes no files | Not started |
-| 12 | Make the auditors truly read-only as far as the platform allows; separate the check commands they may run | S | An audit cannot change code, data, or configuration just because of an agent instruction | Not started |
-| 13 | Clearer stack recommendations without a backend: when static HTML or Astro is enough and when Next.js is really needed | S | Beginners are not steered to a heavy stack without a need | Not started |
+| 9 | Acceptance criteria and test evidence for every build plan item | S | An item cannot be marked done without recorded criteria and check results | Written, not tested: Done when and Evidence columns in the build plan, Evidence in the sitemap; `build-page` and `build-feature` keep an item in progress without evidence; `check-project.mjs` reports done items without evidence |
+| 10 | A light decision log for decisions that change the brief, architecture, or stack | S | The reason for an old decision can be found without reading the whole chat history | Written, not tested: `docs/decisions.md` format in `new-site`, used by `architecture`, `build-feature`, and `site-review` |
+| 11 | A read-only validator for project documents: brief headings, progress, stack contract completeness, `TODO(content)`, `TODO(shortcut)`, secret patterns, and document links | M | The validator gives problem locations and clear exit codes, and changes no files | Done: `scripts/check-project.mjs` with exit codes 0, 1, 2 and `--json`; nine tests on sample projects, including one that proves it changes no files. Not yet run on a real project |
+| 12 | Make the auditors truly read-only as far as the platform allows; separate the check commands they may run | S | An audit cannot change code, data, or configuration just because of an agent instruction | Written: both auditors have only Read, Grep, and Glob (kept that way by `check-plugin.mjs`), and the audit skills list the commands the main session may and may not run. The limit comes from the platform's agent `tools` field; it has not yet been observed in a live audit |
+| 13 | Clearer stack recommendations without a backend: when static HTML or Astro is enough and when Next.js is really needed | S | Beginners are not steered to a heavy stack without a need | Written, not tested: "Sites without a backend" in the stacks README, the brief's Pick for me rule, and the four content profiles |
 
 ## P1, v0.17: look after the website after release
 

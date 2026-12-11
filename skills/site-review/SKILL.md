@@ -38,7 +38,8 @@ Make one combined list from both reports: remove duplicate findings, then order 
 ## 4. Close
 
 - Tick **Review** in the Progress section of the brief only when no Critical findings remain.
-- If the user decides to release with Critical findings anyway, do not tick Review. Record those findings in the Assumptions section of the brief as a risk the user accepted, with the date.
+- If the user decides to release with Critical findings anyway, do not tick Review. Record those findings in the Assumptions section of the brief as a risk the user accepted, with the date, and add an entry to `docs/decisions.md`.
+- When Node.js is available, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-project.mjs"` after ticking Review. Pass: no ERROR. Leftover `TODO(content)` markers show as warnings; list them for the user.
 - Report to the user what was fixed, the remaining Suggestion findings and their impact, the `TODO(shortcut)` items still present with the condition under which each should be upgraded, and where both reports are.
 
 ## Gotchas

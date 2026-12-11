@@ -42,4 +42,4 @@ Hero, ServiceCard, LogoCloud (clients), Testimonial, StatStrip (achievement numb
 
 ## Suitable stacks
 
-Next.js (general recommendation; Supabase only when stored forms or a CMS are needed), Astro, or static HTML for small sites. Laravel or Django when a custom CMS is needed.
+Static HTML for small sites; Astro for more pages or news, with a headless CMS when non-coders edit often; Next.js + Supabase only when the site must store form submissions or have sign-in. Laravel or Django when a custom CMS is needed. The rule is in "Sites without a backend" in `../stacks/README.md`.

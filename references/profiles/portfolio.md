@@ -37,4 +37,4 @@ ProjectCard, ProjectGrid, CaseStudyLayout, ImageGallery with a keyboard-usable l
 
 ## Suitable stacks
 
-Next.js (general recommendation, without Supabase), Astro, or static HTML.
+Static HTML for a few pages; Astro when there are many projects or a blog; Next.js only when app features are planned or the user already works with React. The rule is in "Sites without a backend" in `../stacks/README.md`.
