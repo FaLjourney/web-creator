@@ -40,6 +40,7 @@ Claude interviews you, writes the brief and the stack choice, and then works thr
 | Component | Command | What it does |
 |---|---|---|
 | Skill `new-site` | `/web-creator:new-site [description]` | Runs the whole workflow, and continues a project that is already under way |
+| Skill `existing-site` | `/web-creator:existing-site [goal]` | Takes over a website that already has code: surveys it read-only, runs its own checks, writes the brief, stack, and architecture from what is really there, and recommends fix, redesign, extend, or migrate |
 | Skill `site-brief` | `/web-creator:site-brief` | Picks the profile, interviews you, asks about the stack, writes `docs/site-brief.md` and `docs/stack.md` |
 | Skill `architecture` | `/web-creator:architecture` | Roles, data model, status flows, API, integrations, and the build plan in `docs/architecture.md` |
 | Skill `scaffold` | `/web-creator:scaffold [folder]` | Creates the project with the official generator of the chosen stack and makes sure build and tests pass |

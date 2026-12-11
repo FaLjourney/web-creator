@@ -29,7 +29,7 @@ The repository is also a plugin marketplace with one plugin in it. In a Claude C
 /plugin install web-creator@faljourney
 ```
 
-Then run `/reload-plugins` or start a new session. Type `/web-creator:` and the thirteen skills should appear in the list.
+Then run `/reload-plugins` or start a new session. Type `/web-creator:` and the fourteen skills should appear in the list.
 
 To update later, from a terminal:
 
@@ -63,6 +63,8 @@ A plugin loaded with `--plugin-dir` is active only in that session. This is the 
 3. Answer the brief questions. Claude asks at most four per message, mostly as multiple choice. For the look, sites you like and dislike (with the reason) help far more than words like "modern". "I don't know" is a fine answer: Claude picks a sensible default and records it as an assumption you can change later.
 4. After each stage, Claude shows a short summary. How often it waits for your approval depends on the depth (see section 3). Say "continue" to approve, or say what to change. Saying "keep going" removes the stage approvals, but not the ones for money, personal data, sign-in, production, or fixes.
 5. When the review stage is done, Claude asks you to run `/web-creator:deploy` yourself.
+
+Already have a site? Open its folder and run `/web-creator:existing-site` instead. Claude reads the code without changing it, runs the project's own build and tests (it asks before installing anything), asks at most four questions, and writes the brief, stack, and architecture from what is really there. Then it recommends one path: fix, redesign, extend, or migrate. Commands it could not run are marked `NOT VERIFIED`.
 
 You can stop at any time. The **Progress** section of `docs/site-brief.md` records which stages are done, and running `/web-creator:new-site` again in the same folder continues from the first unfinished stage.
 
@@ -129,6 +131,7 @@ Run a skill by typing its command. Claude can also pick any skill except `deploy
 | Skill | Use it when |
 |---|---|
 | `/web-creator:new-site [description]` | Starting a new website, or continuing one that has `docs/site-brief.md`. This is the one to use most of the time |
+| `/web-creator:existing-site [goal]` | You already have a website's code (built by hand, by another tool, or by someone else) and want to continue it with this plugin |
 | `/web-creator:site-brief` | You only want to plan: the brief and stack choice, without building yet. Also when the needs of the site have changed |
 | `/web-creator:architecture` | The brief is approved and the site needs a backend (accounts, orders, payments, an admin panel) |
 | `/web-creator:scaffold [folder]` | Brief and stack are settled and there is no project folder yet |
@@ -343,7 +346,7 @@ Use these steps after changing the plugin, or to check that an install works. Re
 
    To load every plugin in a folder of plugins at once: `claude --plugin-dir <folder of plugins>` (Claude Code v2.1.265 or newer).
 3. In the session, check that it loaded:
-   - Type `/web-creator:` and make sure all thirteen skills appear.
+   - Type `/web-creator:` and make sure all fourteen skills appear.
    - Run `/agents` and make sure the four web-creator agents are listed.
    - Run `/plugin`, open the **Installed** tab to see the components, and the **Errors** tab if something failed to load.
 4. Try the flow with different kinds of website to see the plugin adapt, for example:

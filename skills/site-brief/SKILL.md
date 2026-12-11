@@ -12,7 +12,7 @@ Ask every question in the language the user writes in, in plain words. The templ
 
 ## 1. Read what already exists
 
-Read `docs/site-brief.md`, `docs/stack.md`, `README.md`, the project's dependency files (for example `package.json`, `composer.json`, `requirements.txt`, `pyproject.toml`, `Cargo.toml`, `go.mod`), and the conversation. Do not ask about anything already answered there. If the project already has code, its stack is already decided by that code.
+Read `docs/site-brief.md`, `docs/stack.md`, `README.md`, the project's dependency files (for example `package.json`, `composer.json`, `requirements.txt`, `pyproject.toml`, `Cargo.toml`, `go.mod`), and the conversation. Do not ask about anything already answered there. If the project already has code, its stack is already decided by that code; for a whole codebase without web-creator documents, use the `existing-site` skill instead.
 
 ## 2. Choose the website profile
 
@@ -83,7 +83,7 @@ Once the stack is settled, fill in the Stack table in the brief (including the "
 
 ## 5. Write docs/site-brief.md
 
-Use the template below. Fill the initial sitemap from the profile's "Pages" section, then remove or add pages according to the user's answers. Write Status values as `not started`, `in progress`, or `done` in English, because the project check reads them; the Evidence column is filled when a page is done.
+Use the template below. Fill the initial sitemap from the profile's "Pages" section, then remove or add pages according to the user's answers. Write Status values as `not started`, `in progress`, or `done` (or `existing` for pages found by the `existing-site` skill) in English, because the project check reads them; the Evidence column is filled when a page is done.
 
 Choose the **Depth** from the answers: `full` when there is any sign-in, payment, or personal data stored by the site; `quick` for a content-only site of about 3 pages or fewer; otherwise `standard`. What each depth changes is in the Depth section of the `new-site` skill.
 

@@ -1,0 +1,69 @@
+---
+name: existing-site
+description: Brings an existing website codebase that has no web-creator documents into the workflow. Surveys the code read-only (stack, routes, data model, sign-in, payments, tests, deploy setup), runs only the existing check commands, writes docs/site-brief.md, docs/stack.md, and docs/architecture.md from what is really there, then offers one recommended path (fix, redesign, extend, or migrate) and records the choice. Use when the user opens a project that already has code but no docs/site-brief.md, or asks Claude to take over, understand, or move an existing site. Not for a new site from scratch or a project that already has docs/site-brief.md (use new-site), a security or quality check only (use audit-backend or audit-frontend), or one new page or feature (use build-page or build-feature).
+argument-hint: "[what the user wants to do with the existing site, optional]"
+---
+
+# Taking over an existing site
+
+Goal from the user: $ARGUMENTS
+
+The documents written here describe the code as it is, not as it should be. Every statement comes from a file or a command output; anything guessed is marked as an assumption.
+
+## 1. Survey, read-only
+
+Do not change, format, upgrade, or install anything in this step, and never open `.env` files or print secret values; environment variable names come from `.env.example`, the code, or the host configuration.
+
+1. **Stack**: dependency and lock files (`package.json`, `composer.json`, `requirements.txt`, `pyproject.toml`, `Cargo.toml`, `go.mod`, `Gemfile`), framework configuration, and the language and framework versions actually installed (lockfile, not the range).
+2. **Commands**: the scripts the project defines (for example `package.json` scripts, `Makefile`, `composer.json` scripts, `manage.py`), the README, and CI files.
+3. **Structure**: where pages, components, server code, migrations, tests, and static files live.
+4. **Pages and routes**: list every route from the router or the file structure, with whether it needs sign-in.
+5. **Data and backend**: migrations or schema files, models, row-level access rules, the sign-in method, payment SDKs and webhook routes, queues, scheduled jobs, email, and file storage.
+6. **Quality signals**: tests and how many there are, lint and type-check configuration, CI, `TODO` and `FIXME` counts, and the last 20 commit subjects (`git log --oneline -20`) when it is a Git repository.
+7. **Deploy**: host configuration files (`vercel.json`, `netlify.toml`, `Dockerfile`, `fly.toml`, `Procfile`, server configs) and environment variable names.
+
+For a large codebase, the read-only research may be split across sub-agents by area, following "Read-only work" in `${CLAUDE_PLUGIN_ROOT}/references/parallel.md`.
+
+## 2. Run the existing checks
+
+Ask before installing dependencies, because it changes the folder. Then run only the project's own build, lint, type-check, and test commands; never fix options, migrations, seeders, or deploys. Record each command with its result, including commands that could not run and why.
+
+## 3. Ask what the code cannot tell
+
+At most 4 questions in the user's language, multiple choice where possible: the main goal of the site and its most important visitor action; the audience; what is wrong or missing now; and what the user wants next. Skip anything the code or README already answers.
+
+## 4. Write the documents
+
+1. **`docs/stack.md`** from the closest guide in `${CLAUDE_PLUGIN_ROOT}/references/stacks/` or the template, filled with the versions and commands found. Commands that ran and passed are written as they are; the rest are marked `NOT VERIFIED` with the reason.
+2. **`docs/site-brief.md`** with the template from the `site-brief` skill. Choose the profile from what the site does. The sitemap lists the routes found, with Status `existing` (or `done` with Evidence only for pages a check in step 2 covered). Set the Depth from the risk the code shows: sign-in, payments, or stored personal data mean `full`. Progress ticks only what is true: **Brief** now, **Scaffold** when the build passed in step 2, and **Architecture: not needed** for a site without a backend. Answers the code could not give go under Assumptions.
+3. **`docs/architecture.md`** when there is a backend: roles and ownership as the code enforces them, the data model from the migrations, status flows found in the code, routes and endpoints, integrations with their environment variable names, and a build plan for the remaining work with Done when criteria.
+4. **`docs/decisions.md`**: one entry recording that the project was taken over, the date, and the commit it was taken over at.
+
+## 5. Offer one path
+
+Summarize the state in plain language: what works, what is risky, and what is missing, each with its evidence. Then recommend one path, with one sentence on why, and name the alternatives:
+
+| Path | When | Next skills |
+|---|---|---|
+| Fix | Checks fail, or the survey found security or data risks | `audit-backend`, `audit-frontend`, then `site-review` |
+| Redesign | The code is sound but the look is weak or generic | `design-system`, then `build-page` with the first-page visual loop |
+| Extend | The site works and the user wants new pages or features | `build-page`, `build-feature` from the build plan |
+| Migrate | The stack cannot meet the goal (for example a static site that now needs accounts) | `site-brief` step 4 for the new stack, `architecture`, then a page-by-page migration plan; never delete the old code until the new site passes review |
+
+Record the chosen path in `docs/decisions.md`. From here, `new-site` continues the workflow from the first unticked stage.
+
+## 6. Check
+
+1. When Node.js is available, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-project.mjs"`. Pass: no ERROR.
+2. `git status` shows that only files under `docs/` changed, plus dependency folders if the user agreed to an install. Pass: no source file changed.
+3. Every command in `docs/stack.md` is either verified in step 2 or marked `NOT VERIFIED`.
+
+## Gotchas
+
+Each item is symptom, then cause, then fix.
+
+- **The brief describes the site the user wishes they had** → answers were filled from the profile instead of the code. → Describe what exists; put wishes under Features as "Later" or in the chosen path.
+- **Commands in docs/stack.md fail later** → they were copied from a stack guide instead of the project's own scripts. → Use the project's scripts and mark anything not run as `NOT VERIFIED`.
+- **The survey changed files** → a formatter, a fix option, or an install ran without asking. → Keep step 1 read-only and ask before installs; check with `git status`.
+- **A secret ended up in a document or the chat** → a `.env` file or a config with values was read. → Take only variable names, from `.env.example` or the code.
+- **A migration plan breaks the live site** → the old code was removed before the new site was ready. → Build the new site alongside, switch only after review, and record the switch in `docs/decisions.md`.

@@ -6,6 +6,11 @@
     { "skill": "new-site", "kind": "should", "prompt": "Lanjutkan proyek website kemarin, docs/site-brief.md sudah ada di folder ini.", "expect": ["new-site"] },
     { "skill": "new-site", "kind": "near_miss", "prompt": "Website saya sudah jalan, tolong tambahkan halaman FAQ.", "expect": ["build-page"] },
 
+    { "skill": "existing-site", "kind": "should", "prompt": "Saya punya website Laravel lama tanpa dokumentasi, tolong pelajari dulu kondisinya sebelum kita ubah apa pun.", "expect": ["existing-site"] },
+    { "skill": "existing-site", "kind": "should", "prompt": "Take over this existing Next.js project and tell me what state it is in and what to do next.", "expect": ["existing-site"] },
+    { "skill": "existing-site", "kind": "should", "prompt": "Website lama saya dibuat orang lain, mau saya lanjutkan dengan plugin ini. Mulai dari mana?", "expect": ["existing-site"] },
+    { "skill": "existing-site", "kind": "near_miss", "prompt": "Cek keamanan backend proyek ini, terutama login dan akses data.", "expect": ["audit-backend"] },
+
     { "skill": "site-brief", "kind": "should", "prompt": "Sebelum bikin apa-apa, bantu saya merencanakan dulu isi dan halaman website klinik gigi saya.", "expect": ["site-brief", "new-site"] },
     { "skill": "site-brief", "kind": "should", "prompt": "Help me decide which tech stack to use for my bakery pre-order site. I don't know what a stack is.", "expect": ["site-brief"] },
     { "skill": "site-brief", "kind": "should", "prompt": "Kebutuhan website toko saya berubah, sekarang harus bisa terima pembayaran. Perbarui brief-nya.", "expect": ["site-brief"] },
