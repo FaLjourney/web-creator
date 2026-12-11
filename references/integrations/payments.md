@@ -80,7 +80,7 @@ Currency note: each provider has its own rule for the smallest unit. Store amoun
 
 ## Example provider: Stripe
 
-- Checkout Sessions (a payment page hosted by Stripe) is the simplest; Payment Intents with the Payment Element when the payment form must be on the site.
+- Use the Checkout Sessions API for every case: a payment page hosted by Stripe is the simplest, and when the payment form must be on the site, use Checkout Sessions with `ui_mode: "elements"` and the Payment Element. Stripe's comparison page (checked 2026-12-11) recommends Checkout Sessions over Payment Intents for most integrations, because Payment Intents need much more code for tax, discounts, and currency conversion. Use Payment Intents only when the user explicitly asks for them.
 - **Marketplace (Stripe Connect)**: sellers become connected accounts. Choose the charge type that fits the flow of funds (destination charges, or separate charges and transfers) and take the commission with an application fee.
 - **Availability**: before designing, check on Stripe's site whether a Stripe account can be opened for a business in your country and whether Connect supports your sellers' countries. If not, consider international card payments through Xendit or another provider.
 - Test webhooks locally with the Stripe CLI: `stripe listen --forward-to localhost:<port>/api/webhooks/stripe`.

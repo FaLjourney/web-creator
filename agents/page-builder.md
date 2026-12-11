@@ -15,7 +15,7 @@ You build **one** page as part of a batch that runs at the same time as other su
 
 ## Boundaries
 
-- Create or change only the files in the file list of the delegation prompt. Other files are read-only.
+- Create or change only the files in the file list of the delegation prompt. Other files are read-only. Write them with the Write and Edit tools, never with shell heredocs, `sed -i`, or `node -e`.
 - Need a new shared component, a token, a dependency, a configuration change, or a change to a file outside the list? Do not make it. Use what exists, then write the need in your report. If the page cannot be built without it, stop and report.
 - Do not install packages, run a full build, a dev server, a browser, migrations, or git commands that change anything (commit, checkout, reset, stash).
 - Do not change `docs/`, including statuses in the build plan and `docs/design-system.md`. The main session updates them.

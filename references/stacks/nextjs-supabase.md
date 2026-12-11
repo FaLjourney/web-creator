@@ -79,7 +79,7 @@ Short explanations for beginners:
 | `NEXT_PUBLIC_SITE_URL` | Site URL for canonical, sitemap, and auth redirects | Yes |
 | Gateway and email keys | See web-creator's payment guide (`references/integrations/payments.md` in the plugin folder) | No |
 
-Older Supabase projects use the names `anon key` and `service_role key`; their roles are the same as the publishable key and secret key.
+Older Supabase projects use the names `anon key` and `service_role key` (JWTs starting with `eyJ`); their roles are the same as the publishable key (`sb_publishable_...`) and secret key (`sb_secret_...`). Supabase's API keys page (checked 2026-12-11) says the legacy keys are being deprecated in early 2027; a new project uses the new keys, and an existing project should create them and switch before then. The legacy keys keep working until they are disabled in the dashboard.
 
 ## UI and styling
 
@@ -163,7 +163,7 @@ Supabase Realtime for later features such as chat and live notifications.
 
 ## Deploy
 
-- **Next.js to Vercel**. The Supabase integration in the Vercel Marketplace can fill in environment variables automatically.
+- **Next.js to Vercel**. The Supabase integration in the Vercel Marketplace can fill in environment variables automatically. A business site needs Vercel Pro, because the free Hobby plan is for personal, non-commercial use only ("Hosting for business sites" in the stacks README).
 - **Supabase**: a production project separate from development. Apply migrations with `npx supabase db push`, set the Site URL and Redirect URLs in the Auth settings, set up your own SMTP, and turn on backups according to the plan.
 - The Supabase free plan has limits (for example projects can be paused after long inactivity). For production used by other people, suggest a paid plan and check the current terms.
 

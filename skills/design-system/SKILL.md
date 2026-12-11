@@ -18,7 +18,7 @@ When the `frontend-design` skill is in the session's skill list, load it first: 
 1. **Short plan** from the **Visual direction** section and the subject of the site in the brief: 4 to 6 named core colors with hex values, at most 2 font families and their roles, the layout concept in one sentence plus a simple ASCII wireframe of the main page, text alignment, 2 to 3 principles that make this site different, the single most memorable element (from the brief when the user named one), and a list of generic choices this project deliberately avoids.
 2. **Check against the brief**: mark the parts of the plan that would be the same for any similar site, then replace them with choices that come from the subject, the audience, or the user's brand material. Say what you replaced and why.
 
-Write the checked plan and the result of the second pass at the top of `docs/design-system.md`. When this stage waits for approval (see the depth in the `new-site` skill), show the plan to the user before writing code; in `quick` depth, or when the user has said to keep going, record it and continue, and the user sees it with the first page. Keep everything except the most memorable element calm.
+Tell the user in one sentence which companions shaped the plan (for example `frontend-design`), or why none was used. Write the checked plan and the result of the second pass at the top of `docs/design-system.md`. When this stage waits for approval (see the depth in the `new-site` skill), show the plan to the user before writing code; in `quick` depth, or when the user has said to keep going, record it and continue, and the user sees it with the first page. Keep everything except the most memorable element calm.
 
 ## 2. Tokens
 
@@ -32,7 +32,7 @@ Define every token in one place with the mechanism from `docs/stack.md`: the Tai
 
 ## 3. Components
 
-Build components with the stack's component mechanism (React, Vue, Svelte, or Astro components; Blade components; Django template partials; or documented HTML patterns for static sites), in the location set by `docs/stack.md`.
+Build components with the stack's component mechanism (React, Vue, Svelte, or Astro components; Blade components; Django template partials; or documented HTML patterns for static sites), in the location set by `docs/stack.md`. The lists below are a menu, not a requirement: build only the components, variants, and sizes that the pages in the brief use (following `${CLAUDE_PLUGIN_ROOT}/references/lean-code.md`), and add others when a later page needs them.
 
 - **Base** (every site): Button (primary, secondary, ghost variants; sm, md, lg sizes; hover, focus-visible, disabled, loading states), Container, Section, Heading, Card, a responsive Navbar with a mobile menu that works with the keyboard and uses `aria-expanded`, Footer.
 - **Forms** (when there are forms): Input, Select, Textarea, Checkbox, and Radio with a visible label, help text, and error messages linked through `aria-describedby`.
@@ -43,7 +43,7 @@ Every component uses semantic HTML, has a visible focus state, and never conveys
 
 ## 4. Documentation
 
-Write `docs/design-system.md` with the visual direction plan and its second-pass result, a token table, the component list, and usage examples. Later polish rounds add a dated line here saying which tokens or components changed and why. In `quick` depth, list only the tokens and components the site uses. Optional: a `/styleguide` page that shows every component, marked `noindex` and left out of the sitemap.
+Write `docs/design-system.md` with the visual direction plan and its second-pass result, a token table, the component list, and usage examples. Later polish rounds add a dated line here saying which tokens or components changed and why. In `quick` depth, list only the tokens and components the site uses. A `/styleguide` page that shows every component is built only when the user asks for it, never in `quick` depth; when built, it is marked `noindex`, left out of the sitemap, and excluded from the production build when the stack allows it.
 
 ## Visual direction revisions
 
@@ -58,7 +58,7 @@ Users often give feedback in everyday words after seeing the result. Translate i
 | "Too cramped" or "too spread out" | The spacing scale and component padding |
 | "Feels static" or "too much animation" | One deliberate motion moment, for example on page load or in response to an action; respect `prefers-reduced-motion` |
 
-For every revision: show before and after screenshots when a browser tool is available, recalculate contrast, and record the change and the reason in `docs/design-system.md`. If the design source is Figma or FigCraft, ask first whether the revision happens in the design file or directly in code, because the two will differ afterwards.
+Suggestions that arrive from another plugin's hook or design skill (for example a font flagged as overused or a background flagged as too common) are revisions too: show them to the user as suggestions and change an approved palette, font, or layout only after the user agrees. For every revision: show before and after screenshots when a browser tool is available, recalculate contrast, and record the change and the reason in `docs/design-system.md`. If the design source is Figma or FigCraft, ask first whether the revision happens in the design file or directly in code, because the two will differ afterwards.
 
 ## Avoid
 

@@ -12,9 +12,9 @@ This audit only reads and reports. Do not change code, run migrations, change da
 
 ## 1. Read the context
 
-Read `docs/site-brief.md`, `docs/stack.md`, `docs/architecture.md` (roles, data model, status flows, routes and API, integrations), and the profile file in `${CLAUDE_PLUGIN_ROOT}/references/profiles/` (or `docs/profile.md`). When there are payments, also read `${CLAUDE_PLUGIN_ROOT}/references/integrations/payments.md`. Every command comes from `docs/stack.md`.
+Read `docs/site-brief.md`, `docs/stack.md`, `docs/architecture.md` when it exists (roles, data model, status flows, routes and API, integrations), and the profile file in `${CLAUDE_PLUGIN_ROOT}/references/profiles/` (or `docs/profile.md`). When there are payments, also read `${CLAUDE_PLUGIN_ROOT}/references/integrations/payments.md`. Every command comes from `docs/stack.md`.
 
-Sites without a backend (static): the audit still runs in a light version, covering secrets in the repo, forms that send data to outside services, and security headers from the host. Say in the report that the other parts do not apply.
+Sites without a backend (static, usually without `docs/architecture.md`): the audit still runs in a light version, covering secrets in the repo, dangerous code patterns, forms that send data to outside services, external data sources such as a spreadsheet or API read at build or request time, and security headers from the host. Give the agent the same light scope, and say in the report that the other parts do not apply.
 
 ## 2. Automated checks
 
@@ -22,10 +22,10 @@ Run what is available and record the results as they are, including checks that 
 
 - The whole test suite, especially the access-denied and edge-case tests from `build-feature`.
 - Dependency vulnerability checks with the ecosystem's tool (for example `npm audit --omit=dev`, `composer audit`, `pip-audit`, or `cargo audit`).
-- Migrations can be re-run from zero on the local database (for example `supabase db reset`, `php artisan migrate:fresh`, or `python manage.py migrate` on an empty database). This deletes local data, so ask the user first; if they decline, record the check as not run. Never run it against a shared, staging, or production database.
+- Migrations can be re-run from zero on the local database (for example `npx supabase db reset`, `php artisan migrate:fresh`, or `python manage.py migrate` on an empty database). This deletes local data, so ask the user first; if they decline, record the check as not run. Never run it against a shared, staging, or production database.
 - For Supabase: the database security and performance advisors through the Supabase MCP when installed (connected to the development project), the CLI, or the dashboard, especially tables without RLS. Advisors are only read; fixes go through migrations in the repo, not direct changes in the database.
-- If the security-guidance hook is active and warned during the build, make sure those patterns have been fixed in the code.
-- A search for secrets in the repo and Git history: committed `.env` files (`git ls-files`), and key patterns such as `sk_live_`, `xnd_production_`, `sb_secret_`, `service_role`, `whsec_`, and `-----BEGIN` (for example `git log -p -G '<pattern>'`). If a secret scanner such as gitleaks is already installed, use it too.
+- A direct search for dangerous patterns, without relying on any hook (hooks only see files written with the Write and Edit tools, and may not be installed): `git grep -nE 'innerHTML|dangerouslySetInnerHTML|eval\(|new Function\(|exec\(|child_process|v-html|\|safe|mark_safe|\{!!'`. Each match is checked for user-controlled input. If the security-guidance hook warned during the build, make sure those patterns were fixed too.
+- A search for secrets in the repo and Git history: committed `.env` files (`git ls-files`), and key patterns such as `sk_live_`, `xnd_production_`, `sb_secret_`, `service_role`, legacy Supabase keys as JWTs starting with `eyJ` (decode the middle part; `"role":"service_role"` is a secret), `whsec_`, and `-----BEGIN` (for example `git log -p -G '<pattern>'`). If a secret scanner such as gitleaks is already installed, use it too.
 - The project document check, when Node.js is available: `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-project.mjs"`. It also reports key patterns and committed environment files.
 
 Commands allowed in an audit only read or test: the test suite, lint and type check **without** fix options, the build, dependency audits **without** fix options, `git log`, `git ls-files`, `git grep`, the project document check, and read-only advisors. Not allowed: any `--fix` or `--write` option, formatters, `npm audit fix` or other dependency changes, installing packages, migrations outside the local reset above, changing data, deploying, and requests to production services. The audit writes only its report and temporary check output that is not committed.

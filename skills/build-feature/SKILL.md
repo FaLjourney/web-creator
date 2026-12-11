@@ -32,7 +32,7 @@ For features involving money, personal data, or authentication (payments, payout
 
 ## 2. Build it as a vertical slice
 
-Work in order: migration and model, server logic, UI, then tests. The feature is done only when every layer works.
+Work in order: migration and model, server logic, UI, then tests. The feature is done only when every layer works. Create and change files with the Write and Edit tools, not shell heredocs, `sed -i`, or `node -e`, so the security hook and type checking see every change.
 
 For features involving money, personal data, or authentication, write the access-denied test and the most important edge-case test **before** implementing, run them, and confirm they fail because the feature does not exist yet. After implementing, the same tests must pass. This proves the tests really test the feature.
 
@@ -58,6 +58,8 @@ At minimum, for every feature:
 - One success-path test.
 - One access-denied test (a user without the role, or not the owner of the data).
 - One test for the most important edge case (for example out of stock, a webhook sent twice, invalid input).
+
+Behavior that depends on time (caches, expiry, scheduled jobs, rate limits) is tested with a fake clock or an injected time source, not by waiting in real time. When a check uses a local server, read the server's log as well as the HTTP status: a 200 response can hide a failed upstream request.
 
 Run the test command from `docs/stack.md` until it passes.
 

@@ -80,7 +80,7 @@
 
 ## Deploy
 
-- Default: Vercel. Connect the repo or use the Vercel CLI.
+- Default: Vercel. Connect the repo or use the Vercel CLI. The free Hobby plan is for personal, non-commercial use only; a business site needs Vercel Pro or another host ("Hosting for business sites" in the stacks README).
 - Alternatives: your own Node server (`npm run build` then `npm run start`), Docker with `output: 'standalone'`, or a static export (`output: 'export'`) for sites without server features.
 - Database migrations run as a separate step before the new version receives traffic.
 - Required env: database URL, auth secret, gateway keys, email keys, site URL.

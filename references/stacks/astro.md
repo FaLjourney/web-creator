@@ -61,7 +61,7 @@ Astro is strongest for static and content sites. For forms or simple endpoints, 
 
 ## Deploy
 
-- Static: Vercel, Netlify, Cloudflare Pages, or GitHub Pages by uploading `dist/`.
+- Static: Vercel, Netlify, Cloudflare Pages, or GitHub Pages by uploading `dist/`. For a business site, follow "Hosting for business sites" in the stacks README.
 - Server rendering: needs the adapter for the host.
 
 ## Stack-specific security notes

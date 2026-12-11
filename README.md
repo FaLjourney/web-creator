@@ -5,7 +5,7 @@ A Claude Code plugin for building a website from start to finish: brief, archite
 The plugin is not tied to one kind of website or one stack:
 
 - **Kind of website** is chosen through a profile (landing page, company profile, portfolio, blog, online store, product marketplace, services and requests marketplace, web app). Other kinds are built from the closest profile.
-- **Stack** is asked layer by layer (web framework, server logic, database, sign-in, file storage, payments, hosting). Next.js + Supabase is only the recommendation when you have no preference.
+- **Stack** is asked layer by layer (web framework, server logic, database, sign-in, file storage, payments, hosting). When you have no preference, Claude recommends the lightest stack that fits: static HTML or Astro for a site without a backend, Next.js + Supabase for one with sign-in, payments, or stored data. For business sites it points out which free hosting plans do not allow commercial use.
 - **Payments** go through one interface with one adapter per provider, so providers can be swapped or used side by side.
 - **Design** is done directly in code by default. If you already have a design in Figma or FigCraft, the plugin reads it through that tool's MCP server (optional).
 - **3D elements** are optional, with models from your own files (including `.blend` files through headless Blender), Blender or Sculta through MCP (optional), or asset libraries.

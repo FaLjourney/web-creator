@@ -112,6 +112,12 @@ ORDER.forEach((k, i) => {
 });
 if (ticked('Brief') && !existsSync(stackPath)) add('ERROR', briefPath, stages.Brief.n, 'Brief is ticked but docs/stack.md is missing', 'write docs/stack.md (site-brief skill, step 4d)');
 if (ticked('Architecture') && !archNotNeeded && !existsSync(archPath)) add('ERROR', briefPath, stages.Architecture.n, 'Architecture is ticked but docs/architecture.md is missing', 'write it, or tick "Architecture: not needed" for a site without a backend');
+if (ticked('Scaffold')) {
+  for (const f of ['CLAUDE.md', '.gitignore']) {
+    if (!existsSync(join(root, f))) add('ERROR', briefPath, stages.Scaffold.n, `Scaffold is ticked but ${f} is missing`, 'create it with the file tools (scaffold skill), then confirm it exists before reporting');
+  }
+  if (!existsSync(join(root, '.git'))) add('WARN', briefPath, stages.Scaffold.n, 'Scaffold is ticked but the folder is not a Git repository', 'run git init (scaffold skill, step 9); the first commit still waits for the user');
+}
 if (ticked('Design system') && !existsSync(join(root, 'docs', 'design-system.md'))) add('ERROR', briefPath, stages['Design system'].n, 'Design system is ticked but docs/design-system.md is missing', 'write docs/design-system.md');
 if (ticked('Review')) {
   const audits = existsSync(join(root, 'docs', 'audit')) ? readdirSync(join(root, 'docs', 'audit')) : [];
@@ -229,6 +235,11 @@ for (const f of files) {
     for (const [re, label] of SECRETS) {
       const m = t.match(re);
       if (m) add('ERROR', f, i + 1, `possible ${label}: ${m[0].slice(0, 8)}...`, 'move it to an environment variable that is not committed, and rotate the key if it was ever committed');
+    }
+    for (const jwt of t.matchAll(/eyJ[A-Za-z0-9_-]{8,}\.(eyJ[A-Za-z0-9_-]{8,})\.[A-Za-z0-9_-]{8,}/g)) {
+      let role = '';
+      try { role = JSON.parse(Buffer.from(jwt[1], 'base64url').toString('utf8')).role ?? ''; } catch { continue; }
+      if (role === 'service_role') add('ERROR', f, i + 1, `possible Supabase service_role key (legacy JWT): ${jwt[0].slice(0, 8)}...`, 'move it to a server-only environment variable that is not committed, and rotate the key');
     }
     if (isExample) {
       const kv = t.match(/^\s*([A-Z0-9_]+)\s*=\s*(\S.*)$/);
