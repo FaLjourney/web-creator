@@ -312,6 +312,7 @@ Use these steps after changing the plugin, or to check that an install works. Re
    Try both stack paths: answer "pick for me" in one session, and name your own stack (for example Laravel) in another to make sure your choice is used. For the optional paths, say "the design is in Figma" (with a frame link) or "the design is in FigCraft" (with a file and frame name), or ask for one 3D element and run `/web-creator:add-3d`. Without the MCP server, Claude should explain the other options rather than stop.
 5. When editing plugin files while a session is running, run `/reload-plugins`. It reloads the changes without a restart and prints one `Reloaded:` line with the component counts. Then call the changed skill again to make sure the change was picked up.
 6. Optional trigger check after changing a skill's `description`: write three requests that should pick the skill and one near miss that should pick its neighbor (the skill named in its "Not for" clause). In a fresh session with the plugin loaded, send each request without naming a skill and note which skill Claude picks. A description that loses its near miss needs a sharper "Not for" clause.
+7. For a repeatable version of steps 4 and 6, use the files in [`evals/`](../evals/README.md): five fixed website scenarios with prepared answers, a scoring rubric, and 52 trigger test cases with a runner that uses your signed-in Claude Code. They are written but have not been run yet.
 
 ### How the skills are written
 

@@ -20,6 +20,9 @@ jobs:
       - name: Repository checks (frontmatter, links, inventories)
         run: node scripts/check-plugin.mjs
 
+      - name: Skill trigger test file (structure only, no model)
+        run: node evals/run-triggers.mjs --check
+
       - name: Tests for the check scripts
         run: node --test scripts/tests/*.test.mjs
 
