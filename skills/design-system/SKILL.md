@@ -27,6 +27,7 @@ Define every token in one place with the mechanism from `docs/stack.md`: the Tai
 - **Color**: background, foreground, muted, border, primary and its text pair, accent, and statuses (success, warning, danger, info). Every text and background pair needs a contrast of at least 4.5:1, or 3:1 for large text. Calculate the ratio; do not guess.
 - **Typography**: at most 2 font families, loaded the way `docs/stack.md` describes so there is no layout shift. A size scale of 6 to 8 steps, body line-height 1.5 to 1.7, line length 60 to 75 characters.
 - **Spacing and radius**: one consistent scale (for example multiples of 4px) and one main radius value.
+- **Motion**: two or three durations (for example fast, base, slow), one or two easing curves, the reveal distance, and the rule that `prefers-reduced-motion: reduce` turns off non-essential motion. Keep it small for a `calm` brief. Scroll effects themselves are planned by the `scroll-motion` skill.
 - **Dark mode**: only if the brief asks for it.
 
 ## 3. Components

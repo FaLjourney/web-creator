@@ -29,7 +29,7 @@ The repository is also a plugin marketplace with one plugin in it. In a Claude C
 /plugin install web-creator@faljourney
 ```
 
-Then run `/reload-plugins` or start a new session. Type `/web-creator:` and the twelve skills should appear in the list.
+Then run `/reload-plugins` or start a new session. Type `/web-creator:` and the thirteen skills should appear in the list.
 
 To update later, from a terminal:
 
@@ -136,6 +136,7 @@ Run a skill by typing its command. Claude can also pick any skill except `deploy
 | `/web-creator:build-page [page]` | Building or rebuilding one page, or several independent pages at once |
 | `/web-creator:build-feature [feature]` | Building one feature end to end (database, server, UI, tests), or several independent features at once |
 | `/web-creator:add-3d [element]` | Adding a 3D element listed in the brief, after the page that holds it is built |
+| `/web-creator:scroll-motion [page] [effect]` | Adding scroll effects (reveal, parallax, a pinned or horizontal section, reading progress), or fixing scroll that stutters or traps visitors on phones |
 | `/web-creator:audit-frontend [page]` | Checking the look and the browser side of one page or the whole site. It only reports and changes nothing |
 | `/web-creator:audit-backend [feature]` | Checking sign-in, authorization, data access, payments, and secrets. It only reports and changes nothing |
 | `/web-creator:site-review` | Before release. Runs both audits at the same time, merges the findings, and fixes the ones you approve |
@@ -169,6 +170,14 @@ If you have mockups as images, put them in the project folder and say so during 
 ### 3D elements
 
 Most websites do not need 3D. When one part really benefits from it (for example a product the visitor can rotate), list it in the brief and Claude runs `add-3d` after the page is built. Model sources, in order of preference: your own file (GLB, or a `.blend` or other format converted through headless Blender if Blender is installed), Blender through MCP, Sculta for geometric shapes made from code, then asset libraries or generation services such as Meshy, with the source and license recorded. Every model is optimized to a size target and has a poster image that is shown instead when WebGL fails, data saver is on, or the device looks weak. Animation stops when the visitor has reduced motion turned on, and the element has a text alternative. The details are in `references/integrations/3d.md`.
+
+### Scroll motion
+
+In the brief, Claude asks how much motion you want: `calm`, `lively`, or `cinematic`, and which effects you do or do not want. For `lively` or `cinematic`, the `scroll-motion` skill first writes a motion inventory in `docs/motion.md`: each effect with its purpose, its mobile version, and what happens with reduced motion. An effect without a clear purpose is not built, and each page gets at most one main scroll moment.
+
+Claude picks the lightest technology that works. CSS (sticky positioning, scroll snap, scroll-driven animations) and IntersectionObserver cover reveals, light parallax, reading progress, and sideways galleries, with no extra library. GSAP ScrollTrigger is added only for scrubbed timelines, pinned sections, or horizontal scroll driven by vertical scroll, and the reason and added size are recorded. Content always stays readable with reduced motion, without JavaScript, and in browsers without scroll timelines. Each effect is checked before, during, and after it at several widths, not only from a screenshot of the top of the page.
+
+For a quiet page, say so in the brief ("calm, no scroll effects"), or ask later: "make this page calm, remove the scroll effects". For GSAP work, the official gsap-skills plugin helps; install it yourself if you want it: `/plugin marketplace add greensock/gsap-skills`, then `/plugin install gsap-skills@gsap-skills`.
 
 ### Parallel mode
 
@@ -334,7 +343,7 @@ Use these steps after changing the plugin, or to check that an install works. Re
 
    To load every plugin in a folder of plugins at once: `claude --plugin-dir <folder of plugins>` (Claude Code v2.1.265 or newer).
 3. In the session, check that it loaded:
-   - Type `/web-creator:` and make sure all twelve skills appear.
+   - Type `/web-creator:` and make sure all thirteen skills appear.
    - Run `/agents` and make sure the four web-creator agents are listed.
    - Run `/plugin`, open the **Installed** tab to see the components, and the **Errors** tab if something failed to load.
 4. Try the flow with different kinds of website to see the plugin adapt, for example:
@@ -347,7 +356,7 @@ Use these steps after changing the plugin, or to check that an install works. Re
    Try both stack paths: answer "pick for me" in one session, and name your own stack (for example Laravel) in another to make sure your choice is used. For the optional paths, say "the design is in Figma" (with a frame link) or "the design is in FigCraft" (with a file and frame name), or ask for one 3D element and run `/web-creator:add-3d`. Without the MCP server, Claude should explain the other options rather than stop.
 5. When editing plugin files while a session is running, run `/reload-plugins`. It reloads the changes without a restart and prints one `Reloaded:` line with the component counts. Then call the changed skill again to make sure the change was picked up.
 6. Optional trigger check after changing a skill's `description`: write three requests that should pick the skill and one near miss that should pick its neighbor (the skill named in its "Not for" clause). In a fresh session with the plugin loaded, send each request without naming a skill and note which skill Claude picks. A description that loses its near miss needs a sharper "Not for" clause.
-7. For a repeatable version of steps 4 and 6, use the files in [`evals/`](../evals/README.md): five fixed website scenarios with prepared answers, a scoring rubric, and 52 trigger test cases with a runner that uses your signed-in Claude Code. They are written but have not been run yet.
+7. For a repeatable version of steps 4 and 6, use the files in [`evals/`](../evals/README.md): five fixed website scenarios with prepared answers, a scoring rubric, and skill trigger test cases (three requests and one near miss per skill) with a runner that uses your signed-in Claude Code. They are written but have not been run yet.
 
 ### How the skills are written
 

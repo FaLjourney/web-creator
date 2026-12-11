@@ -23,7 +23,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/profiles/README.md`, choose the best-fitt
 Ask only what is still unknown, at most 4 questions per message, ordered from the most decisive. Use multiple choice when the answers can be predicted (the multiple-choice question tool when available), because it is easier for beginners. Combine:
 
 - General questions: the main goal and the action you most want from visitors, the audience and content language, existing material (logo, colors, fonts, photos, text, domain).
-- Visual questions, because references decide the look far better than words like "modern" or "premium": three words for the feel the site should have; sites or images the user likes and dislikes, each with the reason; the one thing visitors should remember; and anything the user explicitly does not want (for example pop-ups, stock photos of models, loud colors). If the user has no references, propose a direction from the subject of the site, not from a template for the industry, and record it as an assumption.
+- Visual questions, because references decide the look far better than words like "modern" or "premium": three words for the feel the site should have; sites or images the user likes and dislikes, each with the reason; the one thing visitors should remember; anything the user explicitly does not want (for example pop-ups, stock photos of models, loud colors); and how much motion the site should have: calm, lively, or cinematic, with any scroll effects wanted or not wanted (for example parallax, pinned sections, horizontal galleries). If the user has no references, propose a direction from the subject of the site, not from a template for the industry, and record it as an assumption.
 - The "Additional brief questions" section of the profile.
 - Design source: "Has the look of the website been designed already, for example in Figma, FigCraft, or as images? If not, I will design it directly in code." Possible answers: not yet (default), Figma, FigCraft, or images. For Figma, ask for frame links as described in `${CLAUDE_PLUGIN_ROOT}/references/integrations/figma.md`. For FigCraft, ask for the file location and frame names as described in `${CLAUDE_PLUGIN_ROOT}/references/integrations/figcraft.md`. For images, ask the user to put the files in the project folder.
 - 3D elements: "Is there a part that should be shown in 3D, for example a product you can rotate? Most websites do not need this." If yes, note the page, the purpose, and whether the user already has the model file. The details are handled by the `add-3d` skill.
@@ -129,6 +129,7 @@ Choose the **Depth** from the answers: `full` when there is any sign-in, payment
 - References disliked, with reasons:
 - The one thing visitors should remember:
 - Do not want:
+- Motion: calm | lively | cinematic; effects wanted; effects not wanted:
 
 ## Design source
 - Source: code directly (default) | Figma | FigCraft | images

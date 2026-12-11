@@ -14,8 +14,9 @@ Requested page: $ARGUMENTS (empty = the next unfinished `page` item in the build
 2. Outline the sections from top to bottom with the purpose of each. For marketing pages, use the flow promise or problem, proof, details, then CTA. For application pages, decide the data shown, the actions available per role, and the loading, empty, and error states.
 3. If the design source in the brief is Figma or FigCraft and this page has a frame, follow the "Page stage" section of `${CLAUDE_PLUGIN_ROOT}/references/integrations/figma.md` or `${CLAUDE_PLUGIN_ROOT}/references/integrations/figcraft.md`; the outline comes from the frame. If the source is images, use that page's image as the reference.
 4. If this page has an element in the **3D elements** table of the brief, build the page first with a poster box as its placeholder, then build the element with the `add-3d` skill.
-5. Companions when available (see `${CLAUDE_PLUGIN_ROOT}/references/companions.md`): `dashboard-design` for dashboard or admin panel pages, and `modern-web-guidance` before building interactive components such as dialogs, popovers, complex forms, or animation.
-6. For the first page, show the outline to the user first. Later pages can be built right away unless the user asks to review them.
+5. If `docs/motion.md` has a row for this page, or the brief asks for a scroll effect here, build the page without it first, then add the effect with the `scroll-motion` skill, which also checks it on several scroll positions.
+6. Companions when available (see `${CLAUDE_PLUGIN_ROOT}/references/companions.md`): `dashboard-design` for dashboard or admin panel pages, and `modern-web-guidance` before building interactive components such as dialogs, popovers, complex forms, or animation.
+7. For the first page, show the outline to the user first. Later pages can be built right away unless the user asks to review them.
 
 ## Parallel mode
 

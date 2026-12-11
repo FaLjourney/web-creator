@@ -21,6 +21,7 @@ A good look comes less from any single skill than from the order of work: decide
 | | `ui-review` and `ui-polish` (ui-design-review) | Critique and polish of the rendered first page and the final front-end audit |
 | | `modern-web-guidance` (modern-web-guidance) | Accessible patterns for dialogs, popovers, forms, and animation |
 | Supporting: only for a specific need | impeccable steering commands, `unslop`, `dashboard-layout` and `data-display` (dashboard-design), the Figma or FigCraft MCP, `vectorize` (svg-vectorizer) | Visual revisions after the first result, a generic look found by the audit, dashboards, an existing design, a raster logo |
+| | `gsap-scrolltrigger`, `gsap-core`, `gsap-timeline`, `gsap-react` (gsap-skills) | Only when `scroll-motion` decides an effect needs GSAP: scrubbed timelines, pins, horizontal scroll driven by vertical scroll |
 | Not used | impeccable's `live` mode and any companion hook that runs on its own | They can run processes outside the workflow's approvals and keep running after a refusal |
 | | A second taste or direction skill next to `frontend-design` without a clearly different role | Two direction skills pull the look in different directions |
 | | Generated images as brand identity | A generated image may be a placeholder marked `TODO(content)`, never the final logo or brand photo without the user's approval |
@@ -46,6 +47,7 @@ To see which companions are present, check this session's skill list for the nam
 | 3D elements | Sculta MCP | Geometric models from code (packaging, simple furniture, 3D logos or text) with GLB export and PNG previews. Only as a tool on the computer, never installed into the website because of its GPL license |
 | 3D elements | `meshy-3d-generation` (meshy-3d-agent) | Generating models from text or images. Needs the user's own Meshy account and API key |
 | Logos and icons | `vectorize` (svg-vectorizer) | Turning the user's PNG or JPG logo into SVG |
+| Scroll motion | `gsap-scrolltrigger`, `gsap-core`, `gsap-timeline`, `gsap-react` (gsap-skills) | Correct ScrollTrigger, timeline, and React cleanup patterns when `scroll-motion` uses GSAP. CSS and IntersectionObserver need no companion |
 | Deploying to Vercel | `deploy`, `env` (vercel) | Vercel deploy and environment variable commands. The preview-first rule and production approval from web-creator's `deploy` skill still apply |
 | Library documentation | Context7 MCP | Latest framework and library documentation before writing code |
 | TypeScript or Python code | typescript-lsp, pyright-lsp | Automatic type checking and code navigation while editing. No need to call them |
@@ -62,6 +64,7 @@ Skill names can change when plugins are updated. Match against the skill list in
 Last checked: 2026-12-11.
 
 - The official marketplace (`claude-plugins-official`, `.claude-plugin/marketplace.json` in `anthropics/claude-plugins-official`) listed `frontend-design`, `modern-web-guidance`, `playwright`, `supabase`, and `security-guidance` on that date. ui-design-review, unslop, impeccable, and dashboard-design were not in it; they come from other marketplaces, so this plugin gives no install command for them.
+- gsap-skills is published by the `greensock` GitHub organization (which also hosts the GSAP source) as its own marketplace: `/plugin marketplace add greensock/gsap-skills`, then `/plugin install gsap-skills@gsap-skills`. Names read from its `.claude-plugin/marketplace.json` on that date; the install itself was not run.
 
 - These names were present in the skill list of a Claude Code session on that date: `frontend-design`, `dashboard-layout` and `data-display` (dashboard-design), `modern-web-guidance`, `figma-design-to-code`, `figma-code-connect` and `figma-implement-motion` (figma), `ui-review` and `ui-polish` (ui-design-review), `unslop`, `meshy-3d-generation` (meshy-3d-agent), `vectorize` (svg-vectorizer), `deploy` and `env` (vercel), and the superpowers skills.
 - Not checked on that date because they were not installed in that session: playwright, supabase, security-guidance, impeccable, typescript-lsp, pyright-lsp, feature-dev, and claude-md-management.
