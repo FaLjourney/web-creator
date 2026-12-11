@@ -1,37 +1,37 @@
-# Profil: Company profile
+# Profile: Company profile
 
-Situs informasi usaha atau organisasi untuk membangun kepercayaan dan mendatangkan kontak.
+An information site for a business or organization to build trust and bring in contacts.
 
-## Pertanyaan brief tambahan
-1. Layanan atau produk apa saja yang perlu halaman sendiri?
-2. Bukti kepercayaan yang tersedia: klien, testimoni, sertifikasi, portofolio proyek, angka pencapaian.
-3. Kanal kontak utama: form, WhatsApp, telepon, email, kunjungan kantor?
-4. Siapa yang akan memperbarui konten setelah situs jadi?
+## Additional brief questions
+1. Which services or products need their own page?
+2. Available trust signals: clients, testimonials, certifications, project portfolio, achievement numbers.
+3. Main contact channel: form, WhatsApp, phone, email, office visits?
+4. Who will update the content once the site is built?
 
-## Halaman
-Beranda, tentang, layanan (daftar dan detail), proyek atau studi kasus, klien atau testimoni, tim (opsional), karier (opsional), blog atau berita (opsional, lihat `blog.md`), kontak dengan peta, kebijakan privasi, 404.
+## Pages
+Home, about, services (list and detail), projects or case studies, clients or testimonials, team (optional), careers (optional), blog or news (optional, see `blog.md`), contact with a map, privacy policy, 404.
 
-## Fitur
-- **MVP**: halaman di atas, form kontak atau tombol WhatsApp, peta lokasi, SEO lokal.
-- **Lanjutan**: CMS untuk berita dan proyek, multi-bahasa, halaman lowongan dengan form lamaran.
+## Features
+- **MVP**: the pages above, a contact form or WhatsApp button, a location map, local SEO.
+- **Later**: a CMS for news and projects, multiple languages, a jobs page with an application form.
 
-## Integrasi umum
-| Kebutuhan | Contoh layanan | Catatan |
+## Common integrations
+| Need | Example services | Notes |
 |---|---|---|
-| Form kontak | Backend sendiri atau layanan form | Perlindungan spam (honeypot atau captcha) |
-| Peta | Embed peta | Lazy load agar tidak memperlambat |
-| WhatsApp | Tautan `wa.me` | Pesan pembuka terisi otomatis |
+| Contact form | Own backend or a form service | Spam protection (honeypot or captcha) |
+| Map | Map embed | Lazy load so it does not slow the page |
+| WhatsApp | `wa.me` link | Prefilled opening message |
 
-## Komponen UI khas
-Hero, ServiceCard, LogoCloud (klien), Testimonial, StatStrip (angka pencapaian), TeamCard, CTASection, ContactForm, MapEmbed.
+## Characteristic UI components
+Hero, ServiceCard, LogoCloud (clients), Testimonial, StatStrip (achievement numbers), TeamCard, CTASection, ContactForm, MapEmbed.
 
-## SEO dan performa
-Structured data `Organization` atau `LocalBusiness` (alamat, jam buka, kontak), title per layanan dengan kata kunci lokal, Open Graph, gambar teroptimasi.
+## SEO and performance
+`Organization` or `LocalBusiness` structured data (address, opening hours, contact), a title per service with local keywords, Open Graph, optimized images.
 
-## Checklist review tambahan
-- [ ] Nama, alamat, dan nomor telepon sama di semua halaman dan structured data.
-- [ ] Form kontak benar-benar terkirim dan punya perlindungan spam.
-- [ ] Tombol kontak terlihat di setiap halaman pada mobile.
+## Additional review checklist
+- [ ] Name, address, and phone number are identical on every page and in the structured data.
+- [ ] The contact form really submits and has spam protection.
+- [ ] A contact button is visible on every page on mobile.
 
-## Stack yang cocok
-Next.js (rekomendasi umum; Supabase hanya bila butuh form tersimpan atau CMS), Astro, atau HTML statis untuk situs kecil. Laravel atau Django bila butuh CMS sendiri.
+## Suitable stacks
+Next.js (general recommendation; Supabase only when stored forms or a CMS are needed), Astro, or static HTML for small sites. Laravel or Django when a custom CMS is needed.

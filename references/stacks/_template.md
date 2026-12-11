@@ -1,79 +1,79 @@
-# Stack: <nama>
+# Stack: <name>
 
-## Identitas
-- Bahasa dan versi:
-- Framework dan versi:
+## Identity
+- Language and version:
+- Framework and version:
 - Package manager:
-- Dokumentasi resmi:
+- Official documentation:
 
-## Prasyarat
-| Tool | Perintah cek | Versi minimal |
+## Prerequisites
+| Tool | Check command | Minimum version |
 |---|---|---|
 
-## Perintah
-| Tujuan | Perintah |
+## Commands
+| Purpose | Command |
 |---|---|
-| Buat proyek | |
-| Install dependency | |
-| Dev server (dan URL lokal) | |
-| Build production | |
-| Jalankan hasil build secara lokal | |
+| Create project | |
+| Install dependencies | |
+| Dev server (and local URL) | |
+| Production build | |
+| Run the build locally | |
 | Lint | |
 | Format | |
-| Type check atau analisis statis | |
+| Type check or static analysis | |
 | Test | |
-| Migrasi database | |
+| Database migrations | |
 | Seed data | |
-| Worker queue | |
+| Queue worker | |
 | Scheduler | |
 
-## Struktur folder
-| Isi | Lokasi |
+## Folder structure
+| Content | Location |
 |---|---|
-| Halaman atau route | |
-| Layout | |
-| Komponen UI atau partial template | |
-| Logic server atau controller | |
-| Model dan migrasi | |
-| Aset statis | |
-| Konfigurasi dan env | |
-| Test | |
+| Pages or routes | |
+| Layouts | |
+| UI components or template partials | |
+| Server logic or controllers | |
+| Models and migrations | |
+| Static assets | |
+| Configuration and env | |
+| Tests | |
 
-## UI dan styling
-- Templating atau komponen:
-- Styling (Tailwind, CSS biasa, lainnya):
-- Optimasi gambar:
-- Pemuatan font:
+## UI and styling
+- Templating or components:
+- Styling (Tailwind, plain CSS, other):
+- Image optimization:
+- Font loading:
 
 ## SEO
-- Title dan meta per halaman:
-- Canonical dan Open Graph:
-- sitemap.xml dan robots.txt:
-- Halaman 404:
+- Title and meta per page:
+- Canonical and Open Graph:
+- sitemap.xml and robots.txt:
+- 404 page:
 - Structured data (JSON-LD):
 
-## Data dan backend (isi bila profil butuh backend)
-- Database dan ORM:
-- Autentikasi:
-- Peran dan otorisasi:
-- Validasi input:
-- Queue dan background job:
+## Data and backend (fill in when the profile needs a backend)
+- Database and ORM:
+- Authentication:
+- Roles and authorization:
+- Input validation:
+- Queues and background jobs:
 - Scheduler:
 - Email:
-- Upload file dan storage:
+- File uploads and storage:
 - Cache:
-- Pembayaran (SDK atau HTTP API gateway):
+- Payments (gateway SDK or HTTP API):
 
 ## Testing
-- Unit dan feature:
-- End-to-end (opsional):
+- Unit and feature:
+- End-to-end (optional):
 
 ## Deploy
-- Opsi hosting:
-- Langkah build di server:
-- Migrasi saat deploy:
-- Proses yang harus berjalan terus (web, worker, scheduler):
-- Environment variable wajib:
+- Hosting options:
+- Build steps on the server:
+- Migrations on deploy:
+- Long-running processes (web, worker, scheduler):
+- Required environment variables:
 
-## Catatan keamanan khas stack
+## Stack-specific security notes
 -

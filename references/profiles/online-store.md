@@ -1,70 +1,70 @@
-# Profil: Toko online (satu penjual)
+# Profile: Online store (single seller)
 
-Toko milik satu usaha yang menjual produknya sendiri. Untuk banyak penjual, pakai `marketplace.md`.
+A store owned by one business that sells its own products. For many sellers, use `marketplace.md`.
 
-## Pertanyaan brief tambahan
-1. Jumlah produk dan apakah ada varian (ukuran, warna)?
-2. Barang fisik, digital, atau keduanya?
-3. Payment gateway, kurir, negara, dan mata uang.
-4. Pembeli harus punya akun, atau boleh checkout sebagai tamu?
-5. Perlu voucher atau diskon sejak awal?
-6. Siapa yang mengelola produk: pemilik lewat panel admin, atau cukup diisi developer?
+## Additional brief questions
+1. How many products, and are there variants (size, color)?
+2. Physical goods, digital goods, or both?
+3. Payment gateway, shipping carriers, countries, and currency.
+4. Must buyers have an account, or may they check out as guests?
+5. Are vouchers or discounts needed from the start?
+6. Who manages products: the owner through an admin panel, or is it enough for a developer to fill them in?
 
-## Peran
-| Peran | Bisa melakukan |
+## Roles
+| Role | Can do |
 |---|---|
-| Pengunjung atau tamu | Lihat katalog, keranjang, checkout tamu (bila diizinkan) |
-| Pelanggan | Checkout, riwayat order, alamat tersimpan |
-| Admin toko | Produk, stok, order, pengiriman, laporan |
+| Visitor or guest | View the catalog, cart, guest checkout (when allowed) |
+| Customer | Check out, order history, saved addresses |
+| Store admin | Products, stock, orders, shipping, reports |
 
-## Halaman
-- Beranda, katalog, kategori, detail produk, pencarian
-- Keranjang, checkout, status pembayaran
-- Akun: masuk, daftar, riwayat dan detail order, alamat
-- Panel admin: produk, kategori, stok, order, pelanggan, laporan penjualan
-- Informasi: tentang, FAQ, pengiriman, pengembalian, syarat dan ketentuan, kebijakan privasi, kontak
+## Pages
+- Home, catalog, categories, product detail, search
+- Cart, checkout, payment status
+- Account: sign in, sign up, order history and detail, addresses
+- Admin panel: products, categories, stock, orders, customers, sales reports
+- Information: about, FAQ, shipping, returns, terms and conditions, privacy policy, contact
 
-## Fitur
-- **MVP**: katalog dengan varian dan stok, keranjang, checkout dengan ongkir dan pembayaran, status order, email transaksional, panel admin.
-- **Lanjutan**: voucher, ulasan, wishlist, rekomendasi, program loyalitas, multi-bahasa atau multi-mata uang.
+## Features
+- **MVP**: catalog with variants and stock, cart, checkout with shipping cost and payment, order status, transactional email, admin panel.
+- **Later**: vouchers, reviews, wishlist, recommendations, loyalty program, multiple languages or currencies.
 
-## Model data inti
-`PRODUCT`, `PRODUCT_VARIANT` (SKU, harga, stok), `PRODUCT_IMAGE`, `CATEGORY`, `CUSTOMER`, `ADDRESS`, `CART_ITEM`, `ORDER`, `ORDER_ITEM` (salinan harga dan nama), `PAYMENT`, `SHIPMENT`, `ORDER_STATUS_HISTORY`, opsional `VOUCHER`.
+## Core data model
+`PRODUCT`, `PRODUCT_VARIANT` (SKU, price, stock), `PRODUCT_IMAGE`, `CATEGORY`, `CUSTOMER`, `ADDRESS`, `CART_ITEM`, `ORDER`, `ORDER_ITEM` (copy of price and name), `PAYMENT`, `SHIPMENT`, `ORDER_STATUS_HISTORY`, optional `VOUCHER`.
 
-## Alur status order
-`menunggu_pembayaran` → `dibayar` → `diproses` → `dikirim` → `selesai`, dengan cabang `kedaluwarsa`, `dibatalkan`, dan `direfund`.
+## Order status flow
+`awaiting_payment` → `paid` → `processing` → `shipped` → `completed`, with `expired`, `cancelled`, and `refunded` branches.
 
-## Integrasi umum
-| Kebutuhan | Contoh layanan | Catatan |
+## Common integrations
+| Need | Example services | Notes |
 |---|---|---|
-| Pembayaran | Xendit (lokal), Stripe (internasional), atau lainnya | Ikuti `../integrations/payments.md`; status lunas hanya dari webhook |
-| Ongkir | RajaOngkir, Biteship, atau ongkir flat | Hitung di server |
-| Email | Layanan email transaksional | Kirim lewat queue |
-| Gambar | Object storage | Jangan di disk server |
+| Payments | Xendit (local), Stripe (international), or others | Follow `../integrations/payments.md`; the paid status comes only from webhooks |
+| Shipping cost | RajaOngkir, Biteship, or flat rate | Calculated on the server |
+| Email | A transactional email service | Sent through a queue |
+| Images | Object storage | Not on the server's disk |
 
-Alternatif tanpa membangun backend sendiri: platform e-commerce headless atau hosted (misalnya Shopify). Sebutkan opsi ini ke user bila tim tidak ingin mengelola server dan pembayaran.
+Alternative without building your own backend: a headless or hosted e-commerce platform (for example Shopify). Mention this option to the user when the team does not want to manage servers and payments.
 
-## Komponen UI khas
+## Characteristic UI components
 ProductCard, Price, VariantPicker, QuantityStepper, CartDrawer, AddressForm, OrderStatusBadge, Pagination, EmptyState.
 
-## Keamanan dan kepatuhan
-- Harga dan total dihitung ulang di server.
-- Webhook diverifikasi dan idempoten.
-- Stok dikurangi dengan update bersyarat di dalam transaksi.
-- Kebijakan privasi, pengembalian, dan syarat dan ketentuan tersedia.
+## Security and compliance
+- Prices and totals are recalculated on the server.
+- Webhooks are verified and idempotent.
+- Stock is reduced with a conditional update inside a transaction.
+- Privacy, returns, and terms and conditions policies are available.
 
-## SEO dan performa
-Structured data `Product` dan `Offer`, canonical untuk varian, sitemap produk, gambar produk teroptimasi.
+## SEO and performance
+`Product` and `Offer` structured data, canonical for variants, a product sitemap, optimized product images.
 
-## Checklist review tambahan
-- [ ] Checkout tamu dan checkout dengan akun sama-sama berhasil (bila keduanya diizinkan).
-- [ ] Total tidak bisa dimanipulasi dari klien.
-- [ ] Stok tidak bisa minus.
-- [ ] Email konfirmasi order terkirim.
+## Additional review checklist
+- [ ] Guest checkout and account checkout both succeed (when both are allowed).
+- [ ] The total cannot be manipulated from the client.
+- [ ] Stock cannot go negative.
+- [ ] The order confirmation email is sent.
 
-## Kesalahan umum
-- Order ditandai lunas dari halaman redirect.
-- Harga order mengikuti harga produk terbaru, bukan harga saat dibeli.
+## Common mistakes
+- Orders marked as paid from the redirect page.
+- Order prices following the latest product price instead of the price at purchase.
 
-## Stack yang cocok
-Rekomendasi: Next.js + Supabase. Alternatif: Laravel, Django, atau platform e-commerce hosted. Tidak cocok: HTML statis.
+## Suitable stacks
+Recommended: Next.js + Supabase. Alternatives: Laravel, Django, or a hosted e-commerce platform. Not suitable: static HTML.

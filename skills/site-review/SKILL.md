@@ -1,42 +1,42 @@
 ---
 name: site-review
-description: Pemeriksaan sebelum rilis yang menjalankan audit-frontend dan audit-backend bersamaan, menggabungkan temuannya menjadi satu daftar dari yang paling parah, lalu memperbaiki temuan Kritis dan Penting setelah user setuju. Gunakan sebelum deploy, setelah perubahan besar, atau saat user minta cek kualitas seluruh situs.
+description: Pre-release check that runs audit-frontend and audit-backend at the same time, merges their findings into one list from most to least severe, then fixes Critical and Important findings after the user agrees. Use before deploy, after big changes, or when the user asks to check the quality of the whole site.
 ---
 
-# Review sebelum rilis
+# Pre-release review
 
-Skill ini adalah tahap Review di alur `new-site`. Pemeriksaannya dikerjakan oleh dua audit:
+This skill is the Review stage of the `new-site` workflow. The checks are done by two audits:
 
-| Audit | Isi | Kapan dijalankan |
+| Audit | Covers | When it runs |
 |---|---|---|
-| `web-creator:audit-frontend` | Aksesibilitas, performa, SEO, responsif, konten, design system dan sumber desain, keamanan di browser, elemen 3D | Selalu |
-| `web-creator:audit-backend` | Login dan sesi, hak akses dan aturan akses database, validasi input, rahasia, pembayaran dan webhook, integritas data dan migrasi, error dan log, rate limit | Selalu. Untuk situs statis berjalan dalam versi ringan |
+| `web-creator:audit-frontend` | Accessibility, performance, SEO, responsive layout, content, design system and design source, browser security, 3D elements | Always |
+| `web-creator:audit-backend` | Sign-in and sessions, permissions and database access rules, input validation, secrets, payments and webhooks, data integrity and migrations, errors and logs, rate limits | Always. Runs in a light version for static sites |
 
-Kalau user hanya ingin mengecek satu sisi, arahkan ke skill audit yang sesuai, bukan skill ini.
+If the user only wants to check one side, point them to the matching audit skill instead of this one.
 
-## 1. Jalankan kedua audit bersamaan
+## 1. Run both audits at the same time
 
-Baca `docs/site-brief.md` dan `docs/stack.md`, lalu jalankan `audit-frontend` dan `audit-backend` untuk seluruh situs dengan kedua agent bekerja bersamaan:
+Read `docs/site-brief.md` and `docs/stack.md`, then run `audit-frontend` and `audit-backend` for the whole site with both agents working at the same time:
 
-1. Kerjakan langkah 1 dan 2 (konteks dan cek otomatis) dari `audit-frontend`, lalu dari `audit-backend`, di sesi utama. Cek otomatis tidak dijalankan bersamaan karena bisa bentrok, misalnya dua build sekaligus.
-2. Luncurkan `web-creator:frontend-auditor` dan `web-creator:backend-auditor` dalam **satu pesan** dengan dua pemanggilan agent sekaligus. Kalau dipanggil di pesan terpisah, keduanya berjalan berurutan. Masing-masing diberi path proyek, cakupan, dan hasil cek otomatisnya.
-3. Setelah keduanya selesai, kerjakan langkah 4 dan 5 (checklist dan laporan) dari masing-masing audit. Hasilnya dua laporan di `docs/audit/`.
+1. Do steps 1 and 2 (context and automated checks) of `audit-frontend`, then of `audit-backend`, in the main session. Automated checks are not run at the same time because they can clash, for example two builds at once.
+2. Launch `web-creator:frontend-auditor` and `web-creator:backend-auditor` in **one message** with two agent calls. If they are called in separate messages, they run one after the other. Give each one the project path, the scope, and its automated check results.
+3. When both are done, do steps 4 and 5 (checklist and report) of each audit. The result is two reports in `docs/audit/`.
 
-Kedua agent memang selalu dijalankan, jadi menjalankannya bersamaan tidak menambah kuota. Aturan lengkap kerja paralel ada di `${CLAUDE_PLUGIN_ROOT}/references/parallel.md`.
+Both agents always run anyway, so running them at the same time does not use extra quota. The full rules for parallel work are in `${CLAUDE_PLUGIN_ROOT}/references/parallel.md`.
 
-## 2. Gabungkan
+## 2. Merge
 
-Buat satu daftar gabungan dari kedua laporan: hapus temuan yang sama, lalu urutkan **Kritis**, **Penting**, dan **Saran**. Tunjukkan ke user dengan bahasa sederhana: jumlah per kategori, lalu setiap temuan Kritis dan Penting dalam satu kalimat tentang dampaknya.
+Make one combined list from both reports: remove duplicate findings, then order them **Critical**, **Important**, and **Suggestion**. Show it to the user in simple language: the count per category, then each Critical and Important finding in one sentence about its impact.
 
-## 3. Perbaiki
+## 3. Fix
 
-1. Minta persetujuan user untuk memperbaiki semua temuan Kritis dan Penting, kecuali user sudah bilang untuk jalan terus. User boleh mengecualikan temuan tertentu.
-2. Perbaiki satu per satu. Untuk temuan back-end, tambahkan test yang membuktikan celahnya tertutup (misalnya test akses ditolak).
-3. Jalankan ulang cek yang tadinya gagal dan bagian audit yang terkait dengan perbaikan.
-4. Kalau ada kunci yang bocor, perbaikan kode tidak cukup. Minta user mengganti kunci itu di dashboard penyedianya; jangan meminta kunci baru diketik di chat.
+1. Ask the user for approval to fix every Critical and Important finding, unless the user has already said to keep going. The user may exclude specific findings.
+2. Fix them one at a time. For back-end findings, add a test that proves the hole is closed (for example an access-denied test).
+3. Re-run the checks that failed and the parts of the audits related to the fix.
+4. If a key has leaked, fixing the code is not enough. Ask the user to rotate that key in the provider's dashboard; never ask for the new key to be typed into the chat.
 
-## 4. Tutup
+## 4. Close
 
-- Centang **Review** di bagian Progres brief hanya bila tidak ada temuan Kritis yang tersisa.
-- Kalau user memutuskan tetap rilis dengan temuan Kritis, jangan centang Review. Catat temuan itu di bagian Asumsi brief sebagai risiko yang diterima user, beserta tanggalnya.
-- Laporkan ke user apa yang diperbaiki, sisa temuan Saran beserta dampaknya, daftar `TODO(pintasan)` yang masih ada beserta kondisi kapan perlu ditingkatkan, dan lokasi kedua laporan.
+- Tick **Review** in the Progress section of the brief only when no Critical findings remain.
+- If the user decides to release with Critical findings anyway, do not tick Review. Record those findings in the Assumptions section of the brief as a risk the user accepted, with the date.
+- Report to the user what was fixed, the remaining Suggestion findings and their impact, the `TODO(shortcut)` items still present with the condition under which each should be upgraded, and where both reports are.

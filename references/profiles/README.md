@@ -1,31 +1,31 @@
-# Profil jenis website
+# Website profiles
 
-Profil berisi keputusan yang biasanya tepat untuk satu jenis website: pertanyaan brief tambahan, peran pengguna, halaman, fitur inti, model data, integrasi, komponen UI khas, dan checklist review tambahan. Skill `site-brief` memilih profil, dan skill lain membacanya.
+A profile holds the decisions that are usually right for one kind of website: additional brief questions, user roles, pages, core features, data model, integrations, characteristic UI components, and an additional review checklist. The `site-brief` skill chooses the profile, and the other skills read it.
 
-## Daftar profil
+## Profile list
 
-| Profil | File | Ciri utama | Butuh backend |
+| Profile | File | Main traits | Needs a backend |
 |---|---|---|---|
-| Landing page | `landing-page.md` | Satu halaman, satu tujuan, kampanye atau produk | Tidak (form bisa lewat layanan) |
-| Company profile | `company-profile.md` | 4 sampai 8 halaman informasi usaha | Tidak atau minim |
-| Portfolio | `portfolio.md` | Karya, profil, kontak | Tidak |
-| Blog atau situs konten | `blog.md` | Artikel rutin, kategori, SEO | Opsional (CMS) |
-| Toko online | `online-store.md` | Satu penjual, katalog, keranjang, checkout | Ya |
-| Marketplace barang | `marketplace.md` | Banyak penjual barang fisik atau digital, komisi, payout | Ya |
-| Marketplace jasa dan permintaan | `marketplace-services.md` | Dua sisi: penyedia jasa dan pencari jasa, penawaran, dana ditahan sampai selesai | Ya |
-| Web app atau SaaS | `web-app.md` | Akun, dashboard, data milik pengguna | Ya |
+| Landing page | `landing-page.md` | One page, one goal, a campaign or product | No (forms can go through a service) |
+| Company profile | `company-profile.md` | 4 to 8 pages of business information | No, or minimal |
+| Portfolio | `portfolio.md` | Work, profile, contact | No |
+| Blog or content site | `blog.md` | Regular articles, categories, SEO | Optional (CMS) |
+| Online store | `online-store.md` | One seller, catalog, cart, checkout | Yes |
+| Goods marketplace | `marketplace.md` | Many sellers of physical or digital goods, commission, payouts | Yes |
+| Services and requests marketplace | `marketplace-services.md` | Two sides: service providers and service seekers, offers, funds held until done | Yes |
+| Web app or SaaS | `web-app.md` | Accounts, dashboard, user-owned data | Yes |
 
-## Jenis yang tidak ada di daftar
+## Kinds not on the list
 
-1. Pilih profil terdekat sebagai dasar. Contoh:
-   - Booking atau reservasi: `web-app.md` ditambah bagian pembayaran dari `online-store.md`, dengan slot waktu sebagai pengganti stok.
-   - Kursus online (LMS): `web-app.md` ditambah `blog.md` untuk materi.
-   - Direktori atau listing (properti, lowongan, UMKM): `marketplace.md` tanpa keranjang dan checkout.
-   - Platform freelance, les privat, jasa rumah, atau jasa titip beli: `marketplace-services.md`.
-   - Event dan tiket: `online-store.md` dengan kuota tiket sebagai stok.
-2. Salin `_template.md` menjadi `docs/profile.md` di proyek, isi bagian yang berbeda dari profil dasar, dan sebutkan ke user profil dasar yang dipakai.
-3. Kalau jenis itu akan sering dibuat, pemilik plugin bisa menyimpannya sebagai profil baru di folder ini dan menambahkannya ke tabel di atas.
+1. Choose the closest profile as the base. Examples:
+   - Booking or reservations: `web-app.md` plus the payment parts of `online-store.md`, with time slots instead of stock.
+   - Online courses (LMS): `web-app.md` plus `blog.md` for the material.
+   - Directories or listings (property, jobs, small businesses): `marketplace.md` without cart and checkout.
+   - Freelance platforms, private tutoring, home services, or personal shopping services: `marketplace-services.md`.
+   - Events and tickets: `online-store.md` with ticket quotas as stock.
+2. Copy `_template.md` to `docs/profile.md` in the project, fill in the parts that differ from the base profile, and tell the user which base profile was used.
+3. If that kind of site will be built often, the plugin owner can save it as a new profile in this folder and add it to the table above.
 
-## Menggabungkan profil
+## Combining profiles
 
-Satu situs boleh memakai satu profil utama ditambah bagian dari profil lain, misalnya marketplace dengan blog. Catat di brief, contohnya: `Profil: marketplace (utama), blog (bagian konten)`.
+One site may use one main profile plus parts of other profiles, for example a marketplace with a blog. Record it in the brief, for example: `Profile: marketplace (main), blog (content part)`.

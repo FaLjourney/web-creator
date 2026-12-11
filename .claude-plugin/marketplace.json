@@ -1,0 +1,14 @@
+{
+  "name": "faljourney",
+  "owner": {
+    "name": "FaL"
+  },
+  "description": "FaL's Claude Code plugins. Currently one: web-creator, for building websites from brief to deploy.",
+  "plugins": [
+    {
+      "name": "web-creator",
+      "source": "./",
+      "description": "Builds a website from start to finish, from brief to deploy, for many kinds of sites and stacks."
+    }
+  ]
+}

@@ -1,44 +1,44 @@
-# Profil: Landing page
+# Profile: Landing page
 
-Satu halaman dengan satu tujuan, misalnya pendaftaran, penjualan satu produk, peluncuran, atau kampanye iklan.
+One page with one goal, for example sign-ups, selling one product, a launch, or an ad campaign.
 
-## Pertanyaan brief tambahan
-1. Satu aksi apa yang harus dilakukan pengunjung?
-2. Dari mana pengunjung datang (iklan, media sosial, email)? Ini menentukan pesan di bagian atas.
-3. Ke mana data form dikirim, dan perlu pelacakan konversi?
-4. Ada tenggat (tanggal peluncuran atau akhir promo)?
+## Additional brief questions
+1. What single action should visitors take?
+2. Where do visitors come from (ads, social media, email)? This sets the message at the top.
+3. Where does form data go, and is conversion tracking needed?
+4. Is there a deadline (launch date or end of a promotion)?
 
-## Struktur section (urutan umum)
-1. Hero: janji utama, subjudul, CTA, visual produk
-2. Masalah atau kebutuhan pengunjung
-3. Solusi dan manfaat (3 sampai 5 poin)
-4. Bukti: testimoni, logo klien, angka, ulasan
-5. Cara kerja atau detail produk
-6. Harga atau penawaran (bila ada)
-7. FAQ untuk menjawab keberatan
-8. CTA penutup
-9. Footer singkat dengan kebijakan privasi
+## Section structure (usual order)
+1. Hero: main promise, subheading, CTA, product visual
+2. The visitor's problem or need
+3. Solution and benefits (3 to 5 points)
+4. Proof: testimonials, client logos, numbers, reviews
+5. How it works or product details
+6. Pricing or offer (when there is one)
+7. FAQ to answer objections
+8. Closing CTA
+9. A short footer with the privacy policy
 
-## Fitur
-- **MVP**: section di atas, satu form atau tombol CTA, pelacakan konversi bila diminta.
-- **Lanjutan**: A/B test judul, countdown, varian halaman per sumber iklan.
+## Features
+- **MVP**: the sections above, one form or CTA button, conversion tracking when requested.
+- **Later**: A/B tests of headlines, a countdown, page variants per ad source.
 
-## Integrasi umum
-| Kebutuhan | Contoh layanan | Catatan |
+## Common integrations
+| Need | Example services | Notes |
 |---|---|---|
-| Form | Backend sendiri, layanan form, atau email marketing | Persetujuan pengguna untuk data |
-| Analitik dan piksel iklan | Layanan analitik dan platform iklan | Minta persetujuan user, hormati aturan cookie |
+| Forms | Own backend, a form service, or email marketing | User consent for the data |
+| Analytics and ad pixels | Analytics services and ad platforms | Ask for the user's approval, respect cookie rules |
 
-## Komponen UI khas
-Hero, FeatureGrid, Testimonial, LogoCloud, PricingCard, FAQAccordion, StickyCTA di mobile, LeadForm.
+## Characteristic UI components
+Hero, FeatureGrid, Testimonial, LogoCloud, PricingCard, FAQAccordion, StickyCTA on mobile, LeadForm.
 
-## SEO dan performa
-Muat sangat cepat (gambar hero diprioritaskan, JavaScript minimal), title dan description sesuai pesan iklan, Open Graph untuk dibagikan.
+## SEO and performance
+Loads very fast (hero image prioritized, minimal JavaScript), title and description matching the ad message, Open Graph for sharing.
 
-## Checklist review tambahan
-- [ ] CTA terlihat tanpa scroll di mobile.
-- [ ] Hanya satu tujuan utama; tidak ada tautan keluar yang mengalihkan perhatian.
-- [ ] Form terkirim dan konversi tercatat (bila dipakai).
+## Additional review checklist
+- [ ] The CTA is visible without scrolling on mobile.
+- [ ] Only one main goal; no outbound links that pull attention away.
+- [ ] The form submits and conversions are recorded (when used).
 
-## Stack yang cocok
-Next.js (rekomendasi umum, tanpa Supabase), Astro, atau HTML statis.
+## Suitable stacks
+Next.js (general recommendation, without Supabase), Astro, or static HTML.

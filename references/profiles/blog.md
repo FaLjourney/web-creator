@@ -1,50 +1,50 @@
-# Profil: Blog atau situs konten
+# Profile: Blog or content site
 
-Situs yang hidup dari artikel atau konten yang terbit rutin: blog, media, dokumentasi, atau pusat edukasi.
+A site that lives on articles or content published regularly: blogs, media, documentation, or learning centers.
 
-## Pertanyaan brief tambahan
-1. Siapa yang menulis dan seberapa sering? Penulis non-teknis butuh CMS.
-2. Konten ditulis sebagai file Markdown di repo, atau lewat CMS (headless atau bawaan)?
-3. Kategori, tag, penulis, dan pencarian dibutuhkan?
-4. Ada newsletter, komentar, atau monetisasi iklan?
+## Additional brief questions
+1. Who writes, and how often? Non-technical writers need a CMS.
+2. Is content written as Markdown files in the repo, or through a CMS (headless or built in)?
+3. Are categories, tags, authors, and search needed?
+4. Is there a newsletter, comments, or ad monetization?
 
-## Peran
-| Peran | Bisa melakukan |
+## Roles
+| Role | Can do |
 |---|---|
-| Pembaca | Membaca, mencari, berlangganan |
-| Penulis atau editor | Menulis dan menerbitkan (lewat CMS atau Git) |
+| Reader | Read, search, subscribe |
+| Writer or editor | Write and publish (through a CMS or Git) |
 
-## Halaman
-Beranda (artikel terbaru dan pilihan), daftar artikel dengan pagination, detail artikel, kategori, tag, halaman penulis, pencarian, tentang, kontak, RSS, 404.
+## Pages
+Home (latest and featured articles), article list with pagination, article detail, categories, tags, author pages, search, about, contact, RSS, 404.
 
-## Fitur
-- **MVP**: daftar dan detail artikel, kategori, SEO lengkap, RSS, sitemap.
-- **Lanjutan**: CMS, pencarian, newsletter, komentar, artikel terkait, multi-bahasa.
+## Features
+- **MVP**: article list and detail, categories, complete SEO, RSS, sitemap.
+- **Later**: CMS, search, newsletter, comments, related articles, multiple languages.
 
-## Model data inti
-`POST` (judul, slug, ringkasan, isi, gambar sampul, tanggal terbit, tanggal ubah, status draf atau terbit), `CATEGORY`, `TAG`, `AUTHOR`.
+## Core data model
+`POST` (title, slug, summary, body, cover image, published date, updated date, draft or published status), `CATEGORY`, `TAG`, `AUTHOR`.
 
-## Integrasi umum
-| Kebutuhan | Contoh layanan | Catatan |
+## Common integrations
+| Need | Example services | Notes |
 |---|---|---|
-| CMS | Markdown di repo, atau CMS headless | Pilih yang cocok untuk penulisnya |
-| Newsletter | Layanan email marketing | Form dengan persetujuan |
-| Analitik | Layanan analitik web | Hormati aturan cookie dan privasi |
+| CMS | Markdown in the repo, or a headless CMS | Choose what suits the writers |
+| Newsletter | An email marketing service | Form with consent |
+| Analytics | A web analytics service | Respect cookie and privacy rules |
 
-## Komponen UI khas
-PostCard, PostMeta (penulis, tanggal, waktu baca), Prose (gaya tipografi artikel), TableOfContents, Pagination, TagList, AuthorBox, ShareButtons.
+## Characteristic UI components
+PostCard, PostMeta (author, date, reading time), Prose (article typography styles), TableOfContents, Pagination, TagList, AuthorBox, ShareButtons.
 
-## SEO dan performa
-Structured data `Article` atau `BlogPosting`, Open Graph per artikel, canonical, sitemap otomatis dari konten, RSS, render statis, gambar artikel teroptimasi, tipografi nyaman dibaca (lebar baris 60 sampai 75 karakter).
+## SEO and performance
+`Article` or `BlogPosting` structured data, Open Graph per article, canonical, a sitemap generated from the content, RSS, static rendering, optimized article images, comfortable reading typography (line length 60 to 75 characters).
 
-## Checklist review tambahan
-- [ ] Setiap artikel punya title, description, dan gambar Open Graph.
-- [ ] Artikel draf tidak tampil dan tidak masuk sitemap.
-- [ ] RSS valid.
+## Additional review checklist
+- [ ] Every article has a title, description, and Open Graph image.
+- [ ] Draft articles do not appear and are not in the sitemap.
+- [ ] RSS is valid.
 
-## Kesalahan umum
-- Slug berubah setelah terbit tanpa redirect.
-- Gambar artikel tidak dioptimasi.
+## Common mistakes
+- Slugs changed after publishing without a redirect.
+- Article images not optimized.
 
-## Stack yang cocok
-Next.js (rekomendasi umum, tambahkan Supabase bila butuh CMS atau komentar) atau Astro (paling ringan untuk blog murni). Laravel atau Django bila butuh CMS sendiri.
+## Suitable stacks
+Next.js (general recommendation, add Supabase when a CMS or comments are needed) or Astro (lightest for a pure blog). Laravel or Django when a custom CMS is needed.

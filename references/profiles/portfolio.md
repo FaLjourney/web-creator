@@ -1,32 +1,32 @@
-# Profil: Portfolio
+# Profile: Portfolio
 
-Situs pribadi atau studio untuk menampilkan karya dan mendapatkan klien atau pekerjaan.
+A personal or studio site to show work and win clients or jobs.
 
-## Pertanyaan brief tambahan
-1. Jenis karya (desain, foto, kode, tulisan, video) dan berapa banyak yang ditampilkan?
-2. Target pembaca: perekrut, klien, atau komunitas?
-3. Perlu studi kasus panjang per proyek, atau galeri saja?
+## Additional brief questions
+1. What kind of work (design, photos, code, writing, video), and how many pieces are shown?
+2. Target readers: recruiters, clients, or a community?
+3. Long case studies per project, or a gallery only?
 
-## Halaman
-Beranda (perkenalan singkat dan karya pilihan), daftar karya dengan filter, detail karya atau studi kasus, tentang, CV (opsional, bisa unduh PDF), kontak, 404.
+## Pages
+Home (short introduction and selected work), work list with filters, work detail or case study, about, CV (optional, PDF download), contact, 404.
 
-## Fitur
-- **MVP**: daftar dan detail karya, tentang, kontak.
-- **Lanjutan**: blog, filter karya, mode gelap, animasi transisi halaman.
+## Features
+- **MVP**: work list and detail, about, contact.
+- **Later**: blog, work filters, dark mode, page transition animations.
 
-## Model data inti
-`PROJECT` (judul, slug, ringkasan, peran, tahun, tag, gambar, isi studi kasus, tautan).
+## Core data model
+`PROJECT` (title, slug, summary, role, year, tags, images, case study content, links).
 
-## Komponen UI khas
-ProjectCard, ProjectGrid, CaseStudyLayout, ImageGallery dengan lightbox yang bisa dipakai keyboard, TagFilter, ContactCTA.
+## Characteristic UI components
+ProjectCard, ProjectGrid, CaseStudyLayout, ImageGallery with a keyboard-usable lightbox, TagFilter, ContactCTA.
 
-## SEO dan performa
-Structured data `Person`, Open Graph per karya, gambar besar dioptimasi dan lazy load, animasi menghormati `prefers-reduced-motion`.
+## SEO and performance
+`Person` structured data, Open Graph per piece of work, large images optimized and lazy loaded, animations that respect `prefers-reduced-motion`.
 
-## Checklist review tambahan
-- [ ] Setiap gambar karya punya alt yang menjelaskan isinya.
-- [ ] Galeri bisa dinavigasi dengan keyboard.
-- [ ] Kontak bisa dijangkau dalam satu klik dari setiap halaman.
+## Additional review checklist
+- [ ] Every work image has alt text describing its content.
+- [ ] The gallery can be navigated with the keyboard.
+- [ ] Contact is reachable in one click from every page.
 
-## Stack yang cocok
-Next.js (rekomendasi umum, tanpa Supabase), Astro, atau HTML statis.
+## Suitable stacks
+Next.js (general recommendation, without Supabase), Astro, or static HTML.

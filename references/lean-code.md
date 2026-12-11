@@ -1,50 +1,50 @@
-# Kode secukupnya
+# Lean code
 
-Aturan untuk `build-page`, `build-feature`, dan audit. Tujuannya kode yang lebih sedikit, lebih mudah dirawat, dan lebih cepat dimuat, tanpa mengurangi keamanan atau kualitas.
+Rules for `build-page`, `build-feature`, and the audits. The goal is less code that is easier to maintain and faster to load, without lowering security or quality.
 
-## Sebelum menulis
+## Before writing
 
-Cari semua tempat yang terkena perubahan: pemanggil fungsi, komponen yang memakai, test, konfigurasi, migrasi, dan dokumen di `docs/`. Perubahan yang hanya mengenai sebagian tempat itu akan merusak bagian lain.
+Find every place the change touches: callers of a function, components that use it, tests, configuration, migrations, and documents in `docs/`. A change that reaches only some of those places will break the rest.
 
-## Perubahan terkecil yang lengkap
+## The smallest complete change
 
-Coba urutan ini dan berhenti di langkah pertama yang cukup:
+Try this order and stop at the first step that is enough:
 
-1. Tidak perlu kode: fitur tidak diminta di brief atau rencana build, atau sudah ada di proyek.
-2. Pakai ulang yang sudah ada: komponen design system, helper, service, atau query yang sudah ditulis.
-3. Pakai bawaan platform atau framework: elemen HTML seperti `<dialog>`, `<details>`, dan `<input type="date">`, CSS sebelum JavaScript, validasi dan auth bawaan framework, fitur database seperti constraint dan RLS.
-4. Pakai dependency yang sudah terpasang.
-5. Tambah dependency baru hanya bila langkah di atas tidak cukup. Sebutkan ke user alasannya, ukurannya bila dikirim ke browser, dan apakah masih aktif dirawat.
-6. Tulis kode baru seminimal mungkin yang menyelesaikan seluruh kebutuhan.
+1. No code needed: the feature is not asked for in the brief or build plan, or it already exists in the project.
+2. Reuse what exists: design system components, helpers, services, or queries already written.
+3. Use what the platform or framework provides: HTML elements like `<dialog>`, `<details>`, and `<input type="date">`, CSS before JavaScript, the framework's built-in validation and auth, database features such as constraints and RLS.
+4. Use a dependency that is already installed.
+5. Add a new dependency only when the steps above are not enough. Tell the user why, its size when it is shipped to the browser, and whether it is still actively maintained.
+6. Write the least new code that fully meets the need.
 
-Fitur yang tidak diminta tidak ditambahkan. Kalau sebuah tambahan tampak berguna, tawarkan ke user dan catat sebagai fitur lanjutan di brief.
+Features nobody asked for are not added. If an addition looks useful, offer it to the user and record it as a later feature in the brief.
 
-## Tidak boleh dikurangi
+## Never reduced
 
-Hemat berlaku pada cara, bukan pada cakupan. Yang berikut tidak pernah dipangkas demi kode yang lebih pendek: validasi input di server, cek hak akses dan kepemilikan, perlindungan data (transaksi, backup, konfirmasi sebelum menghapus), keamanan, aksesibilitas, state memuat, kosong, dan error, serta apa pun yang diminta user.
+Saving applies to the method, not the scope. The following are never cut for the sake of shorter code: server-side input validation, permission and ownership checks, data protection (transactions, backups, confirmation before deleting), security, accessibility, loading, empty, and error states, and anything the user asked for.
 
-## Mencatat pintasan
+## Recording shortcuts
 
-Kalau sengaja memilih solusi sederhana yang punya batas, tulis komentar di kode dengan format:
+When you deliberately choose a simple solution that has a limit, write a comment in the code in this format:
 
 ```
-TODO(pintasan): <batasnya>; tingkatkan bila <kondisi>
+TODO(shortcut): <the limit>; upgrade when <condition>
 ```
 
-Contoh: `TODO(pintasan): pencarian memakai pencocokan teks biasa; ganti ke full-text search bila produk lebih dari 10.000`. Pakai sintaks komentar bahasa yang bersangkutan.
+Example: `TODO(shortcut): search uses plain text matching; switch to full-text search when there are more than 10,000 products`. Use the comment syntax of the language at hand.
 
-Pintasan dikumpulkan oleh audit dan ditunjukkan ke user sebelum rilis, supaya keputusan menunda itu terlihat, bukan terlupakan.
+Shortcuts are collected by the audits and shown to the user before release, so the decision to postpone stays visible instead of forgotten.
 
-## Melapor
+## Reporting
 
-Setiap selesai satu halaman atau fitur, akhiri laporan ke user dengan satu atau dua kalimat tentang apa yang sengaja dilewati atau belum dicek, beserta risikonya.
+Every time a page or feature is finished, end the report to the user with one or two sentences about what was deliberately skipped or not yet checked, and the risk.
 
-## Tanda kode berlebihan (untuk audit)
+## Signs of excess code (for audits)
 
-- Dependency yang tidak dipakai, atau library besar untuk kebutuhan yang bisa dipenuhi bawaan platform.
-- Abstraksi (interface, factory, wrapper, hook kustom) yang hanya punya satu pemakai.
-- Komponen atau fungsi yang hampir sama di beberapa tempat.
-- Konfigurasi, flag, atau opsi yang tidak pernah dipakai.
-- Kode mati: fungsi, route, file, atau style yang tidak dirujuk.
+- Dependencies that are not used, or large libraries for needs that platform built-ins can meet.
+- Abstractions (interfaces, factories, wrappers, custom hooks) with only one user.
+- Near-identical components or functions in several places.
+- Configuration, flags, or options that are never used.
+- Dead code: functions, routes, files, or styles that nothing refers to.
 
-Kecuali: lapisan pembayaran dengan adapter per penyedia sengaja dibuat sebagai antarmuka walau baru ada satu penyedia, sesuai `references/integrations/payments.md`.
+Exception: the payment layer with one adapter per provider is deliberately built as an interface even when there is only one provider, following `references/integrations/payments.md`.

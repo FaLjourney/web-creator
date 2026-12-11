@@ -1,52 +1,52 @@
-# Stack: HTML, CSS, dan JavaScript statis
+# Stack: Static HTML, CSS, and JavaScript
 
-## Identitas
-- Bahasa: HTML, CSS, JavaScript tanpa framework
-- Build step: tidak ada (opsional Tailwind CLI)
-- Dokumentasi rujukan: https://developer.mozilla.org
+## Identity
+- Language: HTML, CSS, JavaScript without a framework
+- Build step: none (optionally the Tailwind CLI)
+- Reference documentation: https://developer.mozilla.org
 
-Cocok untuk 1 sampai 5 halaman. Lebih dari itu, header dan footer yang diduplikasi di setiap file menjadi sulit dirawat; sarankan Astro.
+Suits 1 to 5 pages. Beyond that, headers and footers duplicated in every file become hard to maintain; suggest Astro.
 
-## Prasyarat
-Browser dan editor teks. Node.js atau Python hanya untuk server lokal dan alat cek.
+## Prerequisites
+A browser and a text editor. Node.js or Python only for a local server and check tools.
 
-## Perintah
-| Tujuan | Perintah |
+## Commands
+| Purpose | Command |
 |---|---|
-| Buat proyek | Buat struktur folder di bawah secara manual |
-| Dev server | `npx serve .` atau `python -m http.server 8000` |
-| Build production | Tidak ada; folder proyek adalah hasil akhirnya |
+| Create project | Create the folder structure below by hand |
+| Dev server | `npx serve .` or `python -m http.server 8000` |
+| Production build | None; the project folder is the final output |
 | Format | `npx prettier --write .` |
-| Validasi HTML | `npx html-validate "**/*.html"` |
-| Test | Cek manual di browser; Playwright opsional |
+| HTML validation | `npx html-validate "**/*.html"` |
+| Test | Manual check in the browser; Playwright optional |
 
-## Struktur folder
-| Isi | Lokasi |
+## Folder structure
+| Content | Location |
 |---|---|
-| Halaman | `index.html`, `tentang.html`, dan seterusnya di root |
-| CSS | `css/style.css` (token di `:root` sebagai custom properties) |
-| JavaScript | `js/main.js`, dimuat dengan `defer` |
-| Gambar | `img/` |
-| SEO | `robots.txt`, `sitemap.xml`, `404.html` di root |
+| Pages | `index.html`, `about.html`, and so on at the root |
+| CSS | `css/style.css` (tokens on `:root` as custom properties) |
+| JavaScript | `js/main.js`, loaded with `defer` |
+| Images | `img/` |
+| SEO | `robots.txt`, `sitemap.xml`, `404.html` at the root |
 
-## UI dan styling
-- Token warna, tipografi, dan spacing sebagai CSS custom properties di `:root`.
-- "Komponen" berupa pola HTML yang konsisten. Dokumentasikan polanya di `docs/design-system.md` dan salin persis di setiap halaman.
-- Gambar: sediakan beberapa ukuran dengan `srcset` dan `sizes`, format WebP atau AVIF, `loading="lazy"` kecuali gambar hero, serta `width` dan `height`.
-- Font: self-host dengan `font-display: swap` dan preload untuk font utama.
+## UI and styling
+- Color, typography, and spacing tokens as CSS custom properties on `:root`.
+- "Components" are consistent HTML patterns. Document the patterns in `docs/design-system.md` and copy them exactly on every page.
+- Images: provide several sizes with `srcset` and `sizes`, WebP or AVIF formats, `loading="lazy"` except for the hero image, and `width` and `height`.
+- Fonts: self-hosted with `font-display: swap` and a preload for the main font.
 
 ## SEO
-- Title, meta description, canonical, dan Open Graph ditulis manual di `<head>` setiap halaman.
-- `sitemap.xml` ditulis manual dan diperbarui setiap menambah halaman.
-- `404.html` didukung kebanyakan hosting statis.
-- Structured data dengan `<script type="application/ld+json">`.
+- Title, meta description, canonical, and Open Graph written by hand in the `<head>` of every page.
+- `sitemap.xml` written by hand and updated whenever a page is added.
+- `404.html` is supported by most static hosts.
+- Structured data with `<script type="application/ld+json">`.
 
-## Data dan backend
-Tidak ada. Form dikirim ke layanan form pihak ketiga (hanya dengan persetujuan user), ke backend terpisah, atau diganti tautan WhatsApp atau email.
+## Data and backend
+None. Forms are sent to a third-party form service (only with the user's approval), to a separate backend, or replaced with a WhatsApp or email link.
 
 ## Deploy
-GitHub Pages, Netlify, Cloudflare Pages, atau Vercel dengan mengunggah folder proyek.
+GitHub Pages, Netlify, Cloudflare Pages, or Vercel by uploading the project folder.
 
-## Catatan keamanan khas stack
-- Jangan menaruh kunci API rahasia di JavaScript; semua yang ada di file statis bisa dibaca siapa pun.
-- Tautan eksternal dengan `target="_blank"` diberi `rel="noopener noreferrer"`.
+## Stack-specific security notes
+- Never put secret API keys in JavaScript; everything in static files can be read by anyone.
+- External links with `target="_blank"` get `rel="noopener noreferrer"`.

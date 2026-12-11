@@ -1,63 +1,63 @@
 ---
 name: audit-frontend
-description: Mengaudit sisi front-end website dalam stack apa pun, yaitu aksesibilitas, performa, SEO, responsif, konten, kesesuaian dengan design system dan sumber desain, keamanan di browser, dan elemen 3D, lalu melaporkan temuan dari yang paling parah dengan penjelasan awam tanpa mengubah kode. Gunakan sebelum rilis, setelah mengubah tampilan, atau saat user minta cek kualitas tampilan situs.
-argument-hint: "[halaman atau path, kosong = seluruh situs]"
+description: Audits the front end of a website in any stack, covering accessibility, performance, SEO, responsive layout, content, consistency with the design system and design source, browser security, and 3D elements, then reports findings from most to least severe with plain explanations, without changing code. Use before release, after changing the look, or when the user asks to check the quality of the site's front end.
+argument-hint: "[page or path, empty = whole site]"
 ---
 
-# Audit front-end
+# Front-end audit
 
-Cakupan: $ARGUMENTS (kosong = seluruh situs).
+Scope: $ARGUMENTS (empty = the whole site).
 
-Audit ini hanya membaca dan melapor. Jangan mengubah kode, memasang paket ke proyek, atau menjalankan migrasi. Perbaikan dikerjakan setelah user melihat laporan dan memintanya, atau lewat skill `site-review`.
+This audit only reads and reports. Do not change code, install packages into the project, or run migrations. Fixes happen after the user has seen the report and asks for them, or through the `site-review` skill.
 
-## 1. Baca konteks
+## 1. Read the context
 
-Baca `docs/site-brief.md` (profil, sumber desain, tabel Elemen 3D), `docs/stack.md`, `docs/design-system.md`, `docs/architecture.md` bila ada, `docs/3d.md` bila ada, dan file profil di `${CLAUDE_PLUGIN_ROOT}/references/profiles/` (atau `docs/profile.md`). Semua perintah diambil dari `docs/stack.md`.
+Read `docs/site-brief.md` (profile, design source, 3D elements table), `docs/stack.md`, `docs/design-system.md`, `docs/architecture.md` when it exists, `docs/3d.md` when it exists, and the profile file in `${CLAUDE_PLUGIN_ROOT}/references/profiles/` (or `docs/profile.md`). Every command comes from `docs/stack.md`.
 
-## 2. Cek otomatis
+## 2. Automated checks
 
-Jalankan yang tersedia dan catat hasilnya apa adanya, termasuk yang gagal dijalankan:
+Run what is available and record the results as they are, including checks that failed to run:
 
-- Build, lint, dan type check.
-- Lighthouse pada versi production yang berjalan di lokal, bila Chrome tersedia:
+- Build, lint, and type check.
+- Lighthouse on the production build running locally, when Chrome is available:
   `npx lighthouse <url> --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=./lighthouse-report.json --quiet --chrome-flags="--headless"`
-  Uji halaman utama, minimal satu halaman penting lain, dan setiap halaman yang memuat elemen 3D. Jangan commit file laporan. Kalau Chrome tidak tersedia, tulis di laporan bahwa skor tidak diukur.
-- Ukuran JavaScript per halaman dari keluaran build, bila stack menampilkannya.
-- Grep untuk `TODO(konten)`, lorem ipsum, dan teks placeholder.
-- Bila tool browser tersedia (misalnya MCP Playwright): buka halaman di lebar 360, 768, dan 1280 px; telusuri alur utama hanya dengan keyboard (Tab, Shift+Tab, Enter, Esc) dan pastikan fokus selalu terlihat; picu setiap state yang bisa dipicu (memuat, kosong, error, tanpa izin, teks sangat panjang, data sangat banyak); catat error di console dan request yang gagal.
-- Kalau skill `ui-review` dari plugin ui-design-review tersedia, pakai untuk menilai tampilan yang dirender dan masukkan temuannya ke laporan ini. Lihat `${CLAUDE_PLUGIN_ROOT}/references/companions.md`.
+  Test the home page, at least one other important page, and every page with a 3D element. Do not commit the report file. If Chrome is not available, write in the report that scores were not measured.
+- JavaScript size per page from the build output, when the stack shows it.
+- Grep for `TODO(content)`, lorem ipsum, and placeholder text.
+- When a browser tool is available (for example the Playwright MCP): open pages at 360, 768, and 1280 px wide; go through the main flow using only the keyboard (Tab, Shift+Tab, Enter, Esc) and make sure focus is always visible; trigger every state that can be triggered (loading, empty, error, no permission, very long text, very large amounts of data); record console errors and failed requests.
+- If the `ui-review` skill from the ui-design-review plugin is available, use it to judge the rendered look and include its findings in this report. See `${CLAUDE_PLUGIN_ROOT}/references/companions.md`.
 
-Jangan menyatakan tampilan sudah dicek kalau hanya membaca kode. Tulis di laporan halaman mana yang dilihat langsung dan mana yang hanya dibaca kodenya.
+Never say the look has been checked when you only read the code. Write in the report which pages were seen directly and which were only read as code.
 
-Alat otomatis hanya menangkap sebagian masalah aksesibilitas. Sisanya dicek lewat kode di langkah 3.
+Automated tools catch only part of the accessibility problems. The rest is checked through the code in step 3.
 
-## 3. Review independen
+## 3. Independent review
 
-Delegasikan pemeriksaan kode ke agent `web-creator:frontend-auditor` agar penilaiannya tidak terpengaruh konteks pembuatan. Berikan path proyek, cakupan audit, dan hasil cek otomatis.
+Delegate the code review to the `web-creator:frontend-auditor` agent so the judgment is not influenced by the context in which the code was written. Give it the project path, the audit scope, and the automated check results.
 
 ## 4. Checklist
 
-- **Aksesibilitas (WCAG 2.2 AA)**: kontras dari token, alt text, label form dan pesan error yang terhubung, fokus terlihat, navigasi keyboard, urutan heading, landmark, atribut `lang`, target sentuh minimal 24 px (disarankan 44 px), tidak menyampaikan makna hanya lewat warna.
-- **Performa**: Core Web Vitals pada level "baik" (LCP di bawah 2,5 detik, INP di bawah 200 ms, CLS di bawah 0,1), gambar LCP diprioritaskan, font tidak memblokir render, gambar dioptimasi dan punya ukuran, tidak ada JavaScript klien yang tidak perlu, script pihak ketiga seminimal mungkin.
-- **SEO**: title dan description unik, canonical, Open Graph, sitemap, robots.txt, favicon, halaman 404, structured data yang diminta profil, `noindex` di area login, konten penting berupa teks HTML.
-- **Responsif**: tidak ada scroll horizontal di 360, 768, dan 1280 px; tabel dan media punya perilaku mobile yang jelas.
-- **Konten**: tidak tersisa `TODO(konten)`, lorem ipsum, placeholder, atau link mati; CTA sesuai brief.
-- **Kode secukupnya**: tanda kode berlebihan di `${CLAUDE_PLUGIN_ROOT}/references/lean-code.md`, terutama library besar di browser yang bisa diganti bawaan platform. Kumpulkan semua `TODO(pintasan)` di front-end; masukkan sebagai Penting bila kondisi peningkatannya sudah terpenuhi, selain itu sebagai Saran.
-- **Desain dan UX**: tujuan dan aksi utama tiap halaman jelas, hierarki terbaca, tidak ada aksi yang saling bersaing, semua state ada dan tidak ada jalan buntu, tahan kondisi nyata (kirim ganda, gambar gagal dimuat, teks panjang, format angka dan tanggal, terjemahan yang lebih panjang), copy jelas (tombol menyebut apa yang terjadi, error menjelaskan cara memperbaiki), dan tidak ada tanda tampilan generik dari daftar "Hindari" di skill `design-system`.
-- **Design system**: warna, ukuran, dan spacing memakai token, bukan nilai mentah; komponen dipakai ulang, bukan disalin. Bila sumber desain Figma atau FigCraft, semua butir "Checklist review" di `${CLAUDE_PLUGIN_ROOT}/references/integrations/figma.md` atau `${CLAUDE_PLUGIN_ROOT}/references/integrations/figcraft.md`.
-- **Keamanan di browser**: tidak ada kunci rahasia di kode klien atau environment variable yang dikirim ke browser, tidak ada HTML mentah dari input pengguna tanpa sanitasi, link `target="_blank"` memakai `rel="noopener noreferrer"`, form tidak mengirim data sensitif lewat URL.
-- **Elemen 3D** (bila ada): semua butir "Checklist review" di `${CLAUDE_PLUGIN_ROOT}/references/integrations/3d.md`.
-- **Khusus profil**: butir "Checklist review tambahan" pada profil yang berkaitan dengan tampilan.
+- **Accessibility (WCAG 2.2 AA)**: contrast from the tokens, alt text, form labels and linked error messages, visible focus, keyboard navigation, heading order, landmarks, the `lang` attribute, touch targets of at least 24 px (44 px recommended), meaning never conveyed by color alone.
+- **Performance**: Core Web Vitals at the "good" level (LCP under 2.5 seconds, INP under 200 ms, CLS under 0.1), the LCP image prioritized, fonts that do not block rendering, images optimized and sized, no unnecessary client JavaScript, as few third-party scripts as possible.
+- **SEO**: unique title and description, canonical, Open Graph, sitemap, robots.txt, favicon, a 404 page, the structured data the profile asks for, `noindex` on signed-in areas, important content as HTML text.
+- **Responsive**: no horizontal scroll at 360, 768, and 1280 px; tables and media have clear mobile behavior.
+- **Content**: no leftover `TODO(content)`, lorem ipsum, placeholders, or dead links; CTAs match the brief.
+- **Lean code**: the signs of excess code in `${CLAUDE_PLUGIN_ROOT}/references/lean-code.md`, especially large browser libraries that platform built-ins could replace. Collect every `TODO(shortcut)` in the front end; list it as Important when its upgrade condition is already met, otherwise as Suggestion.
+- **Design and UX**: the purpose and main action of each page are clear, the hierarchy reads well, no competing actions, every state exists with no dead ends, real conditions are handled (double submit, images that fail to load, long text, number and date formats, longer translations), clear copy (buttons say what happens, errors explain how to fix them), and no signs of the generic look from the "Avoid" list in the `design-system` skill.
+- **Design system**: colors, sizes, and spacing use tokens, not raw values; components are reused, not copied. When the design source is Figma or FigCraft, every item in the "Review checklist" of `${CLAUDE_PLUGIN_ROOT}/references/integrations/figma.md` or `${CLAUDE_PLUGIN_ROOT}/references/integrations/figcraft.md`.
+- **Browser security**: no secret keys in client code or in environment variables sent to the browser, no raw HTML from user input without sanitizing, `target="_blank"` links use `rel="noopener noreferrer"`, forms do not send sensitive data through the URL.
+- **3D elements** (when present): every item in the "Review checklist" of `${CLAUDE_PLUGIN_ROOT}/references/integrations/3d.md`.
+- **Profile-specific**: the items of the profile's "Additional review checklist" that relate to the front end.
 
-## 5. Laporan
+## 5. Report
 
-Tulis laporan ke `docs/audit/frontend-<YYYY-MM-DD>.md`:
+Write the report to `docs/audit/frontend-<YYYY-MM-DD>.md`, in the user's language:
 
-1. Ringkasan: cakupan, skor Lighthouse per halaman, jumlah temuan per kategori, dan cek yang tidak bisa dijalankan.
-2. Temuan, dikelompokkan dan diurutkan dari yang paling parah:
-   - **Kritis**: membuat fitur tidak bisa dipakai, membocorkan data, atau menghalangi pengguna disabilitas memakai alur utama.
-   - **Penting**: menurunkan kualitas secara nyata (performa buruk, SEO rusak, tampilan pecah di HP).
-   - **Saran**: perbaikan kecil.
-3. Setiap temuan berisi: lokasi (`path:baris` atau URL), masalahnya, dampaknya bagi pengunjung dalam bahasa sehari-hari, cara memperbaikinya, dan perkiraan usaha (kecil, sedang, besar).
+1. Summary: scope, Lighthouse scores per page, number of findings per category, and checks that could not be run.
+2. Findings, grouped and ordered from most to least severe:
+   - **Critical**: makes a feature unusable, leaks data, or blocks users with disabilities from the main flow.
+   - **Important**: noticeably lowers quality (poor performance, broken SEO, layout breaking on phones).
+   - **Suggestion**: small improvements.
+3. Every finding has: location (`path:line` or URL), the problem, its impact on visitors in everyday words, how to fix it, and estimated effort (small, medium, large).
 
-Tandai dugaan yang belum diverifikasi sebagai "perlu dicek manual". Lalu tunjukkan ringkasan ke user dan tanyakan temuan mana yang ingin diperbaiki. Kalau banyak temuan berupa tampilan generik dan skill `unslop` tersedia, tawarkan skill itu untuk memperbaikinya setelah user memilih. Kalau dipanggil dari `site-review`, kembalikan laporan ke alur itu.
+Mark unverified suspicions as "needs a manual check". Then show the summary to the user and ask which findings they want fixed. If many findings are about a generic look and the `unslop` skill is available, offer that skill to fix them after the user chooses. When called from `site-review`, hand the report back to that flow.

@@ -1,52 +1,52 @@
 ---
 name: add-3d
-description: Menambahkan elemen 3D opsional ke website, misalnya model produk yang bisa diputar, hero 3D, atau adegan interaktif, dari file model user (termasuk file .blend yang diekspor lewat Blender mode headless), Blender lewat MCP bila tersedia, atau aset berlisensi, lalu mengekspor ke GLB, mengecilkan ukurannya, dan menampilkannya di stack proyek dengan tampilan pengganti untuk perangkat lemah. Gunakan saat brief mencantumkan elemen 3D, atau user meminta model 3D di sebuah halaman.
-argument-hint: "[elemen 3D dan halamannya]"
+description: Adds an optional 3D element to a website, for example a product model you can rotate, a 3D hero, or an interactive scene, from the user's model file (including .blend files exported through headless Blender), Blender through MCP when available, or licensed assets, then exports to GLB, shrinks it, and shows it in the project's stack with a fallback for weak devices. Use when the brief lists 3D elements or the user asks for a 3D model on a page.
+argument-hint: "[3D element and its page]"
 ---
 
-# Menambahkan elemen 3D
+# Adding a 3D element
 
-Permintaan: $ARGUMENTS (kosong = item 3D berikutnya yang belum selesai di bagian **Elemen 3D** pada `docs/site-brief.md`).
+Request: $ARGUMENTS (empty = the next unfinished 3D item in the **3D elements** section of `docs/site-brief.md`).
 
-Baca `${CLAUDE_PLUGIN_ROOT}/references/integrations/3d.md` sebelum mulai. File itu berisi tingkat elemen 3D, sumber model, aturan Blender, perintah optimasi, patokan ukuran, cara tampil per stack, tampilan pengganti, dan checklist. Baca juga `docs/site-brief.md`, `docs/stack.md`, `docs/design-system.md`, dan `docs/3d.md` bila sudah ada.
+Read `${CLAUDE_PLUGIN_ROOT}/references/integrations/3d.md` before starting. That file holds the 3D levels, model sources, Blender rules, optimization commands, size budgets, how to display per stack, fallbacks, and a checklist. Also read `docs/site-brief.md`, `docs/stack.md`, `docs/design-system.md`, and `docs/3d.md` when it exists.
 
-## 1. Pastikan 3D memang perlu
+## 1. Make sure 3D is really needed
 
-Tanyakan atau ambil dari brief: di halaman mana, untuk apa, dan apa yang dilakukan pengunjung dengan elemen itu. Kalau tujuannya hanya hiasan, jelaskan sekali biayanya (unduhan lebih besar, HP cepat panas, baterai) dan tawarkan alternatif yang lebih ringan. Ikuti keputusan user.
+Ask, or take from the brief: which page, what for, and what visitors do with the element. If it is only decoration, explain the cost once (bigger download, phones heat up, battery) and offer a lighter alternative. Follow the user's decision.
 
-Tentukan tingkatnya (A model tunggal, B adegan kustom, C pengalaman penuh) dan cara tampilnya sesuai stack di `docs/stack.md`. Jelaskan pilihan itu ke user dalam satu atau dua kalimat sederhana.
+Decide the level (A single model, B custom scene, C full experience) and how it is displayed for the stack in `docs/stack.md`. Explain the choice to the user in one or two simple sentences.
 
-## 2. Dapatkan model
+## 2. Get the model
 
-Ikuti urutan sumber di file rujukan:
+Follow the order of sources in the reference file:
 
-1. File dari user. Minta user meletakkan file di folder proyek, bukan mengirim tautan ke layanan yang butuh login. Kalau filenya `.blend` atau format lain selain GLB dan Blender terpasang, konversi lewat mode headless sesuai bagian "Blender tanpa MCP (mode headless)", tanpa perlu MCP.
-2. Blender lewat MCP, untuk membuat atau mengubah model. Periksa apakah ada tool Blender di sesi ini. Kalau tidak ada, beri tahu user bahwa jalur ini butuh MCP Blender yang dipasang sendiri (lihat README plugin), lalu tawarkan sumber lain. Jangan memasang MCP, add-on, atau paket sistem atas nama user. Kalau ada, ikuti bagian "Bekerja dengan Blender lewat MCP", termasuk meminta user menyimpan pekerjaannya dulu.
-3. Sculta lewat MCP untuk benda geometris sederhana (kemasan, perabot, logo atau teks 3D), bila tool-nya ada di sesi. Ikuti bagian "Model dari kode dengan Sculta", termasuk larangan memasang paketnya ke website.
-4. Pustaka aset atau layanan pembuat model, dengan sumber dan lisensi dicatat.
+1. A file from the user. Ask the user to put the file in the project folder rather than sending a link to a service that needs a sign-in. If the file is `.blend` or another format that is not GLB and Blender is installed, convert it in headless mode as described in "Blender without MCP (headless mode)", with no MCP needed.
+2. Blender through MCP, to create or change a model. Check whether Blender tools exist in this session. If not, tell the user this path needs a Blender MCP they install themselves (see "Optional MCP servers" in `${CLAUDE_PLUGIN_ROOT}/docs/user-guide.md`), then offer another source. Never install an MCP, add-on, or system package on the user's behalf. If the tools exist, follow "Working with Blender through MCP", including asking the user to save their work first.
+3. Sculta through MCP for simple geometric objects (packaging, simple furniture, 3D logos or text), when its tools are in the session. Follow "Models from code with Sculta", including the rule against installing its package in the website.
+4. Asset libraries or model generation services, with the source and license recorded.
 
-Hasil tahap ini: satu file GLB dan satu gambar poster.
+Result of this stage: one GLB file and one poster image.
 
-## 3. Optimasi
+## 3. Optimize
 
-1. Jalankan `inspect` dari glTF Transform dan catat ukuran awal, jumlah segitiga, dan ukuran tekstur.
-2. Jalankan `optimize` dengan kompresi yang didukung cara tampil terpilih.
-3. Bandingkan hasilnya dengan patokan di file rujukan. Kalau masih terlalu besar, laporkan ke user dengan pilihan perbaikannya. Jangan diam-diam menurunkan kualitas sampai bentuknya rusak.
-4. Simpan file sumber dan file hasil di lokasi yang dicatat di `docs/stack.md`. Optimasi juga gambar poster dengan cara optimasi gambar di stack.
+1. Run `inspect` from glTF Transform and record the original size, triangle count, and texture sizes.
+2. Run `optimize` with a compression the chosen display method supports.
+3. Compare the result with the budgets in the reference file. If it is still too big, report it to the user with the options to fix it. Never quietly reduce quality until the shape breaks.
+4. Keep the source file and the output file in the locations recorded in `docs/stack.md`. Optimize the poster image too, with the stack's image optimization.
 
-## 4. Tampilkan di halaman
+## 4. Show it on the page
 
-- Pasang paket yang dibutuhkan dengan package manager di `docs/stack.md`, dengan versi yang dikunci. Baca dokumentasi resmi versi terpasang sebelum menulis kode.
-- Buat satu komponen atau partial 3D yang bisa dipakai ulang, di lokasi komponen dari `docs/stack.md`, dan catat di `docs/design-system.md`.
-- Terapkan semua aturan di bagian "Menampilkan di website", "Tampilan pengganti untuk perangkat lemah", dan "Aksesibilitas" pada file rujukan: poster dulu, dimuat lazy hanya di browser, pixel ratio dibatasi, `prefers-reduced-motion` dihormati, dan informasi penting tetap berupa teks HTML.
-- Warna latar, pencahayaan, dan kontrol mengikuti token design system.
+- Install the needed packages with the package manager in `docs/stack.md`, with pinned versions. Read the official documentation for the installed version before writing code.
+- Build one reusable 3D component or partial, in the component location from `docs/stack.md`, and record it in `docs/design-system.md`.
+- Apply every rule in the "Showing it on the website", "Fallbacks for weak devices", and "Accessibility" sections of the reference file: poster first, lazy loaded in the browser only, capped pixel ratio, `prefers-reduced-motion` respected, and important information kept as HTML text.
+- Background color, lighting, and controls follow the design system tokens.
 
-## 5. Uji
+## 5. Test
 
-Jalankan pengujian di file rujukan: build dan lint, Lighthouse sebelum dan sesudah, mode mobile yang diperlambat, jalur pengganti, dan reduced motion. Kalau tersedia tool browser (misalnya MCP Playwright), buka halaman dan pastikan poster tampil, model termuat, dan halaman tetap bisa di-scroll di lebar 360 px.
+Run the tests in the reference file: build and lint, Lighthouse before and after, throttled mobile mode, the fallback path, and reduced motion. When a browser tool is available (for example the Playwright MCP), open the page and make sure the poster shows, the model loads, and the page still scrolls at 360 px wide.
 
-## 6. Catat dan laporkan
+## 6. Record and report
 
-1. Isi atau perbarui `docs/3d.md` dengan tabel dari file rujukan.
-2. Ubah status item 3D di brief atau rencana build menjadi selesai.
-3. Laporkan ke user dengan bahasa sederhana: ukuran sebelum dan sesudah, cara kerja tampilan pengganti, dan dampaknya ke skor performa.
+1. Fill in or update `docs/3d.md` with the table from the reference file.
+2. Set the 3D item's status in the brief or build plan to done.
+3. Report to the user in simple language: size before and after, how the fallback works, and the effect on the performance score.

@@ -1,34 +1,34 @@
-# Lapisan pembayaran
+# Payment layer
 
-Tujuannya agar penyedia pembayaran bisa ditukar atau dipakai berdampingan, misalnya Xendit untuk pembayaran lokal Indonesia dan Stripe untuk pembayaran internasional, tanpa mengubah logic checkout, order, dan saldo.
+The goal is that payment providers can be swapped or used side by side, for example Xendit for local Indonesian payments and Stripe for international payments, without changing the checkout, order, and balance logic.
 
-Selalu cek dokumentasi terbaru penyedia sebelum menulis kode. Nama API, versi, dan fitur pembayaran sering berubah.
+Always check the provider's latest documentation before writing code. API names, versions, and payment features change often.
 
-## Pertanyaan untuk user
+## Questions for the user
 
-1. Penyedia utama dan tambahan? Penyedia mengikuti pilihan user. Bila user belum punya pilihan, contoh rekomendasi: Xendit untuk pembeli Indonesia, Stripe untuk pembeli internasional.
-2. Mata uang dan negara pembeli.
-3. Khusus marketplace: dana dibagi oleh penyedia (split) atau ditampung platform lalu dibayarkan ke penjual (payout)?
-4. Perlu pembayaran berulang (langganan)?
+1. Main and additional providers? The providers follow the user's choice. When the user has no preference, example recommendations: Xendit for Indonesian buyers, Stripe for international buyers.
+2. Currencies and buyer countries.
+3. Marketplaces only: are funds split by the provider (split), or held by the platform and then paid out to sellers (payout)?
+4. Are recurring payments (subscriptions) needed?
 
-## Desain
+## Design
 
-### Antarmuka penyedia
+### Provider interface
 
-Buat satu modul `payments/` di lokasi logic server menurut `docs/stack.md`. Setiap penyedia punya adapter dengan fungsi yang sama:
+Create one `payments/` module in the server logic location from `docs/stack.md`. Every provider has an adapter with the same functions:
 
-| Fungsi | Tugas |
+| Function | Job |
 |---|---|
-| `createPayment(checkout)` | Membuat sesi atau halaman bayar, mengembalikan URL bayar dan ID transaksi di penyedia |
-| `getPaymentStatus(providerPaymentId)` | Mengecek status langsung ke API penyedia, sebagai cadangan bila webhook terlambat |
-| `verifyWebhook(request)` | Memastikan webhook benar-benar dari penyedia |
-| `parseWebhook(request)` | Mengubah payload penyedia menjadi event standar |
-| `refund(payment, amount)` | Refund penuh atau sebagian |
-| `onboardSeller`, `createPayout` | Hanya untuk marketplace, sesuai model aliran dana |
+| `createPayment(checkout)` | Creates a session or payment page, returns the payment URL and the transaction ID at the provider |
+| `getPaymentStatus(providerPaymentId)` | Checks the status directly with the provider's API, as a fallback when a webhook is late |
+| `verifyWebhook(request)` | Makes sure a webhook really comes from the provider |
+| `parseWebhook(request)` | Turns the provider's payload into a standard event |
+| `refund(payment, amount)` | Full or partial refund |
+| `onboardSeller`, `createPayout` | Marketplaces only, depending on the flow-of-funds model |
 
-Event standar yang dipakai logic order: `payment.succeeded`, `payment.failed`, `payment.expired`, `refund.succeeded`, `payout.succeeded`, `payout.failed`. Logic order tidak pernah membaca payload mentah penyedia.
+Standard events used by the order logic: `payment.succeeded`, `payment.failed`, `payment.expired`, `refund.succeeded`, `payout.succeeded`, `payout.failed`. Order logic never reads a provider's raw payload.
 
-Contoh bentuk antarmuka dalam TypeScript (terjemahkan ke bahasa stack proyek):
+Example interface shape in TypeScript (translate it into the project's stack language):
 
 ```ts
 type Provider = 'xendit' | 'stripe'
@@ -37,8 +37,8 @@ interface PaymentProvider {
   name: Provider
   createPayment(input: {
     checkoutId: string
-    amount: number        // satuan terkecil, lihat catatan mata uang
-    currency: string      // ISO 4217, misalnya 'IDR' atau 'USD'
+    amount: number        // smallest unit, see the currency note
+    currency: string      // ISO 4217, for example 'IDR' or 'USD'
     customer: { email: string; name?: string }
     successUrl: string
     failureUrl: string
@@ -50,66 +50,66 @@ interface PaymentProvider {
 }
 ```
 
-### Memilih penyedia
+### Choosing the provider
 
-Satu fungsi `pickProvider(checkout)` menentukan penyedia, misalnya dari mata uang atau negara pembeli: IDR ke Xendit, mata uang lain ke Stripe. Aturannya disimpan di konfigurasi, bukan ditulis ulang di banyak tempat. Pembeli tidak perlu tahu nama penyedianya; yang ditampilkan adalah metode bayar.
+One `pickProvider(checkout)` function decides the provider, for example from the currency or the buyer's country: IDR goes to Xendit, other currencies to Stripe. The rule lives in configuration, not rewritten in many places. Buyers do not need to know the provider's name; what they see is the payment method.
 
 ### Data
 
-- `payments`: `id`, `checkout_id`, `provider`, `provider_payment_id` (unik per penyedia), `amount`, `currency`, `status`, `paid_at`, `created_at`.
-- `payment_events`: `provider`, `provider_event_id`, `type`, `payload`, `received_at`, `processed_at`, dengan constraint unik pada (`provider`, `provider_event_id`) untuk idempotensi.
-- Marketplace dengan split: `seller_payment_accounts` berisi `store_id`, `provider`, `provider_account_id` (ID sub-account Xendit atau connected account Stripe), `status`.
+- `payments`: `id`, `checkout_id`, `provider`, `provider_payment_id` (unique per provider), `amount`, `currency`, `status`, `paid_at`, `created_at`.
+- `payment_events`: `provider`, `provider_event_id`, `type`, `payload`, `received_at`, `processed_at`, with a unique constraint on (`provider`, `provider_event_id`) for idempotency.
+- Marketplaces with split: `seller_payment_accounts` with `store_id`, `provider`, `provider_account_id` (a Xendit sub-account ID or a Stripe connected account ID), `status`.
 
-Catatan mata uang: setiap penyedia punya aturan satuan terkecil sendiri. Simpan di database dalam satu format yang konsisten, lalu konversi di dalam adapter sesuai dokumentasi penyedia.
+Currency note: each provider has its own rule for the smallest unit. Store amounts in the database in one consistent format, then convert inside the adapter according to the provider's documentation.
 
-### Webhook
+### Webhooks
 
-- Satu endpoint per penyedia, misalnya `/api/webhooks/xendit` dan `/api/webhooks/stripe`.
-- Urutan: verifikasi, simpan event (abaikan dan balas sukses bila event sudah pernah diterima), proses di dalam transaksi database, balas sukses dengan cepat. Proses berat (email, sinkronisasi) dikirim ke queue.
-- Abaikan transisi mundur, misalnya event gagal yang datang setelah pembayaran sudah sukses.
-- **Xendit**: bandingkan header `x-callback-token` dengan token verifikasi webhook dari dashboard Xendit (disimpan di environment variable), memakai perbandingan constant-time.
-- **Stripe**: verifikasi header `Stripe-Signature` dengan fungsi verifikasi di SDK resmi (misalnya `stripe.webhooks.constructEvent`), memakai raw body request dan signing secret endpoint. Jangan parse JSON sebelum verifikasi.
+- One endpoint per provider, for example `/api/webhooks/xendit` and `/api/webhooks/stripe`.
+- Order: verify, store the event (ignore it and reply success if the event was already received), process inside a database transaction, reply success quickly. Heavy work (email, syncing) goes to a queue.
+- Ignore backward transitions, for example a failure event arriving after the payment already succeeded.
+- **Xendit**: compare the `x-callback-token` header with the webhook verification token from the Xendit dashboard (stored in an environment variable), using a constant-time comparison.
+- **Stripe**: verify the `Stripe-Signature` header with the verification function in the official SDK (for example `stripe.webhooks.constructEvent`), using the raw request body and the endpoint's signing secret. Do not parse JSON before verifying.
 
-## Contoh penyedia: Xendit
+## Example provider: Xendit
 
-- Tersedia SDK resmi untuk beberapa bahasa (antara lain Node.js, PHP, Go) dan REST API.
-- Xendit punya beberapa API untuk menerima pembayaran (antara lain Payment Sessions, Payment Request, dan Invoice). Cek dokumentasi terbaru untuk rekomendasi saat ini. Untuk pemula, halaman bayar yang di-host Xendit paling sederhana dan aman.
-- **Marketplace (xenPlatform)**: setiap penjual menjadi sub-account. Transaksi dibuat atas nama sub-account dengan header `for-user-id`, dan komisi platform dipotong otomatis dengan split rule (buat lewat `POST /split_rules`, lalu kirim ID-nya di header `with-split-rule`). xenPlatform perlu diaktifkan di akun Xendit.
-- Pembayaran ke rekening penjual atau pihak lain lewat API payout Xendit.
-- Development memakai kunci API mode test dan fitur simulasi pembayaran di dashboard.
+- Official SDKs exist for several languages (including Node.js, PHP, Go) as well as a REST API.
+- Xendit has several APIs for accepting payments (including Payment Sessions, Payment Request, and Invoice). Check the latest documentation for the current recommendation. For beginners, a payment page hosted by Xendit is the simplest and safest.
+- **Marketplace (xenPlatform)**: every seller becomes a sub-account. Transactions are created on behalf of the sub-account with the `for-user-id` header, and the platform commission is deducted automatically with a split rule (create it with `POST /split_rules`, then send its ID in the `with-split-rule` header). xenPlatform must be enabled on the Xendit account.
+- Payments to sellers' or other parties' bank accounts go through Xendit's payout API.
+- Development uses test-mode API keys and the payment simulation feature in the dashboard.
 
-## Contoh penyedia: Stripe
+## Example provider: Stripe
 
-- Checkout Sessions (halaman bayar di-host Stripe) paling sederhana; Payment Intents dengan Payment Element bila form bayar harus ada di situs.
-- **Marketplace (Stripe Connect)**: penjual menjadi connected account. Pilih tipe charge sesuai aliran dana (destination charges, atau separate charges and transfers) dan ambil komisi dengan application fee.
-- **Ketersediaan**: sebelum merancang, cek di situs Stripe apakah akun Stripe bisa dibuka untuk badan usaha di negaramu dan apakah Connect mendukung negara para penjual. Kalau tidak, pertimbangkan pembayaran kartu internasional lewat Xendit atau penyedia lain.
-- Uji webhook di lokal dengan Stripe CLI: `stripe listen --forward-to localhost:<port>/api/webhooks/stripe`.
+- Checkout Sessions (a payment page hosted by Stripe) is the simplest; Payment Intents with the Payment Element when the payment form must be on the site.
+- **Marketplace (Stripe Connect)**: sellers become connected accounts. Choose the charge type that fits the flow of funds (destination charges, or separate charges and transfers) and take the commission with an application fee.
+- **Availability**: before designing, check on Stripe's site whether a Stripe account can be opened for a business in your country and whether Connect supports your sellers' countries. If not, consider international card payments through Xendit or another provider.
+- Test webhooks locally with the Stripe CLI: `stripe listen --forward-to localhost:<port>/api/webhooks/stripe`.
 
-## Penyedia lain
+## Other providers
 
-Untuk penyedia lain (misalnya Midtrans, DOKU, PayPal, atau penyedia di negara lain), baca dokumentasi resminya lalu tulis adapter dengan antarmuka yang sama: cara membuat pembayaran, cara verifikasi webhook, fitur marketplace atau split, refund, dan payout.
+For other providers (for example Midtrans, DOKU, PayPal, or providers in other countries), read the official documentation, then write an adapter with the same interface: how to create a payment, how to verify webhooks, marketplace or split features, refunds, and payouts.
 
-## Marketplace dengan dua penyedia
+## Marketplaces with two providers
 
-Penjual harus terdaftar di setiap penyedia yang dipakai untuk membagi dana ke mereka. Pilihan:
+Sellers must be registered with every provider used to split funds to them. Options:
 
-1. **Platform menampung dana**: kedua penyedia membayar ke akun platform, saldo penjual dicatat di ledger, payout lewat satu penyedia. Paling sederhana untuk MVP, tetapi ingatkan user untuk memeriksa ketentuan hukum soal menampung dana pihak lain.
-2. **Split per penyedia**: penjual wajib onboarding ke fitur marketplace penyedia utama (misalnya xenPlatform di Xendit); onboarding ke penyedia kedua (misalnya Stripe Connect) hanya untuk penjual yang membutuhkannya. Toko tanpa akun di penyedia kedua tidak menawarkan metode bayar dari penyedia itu.
+1. **The platform holds the funds**: both providers pay into the platform's account, seller balances are recorded in a ledger, and payouts go through one provider. The simplest for an MVP, but remind the user to check the legal rules about holding other people's funds.
+2. **Split per provider**: sellers must onboard to the main provider's marketplace feature (for example xenPlatform at Xendit); onboarding to the second provider (for example Stripe Connect) only for sellers who need it. Stores without an account at the second provider do not offer that provider's payment methods.
 
-Rekomendasi: MVP memakai satu penyedia (yang dipilih user) dengan antarmuka di atas. Tambahkan penyedia kedua setelah kebutuhannya nyata; karena antarmukanya sama, logic order tidak perlu diubah. Apa pun penyedianya, ledger tetap menjadi sumber kebenaran saldo penjual.
+Recommendation: the MVP uses one provider (the one the user chose) with the interface above. Add a second provider once the need is real; because the interface is the same, the order logic does not change. Whatever the providers, the ledger stays the source of truth for seller balances.
 
-## Test
+## Tests
 
-- Test setiap adapter dengan contoh payload dari dokumentasi penyedia.
-- Webhook dengan signature atau token salah ditolak.
-- Event yang sama dikirim dua kali hanya diproses sekali.
-- Event yang datang terbalik urutannya tidak merusak status.
-- Uji end-to-end di sandbox setiap penyedia sebelum deploy.
+- Test every adapter with sample payloads from the provider's documentation.
+- Webhooks with a wrong signature or token are rejected.
+- The same event sent twice is processed only once.
+- Events arriving in the wrong order do not corrupt the status.
+- End-to-end tests in each provider's sandbox before deploying.
 
-## Checklist review
+## Review checklist
 
-- [ ] Logic order hanya memakai event standar, tidak membaca payload penyedia langsung.
-- [ ] Total dihitung ulang di server sebelum `createPayment`.
-- [ ] Status lunas hanya dari webhook terverifikasi atau `getPaymentStatus`.
-- [ ] Kunci API dan token webhook hanya di environment variable server.
-- [ ] Kunci production dipasang hanya saat deploy, dengan persetujuan user.
+- [ ] Order logic uses only standard events and never reads provider payloads directly.
+- [ ] The total is recalculated on the server before `createPayment`.
+- [ ] The paid status comes only from a verified webhook or `getPaymentStatus`.
+- [ ] API keys and webhook tokens live only in server environment variables.
+- [ ] Production keys are set only at deploy time, with the user's approval.

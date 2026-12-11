@@ -1,73 +1,73 @@
 ---
 name: design-system
-description: Menetapkan design system situs, yaitu token warna, tipografi, spacing, radius, komponen dasar, dan komponen khas jenis website (misalnya kartu produk untuk marketplace atau tabel data untuk web app), dengan cara yang sesuai stack proyek. Gunakan setelah scaffold dan sebelum membangun halaman, atau saat tampilan situs terasa tidak konsisten.
+description: Sets up the site's design system, meaning color, typography, spacing, and radius tokens, base components, and components specific to the kind of site (for example a product card for a marketplace or a data table for a web app), in the way that fits the project's stack. Use after the scaffold and before building pages, or when the site's look feels inconsistent.
 ---
 
 # Design system
 
-Tujuannya tampilan yang konsisten dan punya karakter sendiri, bukan template generik. Baca `docs/site-brief.md`, `docs/stack.md` (bagian UI dan styling), dan file profil website yang disebut di brief (di `${CLAUDE_PLUGIN_ROOT}/references/profiles/`, atau `docs/profile.md`).
+The goal is a consistent look with its own character, not a generic template. Read `docs/site-brief.md`, `docs/stack.md` (the UI and styling section), and the website profile file named in the brief (in `${CLAUDE_PLUGIN_ROOT}/references/profiles/`, or `docs/profile.md`).
 
-## Bila sumber desain Figma, FigCraft, atau gambar
+## When the design source is Figma, FigCraft, or images
 
-Cek bagian **Sumber desain** di brief. Kalau Figma, ikuti bagian "Tahap design system" di `${CLAUDE_PLUGIN_ROOT}/references/integrations/figma.md`. Kalau FigCraft, ikuti bagian yang sama di `${CLAUDE_PLUGIN_ROOT}/references/integrations/figcraft.md`. Untuk keduanya, token dan arah visual diambil dari desain, bukan diusulkan ulang, dan aturan kontras serta komponen di bawah tetap berlaku. Kalau gambar, baca gambarnya, turunkan warna, font, spacing, dan bentuk dari sana, lalu tunjukkan hasilnya ke user untuk dikonfirmasi. Langkah 1 di bawah dilewati untuk ketiga sumber ini.
+Check the **Design source** section of the brief. For Figma, follow the "Design system stage" section of `${CLAUDE_PLUGIN_ROOT}/references/integrations/figma.md`. For FigCraft, follow the same section of `${CLAUDE_PLUGIN_ROOT}/references/integrations/figcraft.md`. For both, tokens and visual direction come from the design rather than being proposed again, and the contrast and component rules below still apply. For images, read the images, derive colors, fonts, spacing, and shapes from them, then show the result to the user for confirmation. Step 1 below is skipped for all three sources.
 
-## 1. Rumuskan arah visual dalam dua langkah
+## 1. Set the visual direction in two passes
 
-Kalau skill `frontend-design` tersedia di sesi (lihat `${CLAUDE_PLUGIN_ROOT}/references/companions.md`), pakai untuk langkah ini. Aturan token, kontras, dan komponen di bawah tetap berlaku.
+If the `frontend-design` skill is available in the session (see `${CLAUDE_PLUGIN_ROOT}/references/companions.md`), use it for this step. The token, contrast, and component rules below still apply.
 
-1. **Rencana ringkas** dari bagian **Arah visual** dan subjek situs di brief: 4 sampai 6 warna inti bernama dengan nilai hex, keluarga font dan perannya, konsep layout dalam satu kalimat ditambah wireframe ASCII sederhana untuk halaman utama, perataan teks, dan 2 sampai 3 prinsip yang membuat situs ini berbeda.
-2. **Cek terhadap brief**: tandai bagian rencana yang akan sama saja untuk situs sejenis mana pun, lalu ganti dengan pilihan yang berasal dari subjek, audiens, atau materi brand user. Sebutkan apa yang diganti dan alasannya.
+1. **Short plan** from the **Visual direction** section and the subject of the site in the brief: 4 to 6 named core colors with hex values, font families and their roles, the layout concept in one sentence plus a simple ASCII wireframe of the main page, text alignment, and 2 to 3 principles that make this site different.
+2. **Check against the brief**: mark the parts of the plan that would be the same for any similar site, then replace them with choices that come from the subject, the audience, or the user's brand material. Say what you replaced and why.
 
-Tunjukkan rencana yang sudah dicek ke user sebelum menulis kode. Pilih satu elemen yang paling berkesan (misalnya foto produk, tipografi judul, atau satu ilustrasi) dan buat elemen lain tetap tenang.
+Show the checked plan to the user before writing code. Choose the single most memorable element (for example product photos, heading typography, or one illustration) and keep everything else calm.
 
-## 2. Token
+## 2. Tokens
 
-Definisikan semua token di satu tempat dengan mekanisme dari `docs/stack.md`: konfigurasi Tailwind sesuai versi terpasang bila stack memakai Tailwind, atau CSS custom properties di `:root` bila tidak.
+Define every token in one place with the mechanism from `docs/stack.md`: the Tailwind configuration for the installed version when the stack uses Tailwind, or CSS custom properties on `:root` when it does not.
 
-- **Warna**: background, foreground, muted, border, primary dan pasangan teksnya, accent, serta status (success, warning, danger, info). Setiap pasangan teks dan latar harus punya kontras minimal 4.5:1, atau 3:1 untuk teks besar. Hitung rasionya, jangan menebak.
-- **Tipografi**: maksimal 2 keluarga font, dimuat dengan cara di `docs/stack.md` agar tidak terjadi layout shift. Skala ukuran 6 sampai 8 langkah, line-height teks isi 1.5 sampai 1.7, lebar baris 60 sampai 75 karakter.
-- **Spacing dan radius**: satu skala konsisten (misalnya kelipatan 4px) dan satu nilai radius utama.
-- **Mode gelap**: hanya jika brief memintanya.
+- **Color**: background, foreground, muted, border, primary and its text pair, accent, and statuses (success, warning, danger, info). Every text and background pair needs a contrast of at least 4.5:1, or 3:1 for large text. Calculate the ratio; do not guess.
+- **Typography**: at most 2 font families, loaded the way `docs/stack.md` describes so there is no layout shift. A size scale of 6 to 8 steps, body line-height 1.5 to 1.7, line length 60 to 75 characters.
+- **Spacing and radius**: one consistent scale (for example multiples of 4px) and one main radius value.
+- **Dark mode**: only if the brief asks for it.
 
-## 3. Komponen
+## 3. Components
 
-Buat komponen dengan mekanisme komponen stack (komponen React, Vue, Svelte, atau Astro; komponen Blade; partial template Django; atau pola HTML yang didokumentasikan untuk situs statis), di lokasi yang ditentukan `docs/stack.md`.
+Build components with the stack's component mechanism (React, Vue, Svelte, or Astro components; Blade components; Django template partials; or documented HTML patterns for static sites), in the location set by `docs/stack.md`.
 
-- **Dasar** (semua situs): Button (varian primary, secondary, ghost; ukuran sm, md, lg; state hover, focus-visible, disabled, loading), Container, Section, Heading, Card, Navbar responsif dengan menu mobile yang bisa dipakai keyboard dan memakai `aria-expanded`, Footer.
-- **Form** (bila ada form): Input, Select, Textarea, Checkbox, dan Radio dengan label terlihat, teks bantuan, dan pesan error yang terhubung lewat `aria-describedby`.
-- **Aplikasi** (profil dengan login): Table atau DataTable, Badge status, Alert, Toast, Dialog konfirmasi, Pagination, EmptyState, Skeleton.
-- **Khas profil**: semua komponen di bagian "Komponen UI khas" pada profil, misalnya ProductCard, Price, dan OrderTimeline untuk marketplace.
+- **Base** (every site): Button (primary, secondary, ghost variants; sm, md, lg sizes; hover, focus-visible, disabled, loading states), Container, Section, Heading, Card, a responsive Navbar with a mobile menu that works with the keyboard and uses `aria-expanded`, Footer.
+- **Forms** (when there are forms): Input, Select, Textarea, Checkbox, and Radio with a visible label, help text, and error messages linked through `aria-describedby`.
+- **Application** (profiles with sign-in): Table or DataTable, status Badge, Alert, Toast, confirmation Dialog, Pagination, EmptyState, Skeleton.
+- **Profile-specific**: every component in the profile's "Characteristic UI components" section, for example ProductCard, Price, and OrderTimeline for a marketplace.
 
-Setiap komponen memakai HTML semantik, punya fokus yang terlihat, dan tidak menyampaikan makna hanya lewat warna.
+Every component uses semantic HTML, has a visible focus state, and never conveys meaning through color alone.
 
-## 4. Dokumentasi
+## 4. Documentation
 
-Tulis `docs/design-system.md` berisi arah visual, tabel token, daftar komponen, dan contoh pemakaiannya. Opsional: halaman `/styleguide` yang menampilkan semua komponen, diberi `noindex` dan tidak dimasukkan ke sitemap.
+Write `docs/design-system.md` with the visual direction, a token table, the component list, and usage examples. Optional: a `/styleguide` page that shows every component, marked `noindex` and left out of the sitemap.
 
-## Revisi arah visual
+## Visual direction revisions
 
-User sering memberi masukan dalam bahasa sehari-hari setelah melihat hasilnya. Terjemahkan ke perubahan token dan komponen, bukan perubahan per halaman, agar seluruh situs tetap konsisten:
+Users often give feedback in everyday words after seeing the result. Translate it into token and component changes, not per-page changes, so the whole site stays consistent:
 
-| Masukan user | Yang diubah |
+| User feedback | What to change |
 |---|---|
-| "Kurang berani", "kurang menonjol" | Perbesar beda ukuran judul dan isi, buat satu warna aksen lebih kuat, perbesar elemen paling berkesan. Tetap satu titik fokus per halaman |
-| "Terlalu ramai", "terlalu norak" | Kurangi jumlah warna aksen, hapus dekorasi yang tidak membawa informasi, tambah ruang kosong, ringankan bobot font judul |
-| "Warnanya kurang hidup" atau "terlalu mencolok" | Atur ulang palet di token: kejenuhan dan terang-gelap warna aksen serta latar. Hitung ulang kontras |
-| "Tulisannya kurang enak dibaca" | Ukuran teks isi, line-height, lebar baris, atau pasangan font |
-| "Terlalu sesak" atau "terlalu renggang" | Skala spacing dan padding komponen |
-| "Kurang hidup" atau "animasinya berlebihan" | Satu momen gerak yang disengaja, misalnya saat halaman dibuka atau sebagai respons aksi; hormati `prefers-reduced-motion` |
+| "Not bold enough", "doesn't stand out" | Increase the size difference between headings and body, make one accent color stronger, enlarge the most memorable element. Keep one focal point per page |
+| "Too busy", "too loud" | Fewer accent colors, remove decoration that carries no information, more white space, lighter heading weight |
+| "Colors feel dull" or "too flashy" | Rework the palette in the tokens: saturation and lightness of the accent and background colors. Recalculate contrast |
+| "Text is hard to read" | Body text size, line-height, line length, or the font pairing |
+| "Too cramped" or "too spread out" | The spacing scale and component padding |
+| "Feels static" or "too much animation" | One deliberate motion moment, for example on page load or in response to an action; respect `prefers-reduced-motion` |
 
-Untuk setiap revisi: tunjukkan screenshot sebelum dan sesudah bila tool browser tersedia, hitung ulang kontras, dan catat perubahan beserta alasannya di `docs/design-system.md`. Kalau sumber desainnya Figma atau FigCraft, tanyakan dulu apakah revisi dilakukan di file desain atau langsung di kode, karena keduanya akan berbeda setelah itu.
+For every revision: show before and after screenshots when a browser tool is available, recalculate contrast, and record the change and the reason in `docs/design-system.md`. If the design source is Figma or FigCraft, ask first whether the revision happens in the design file or directly in code, because the two will differ afterwards.
 
-## Hindari
+## Avoid
 
-Pilihan di bawah sering muncul di situs buatan AI karena merupakan bawaan, bukan keputusan. Pakai hanya bila brief memintanya.
+The choices below show up often on AI-made sites because they are defaults, not decisions. Use them only when the brief asks for them.
 
-- Gradien ungu-biru, teks bergradien, efek glow, dan kaca buram di banyak elemen.
-- Semua konten dipotong menjadi kartu identik dengan radius dan bayangan yang sama.
-- Label huruf kapital berjarak lebar di atas setiap judul, satu kata yang diwarnai berbeda di setiap judul, dan panah di akhir setiap tombol.
-- Penomoran 01, 02, 03 untuk konten yang bukan urutan langkah.
-- Emoji sebagai ikon, angka statistik atau testimoni karangan, dan animasi masuk di setiap section.
-- Semua teks rata tengah, dan nilai warna atau ukuran yang ditulis langsung di luar token.
+- Purple-blue gradients, gradient text, glow effects, and frosted glass on many elements.
+- All content cut into identical cards with the same radius and shadow.
+- Wide-spaced uppercase labels above every heading, one differently colored word in every heading, and an arrow at the end of every button.
+- Numbering like 01, 02, 03 for content that is not a sequence of steps.
+- Emoji as icons, made-up statistics or testimonials, and entrance animations on every section.
+- All text centered, and color or size values written directly outside the tokens.
 
-Setelah selesai, jalankan perintah build dari `docs/stack.md`, lalu centang **Design system** di bagian Progres brief.
+When done, run the build command from `docs/stack.md`, then tick **Design system** in the Progress section of the brief.

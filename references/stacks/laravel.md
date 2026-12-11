@@ -1,89 +1,89 @@
 # Stack: Laravel
 
-## Identitas
-- Bahasa: PHP
-- Framework: Laravel, dengan Blade dan Livewire, atau Inertia dengan React atau Vue
-- Package manager: Composer untuk PHP, npm untuk aset frontend (Vite)
-- Dokumentasi resmi: https://laravel.com/docs (pilih versi yang terpasang)
+## Identity
+- Language: PHP
+- Framework: Laravel, with Blade and Livewire, or Inertia with React or Vue
+- Package manager: Composer for PHP, npm for frontend assets (Vite)
+- Official documentation: https://laravel.com/docs (choose the installed version)
 
-## Prasyarat
-| Tool | Perintah cek | Versi minimal |
+## Prerequisites
+| Tool | Check command | Minimum version |
 |---|---|---|
-| PHP | `php -v` | Sesuai syarat versi Laravel terbaru di dokumentasi |
+| PHP | `php -v` | As required by the latest Laravel version in the documentation |
 | Composer | `composer -V` | 2.x |
-| Laravel installer | `laravel --version` | Pasang dengan `composer global require laravel/installer` |
-| Node.js dan npm | `node -v` | LTS |
-| Database | PostgreSQL atau MySQL untuk proyek serius; SQLite cukup untuk prototipe | |
+| Laravel installer | `laravel --version` | Install with `composer global require laravel/installer` |
+| Node.js and npm | `node -v` | LTS |
+| Database | PostgreSQL or MySQL for serious projects; SQLite is enough for prototypes | |
 
-## Perintah
-| Tujuan | Perintah |
+## Commands
+| Purpose | Command |
 |---|---|
-| Buat proyek | `laravel new <nama>` (cek `laravel new --help` untuk opsi starter kit, testing, dan database secara non-interaktif). Alternatif: `composer create-project laravel/laravel <nama>` |
-| Install dependency | `composer install` dan `npm install` |
-| Dev server | `composer run dev` (menjalankan server, queue, Vite, dan log sekaligus), biasanya di http://localhost:8000 |
-| Build aset | `npm run build` |
-| Lint dan format | `./vendor/bin/pint` (cek saja: `./vendor/bin/pint --test`) |
-| Analisis statis | Larastan (PHPStan) bila dipasang: `./vendor/bin/phpstan analyse` |
+| Create project | `laravel new <name>` (check `laravel new --help` for non-interactive starter kit, testing, and database options). Alternative: `composer create-project laravel/laravel <name>` |
+| Install dependencies | `composer install` and `npm install` |
+| Dev server | `composer run dev` (runs the server, queue, Vite, and logs together), usually at http://localhost:8000 |
+| Build assets | `npm run build` |
+| Lint and format | `./vendor/bin/pint` (check only: `./vendor/bin/pint --test`) |
+| Static analysis | Larastan (PHPStan) when installed: `./vendor/bin/phpstan analyse` |
 | Test | `php artisan test` |
-| Migrasi database | `php artisan migrate` |
-| Seed data | `php artisan db:seed` (reset penuh di lokal saja: `php artisan migrate:fresh --seed`) |
-| Worker queue | `php artisan queue:work` |
-| Scheduler | `php artisan schedule:work` di lokal; cron `php artisan schedule:run` tiap menit di server |
+| Database migrations | `php artisan migrate` |
+| Seed data | `php artisan db:seed` (full reset locally only: `php artisan migrate:fresh --seed`) |
+| Queue worker | `php artisan queue:work` |
+| Scheduler | `php artisan schedule:work` locally; a cron running `php artisan schedule:run` every minute on the server |
 
-## Struktur folder
-| Isi | Lokasi |
+## Folder structure
+| Content | Location |
 |---|---|
-| Route halaman | `routes/web.php` |
-| Route API | `routes/api.php` (aktifkan dengan `php artisan install:api` bila belum ada) |
-| Controller | `app/Http/Controllers/` |
-| Validasi | Form Request di `app/Http/Requests/` |
-| Otorisasi | Policy di `app/Policies/` |
-| Model | `app/Models/` |
-| Logic bisnis | `app/Services/` atau `app/Actions/` |
-| Migrasi, factory, seeder | `database/migrations/`, `database/factories/`, `database/seeders/` |
-| View Blade dan komponen | `resources/views/`, `resources/views/components/` |
-| Halaman Inertia (bila memakai React atau Vue) | `resources/js/pages/` |
-| CSS dan JS | `resources/css/`, `resources/js/` |
-| Aset statis | `public/` |
-| Konfigurasi dan env | `config/`, `.env`, `.env.example` |
-| Test | `tests/Feature/`, `tests/Unit/` |
+| Page routes | `routes/web.php` |
+| API routes | `routes/api.php` (enable with `php artisan install:api` if missing) |
+| Controllers | `app/Http/Controllers/` |
+| Validation | Form Requests in `app/Http/Requests/` |
+| Authorization | Policies in `app/Policies/` |
+| Models | `app/Models/` |
+| Business logic | `app/Services/` or `app/Actions/` |
+| Migrations, factories, seeders | `database/migrations/`, `database/factories/`, `database/seeders/` |
+| Blade views and components | `resources/views/`, `resources/views/components/` |
+| Inertia pages (when using React or Vue) | `resources/js/pages/` |
+| CSS and JS | `resources/css/`, `resources/js/` |
+| Static assets | `public/` |
+| Configuration and env | `config/`, `.env`, `.env.example` |
+| Tests | `tests/Feature/`, `tests/Unit/` |
 
-## UI dan styling
-- Pilih satu pendekatan bersama user: Blade dengan Livewire (paling sederhana untuk tim PHP), atau Inertia dengan React atau Vue (bila tim kuat di JavaScript).
-- Tailwind CSS lewat Vite; starter kit resmi sudah menyertakannya.
-- Komponen Blade: `resources/views/components/*.blade.php`, dipakai sebagai `<x-nama>`.
-- Gambar: buat ukuran responsif saat upload (misalnya dengan paket pengolah gambar) dan pakai `srcset`, `loading="lazy"`, serta atribut `width`/`height`.
+## UI and styling
+- Choose one approach with the user: Blade with Livewire (simplest for PHP teams), or Inertia with React or Vue (when the team is strong in JavaScript).
+- Tailwind CSS through Vite; the official starter kits include it.
+- Blade components: `resources/views/components/*.blade.php`, used as `<x-name>`.
+- Images: create responsive sizes on upload (for example with an image processing package) and use `srcset`, `loading="lazy"`, and `width`/`height` attributes.
 
 ## SEO
-- Title dan meta: layout Blade menerima prop atau section `title` dan `description`; untuk Inertia pakai komponen `<Head>`.
-- Canonical dan Open Graph di layout, nilainya dari controller atau view.
-- Sitemap: route yang menghasilkan XML, atau paket sitemap seperti `spatie/laravel-sitemap`. `robots.txt` di `public/`.
+- Title and meta: the Blade layout takes a `title` and `description` prop or section; for Inertia use the `<Head>` component.
+- Canonical and Open Graph in the layout, with values from the controller or view.
+- Sitemap: a route that outputs XML, or a sitemap package such as `spatie/laravel-sitemap`. `robots.txt` in `public/`.
 - 404: `resources/views/errors/404.blade.php`.
-- Structured data: `<script type="application/ld+json">` di view.
+- Structured data: `<script type="application/ld+json">` in the view.
 
-## Data dan backend
-- Database: Eloquent ORM dengan migrasi.
-- Autentikasi: starter kit resmi Laravel (daftar, masuk, verifikasi email, reset password).
-- Peran dan otorisasi: Gate dan Policy bawaan; untuk peran dinamis bisa memakai `spatie/laravel-permission`. Selalu cek kepemilikan di Policy.
-- Validasi: Form Request.
-- Queue: driver database atau Redis; Horizon untuk memantau queue Redis.
+## Data and backend
+- Database: Eloquent ORM with migrations.
+- Authentication: Laravel's official starter kits (sign-up, sign-in, email verification, password reset).
+- Roles and authorization: built-in Gates and Policies; for dynamic roles, `spatie/laravel-permission`. Always check ownership in Policies.
+- Validation: Form Requests.
+- Queues: the database or Redis driver; Horizon to monitor Redis queues.
 - Scheduler: `routes/console.php`.
-- Email: Mailable yang dikirim lewat queue.
-- File: `Storage` dengan disk `s3` (juga untuk R2 dan layanan kompatibel S3).
-- Pembayaran: Laravel Cashier untuk langganan Stripe atau Paddle; untuk Midtrans, Xendit, dan gateway lain pakai SDK PHP resmi atau HTTP client Laravel. Rute webhook dikecualikan dari CSRF dan wajib verifikasi signature.
+- Email: Mailables sent through the queue.
+- Files: `Storage` with the `s3` disk (also for R2 and other S3-compatible services).
+- Payments: Laravel Cashier for Stripe or Paddle subscriptions; for Midtrans, Xendit, and other gateways use the official PHP SDK or Laravel's HTTP client. Webhook routes are excluded from CSRF and must verify signatures.
 
 ## Testing
-- Feature test untuk alur HTTP dan otorisasi, memakai factory dan `RefreshDatabase`.
-- End-to-end opsional: Laravel Dusk atau Playwright.
+- Feature tests for HTTP flows and authorization, using factories and `RefreshDatabase`.
+- End-to-end optional: Laravel Dusk or Playwright.
 
 ## Deploy
-- Opsi: Laravel Cloud, Laravel Forge dengan VPS, VPS manual (Nginx dan PHP-FPM), atau Docker. Shared hosting hanya untuk situs tanpa queue dan scheduler.
-- Langkah di server: `composer install --no-dev --optimize-autoloader`, `npm ci && npm run build`, `php artisan migrate --force`, `php artisan optimize`.
-- Proses yang harus berjalan terus: web server, worker queue (dengan Supervisor atau fitur hosting), dan cron untuk scheduler.
-- Env wajib: `APP_KEY`, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, kredensial database, mail, storage, dan gateway.
+- Options: Laravel Cloud, Laravel Forge with a VPS, a manual VPS (Nginx and PHP-FPM), or Docker. Shared hosting only for sites without queues and a scheduler.
+- Server steps: `composer install --no-dev --optimize-autoloader`, `npm ci && npm run build`, `php artisan migrate --force`, `php artisan optimize`.
+- Long-running processes: the web server, the queue worker (with Supervisor or a hosting feature), and a cron for the scheduler.
+- Required env: `APP_KEY`, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, database, mail, storage, and gateway credentials.
 
-## Catatan keamanan khas stack
-- `APP_DEBUG=false` di production.
-- Atur `$fillable` atau `$guarded` di setiap model untuk mencegah mass assignment.
-- Jangan pernah meng-commit `.env`.
-- Pakai Policy untuk setiap resource yang punya pemilik.
+## Stack-specific security notes
+- `APP_DEBUG=false` in production.
+- Set `$fillable` or `$guarded` on every model to prevent mass assignment.
+- Never commit `.env`.
+- Use a Policy for every resource that has an owner.

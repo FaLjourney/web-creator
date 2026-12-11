@@ -1,48 +1,48 @@
-# Profil: <nama jenis website>
+# Profile: <kind of website>
 
-<Satu kalimat: apa jenis website ini dan untuk siapa.>
+<One sentence: what this kind of website is and who it is for.>
 
-## Pertanyaan brief tambahan
+## Additional brief questions
 1.
 
-## Peran
-| Peran | Bisa melakukan |
+## Roles
+| Role | Can do |
 |---|---|
 
-## Halaman
-### Publik
+## Pages
+### Public
 -
-### Area login (bila ada)
+### Signed-in area (when there is one)
 -
 
-## Fitur
+## Features
 - **MVP**:
-- **Lanjutan** (jangan dibangun sebelum MVP lolos review):
+- **Later** (do not build before the MVP passes review):
 
-## Model data inti
-<Entitas utama dan relasinya. Pakai diagram mermaid `erDiagram` bila lebih dari 3 entitas.>
+## Core data model
+<Main entities and their relations. Use a mermaid `erDiagram` when there are more than 3 entities.>
 
-## Alur status (bila ada)
-<Diagram mermaid `stateDiagram-v2` untuk objek utama, misalnya order atau booking.>
+## Status flows (when there are any)
+<A mermaid `stateDiagram-v2` for the main object, for example an order or booking.>
 
-## Integrasi umum
-| Kebutuhan | Contoh layanan | Catatan |
+## Common integrations
+| Need | Example services | Notes |
 |---|---|---|
 
-## Komponen UI khas
+## Characteristic UI components
 -
 
-## Keamanan dan kepatuhan
+## Security and compliance
 -
 
-## SEO dan performa
+## SEO and performance
 -
 
-## Checklist review tambahan
+## Additional review checklist
 - [ ]
 
-## Kesalahan umum
+## Common mistakes
 -
 
-## Stack yang cocok
+## Suitable stacks
 -

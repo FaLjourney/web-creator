@@ -1,221 +1,221 @@
-# Profil: Marketplace (multi-vendor)
+# Profile: Marketplace (multi-vendor)
 
-Platform tempat banyak penjual menjual ke banyak pembeli, dan pemilik platform mendapat komisi atau biaya.
+A platform where many sellers sell to many buyers, and the platform owner earns a commission or fee.
 
-## Varian
+## Variants
 
-Profil ini ditulis untuk marketplace **barang** (fisik atau digital). Pilih varian sesuai jawaban user:
+This profile is written for a **goods** marketplace (physical or digital). Choose the variant from the user's answers:
 
-| Varian | Yang berubah |
+| Variant | What changes |
 |---|---|
-| Barang fisik | Profil ini apa adanya |
-| Produk digital | Tanpa ongkir dan resi; stok bisa tak terbatas; pengiriman berupa tautan unduh atau lisensi yang aman (URL bertanda tangan, batas unduhan) |
-| Jasa, permintaan, dan penawaran (dua sisi) | Pakai `marketplace-services.md` |
-| Listing atau direktori tanpa transaksi | Pakai profil ini tanpa keranjang, checkout, dan payout; tambahkan kontak atau formulir minat |
-| Campuran | Gabungkan bagian yang relevan dan catat di brief |
+| Physical goods | This profile as it is |
+| Digital products | No shipping cost or tracking numbers; stock can be unlimited; delivery is a secure download link or license (signed URLs, download limits) |
+| Services, requests, and offers (two-sided) | Use `marketplace-services.md` |
+| Listings or directory without transactions | Use this profile without cart, checkout, and payouts; add contact or an interest form |
+| Mixed | Combine the relevant parts and record it in the brief |
 
-Semua istilah, alur, dan penyedia layanan di profil ini adalah titik awal. Sesuaikan dengan jawaban user di brief.
+Every term, flow, and service provider in this profile is a starting point. Adapt them to the user's answers in the brief.
 
-## Pertanyaan brief tambahan
+## Additional brief questions
 
-Tanyakan yang belum terjawab, urut dari yang paling menentukan:
+Ask what is not yet answered, ordered from the most decisive:
 
-1. Yang dijual barang fisik, produk digital, atau jasa? Ini menentukan pengiriman, stok, dan alur order.
-2. Model pendapatan: komisi per transaksi, langganan penjual, biaya listing, atau iklan?
-3. Aliran dana: uang pembeli masuk ke platform dulu lalu dibayarkan ke penjual (payout), atau langsung dibagi oleh payment gateway (split payment)?
-4. Payment gateway dan kurir yang dipakai, negara operasional, dan mata uang.
-5. Pendaftaran penjual: bebas, perlu persetujuan admin, atau perlu verifikasi identitas (KYC)?
-6. Bolehkah satu checkout berisi produk dari beberapa penjual?
-7. Perkiraan skala awal: jumlah penjual, produk, dan order per hari.
+1. Is the platform selling physical goods, digital products, or services? This decides shipping, stock, and the order flow.
+2. Revenue model: commission per transaction, seller subscription, listing fee, or ads?
+3. Flow of funds: does the buyer's money go to the platform first and then get paid out to sellers (payout), or is it split directly by the payment gateway (split payment)?
+4. Payment gateway and shipping carriers used, countries of operation, and currency.
+5. Seller registration: open, needs admin approval, or needs identity verification (KYC)?
+6. May one checkout contain products from several sellers?
+7. Expected starting scale: number of sellers, products, and orders per day.
 
-## Peran
+## Roles
 
-| Peran | Bisa melakukan |
+| Role | Can do |
 |---|---|
-| Pengunjung | Melihat katalog, mencari, melihat toko |
-| Pembeli | Keranjang, checkout, bayar, lacak order, ulasan, komplain |
-| Penjual | Kelola toko, produk, stok, proses order, lihat saldo, tarik dana |
-| Admin platform | Moderasi penjual dan produk, kategori, komisi, sengketa, refund, laporan |
-| Opsional | Staf toko (akses terbatas ke satu toko), customer service platform |
+| Visitor | Browse the catalog, search, view stores |
+| Buyer | Cart, checkout, pay, track orders, reviews, complaints |
+| Seller | Manage the store, products, stock, process orders, view balance, withdraw funds |
+| Platform admin | Moderate sellers and products, categories, commissions, disputes, refunds, reports |
+| Optional | Store staff (limited access to one store), platform customer service |
 
-Setiap aksi dicek di server terhadap peran **dan** kepemilikan data. Penjual A tidak boleh melihat atau mengubah produk, order, atau saldo penjual B.
+Every action is checked on the server against role **and** data ownership. Seller A must never see or change seller B's products, orders, or balance.
 
-## Halaman
+## Pages
 
-### Publik
-- Beranda: kategori, produk pilihan, promo
-- Katalog dan hasil pencarian dengan filter (kategori, harga, lokasi, rating) dan urutan
-- Detail produk: galeri, varian, harga, stok, info penjual, ulasan, produk serupa
-- Halaman toko penjual dan halaman kategori
-- Keranjang, dikelompokkan per penjual
-- Checkout: alamat, ongkir per penjual, metode bayar, ringkasan
-- Status pembayaran dan halaman terima kasih
-- Masuk, daftar, lupa password, verifikasi email
-- Informasi: tentang, cara belanja, cara berjualan, FAQ, syarat dan ketentuan (pembeli dan penjual), kebijakan privasi, kebijakan pengembalian, kontak
+### Public
+- Home: categories, featured products, promotions
+- Catalog and search results with filters (category, price, location, rating) and sorting
+- Product detail: gallery, variants, price, stock, seller info, reviews, similar products
+- Seller store pages and category pages
+- Cart, grouped by seller
+- Checkout: address, shipping cost per seller, payment method, summary
+- Payment status and thank-you page
+- Sign in, sign up, forgot password, email verification
+- Information: about, how to shop, how to sell, FAQ, terms and conditions (buyers and sellers), privacy policy, returns policy, contact
 
-### Akun pembeli
-- Daftar order dan detail order: status, resi, konfirmasi terima, ajukan komplain
-- Alamat, wishlist, ulasan saya, notifikasi, profil
+### Buyer account
+- Order list and order detail: status, tracking number, confirm receipt, file a complaint
+- Addresses, wishlist, my reviews, notifications, profile
 
-### Dashboard penjual
-- Ringkasan: order baru, penjualan, saldo
-- Produk: tambah, ubah, varian, stok, foto, status aktif atau draf
-- Order: terima atau tolak, input resi, ubah status
-- Saldo, riwayat transaksi, tarik dana
-- Pengaturan toko: profil, alamat asal pengiriman, rekening, jam operasional
-- Ulasan dan komplain
+### Seller dashboard
+- Summary: new orders, sales, balance
+- Products: add, edit, variants, stock, photos, active or draft status
+- Orders: accept or reject, enter tracking number, change status
+- Balance, transaction history, withdraw funds
+- Store settings: profile, shipping origin address, bank account, opening hours
+- Reviews and complaints
 
 ### Admin
-- Penjual: setujui, tangguhkan, verifikasi
-- Produk: moderasi, laporan pelanggaran
-- Kategori dan atribut produk
-- Order, sengketa, refund
-- Komisi, biaya, payout
-- Pengguna, banner atau promo, laporan keuangan
+- Sellers: approve, suspend, verify
+- Products: moderation, violation reports
+- Categories and product attributes
+- Orders, disputes, refunds
+- Commissions, fees, payouts
+- Users, banners or promotions, financial reports
 
-## Fitur
+## Features
 
-- **MVP**: daftar dan masuk dengan peran, onboarding penjual, kelola produk dengan varian dan stok, katalog dengan pencarian dan filter dasar, keranjang multi-penjual, checkout dengan ongkir dan pembayaran, order per penjual dengan status, saldo penjual dan payout (manual oleh admin dulu), ulasan setelah order selesai, email transaksional, moderasi admin.
-- **Lanjutan**: chat pembeli dan penjual, voucher platform dan toko, flash sale, pencarian full-text dengan facet, rekomendasi, payout otomatis, iklan produk, multi-gudang, notifikasi WhatsApp atau push, laporan pajak, API untuk aplikasi mobile.
+- **MVP**: sign up and sign in with roles, seller onboarding, product management with variants and stock, catalog with basic search and filters, multi-seller cart, checkout with shipping cost and payment, per-seller orders with statuses, seller balance and payouts (manual by the admin at first), reviews after an order completes, transactional email, admin moderation.
+- **Later**: buyer and seller chat, platform and store vouchers, flash sales, full-text search with facets, recommendations, automatic payouts, product ads, multiple warehouses, WhatsApp or push notifications, tax reports, an API for mobile apps.
 
-Jangan membangun fitur lanjutan sebelum alur checkout sampai payout stabil dan lolos review.
+Do not build later features before the flow from checkout to payout is stable and has passed review.
 
-## Model data inti
+## Core data model
 
 ```mermaid
 erDiagram
-  USER ||--o{ ADDRESS : punya
-  USER ||--o| STORE : memiliki
-  STORE ||--o{ PRODUCT : menjual
-  CATEGORY ||--o{ PRODUCT : mengelompokkan
-  PRODUCT ||--o{ PRODUCT_VARIANT : punya
-  PRODUCT ||--o{ PRODUCT_IMAGE : punya
-  USER ||--o{ CART_ITEM : menyimpan
-  PRODUCT_VARIANT ||--o{ CART_ITEM : dipilih
-  USER ||--o{ CHECKOUT : membuat
-  CHECKOUT ||--|| PAYMENT : dibayar_lewat
-  CHECKOUT ||--o{ ORDER : dipecah_per_toko
-  STORE ||--o{ ORDER : menerima
-  ORDER ||--o{ ORDER_ITEM : berisi
-  ORDER ||--o| SHIPMENT : dikirim_lewat
-  ORDER ||--o{ ORDER_STATUS_HISTORY : mencatat
-  ORDER_ITEM ||--o| REVIEW : diulas
-  ORDER ||--o{ DISPUTE : dikomplain
-  STORE ||--o{ LEDGER_ENTRY : saldo
-  STORE ||--o{ PAYOUT : menarik
+  USER ||--o{ ADDRESS : has
+  USER ||--o| STORE : owns
+  STORE ||--o{ PRODUCT : sells
+  CATEGORY ||--o{ PRODUCT : groups
+  PRODUCT ||--o{ PRODUCT_VARIANT : has
+  PRODUCT ||--o{ PRODUCT_IMAGE : has
+  USER ||--o{ CART_ITEM : saves
+  PRODUCT_VARIANT ||--o{ CART_ITEM : chosen_in
+  USER ||--o{ CHECKOUT : creates
+  CHECKOUT ||--|| PAYMENT : paid_through
+  CHECKOUT ||--o{ ORDER : split_per_store
+  STORE ||--o{ ORDER : receives
+  ORDER ||--o{ ORDER_ITEM : contains
+  ORDER ||--o| SHIPMENT : shipped_through
+  ORDER ||--o{ ORDER_STATUS_HISTORY : records
+  ORDER_ITEM ||--o| REVIEW : reviewed_in
+  ORDER ||--o{ DISPUTE : disputed_in
+  STORE ||--o{ LEDGER_ENTRY : balance
+  STORE ||--o{ PAYOUT : withdraws
 ```
 
-Aturan model data:
+Data model rules:
 
-- Satu checkout pembeli menjadi satu `CHECKOUT` dan satu `PAYMENT`, dipecah menjadi beberapa `ORDER` (satu per toko). Status dan pengiriman dikelola per `ORDER`.
-- Simpan uang sebagai bilangan bulat dalam satuan terkecil (rupiah utuh, sen untuk USD) atau tipe decimal. Jangan memakai float.
-- `ORDER_ITEM` menyimpan salinan nama, varian, harga, dan berat saat pembelian. Jangan membaca harga dari produk setelah order dibuat.
-- Saldo penjual dihitung dari `LEDGER_ENTRY` (catatan kredit dan debit yang tidak pernah diubah atau dihapus), bukan satu kolom angka yang diperbarui langsung.
-- Produk yang pernah dipesan di-soft delete, tidak dihapus permanen.
-- Beri index pada kolom yang dipakai filter dan relasi: `store_id`, `category_id`, `status`, harga, `created_at`.
+- One buyer checkout becomes one `CHECKOUT` and one `PAYMENT`, split into several `ORDER`s (one per store). Status and shipping are managed per `ORDER`.
+- Store money as an integer in the smallest unit (whole rupiah, cents for USD) or as a decimal type. Never use a float.
+- `ORDER_ITEM` stores a copy of the name, variant, price, and weight at purchase time. Never read the price from the product after the order is created.
+- The seller balance is calculated from `LEDGER_ENTRY` (credit and debit records that are never changed or deleted), not from a single number column that is updated directly.
+- Products that have been ordered are soft deleted, never deleted permanently.
+- Index the columns used for filters and relations: `store_id`, `category_id`, `status`, price, `created_at`.
 
-## Alur status order
+## Order status flow
 
 ```mermaid
 stateDiagram-v2
-  [*] --> menunggu_pembayaran
-  menunggu_pembayaran --> dibayar: webhook gateway
-  menunggu_pembayaran --> kedaluwarsa: batas waktu habis
-  dibayar --> diproses: penjual menerima
-  dibayar --> ditolak: penjual menolak
-  ditolak --> direfund
-  diproses --> dikirim: resi diinput
-  dikirim --> diterima: pembeli konfirmasi
-  dikirim --> diterima: otomatis setelah N hari
-  diterima --> selesai: masa komplain habis
-  dikirim --> komplain
-  diterima --> komplain
-  komplain --> direfund
-  komplain --> selesai
-  selesai --> [*]
+  [*] --> awaiting_payment
+  awaiting_payment --> paid: gateway webhook
+  awaiting_payment --> expired: time limit reached
+  paid --> processing: seller accepts
+  paid --> rejected: seller rejects
+  rejected --> refunded
+  processing --> shipped: tracking number entered
+  shipped --> received: buyer confirms
+  shipped --> received: automatically after N days
+  received --> completed: complaint period ends
+  shipped --> complaint
+  received --> complaint
+  complaint --> refunded
+  complaint --> completed
+  completed --> [*]
 ```
 
-- Semua perubahan status lewat satu tempat (service atau state machine) yang menolak transisi tidak sah dan mencatat riwayat.
-- Dana penjual masuk ke saldo yang bisa ditarik hanya setelah order `selesai`.
-- Kedaluwarsa dan konfirmasi otomatis dijalankan oleh scheduler atau job terjadwal, bukan saat halaman dibuka.
+- Every status change goes through one place (a service or state machine) that rejects invalid transitions and records the history.
+- Seller funds enter the withdrawable balance only after the order is `completed`.
+- Expiry and automatic confirmation are run by a scheduler or scheduled job, not when a page is opened.
 
-## Pembayaran
+## Payments
 
-- Pakai halaman atau SDK pembayaran milik gateway. Jangan menyimpan data kartu.
-- Harga, ongkir, diskon, komisi, dan total dihitung ulang di server saat checkout. Jangan percaya angka dari klien.
-- Notifikasi atau webhook gateway wajib: verifikasi signature, idempoten (event yang sama diproses sekali), ubah status di dalam transaksi database, balas cepat lalu kerjakan proses berat di queue.
-- Jangan menandai order lunas dari halaman redirect setelah bayar. Status lunas hanya dari webhook atau dari pengecekan status ke API gateway.
-- Kerjakan semua integrasi di mode sandbox. Peralihan ke kunci production hanya saat deploy dan dengan persetujuan user.
-- Rancang lapisan pembayaran yang bisa ditukar sesuai `../integrations/payments.md`: satu antarmuka, adapter per penyedia, event standar, dan tabel event untuk idempotensi. Penyedia dipilih user di brief; bila user belum punya pilihan, contoh rekomendasinya Xendit untuk pembeli Indonesia dan Stripe untuk pembeli internasional. Penyedia lain cukup menambah adapter.
-- Dua model aliran dana:
-  - **Platform menampung lalu payout**: paling sederhana untuk MVP, tetapi butuh ledger, masa tahan dana, dan proses payout (manual dulu, otomatis lewat API payout nanti). Ingatkan user untuk memeriksa ketentuan hukum soal menampung dana pihak lain di negaranya.
-  - **Split payment di penyedia**: penyedia yang membagi dana ke penjual, yaitu xenPlatform (sub-account dan split rule) di Xendit atau Connect di Stripe. Platform tidak perlu menampung dana, tetapi penjual harus onboarding ke setiap penyedia yang dipakai.
-- Rekomendasi MVP: satu penyedia saja (yang dipilih user) lewat antarmuka di atas; penyedia kedua ditambahkan saat kebutuhannya sudah nyata.
+- Use the gateway's payment page or SDK. Never store card data.
+- Prices, shipping cost, discounts, commission, and totals are recalculated on the server at checkout. Never trust numbers from the client.
+- Gateway notifications or webhooks are required: verify the signature, be idempotent (the same event is processed once), change the status inside a database transaction, reply quickly, then do heavy work in a queue.
+- Never mark an order as paid from the redirect page after payment. The paid status comes only from a webhook or from checking the status with the gateway API.
+- Build every integration in sandbox mode. Switching to production keys happens only at deploy time and with the user's approval.
+- Design a swappable payment layer following `../integrations/payments.md`: one interface, one adapter per provider, standard events, and an events table for idempotency. The user chooses the providers in the brief; when the user has no preference, example recommendations are Xendit for Indonesian buyers and Stripe for international buyers. Other providers only need a new adapter.
+- Two flow-of-funds models:
+  - **The platform holds funds, then pays out**: the simplest for an MVP, but it needs a ledger, a holding period, and a payout process (manual first, automatic through a payout API later). Remind the user to check the legal rules in their country about holding other people's funds.
+  - **Split payment at the provider**: the provider splits funds to sellers, that is xenPlatform (sub-accounts and split rules) at Xendit or Connect at Stripe. The platform does not need to hold funds, but sellers must onboard to every provider used.
+- MVP recommendation: one provider only (the one the user chose) through the interface above; a second provider is added once the need is real.
 
-## Stok dan konkurensi
+## Stock and concurrency
 
-- Kurangi atau reservasi stok saat checkout dibuat, di dalam transaksi, memakai update bersyarat (`... SET stock = stock - :qty WHERE id = :id AND stock >= :qty`) atau row lock.
-- Lepaskan reservasi saat pembayaran kedaluwarsa atau order ditolak.
-- Cegah checkout ganda (klik dua kali, retry jaringan) dengan idempotency key.
+- Reduce or reserve stock when the checkout is created, inside a transaction, using a conditional update (`... SET stock = stock - :qty WHERE id = :id AND stock >= :qty`) or a row lock.
+- Release the reservation when the payment expires or the order is rejected.
+- Prevent double checkouts (double clicks, network retries) with an idempotency key.
 
-## Pengiriman
+## Shipping
 
-- Ongkir dihitung per toko, dari alamat asal toko ke alamat pembeli, berdasarkan total berat.
-- Untuk MVP boleh memakai ongkir flat atau manual. Untuk otomatis, pakai agregator kurir; contoh di Indonesia: RajaOngkir dan Biteship.
-- Produk digital atau jasa melewati pengiriman, diganti dengan pengiriman file, akses, atau jadwal layanan.
+- Shipping cost is calculated per store, from the store's origin address to the buyer's address, based on total weight.
+- For the MVP, flat or manual shipping cost is fine. For automatic rates, use a carrier aggregator; examples in Indonesia: RajaOngkir and Biteship.
+- Digital products or services skip shipping, replaced by file delivery, access, or a service schedule.
 
-## Pencarian
+## Search
 
-MVP cukup query database dengan index dan filter. Pindah ke mesin pencari seperti Meilisearch, Typesense, atau OpenSearch bila produk sudah puluhan ribu atau butuh toleransi salah ketik dan facet.
+For the MVP, database queries with indexes and filters are enough. Move to a search engine such as Meilisearch, Typesense, or OpenSearch once there are tens of thousands of products or typo tolerance and facets are needed.
 
-## Gambar dan file
+## Images and files
 
-Simpan di object storage yang kompatibel S3 (misalnya AWS S3 atau Cloudflare R2), bukan di disk server aplikasi. Buat thumbnail, batasi ukuran dan tipe file, dan ganti nama file dengan nama acak.
+Store them in S3-compatible object storage (for example AWS S3 or Cloudflare R2), not on the application server's disk. Create thumbnails, limit file size and type, and rename files with random names.
 
-## Notifikasi
+## Notifications
 
-Email transaksional minimal: verifikasi akun, order dibuat, pembayaran diterima, order baru untuk penjual, order dikirim, komplain, dan payout. Kirim lewat queue.
+Minimum transactional email: account verification, order created, payment received, new order for the seller, order shipped, complaint, and payout. Send through a queue.
 
-## Komponen UI khas
+## Characteristic UI components
 
-ProductCard, Price (dengan harga coret), Rating, QuantityStepper, VariantPicker, StoreBadge, OrderStatusBadge, OrderTimeline, CartGroup (per toko), AddressForm, FilterSidebar dan FilterSheet untuk mobile, Pagination, EmptyState, DataTable untuk dashboard, StatCard.
+ProductCard, Price (with a struck-through price), Rating, QuantityStepper, VariantPicker, StoreBadge, OrderStatusBadge, OrderTimeline, CartGroup (per store), AddressForm, FilterSidebar and FilterSheet for mobile, Pagination, EmptyState, DataTable for dashboards, StatCard.
 
-## Keamanan dan kepatuhan
+## Security and compliance
 
-- Cek kepemilikan di setiap endpoint untuk mencegah IDOR, terutama order, produk, alamat, dan payout.
-- Rate limit untuk masuk, daftar, lupa password, checkout, dan pencarian.
-- Sanitasi deskripsi produk bila mengizinkan rich text.
-- Audit log untuk aksi admin dan perubahan rekening penjual. Minta konfirmasi ulang (password atau OTP) saat rekening diubah.
-- Kebijakan privasi dan perlindungan data pribadi sesuai negara operasional (Indonesia: UU Pelindungan Data Pribadi). Syarat dan ketentuan terpisah untuk pembeli dan penjual.
-- Kebutuhan faktur dan pajak ditanyakan ke user, jangan diasumsikan.
+- Check ownership on every endpoint to prevent IDOR, especially orders, products, addresses, and payouts.
+- Rate limits for sign-in, sign-up, forgot password, checkout, and search.
+- Sanitize product descriptions when rich text is allowed.
+- An audit log for admin actions and changes to seller bank accounts. Ask for re-confirmation (password or OTP) when a bank account is changed.
+- Privacy policy and personal data protection according to the country of operation (Indonesia: the Personal Data Protection Law, UU PDP). Separate terms and conditions for buyers and sellers.
+- Ask the user about invoice and tax needs; never assume them.
 
-## SEO dan performa
+## SEO and performance
 
-- Halaman produk, kategori, dan toko dirender di server atau statis, dengan title dan description unik serta structured data `Product`, `Offer`, dan `AggregateRating`.
-- Halaman hasil filter dengan kombinasi parameter: `noindex` atau canonical ke halaman kategori.
-- Sitemap dipecah (produk, kategori, toko) bila jumlahnya besar.
-- Grid produk memakai gambar responsif dan lazy load. Pagination memakai URL yang bisa di-crawl.
+- Product, category, and store pages are rendered on the server or statically, with unique titles and descriptions and `Product`, `Offer`, and `AggregateRating` structured data.
+- Filter result pages with parameter combinations: `noindex` or canonical to the category page.
+- Split the sitemap (products, categories, stores) when there are many entries.
+- Product grids use responsive images and lazy loading. Pagination uses crawlable URLs.
 
-## Checklist review tambahan
+## Additional review checklist
 
-- [ ] Penjual A tidak bisa melihat atau mengubah data penjual B (uji dengan dua akun).
-- [ ] Total checkout tidak bisa dimanipulasi dari klien.
-- [ ] Webhook pembayaran memverifikasi signature dan aman saat event yang sama dikirim dua kali.
-- [ ] Stok tidak menjadi minus saat dua pembeli membeli stok terakhir bersamaan.
-- [ ] Order kedaluwarsa melepaskan stok.
-- [ ] Saldo penjual sama dengan total order selesai dikurangi komisi dan payout.
-- [ ] Email transaksional dikirim lewat queue.
-- [ ] Structured data halaman produk valid.
-- [ ] Seeder menyediakan minimal 2 penjual, 20 produk, dan order di berbagai status.
+- [ ] Seller A cannot see or change seller B's data (test with two accounts).
+- [ ] The checkout total cannot be manipulated from the client.
+- [ ] The payment webhook verifies the signature and is safe when the same event is sent twice.
+- [ ] Stock does not go negative when two buyers buy the last item at the same time.
+- [ ] Expired orders release their stock.
+- [ ] The seller balance equals completed orders minus commission and payouts.
+- [ ] Transactional emails are sent through a queue.
+- [ ] Product page structured data is valid.
+- [ ] The seeder provides at least 2 sellers, 20 products, and orders in various statuses.
 
-## Kesalahan umum
+## Common mistakes
 
-- Satu tabel order untuk checkout multi-penjual, sehingga status pengiriman bercampur.
-- Saldo penjual disimpan sebagai satu angka yang diperbarui, sehingga selisih tidak bisa dilacak.
-- Order ditandai lunas dari halaman redirect.
-- Chat, voucher, dan rekomendasi dibangun sebelum checkout stabil.
-- Foto produk disimpan di disk server lalu hilang saat redeploy.
+- One order table for multi-seller checkout, so shipping statuses get mixed up.
+- The seller balance stored as one number that is updated, so differences cannot be traced.
+- Orders marked as paid from the redirect page.
+- Chat, vouchers, and recommendations built before checkout is stable.
+- Product photos stored on the server disk and lost on redeploy.
 
-## Stack yang cocok
+## Suitable stacks
 
-Butuh backend, database relasional (PostgreSQL atau MySQL), queue, job terjadwal, dan object storage. Pilihan akhir mengikuti jawaban user di brief. Bila user tidak punya preferensi, rekomendasinya Next.js + Supabase (RLS untuk kepemilikan data, fungsi PostgreSQL untuk checkout dan ledger, Cron dan Queues untuk job). Alternatif yang sama kuatnya: Laravel atau Django. Layanan Rust cocok untuk bagian berat seperti pencarian atau pengolahan gambar. Tidak cocok: HTML statis atau Astro tanpa backend.
+Needs a backend, a relational database (PostgreSQL or MySQL), queues, scheduled jobs, and object storage. The final choice follows the user's answers in the brief. When the user has no preference, the recommendation is Next.js + Supabase (RLS for data ownership, PostgreSQL functions for checkout and the ledger, Cron and Queues for jobs). Equally strong alternatives: Laravel or Django. A Rust service suits heavy parts such as search or image processing. Not suitable: static HTML or Astro without a backend.

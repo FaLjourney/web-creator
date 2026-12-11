@@ -1,31 +1,31 @@
 ---
 name: scaffold
-description: Membuat kerangka proyek website dengan stack di docs/stack.md (bahasa dan framework apa pun, default Next.js + Supabase), menyiapkan database dan environment bila dibutuhkan, merapikan hasil generator, dan memastikan perintah dev, build, lint, dan test berjalan. Gunakan setelah brief (dan arsitektur bila ada) disetujui, atau saat user minta setup proyek web baru.
-argument-hint: "[nama-folder-proyek]"
+description: Creates the website project skeleton with the stack in docs/stack.md (any language and framework, default Next.js + Supabase), sets up the database and environment when needed, cleans up the generator output, and makes sure the dev, build, lint, and test commands work. Use after the brief (and the architecture, when there is one) is approved, or when the user asks to set up a new web project.
+argument-hint: "[project-folder-name]"
 ---
 
-# Scaffold proyek
+# Project scaffold
 
-Nama folder proyek: $ARGUMENTS (kosong = folder kerja saat ini).
+Project folder name: $ARGUMENTS (empty = the current working folder).
 
-1. Baca `docs/stack.md`, `docs/site-brief.md`, dan `docs/architecture.md` bila ada. Kalau `docs/stack.md` belum ada, jalankan skill `web-creator:site-brief` dulu.
-2. Cek prasyarat sesuai tabel Prasyarat di `docs/stack.md`. Kalau ada yang kurang atau versinya terlalu lama, beri tahu user cara memasangnya langkah demi langkah dan berhenti.
-3. Cek folder target. Jangan menimpa file yang sudah ada. Kalau generator menolak folder yang tidak kosong, buat proyek di subfolder baru lalu pindahkan `docs/` ke dalamnya.
-4. Jalankan perintah "Buat proyek" dari `docs/stack.md` secara non-interaktif. Flag CLI berubah antar versi, jadi jalankan `--help` dulu dan pakai flag yang memang tersedia.
-5. Kalau framework menyertakan dokumentasi sesuai versinya di dalam paket atau membuat `AGENTS.md`, baca bagian yang relevan sebelum menulis kode framework.
-6. Rapikan hasil generator: hapus konten demo, set bahasa dokumen (`lang`) sesuai bahasa konten, dan isi title serta description dasar dari brief.
-7. Siapkan struktur folder sesuai tabel Struktur folder di `docs/stack.md`.
-8. Bila profil butuh backend:
-   - Siapkan database lokal sesuai `docs/stack.md` (untuk Supabase: `supabase init` lalu `supabase start`), jalankan migrasi awal, dan siapkan file seed.
-   - Buat `.env.example` berisi semua nama environment variable dari `docs/architecture.md` tanpa nilai. Nilai rahasia diisi user sendiri di file env lokal.
-   - Siapkan konfigurasi queue, storage, dan email ke mode lokal atau sandbox.
-9. Pastikan `.gitignore` mencakup folder dependency, hasil build, dan file env (kecuali `.env.example`). Inisialisasi git bila belum ada; buat commit awal hanya jika user setuju.
-10. Verifikasi dengan perintah di `docs/stack.md`: dev server berjalan, build lolos, lint lolos, dan test lolos (minimal satu test contoh). Sebutkan URL lokal ke user.
-11. Perbarui `docs/stack.md` dengan versi yang benar-benar terpasang dan tandai perintah yang sudah terbukti jalan.
-12. Tambahkan bagian singkat ke `CLAUDE.md` di root proyek agar sesi Claude berikutnya, dengan atau tanpa plugin ini, tahu aturan proyeknya. Kalau file itu sudah ada (misalnya dibuat generator framework dan berisi `@AGENTS.md`), tambahkan bagian baru di akhir tanpa mengubah isi lama. Isi maksimal sekitar 20 baris:
-    - Dokumen acuan: `docs/site-brief.md`, `docs/stack.md`, `docs/architecture.md`, `docs/design-system.md`.
-    - Perintah dev, build, lint, test, dan migrasi dari `docs/stack.md`.
-    - Aturan: perintah dan lokasi file selalu dari `docs/stack.md`; token dan komponen dari design system; rahasia hanya di file env lokal; jangan deploy ke production atau memakai kunci production tanpa persetujuan.
-    Untuk memelihara file ini nanti, user bisa memakai plugin claude-md-management bila terpasang.
-13. Jelaskan ke user dengan bahasa sederhana apa saja yang baru dibuat dan cara menjalankan proyeknya sendiri.
-14. Centang **Scaffold** di bagian Progres `docs/site-brief.md`.
+1. Read `docs/stack.md`, `docs/site-brief.md`, and `docs/architecture.md` when it exists. If `docs/stack.md` does not exist yet, run the `web-creator:site-brief` skill first.
+2. Check the prerequisites in the Prerequisites table of `docs/stack.md`. If something is missing or too old, tell the user step by step how to install it, and stop.
+3. Check the target folder. Never overwrite existing files. If the generator refuses a non-empty folder, create the project in a new subfolder and move `docs/` into it.
+4. Run the "Create project" command from `docs/stack.md` non-interactively. CLI flags change between versions, so run `--help` first and use only flags that exist.
+5. If the framework ships version-matched documentation inside its package or creates an `AGENTS.md`, read the relevant parts before writing framework code.
+6. Clean up the generator output: remove demo content, set the document language (`lang`) to the content language, and fill in a basic title and description from the brief.
+7. Set up the folders according to the Folder structure table in `docs/stack.md`.
+8. When the profile needs a backend:
+   - Set up the local database as described in `docs/stack.md` (for Supabase: `supabase init` then `supabase start`), run the initial migration, and prepare a seed file.
+   - Create `.env.example` with every environment variable name from `docs/architecture.md`, without values. The user fills in secret values in the local env file themselves.
+   - Configure queues, storage, and email in local or sandbox mode.
+9. Make sure `.gitignore` covers dependency folders, build output, and env files (except `.env.example`). Initialize git if it is not there yet; make the first commit only if the user agrees.
+10. Verify with the commands in `docs/stack.md`: the dev server runs, build passes, lint passes, and tests pass (at least one example test). Give the user the local URL.
+11. Update `docs/stack.md` with the versions actually installed and mark the commands that have been proven to work.
+12. Add a short section to `CLAUDE.md` at the project root so the next Claude session, with or without this plugin, knows the project's rules. If the file already exists (for example created by the framework generator and containing `@AGENTS.md`), add a new section at the end without changing the existing content. At most about 20 lines:
+    - Reference documents: `docs/site-brief.md`, `docs/stack.md`, `docs/architecture.md`, `docs/design-system.md`.
+    - The dev, build, lint, test, and migration commands from `docs/stack.md`.
+    - Rules: commands and file locations always come from `docs/stack.md`; tokens and components come from the design system; secrets live only in the local env file; never deploy to production or use production keys without approval.
+    To maintain this file later, the user can use the claude-md-management plugin when it is installed.
+13. Explain to the user in simple language what was just created and how to run the project themselves.
+14. Tick **Scaffold** in the Progress section of `docs/site-brief.md`.

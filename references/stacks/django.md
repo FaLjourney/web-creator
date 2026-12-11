@@ -1,82 +1,82 @@
 # Stack: Django
 
-## Identitas
-- Bahasa: Python
-- Framework: Django, dengan template Django (ditambah HTMX untuk interaktivitas) atau Django sebagai API untuk frontend terpisah
-- Package manager: pip dengan virtualenv, atau uv
-- Dokumentasi resmi: https://docs.djangoproject.com/ (pilih versi yang terpasang)
+## Identity
+- Language: Python
+- Framework: Django, with Django templates (plus HTMX for interactivity) or Django as an API for a separate frontend
+- Package manager: pip with a virtualenv, or uv
+- Official documentation: https://docs.djangoproject.com/ (choose the installed version)
 
-## Prasyarat
-| Tool | Perintah cek | Versi minimal |
+## Prerequisites
+| Tool | Check command | Minimum version |
 |---|---|---|
-| Python | `python --version` | Sesuai syarat versi Django terbaru di dokumentasi |
-| pip atau uv | `pip --version` atau `uv --version` | |
-| Database | PostgreSQL untuk proyek serius; SQLite cukup untuk prototipe | |
+| Python | `python --version` | As required by the latest Django version in the documentation |
+| pip or uv | `pip --version` or `uv --version` | |
+| Database | PostgreSQL for serious projects; SQLite is enough for prototypes | |
 
-## Perintah
-| Tujuan | Perintah |
+## Commands
+| Purpose | Command |
 |---|---|
-| Buat proyek | Buat virtualenv (`python -m venv .venv`, lalu aktifkan), `pip install django`, `django-admin startproject config .`, lalu `python manage.py startapp <nama_app>` per domain |
-| Install dependency | `pip install -r requirements.txt` (atau `uv sync`) |
-| Dev server | `python manage.py runserver`, biasanya di http://127.0.0.1:8000 |
-| Buat migrasi | `python manage.py makemigrations` |
-| Jalankan migrasi | `python manage.py migrate` |
-| Admin pertama | `python manage.py createsuperuser` |
-| Lint dan format | `ruff check .` dan `ruff format .` |
-| Test | `python manage.py test` atau `pytest` dengan pytest-django |
-| Aset statis untuk production | `python manage.py collectstatic` |
-| Cek kesiapan production | `python manage.py check --deploy` |
-| Worker queue | Sesuai pilihan, misalnya `celery -A config worker` |
+| Create project | Create a virtualenv (`python -m venv .venv`, then activate it), `pip install django`, `django-admin startproject config .`, then `python manage.py startapp <app_name>` per domain |
+| Install dependencies | `pip install -r requirements.txt` (or `uv sync`) |
+| Dev server | `python manage.py runserver`, usually at http://127.0.0.1:8000 |
+| Create migrations | `python manage.py makemigrations` |
+| Run migrations | `python manage.py migrate` |
+| First admin | `python manage.py createsuperuser` |
+| Lint and format | `ruff check .` and `ruff format .` |
+| Test | `python manage.py test` or `pytest` with pytest-django |
+| Static assets for production | `python manage.py collectstatic` |
+| Production readiness check | `python manage.py check --deploy` |
+| Queue worker | Depends on the choice, for example `celery -A config worker` |
 
-## Struktur folder
-| Isi | Lokasi |
+## Folder structure
+| Content | Location |
 |---|---|
-| Pengaturan dan URL utama | `config/settings.py`, `config/urls.py` |
-| App per domain | `<app>/models.py`, `views.py`, `urls.py`, `forms.py`, `admin.py` |
-| Logic bisnis | `<app>/services.py` |
-| Migrasi | `<app>/migrations/` |
-| Template | `templates/` (layout dasar) dan `<app>/templates/<app>/` |
-| Partial atau komponen template | `templates/components/` dipakai dengan `{% include %}` |
-| Aset statis | `static/` |
-| Test | `<app>/tests/` |
-| Env | `.env` (dibaca dengan paket seperti `django-environ`), `.env.example` |
+| Main settings and URLs | `config/settings.py`, `config/urls.py` |
+| One app per domain | `<app>/models.py`, `views.py`, `urls.py`, `forms.py`, `admin.py` |
+| Business logic | `<app>/services.py` |
+| Migrations | `<app>/migrations/` |
+| Templates | `templates/` (base layout) and `<app>/templates/<app>/` |
+| Template partials or components | `templates/components/` used with `{% include %}` |
+| Static assets | `static/` |
+| Tests | `<app>/tests/` |
+| Env | `.env` (read with a package such as `django-environ`), `.env.example` |
 
-## UI dan styling
-- Template Django dengan `{% extends %}`, `{% block %}`, dan `{% include %}` untuk komponen.
-- Interaktivitas ringan: HTMX atau Alpine.js. Interaktivitas berat: frontend terpisah yang memanggil API.
-- Tailwind lewat Tailwind CLI atau paket integrasi Django; tanpa Tailwind, pakai CSS custom properties untuk token.
-- Gambar: buat beberapa ukuran saat upload dan pakai `srcset`, `loading="lazy"`, serta `width`/`height`.
+## UI and styling
+- Django templates with `{% extends %}`, `{% block %}`, and `{% include %}` for components.
+- Light interactivity: HTMX or Alpine.js. Heavy interactivity: a separate frontend that calls the API.
+- Tailwind through the Tailwind CLI or a Django integration package; without Tailwind, use CSS custom properties for tokens.
+- Images: create several sizes on upload and use `srcset`, `loading="lazy"`, and `width`/`height`.
 
 ## SEO
-- Title dan meta: `{% block title %}` dan `{% block meta_description %}` di template dasar.
-- Canonical dan Open Graph di template dasar, memakai `request.build_absolute_uri`.
-- Sitemap: `django.contrib.sitemaps`. `robots.txt` lewat view template sederhana.
-- 404: `templates/404.html` (tampil saat `DEBUG=False`).
-- Structured data: `<script type="application/ld+json">` di template, data di-escape dengan filter `json_script`.
+- Title and meta: `{% block title %}` and `{% block meta_description %}` in the base template.
+- Canonical and Open Graph in the base template, using `request.build_absolute_uri`.
+- Sitemap: `django.contrib.sitemaps`. `robots.txt` through a simple template view.
+- 404: `templates/404.html` (shown when `DEBUG=False`).
+- Structured data: `<script type="application/ld+json">` in the template, with data escaped through the `json_script` filter.
 
-## Data dan backend
-- Database: Django ORM dengan PostgreSQL.
-- Autentikasi: `django.contrib.auth`; `django-allauth` untuk verifikasi email dan login sosial.
-- Peran dan otorisasi: Group dan Permission bawaan, ditambah pengecekan kepemilikan dengan memfilter queryset berdasarkan `request.user`.
-- Validasi: Form dan ModelForm; untuk API pakai Django REST Framework atau Django Ninja.
-- Queue: Celery dengan Redis. Cek juga apakah versi Django terpasang sudah punya framework task bawaan beserta backend yang siap production.
-- Scheduler: Celery Beat atau cron yang memanggil management command.
-- Email: `django.core.mail` dengan SMTP atau paket penyedia email.
-- File: `django-storages` dengan backend S3 (juga untuk R2).
-- Pembayaran: SDK Python resmi atau HTTP API gateway; view webhook dikecualikan dari CSRF dan wajib verifikasi signature.
+## Data and backend
+- Database: the Django ORM with PostgreSQL.
+- Authentication: `django.contrib.auth`; `django-allauth` for email verification and social sign-in.
+- Roles and authorization: built-in Groups and Permissions, plus ownership checks by filtering querysets on `request.user`.
+- Validation: Forms and ModelForms; for APIs use Django REST Framework or Django Ninja.
+- Queues: Celery with Redis. Also check whether the installed Django version has a built-in tasks framework with a production-ready backend.
+- Scheduler: Celery Beat or a cron that calls a management command.
+- Email: `django.core.mail` with SMTP or an email provider package.
+- Files: `django-storages` with the S3 backend (also for R2).
+- Payments: the gateway's official Python SDK or HTTP API; webhook views are excluded from CSRF and must verify signatures.
 
 ## Testing
-- `TestCase` Django atau pytest-django untuk model, view, dan otorisasi.
-- End-to-end opsional: Playwright.
+- Django `TestCase` or pytest-django for models, views, and authorization.
+- End-to-end optional: Playwright.
 
 ## Deploy
-- Opsi: VPS dengan Gunicorn (atau Uvicorn untuk ASGI) di belakang Nginx, Docker, atau PaaS seperti Render, Railway, atau Fly.io.
-- Langkah: install dependency, `python manage.py migrate`, `python manage.py collectstatic --noinput`, jalankan `check --deploy`.
-- Aset statis: WhiteNoise atau CDN.
-- Proses yang harus berjalan terus: web, worker queue, dan scheduler.
-- Env wajib: `SECRET_KEY`, `DEBUG=False`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, URL database, kredensial email, storage, dan gateway.
+- Options: a VPS with Gunicorn (or Uvicorn for ASGI) behind Nginx, Docker, or a PaaS such as Render, Railway, or Fly.io.
+- Steps: install dependencies, `python manage.py migrate`, `python manage.py collectstatic --noinput`, run `check --deploy`.
+- Static assets: WhiteNoise or a CDN.
+- Long-running processes: web, queue worker, and scheduler.
+- Required env: `SECRET_KEY`, `DEBUG=False`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, database URL, email, storage, and gateway credentials.
 
-## Catatan keamanan khas stack
-- `DEBUG=False` di production dan `SECRET_KEY` dari environment.
-- Jangan memakai `|safe` atau `mark_safe` pada input pengguna.
-- Semua query data milik pengguna difilter dengan pemiliknya, jangan hanya berdasarkan ID dari URL.
+## Stack-specific security notes
+- `DEBUG=False` in production and `SECRET_KEY` from the environment.
+- Never use `|safe` or `mark_safe` on user input.
+- Every query on user-owned data is filtered by the owner, never only by an ID from the URL.
