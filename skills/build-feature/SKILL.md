@@ -1,69 +1,69 @@
 ---
 name: build-feature
-description: Membangun satu fitur aplikasi web dari ujung ke ujung (model dan migrasi, logic server, validasi, otorisasi, UI, dan test) sesuai docs/architecture.md, dalam stack apa pun. Contohnya login dan peran, kelola produk, katalog, keranjang, checkout, pembayaran, order, dashboard penjual, payout, atau booking. Gunakan untuk fitur yang melibatkan data, akun, atau integrasi, bukan halaman statis.
-argument-hint: "[nama fitur]"
+description: Builds one web application feature end to end (model and migration, server logic, validation, authorization, UI, and tests) following docs/architecture.md, in any stack. Examples are sign-in and roles, product management, catalog, cart, checkout, payments, orders, seller dashboard, payouts, or bookings. Can also build several truly separate features at the same time with sub-agents. Use for features that involve data, accounts, or integrations, not static pages.
+argument-hint: "[feature name]"
 ---
 
-# Membangun fitur
+# Building a feature
 
-Fitur yang diminta: $ARGUMENTS (kosong = item `fitur` berikutnya yang belum selesai di rencana build `docs/architecture.md`).
+Requested feature: $ARGUMENTS (empty = the next unfinished `feature` item in the build plan in `docs/architecture.md`).
 
-## Mode paralel
+## Parallel mode
 
-Fitur yang benar-benar terpisah (tidak berbagi tabel yang diubah, endpoint, atau komponen, dan tidak saling bergantung di kolom Bergantung pada rencana build) boleh dibangun bersamaan oleh agent `web-creator:feature-builder`. Contohnya ulasan produk dan halaman bantuan admin. Ikuti `${CLAUDE_PLUGIN_ROOT}/references/parallel.md`:
+Truly separate features (they do not change the same tables, endpoints, or components, and do not depend on each other in the Depends on column of the build plan) may be built at the same time by the `web-creator:feature-builder` agent. For example product reviews and an admin help page. Follow `${CLAUDE_PLUGIN_ROOT}/references/parallel.md`:
 
-- Autentikasi, peran, dan inti pembayaran selalu dikerjakan berurutan di sesi utama.
-- Sebelum batch, sesi utama membuat migrasi semua fitur di batch satu per satu dan menjalankannya, menyiapkan komponen bersama, dan meminta persetujuan rencana untuk fitur yang menyangkut uang, data pribadi, atau autentikasi.
-- Luncurkan paling banyak 4 feature-builder dalam satu pesan, masing-masing dengan daftar file, migrasi yang sudah ada, rencana yang disetujui, dan kriteria selesai.
-- Setelah batch, sesi utama menjalankan langkah 4 di bawah (verifikasi dan catat) untuk setiap fitur, termasuk seluruh test dan `audit-backend` untuk fitur yang menyentuh login, hak akses, uang, atau data pribadi.
+- Authentication, roles, and core payments are always built sequentially in the main session.
+- Before the batch, the main session creates the migrations for every feature in the batch one at a time and runs them, prepares shared components, and gets plan approval for features involving money, personal data, or authentication.
+- Launch at most 4 feature-builders in one message, each with its file list, the existing migrations, the approved plan, and the completion criteria.
+- After the batch, the main session runs step 4 below (verify and record) for every feature, including the full test suite and `audit-backend` for features that touch sign-in, permissions, money, or personal data.
 
-## 1. Rencanakan
+## 1. Plan
 
-Baca item itu di `docs/architecture.md` (peran, model data, alur status, endpoint), bagian yang relevan di profil, dan `docs/stack.md`. Baca juga kode yang sudah ada di area yang sama (model, service, komponen, test) dan ikuti polanya. Ikuti `${CLAUDE_PLUGIN_ROOT}/references/lean-code.md`: cari semua tempat yang terkena perubahan, dan pilih perubahan terkecil yang lengkap. Sebelum memakai API library atau layanan, cek dokumentasi terbarunya (lewat MCP Context7 bila tersedia). Untuk stack Supabase, pakai skill `supabase-postgres-best-practices` bila tersedia saat merancang tabel, index, dan policy RLS. Tulis rencana singkat:
+Read the item in `docs/architecture.md` (roles, data model, status flow, endpoints), the relevant parts of the profile, and `docs/stack.md`. Also read the existing code in the same area (models, services, components, tests) and follow its patterns. Follow `${CLAUDE_PLUGIN_ROOT}/references/lean-code.md`: find every place the change touches, and choose the smallest complete change. Before using a library or service API, check its latest documentation (through the Context7 MCP when available). For Supabase stacks, use the `supabase-postgres-best-practices` skill when available while designing tables, indexes, and RLS policies. Write a short plan:
 
-- Perubahan data: tabel, kolom, index, migrasi.
-- Logic server: service atau action, endpoint, job queue.
-- Otorisasi: siapa boleh apa, dan aturan kepemilikannya.
-- UI: halaman dan komponen yang terlibat.
-- Test: skenario yang akan diuji.
-- Kasus tepi: input tidak valid, akses tanpa hak, permintaan ganda, kegagalan layanan pihak ketiga.
+- Data changes: tables, columns, indexes, migrations.
+- Server logic: services or actions, endpoints, queue jobs.
+- Authorization: who may do what, and the ownership rules.
+- UI: the pages and components involved.
+- Tests: the scenarios to test.
+- Edge cases: invalid input, access without permission, duplicate requests, third-party service failures.
 
-Untuk fitur yang menyangkut uang, data pribadi, atau autentikasi (pembayaran, payout, refund, login, perubahan rekening), tunjukkan rencananya ke user dengan bahasa sederhana dan minta persetujuan sebelum menulis kode. Fitur lain boleh langsung dikerjakan.
+For features involving money, personal data, or authentication (payments, payouts, refunds, sign-in, bank account changes), show the plan to the user in simple language and get approval before writing code. Other features can be built right away.
 
-## 2. Bangun sebagai potongan vertikal
+## 2. Build it as a vertical slice
 
-Kerjakan berurutan: migrasi dan model, logic server, UI, lalu test. Fitur dianggap selesai hanya jika semua lapisan jalan.
+Work in order: migration and model, server logic, UI, then tests. The feature is done only when every layer works.
 
-Untuk fitur yang menyangkut uang, data pribadi, atau autentikasi, tulis test akses ditolak dan test kasus tepi terpenting **sebelum** implementasi, jalankan, dan pastikan gagal karena fiturnya belum ada. Setelah implementasi, test yang sama harus lolos. Ini membuktikan test benar-benar menguji fiturnya.
+For features involving money, personal data, or authentication, write the access-denied test and the most important edge-case test **before** implementing, run them, and confirm they fail because the feature does not exist yet. After implementing, the same tests must pass. This proves the tests really test the feature.
 
-Aturan wajib:
+Required rules:
 
-- Validasi semua input di server, dengan mekanisme validasi dari `docs/stack.md`.
-- Cek otorisasi berdasarkan peran **dan** kepemilikan di setiap aksi dan query, bukan hanya di UI.
-- Perubahan yang menyentuh beberapa baris atau tabel (checkout, stok, saldo) dijalankan dalam satu transaksi database.
-- Uang disimpan sebagai bilangan bulat satuan terkecil atau decimal, tidak pernah float. Harga dan total dihitung ulang di server.
-- Integrasi pihak ketiga memakai SDK atau API resmi dalam mode sandbox, dengan kunci dari environment variable. Cek dokumentasi terbaru layanan itu sebelum menulis kode.
-- Fitur pembayaran, refund, dan payout mengikuti `${CLAUDE_PLUGIN_ROOT}/references/integrations/payments.md`: satu antarmuka penyedia, adapter per penyedia yang dipilih di brief, dan event standar. Logic order tidak boleh memanggil SDK penyedia secara langsung.
-- Webhook: verifikasi signature, proses secara idempoten, catat event yang diterima, dan balas cepat lalu kerjakan proses berat di queue.
-- Pekerjaan lambat (email, pengolahan gambar, sinkronisasi) dijalankan di queue.
-- Perubahan status mengikuti alur di `docs/architecture.md` dan dicatat riwayatnya.
-- Tambahkan data contoh ke seeder agar fitur bisa dicoba di lokal.
-- Tambahkan environment variable baru ke `.env.example` tanpa nilai.
-- Solusi sederhana yang punya batas ditandai `TODO(pintasan): <batasnya>; tingkatkan bila <kondisi>`.
+- Validate all input on the server, with the validation mechanism from `docs/stack.md`.
+- Check authorization by role **and** ownership in every action and query, not only in the UI.
+- Changes that touch several rows or tables (checkout, stock, balances) run in one database transaction.
+- Money is stored as an integer in the smallest unit or as a decimal, never as a float. Prices and totals are recalculated on the server.
+- Third-party integrations use the official SDK or API in sandbox mode, with keys from environment variables. Check the service's latest documentation before writing code.
+- Payment, refund, and payout features follow `${CLAUDE_PLUGIN_ROOT}/references/integrations/payments.md`: one provider interface, one adapter per provider chosen in the brief, and standard events. Order logic never calls a provider SDK directly.
+- Webhooks: verify the signature, process idempotently, record received events, and respond quickly, then do heavy work in a queue.
+- Slow work (email, image processing, syncing) runs in a queue.
+- Status changes follow the flow in `docs/architecture.md` and their history is recorded.
+- Add sample data to the seeder so the feature can be tried locally.
+- Add new environment variables to `.env.example` without values.
+- Simple solutions with a known limit are marked `TODO(shortcut): <the limit>; upgrade when <condition>`.
 
-## 3. Test
+## 3. Tests
 
-Minimal untuk setiap fitur:
+At minimum, for every feature:
 
-- Satu test alur berhasil.
-- Satu test akses ditolak (pengguna tanpa peran atau bukan pemilik data).
-- Satu test kasus tepi terpenting (misalnya stok habis, webhook dikirim dua kali, input tidak valid).
+- One success-path test.
+- One access-denied test (a user without the role, or not the owner of the data).
+- One test for the most important edge case (for example out of stock, a webhook sent twice, invalid input).
 
-Jalankan perintah test dari `docs/stack.md` sampai lolos.
+Run the test command from `docs/stack.md` until it passes.
 
-## 4. Verifikasi dan catat
+## 4. Verify and record
 
-1. Perintah build, lint, dan test dari `docs/stack.md` lolos.
-2. Coba alurnya di dev server bila tersedia tool browser (misalnya MCP Playwright), termasuk dengan dua akun uji berbeda untuk fitur yang punya kepemilikan data. Untuk alur inti profil (misalnya daftar, checkout, atau pemesanan), tambahkan satu test end-to-end dengan alat dari `docs/stack.md` (misalnya Playwright Test) bila stack sudah memakainya, atau tawarkan ke user untuk menambahkannya.
-3. Untuk fitur yang menyentuh login, hak akses, uang, atau data pribadi, jalankan `web-creator:audit-backend` dengan cakupan fitur itu dan perbaiki temuan Kritis sebelum lanjut ke item berikutnya.
-4. Ubah Status item di rencana build menjadi selesai. Kalau ada keputusan yang menyimpang dari `docs/architecture.md`, perbarui dokumen itu.
+1. The build, lint, and test commands from `docs/stack.md` pass.
+2. Try the flow on the dev server when a browser tool is available (for example the Playwright MCP), including with two different test accounts for features with data ownership. For the profile's core flows (for example sign-up, checkout, or booking), add one end-to-end test with the tool from `docs/stack.md` (for example Playwright Test) when the stack already uses it, or offer to add it.
+3. For features that touch sign-in, permissions, money, or personal data, run `web-creator:audit-backend` scoped to that feature and fix Critical findings before moving to the next item.
+4. Set the item's Status in the build plan to done. If any decision differs from `docs/architecture.md`, update that document.

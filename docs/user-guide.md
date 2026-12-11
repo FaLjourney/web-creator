@@ -1,0 +1,305 @@
+# web-creator user guide
+
+This guide explains how to install web-creator, how a website moves from the first brief to a live URL, which skill to use when, and what the plugin cannot do yet. It assumes you have Claude Code installed and know how to start a session in a folder. No other experience is needed: Claude explains each technical choice as it goes.
+
+Claude replies in the language you write in. The plugin's instructions are in English, and the section headings in the project documents it writes (`docs/site-brief.md` and the others) stay in English so every skill can find them, but the text under those headings is written in your language.
+
+## Contents
+
+1. [Install](#1-install)
+2. [Your first website](#2-your-first-website)
+3. [The flow from brief to deploy](#3-the-flow-from-brief-to-deploy)
+4. [Choosing the stack: two paths](#4-choosing-the-stack-two-paths)
+5. [Skills and agents, and when to use each](#5-skills-and-agents-and-when-to-use-each)
+6. [Optional paths](#6-optional-paths)
+7. [Companion plugins](#7-companion-plugins)
+8. [Optional MCP servers](#8-optional-mcp-servers)
+9. [What Claude will and will not do on its own](#9-what-claude-will-and-will-not-do-on-its-own)
+10. [Testing the plugin](#10-testing-the-plugin)
+11. [Limitations](#11-limitations)
+
+## 1. Install
+
+### From the GitHub repository (recommended)
+
+The repository is also a plugin marketplace with one plugin in it. In a Claude Code session:
+
+```
+/plugin marketplace add FaLjourney/web-creator
+/plugin install web-creator@faljourney
+```
+
+Then run `/reload-plugins` or start a new session. Type `/web-creator:` and the twelve skills should appear in the list.
+
+To update later, from a terminal:
+
+```
+claude plugin marketplace update faljourney
+claude plugin update web-creator@faljourney
+```
+
+To remove it: `claude plugin uninstall web-creator@faljourney`.
+
+### For one session only
+
+Clone the repository anywhere and load it without installing:
+
+```
+git clone https://github.com/FaLjourney/web-creator.git
+claude --plugin-dir <path>/web-creator
+```
+
+A plugin loaded with `--plugin-dir` is active only in that session. This is the easiest way to try local changes to the plugin.
+
+## 2. Your first website
+
+1. Create an empty folder for the website and open a terminal in it.
+2. Start Claude Code and describe the site in one sentence:
+   ```
+   /web-creator:new-site a website for a small bakery that takes pre-orders
+   ```
+3. Answer the brief questions. Claude asks at most four per message, mostly as multiple choice. "I don't know" is a fine answer: Claude picks a sensible default and records it as an assumption you can change later.
+4. After each stage, Claude shows a short summary and asks before moving on. Say "continue" to approve, or say what to change.
+5. When the review stage is done, Claude asks you to run `/web-creator:deploy` yourself.
+
+You can stop at any time. The **Progress** section of `docs/site-brief.md` records which stages are done, and running `/web-creator:new-site` again in the same folder continues from the first unfinished stage.
+
+## 3. The flow from brief to deploy
+
+`new-site` runs these stages in order. Each stage is also its own skill, so you can run one on its own.
+
+| # | Stage | Skill | What you get | What Claude asks you |
+|---|---|---|---|---|
+| 1 | Brief | `site-brief` | `docs/site-brief.md` and `docs/stack.md` | Goal, audience, pages, content, look, design source, 3D, stack |
+| 2 | Architecture | `architecture` | `docs/architecture.md`: roles, data model, status flows, API, integrations, build plan | Gaps in the brief, such as who can see what |
+| 3 | Scaffold | `scaffold` | A new project made with the stack's official generator, a project `CLAUDE.md`, passing build and tests | How to install missing tools, approval for the first git commit |
+| 4 | Design system | `design-system` | Design tokens, base components, `docs/design-system.md` | Approval of the visual plan before any code |
+| 5 | Pages and features | `build-page`, `build-feature`, `add-3d` | Every item in the build plan, done and checked | Approval for parallel batches, content you have not provided yet |
+| 6 | Review | `site-review` | Audit reports in `docs/audit/`, and fixes | Which findings to fix |
+| 7 | Deploy | `deploy` (you run it) | A preview URL, then production | Approval for production |
+
+A few terms you will see:
+- **Profile**: the kind of website (for example online store or portfolio). It sets the default pages, features, data model, and extra review checks. Profiles live in `references/profiles/`.
+- **Stack**: the set of technologies the site is built with, layer by layer.
+- **Build plan**: the ordered list of pages and features in `docs/architecture.md`, each tagged `page`, `feature`, or `3d`, with what it depends on and its status.
+- **Design tokens**: the named colors, font sizes, spacing, and radii that every component uses, so the look stays consistent.
+- **Severity** in audits: **Critical** (must be fixed before release), **Important** (should be fixed), **Suggestion** (optional).
+
+Static sites (for example a portfolio without sign-in) may skip the architecture stage; the sitemap in the brief serves as the build plan.
+
+Every stage after the brief reads `docs/site-brief.md`, `docs/stack.md`, and `docs/architecture.md`. Commands such as build, lint, and test always come from `docs/stack.md`, so the same skills work for Next.js, Laravel, Django, or anything else.
+
+## 4. Choosing the stack: two paths
+
+During the brief, Claude asks one plain question: do you already have a preference for the technology, or should it pick for you?
+
+**Pick for me.** Claude does not ask about frameworks or programming languages. It asks about your needs in everyday words: do visitors sign in, does the site take payments and from which countries, who edits the content after launch, how many visitors you expect, your monthly budget, and your coding experience. Then it proposes one complete stack in a table, with a one-sentence reason per layer tied to your answers, and says which layers are free at first and which cost money later. You can change any single layer. Without a special reason, the proposal is Next.js + Supabase for sites with a backend and Next.js alone for sites without one. If you already know a language, Claude prefers a stack in it (PHP leads to Laravel, Python to Django).
+
+**I already have a preference.** Claude walks through each relevant layer (website interface, server logic, database, sign-in, file storage, payments, hosting), explains what the layer does in one sentence, and lists two or three popular options. You can answer with anything, including tools not on the list. Layers you leave blank get a recommendation. If a choice is weak for this kind of site, Claude explains the risk once with an alternative, then follows your decision.
+
+Either way, the result is `docs/stack.md`, the stack contract. It is copied from a ready guide when one matches (Next.js + Supabase, Next.js, Laravel, Django, Astro, static HTML, Rust service), merged from several guides, or written from the latest official documentation for stacks without a guide.
+
+Payments always go through one interface with one adapter per provider (Xendit and Stripe are the worked examples), so you can switch providers or use two at once, for example one for local buyers and one for international buyers. Production payment keys are only set after the payment flow has passed in sandbox and you approve.
+
+## 5. Skills and agents, and when to use each
+
+Run a skill by typing its command. Claude can also pick any skill except `deploy` on its own when your request fits it.
+
+| Skill | Use it when |
+|---|---|
+| `/web-creator:new-site [description]` | Starting a new website, or continuing one that has `docs/site-brief.md`. This is the one to use most of the time |
+| `/web-creator:site-brief` | You only want to plan: the brief and stack choice, without building yet. Also when the needs of the site have changed |
+| `/web-creator:architecture` | The brief is approved and the site needs a backend (accounts, orders, payments, an admin panel) |
+| `/web-creator:scaffold [folder]` | Brief and stack are settled and there is no project folder yet |
+| `/web-creator:design-system` | Setting or revising the look. Also for feedback like "make it calmer" or "the colors feel cheap", which becomes token changes |
+| `/web-creator:build-page [page]` | Building or rebuilding one page, or several independent pages at once |
+| `/web-creator:build-feature [feature]` | Building one feature end to end (database, server, UI, tests), or several independent features at once |
+| `/web-creator:add-3d [element]` | Adding a 3D element listed in the brief, after the page that holds it is built |
+| `/web-creator:audit-frontend [page]` | Checking the look and the browser side of one page or the whole site. It only reports and changes nothing |
+| `/web-creator:audit-backend [feature]` | Checking sign-in, authorization, data access, payments, and secrets. It only reports and changes nothing |
+| `/web-creator:site-review` | Before release. Runs both audits at the same time, merges the findings, and fixes the ones you approve |
+| `/web-creator:deploy [preview\|production]` | Putting the site online. Only runs when you call it. Without an argument it deploys a preview |
+
+The four agents are sub-agents that the skills launch. You rarely call them yourself.
+
+| Agent | What it does | Call it directly when |
+|---|---|---|
+| `frontend-auditor` | An independent read-only front-end review | You want a second opinion on a page: `@agent-web-creator:frontend-auditor` |
+| `backend-auditor` | An independent read-only back-end review | You want a second opinion on a feature: `@agent-web-creator:backend-auditor` |
+| `page-builder` | Builds one page in a parallel batch, only in the files it is given | Not needed; `build-page` and `new-site` launch it |
+| `feature-builder` | Builds one feature in a parallel batch, using migrations the main session prepared | Not needed; `build-feature` and `new-site` launch it |
+
+## 6. Optional paths
+
+None of these are required. When the brief does not ask for them, the normal flow runs.
+
+### Design from Figma
+
+By default the plugin designs directly in code. If your design is in Figma, say so during the brief and give frame links (right-click a frame, **Copy link to selection**). The design-system stage then reads tokens from the Figma file, and each page is built from its frame and compared with a screenshot of it. This needs the Figma MCP server (see [section 8](#8-optional-mcp-servers)). The steps are in `references/integrations/figma.md`.
+
+### Design from FigCraft
+
+FigCraft is an open-source design app. The flow is the same as Figma: say so during the brief and give the file location and frame names. It needs the FigCraft MCP server, and FigCraft is still in alpha, so tool names may change. The steps are in `references/integrations/figcraft.md`.
+
+### Design from images
+
+If you have mockups as images, put them in the project folder and say so during the brief. They become the visual reference for the design system and the pages.
+
+### 3D elements
+
+Most websites do not need 3D. When one part really benefits from it (for example a product the visitor can rotate), list it in the brief and Claude runs `add-3d` after the page is built. Model sources, in order of preference: your own file (GLB, or a `.blend` or other format converted through headless Blender if Blender is installed), Blender through MCP, Sculta for geometric shapes made from code, then asset libraries or generation services such as Meshy, with the source and license recorded. Every model is optimized to a size target and has a poster image that is shown instead when WebGL fails, data saver is on, or the device looks weak. Animation stops when the visitor has reduced motion turned on, and the element has a text alternative. The details are in `references/integrations/3d.md`.
+
+### Parallel mode
+
+When at least two pages or features in the build plan are ready and do not touch the same files, Claude can build them at the same time with sub-agents, at most four per batch. It is faster but uses more quota, so Claude asks once before the first batch. After each batch, the main session checks the changes, runs build, lint, and test, and only then marks items as done. Brief, architecture, scaffold, design system, database schema, sign-in, core payments, 3D elements, and deploy are always done one after another. The two audits in `site-review` always run in parallel because that costs the same as running them in sequence. For a small site with two or three simple pages, sequential work is usually better. The rules are in `references/parallel.md`.
+
+## 7. Companion plugins
+
+web-creator uses skills from other plugins when they happen to be installed, and stays complete without them. It never installs a plugin for you. The full list and the rules are in `references/companions.md`. Three are worth installing:
+
+| Plugin | What it adds | Install |
+|---|---|---|
+| playwright | A real browser for Claude: screenshots on phone and desktop sizes, keyboard testing, console errors, end-to-end tests | `/plugin install playwright@claude-plugins-official` |
+| supabase | Supabase MCP tools (migrations, queries, advisors) and Postgres and row-level security best practices. Connect it to a development project only | `/plugin install supabase@claude-plugins-official` |
+| security-guidance | Automatic warnings when code uses risky patterns | `/plugin install security-guidance@claude-plugins-official` |
+
+After installing, run `/reload-plugins` or start a new session. For Supabase, follow the sign-in steps in `/mcp` and pick the development project.
+
+Other companions are used when present, for example `frontend-design` for visual direction, `dashboard-design` for admin panels, `modern-web-guidance` for interactive components, the official Figma plugin's skills for reading designs, `ui-design-review` and `unslop` during the front-end audit, `meshy-3d-agent` for generating 3D models, the vercel plugin for deploying, and typescript-lsp or pyright-lsp for type checking.
+
+## 8. Optional MCP servers
+
+The plugin registers no MCP server. Skills check whether Figma, FigCraft, or Blender tools exist in the session and take another path when they do not. Install only what you need. Run the commands below in PowerShell or a terminal, not inside a Claude Code session. After installing any of them, start a new session and check with `/mcp` that the server is connected.
+
+### Figma (to build from an existing design)
+
+The official MCP server from Figma, which runs on Figma's servers. Documentation: https://developers.figma.com/docs/figma-mcp-server/
+
+1. Install through the official Figma plugin (recommended, because it brings Figma's own skills):
+   ```
+   claude plugin install figma@claude-plugins-official
+   ```
+   Or register only the server:
+   ```
+   claude mcp add --transport http figma https://mcp.figma.com/mcp --scope user
+   ```
+2. In a Claude Code session, run `/mcp`, choose `figma`, then **Authenticate** and sign in in the browser.
+3. During the brief, say the design is in Figma and paste frame links.
+
+Tool usage limits depend on your Figma plan.
+
+### FigCraft (an open-source alternative to Figma)
+
+FigCraft is made by the ArtCraft team and is still in alpha. MCP documentation: https://github.com/storytold/figcraft (the `docs/mcp.md` file).
+
+1. Install the FigCraft app from the releases page: https://github.com/storytold/figcraft/releases
+2. Get `figcraft-cli`. The documentation only mentions the Linux AppImage as bundling it. On Windows, build it yourself with Rust (https://rustup.rs), unless the installer you downloaded already includes `figcraft-cli.exe`:
+   ```
+   git clone https://github.com/storytold/figcraft
+   cd figcraft
+   cargo build --release -p figcraft-cli
+   ```
+   The result is `target\release\figcraft-cli.exe`. It is not added to PATH, so register it with its full path.
+3. In FigCraft, open **Preferences › AI agents…** and tick **Let AI agents use this window**.
+4. Register it with Claude Code. The agent folder is the only folder the MCP server may read and write; the documentation uses `Documents\ArtCraft\Agents\FigCraft` as an example:
+   ```
+   claude mcp add figcraft --scope user -- <path>\figcraft\target\release\figcraft-cli.exe mcp --automation-read-root <agent folder> --automation-write-root <agent folder>
+   ```
+5. Save your `.figcraft` design files in that agent folder and open them in FigCraft.
+
+FigCraft edit links work like a password for that file. Do not share them publicly.
+
+### Blender (to create or clean up 3D models)
+
+A Blender MCP server runs Python code inside Blender. Save your work before using it and work on a copy of the file. There are two options.
+
+**Recommended to start: `mcp-for-blender`** (a community project, formerly named `blender-mcp`). Needs Blender 3.0 or newer, Python 3.10 or newer, and uv (https://docs.astral.sh/uv/). Repository: https://github.com/ahujasid/blender-mcp
+
+1. Automatic setup:
+   ```
+   uvx mcp-for-blender setup
+   ```
+   Or manual:
+   ```
+   claude mcp add blender --scope user -e BLENDER_MCP_SAFE_MODE=1 -e DISABLE_TELEMETRY=true -- uvx mcp-for-blender
+   uvx mcp-for-blender install-addon
+   ```
+   `BLENDER_MCP_SAFE_MODE=1` blocks risky code (direct file access, running other programs, network access). `DISABLE_TELEMETRY=true` turns off usage tracking. `--scope user` makes the server available in every project folder.
+2. Open Blender. The add-on server starts on its own; to make sure, press `N` in the 3D viewport, open the **MCP for Blender** tab, and click **Start MCP Server** if it is not running.
+
+**Official alternative: Blender MCP from Blender Lab** (Blender Foundation). Needs Blender 5.1 or newer. It has no safe mode yet, so use it on a copy of the file.
+
+1. Download and install the add-on from https://www.blender.org/lab/mcp-server/ (drag the file into Blender, or Preferences > Add-ons > Install from Disk), enable it, then start its server.
+2. Register it with Claude Code. According to a third-party guide (not verified against the official page):
+   ```
+   git clone https://projects.blender.org/lab/blender_mcp.git
+   cd blender_mcp\mcp
+   uv sync
+   claude mcp add blender-lab --scope user -- uv --directory <path>\blender_mcp\mcp run blender-mcp
+   ```
+   If the official page describes a different method, follow the official page.
+
+### Sculta (geometric 3D models from code, without Blender)
+
+A code-based 3D modeling engine, licensed GPL-3.0-or-later: https://github.com/wrong-nebula/sculta. Good for packaging, simple furniture, and 3D logos or text; not suited to organic shapes. Needs Node.js.
+
+```
+claude mcp add sculta --scope user -- cmd /c npx -y -p sculta-3d@0.4.6 sculta-mcp
+```
+
+On macOS or Linux, drop `cmd /c`. The version is pinned (0.4.6 was the latest when this was written); change it on purpose when you want to update. Sculta is only a tool for producing GLB files; never install it as a dependency of the website.
+
+## 9. What Claude will and will not do on its own
+
+These rules are built into the skills.
+
+- It never asks for, shows, or types passwords, API keys, or tokens in the chat. You sign in to services yourself, and secret values go only into environment variables that you fill in.
+- It does not deploy to production, buy a domain, or set production payment keys without your explicit approval. `deploy` only runs when you call it, and always does a preview first.
+- It does not install plugins, MCP servers, Blender add-ons, or system packages for you. It tells you what would help and continues without it.
+- Tools that can change a database (such as the Supabase MCP) are connected to development only.
+- Audits only report. Fixes happen in `site-review` after you choose which findings to fix.
+- A stage is only called done after its check command (build, lint, test, or a browser check) has run in the session and passed. If a fix fails three times, Claude stops and discusses it with you instead of trying more of the same.
+- Each page or feature report ends with what was deliberately skipped or not yet checked, so shortcuts are visible. Shortcuts in the code are marked `TODO(shortcut)` with the condition for upgrading them.
+
+## 10. Testing the plugin
+
+Use these steps after changing the plugin, or to check that an install works. Replace the paths with your own.
+
+1. Validate the plugin:
+   ```
+   claude plugin validate <path>/web-creator
+   ```
+   Expected: `Validation passed`.
+2. Open an empty test folder and load the plugin for one session:
+   ```
+   mkdir test-site
+   cd test-site
+   claude --plugin-dir <path>/web-creator
+   ```
+   To load every plugin in a folder of plugins at once: `claude --plugin-dir <folder of plugins>` (Claude Code v2.1.265 or newer).
+3. In the session, check that it loaded:
+   - Type `/web-creator:` and make sure all twelve skills appear.
+   - Run `/agents` and make sure the four web-creator agents are listed.
+   - Run `/plugin`, open the **Installed** tab to see the components, and the **Errors** tab if something failed to load.
+4. Try the flow with different kinds of website to see the plugin adapt, for example:
+   ```
+   /web-creator:new-site a landing page for a yoga class
+   /web-creator:new-site a marketplace where people offer and look for services
+   ```
+   Try both stack paths: answer "pick for me" in one session, and name your own stack (for example Laravel) in another to make sure your choice is used. For the optional paths, say "the design is in Figma" (with a frame link) or "the design is in FigCraft" (with a file and frame name), or ask for one 3D element and run `/web-creator:add-3d`. Without the MCP server, Claude should explain the other options rather than stop.
+5. When editing plugin files while a session is running, run `/reload-plugins`. It reloads the changes without a restart and prints one `Reloaded:` line with the component counts. Then call the changed skill again to make sure the change was picked up.
+
+## 11. Limitations
+
+Read these before relying on the plugin for real work.
+
+- **Not yet tested end to end on a real project.** The plugin passes `claude plugin validate --strict` and loads correctly, but no website has yet been built from brief to production with it. Expect rough edges in the first projects, and review each stage's output instead of approving automatically.
+- **Stack guides vary in depth.** The Next.js + Supabase guide is the most detailed. The others are starting points, and commands and versions change. Before running a generator, Claude checks `--help` and uses only flags that exist. For a stack without a ready guide, Claude writes one from the official documentation and marks anything unproven as `NOT VERIFIED`.
+- **Audits are not a professional security assessment.** They catch common mistakes in sign-in, authorization, data access, payments, and secrets. For a site that handles money or personal data at scale, also get a review from a person who does security work.
+- **Payments have two worked examples.** Xendit and Stripe are covered in detail. Other providers follow the same adapter pattern but need their documentation read during the build.
+- **Parallel mode costs more.** It uses more quota than sequential work, and a wrong file boundary in a batch can cause conflicting edits. The main session checks every batch, but a small site rarely benefits.
+- **FigCraft is alpha software**, and on Windows its CLI has to be built from source. Its MCP tool names may change.
+- **The Blender Lab MCP registration steps come from a third-party guide** and have not been verified against the official page.
+- **3D adds weight and risk.** Even optimized models cost load time and battery on phones, and generated models need checking for topology, scale, and license before use.
+- **Companion skill names can change** when those plugins are updated. The plugin matches against the skills present in the session, so a renamed companion is simply skipped.
+- **Project document headings stay in English** even when you work in another language, because the skills find sections by their headings.

@@ -1,62 +1,62 @@
 ---
 name: new-site
-description: Alur lengkap membuat website dari nol sampai online untuk jenis website apa pun (landing page, company profile, portfolio, blog, toko online, marketplace, web app) dan stack apa pun, dengan default Next.js + Supabase. Gunakan saat user minta dibuatkan website baru dari awal, atau ingin melanjutkan proyek website yang punya docs/site-brief.md.
-argument-hint: "[deskripsi singkat website]"
+description: Full workflow for building a website from scratch to live, for any kind of site (landing page, company profile, portfolio, blog, online store, marketplace, web app) and any stack, with Next.js + Supabase as the default. Use when the user asks for a new website from the start, or wants to continue a website project that has docs/site-brief.md.
+argument-hint: "[short description of the website]"
 ---
 
-# Membuat website dari awal hingga akhir
+# Building a website from start to finish
 
-Permintaan user: $ARGUMENTS
+User request: $ARGUMENTS
 
-Jalankan tahap di bawah secara berurutan. Setiap tahap punya skill sendiri di plugin ini; panggil skill itu dan ikuti instruksinya. Di akhir setiap tahap, tunjukkan hasilnya secara singkat dan minta persetujuan user sebelum lanjut, kecuali user sudah bilang untuk jalan terus.
+Run the stages below in order. Each stage has its own skill in this plugin; invoke that skill and follow its instructions. At the end of each stage, show the result briefly and ask the user for approval before moving on, unless the user has said to keep going.
 
-| # | Tahap | Skill | Hasil yang harus ada |
+| # | Stage | Skill | Required result |
 |---|---|---|---|
-| 1 | Brief | `web-creator:site-brief` | `docs/site-brief.md` (termasuk profil) dan `docs/stack.md` disetujui user |
-| 2 | Arsitektur | `web-creator:architecture` | `docs/architecture.md` dengan rencana build. Wajib bila profil butuh backend; boleh dilewati untuk situs statis |
-| 3 | Scaffold | `web-creator:scaffold` | Proyek yang lolos perintah build, lint, dan test di `docs/stack.md` |
-| 4 | Design system | `web-creator:design-system` | Token, komponen dasar dan komponen khas profil, `docs/design-system.md` |
-| 5 | Halaman dan fitur | `web-creator:build-page`, `web-creator:build-feature`, dan `web-creator:add-3d` bila ada elemen 3D. Item yang tidak saling bergantung boleh dikerjakan bersamaan (lihat Kerja paralel) | Semua item di rencana build (atau sitemap untuk situs statis) dan semua elemen 3D di brief selesai |
-| 6 | Review | `web-creator:site-review` (menjalankan `audit-frontend` dan `audit-backend` bersamaan) | Laporan di `docs/audit/` dan tidak ada temuan Kritis |
-| 7 | Deploy | `/web-creator:deploy` (dipanggil user) | URL live |
+| 1 | Brief | `web-creator:site-brief` | `docs/site-brief.md` (including the profile) and `docs/stack.md` approved by the user |
+| 2 | Architecture | `web-creator:architecture` | `docs/architecture.md` with a build plan. Required when the profile needs a backend; may be skipped for static sites |
+| 3 | Scaffold | `web-creator:scaffold` | A project that passes the build, lint, and test commands in `docs/stack.md` |
+| 4 | Design system | `web-creator:design-system` | Tokens, base components and profile-specific components, `docs/design-system.md` |
+| 5 | Pages and features | `web-creator:build-page`, `web-creator:build-feature`, and `web-creator:add-3d` when there are 3D elements. Items that do not depend on each other may be built at the same time (see Parallel work) | Every item in the build plan (or the sitemap for static sites) and every 3D element in the brief is done |
+| 6 | Review | `web-creator:site-review` (runs `audit-frontend` and `audit-backend` at the same time) | Reports in `docs/audit/` and no Critical findings |
+| 7 | Deploy | `/web-creator:deploy` (run by the user) | Live URL |
 
-## Sumber acuan
+## Sources
 
-- Profil jenis website: `${CLAUDE_PLUGIN_ROOT}/references/profiles/`. Profil menentukan halaman, fitur, model data, dan checklist review tambahan.
-- Panduan stack: `${CLAUDE_PLUGIN_ROOT}/references/stacks/`. Hasilnya disalin dan disesuaikan menjadi `docs/stack.md` di proyek. Default bila user tidak punya preferensi: Next.js + TypeScript + Tailwind + Supabase, deploy ke Vercel.
-- Plugin pendamping: `${CLAUDE_PLUGIN_ROOT}/references/companions.md`. Kalau skill pendamping yang cocok ada di sesi (misalnya untuk arah visual, dashboard, atau Figma), pakai sesuai aturan di file itu. Tanpa pendamping, langkah web-creator tetap lengkap.
-- Semua tahap setelah brief membaca `docs/site-brief.md`, `docs/stack.md`, dan bila ada `docs/architecture.md`. Perintah dan lokasi file selalu diambil dari `docs/stack.md`, jangan diasumsikan.
+- Website profiles: `${CLAUDE_PLUGIN_ROOT}/references/profiles/`. The profile sets the pages, features, data model, and additional review checklist.
+- Stack guides: `${CLAUDE_PLUGIN_ROOT}/references/stacks/`. The result is copied and adapted into `docs/stack.md` in the project. Default when the user has no preference: Next.js + TypeScript + Tailwind + Supabase, deployed to Vercel.
+- Companion plugins: `${CLAUDE_PLUGIN_ROOT}/references/companions.md`. If a matching companion skill is present in the session (for example for visual direction, dashboards, or Figma), use it according to the rules in that file. Without companions, the web-creator steps are still complete.
+- Every stage after the brief reads `docs/site-brief.md`, `docs/stack.md`, and `docs/architecture.md` when it exists. Commands and file locations always come from `docs/stack.md`; never assume them.
 
-## Jalur opsional
+## Optional paths
 
-Dua jalur ini hanya dipakai bila brief memintanya. Tanpa itu, alur di atas berjalan seperti biasa.
+These two paths are used only when the brief asks for them. Otherwise the workflow above runs as usual.
 
-- **Desain dari Figma atau FigCraft**: default plugin ini mendesain langsung sebagai kode. Kalau bagian **Sumber desain** di brief berisi Figma, tahap 4 dan 5 membaca desain lewat MCP Figma sesuai `${CLAUDE_PLUGIN_ROOT}/references/integrations/figma.md`. Kalau berisi FigCraft, lewat MCP FigCraft sesuai `${CLAUDE_PLUGIN_ROOT}/references/integrations/figcraft.md`. Kalau berisi gambar, gambar itu dipakai sebagai acuan visual.
-- **Elemen 3D**: kalau tabel **Elemen 3D** di brief terisi, kerjakan setiap elemen dengan `web-creator:add-3d` di tahap 5, setelah halaman tempatnya dibangun. MCP Blender bersifat opsional; tanpa itu, model diambil dari file user atau pustaka aset.
+- **Design from Figma or FigCraft**: by default this plugin designs directly in code. If the **Design source** section of the brief says Figma, stages 4 and 5 read the design through the Figma MCP following `${CLAUDE_PLUGIN_ROOT}/references/integrations/figma.md`. If it says FigCraft, through the FigCraft MCP following `${CLAUDE_PLUGIN_ROOT}/references/integrations/figcraft.md`. If it says images, those images are the visual reference.
+- **3D elements**: if the **3D elements** table in the brief has entries, build each element with `web-creator:add-3d` in stage 5, after the page that holds it is built. The Blender MCP is optional; without it, models come from the user's files or asset libraries.
 
-MCP Figma, FigCraft, dan Blender tidak dipasang oleh plugin ini. Kalau dibutuhkan tetapi belum terpasang, arahkan user ke bagian "MCP opsional" di README plugin.
+This plugin does not install the Figma, FigCraft, or Blender MCPs. If one is needed but not installed, point the user to the "Optional MCP servers" section of the user guide (`${CLAUDE_PLUGIN_ROOT}/docs/user-guide.md`).
 
-## Kerja paralel
+## Parallel work
 
-Di tahap 5, beberapa halaman atau fitur yang tidak saling bergantung dan tidak menyentuh file yang sama boleh dibangun bersamaan oleh sub-agent (`web-creator:page-builder` dan `web-creator:feature-builder`), paling banyak 4 per batch. Tahap 1 sampai 4, skema database, autentikasi, inti pembayaran, elemen 3D, dan deploy selalu berurutan. Sebelum batch pertama, beri tahu user bahwa kerja paralel lebih cepat tetapi memakai kuota lebih banyak, dan minta persetujuan sekali. Setelah setiap batch, sesi utama memeriksa diff, menjalankan build, lint, dan test, lalu memperbarui status. Aturan lengkapnya di `${CLAUDE_PLUGIN_ROOT}/references/parallel.md`.
+In stage 5, several pages or features that do not depend on each other and do not touch the same files may be built at the same time by sub-agents (`web-creator:page-builder` and `web-creator:feature-builder`), at most 4 per batch. Stages 1 to 4, the database schema, authentication, core payments, 3D elements, and deploy are always sequential. Before the first batch, tell the user that parallel work is faster but uses more quota, and ask for approval once. After every batch, the main session checks the diff, runs build, lint, and test, then updates the statuses. The full rules are in `${CLAUDE_PLUGIN_ROOT}/references/parallel.md`.
 
-Kerja paralel layak dipakai bila ada minimal dua item yang siap dikerjakan. Untuk situs kecil dengan dua atau tiga halaman sederhana, kerjakan berurutan saja karena biaya pemeriksaan setelah batch lebih besar daripada waktu yang dihemat.
+Parallel work is worth it when at least two items are ready. For a small site with two or three simple pages, work sequentially, because checking a batch costs more than the time it saves.
 
-## Melanjutkan pekerjaan
+## Continuing work
 
-Kalau `docs/site-brief.md` sudah ada, baca bagian **Progres** di file itu dan lanjutkan dari tahap pertama yang belum dicentang. Untuk tahap 5, lanjutkan dari item pertama di rencana build yang belum selesai. Jangan mengulang tahap yang sudah selesai kecuali user memintanya.
+If `docs/site-brief.md` already exists, read its **Progress** section and continue from the first stage that is not ticked. For stage 5, continue from the first unfinished item in the build plan. Do not repeat finished stages unless the user asks.
 
-## Tahap deploy
+## Deploy stage
 
-Skill deploy sengaja hanya bisa dijalankan oleh user karena berdampak ke luar. Setelah tahap 6 selesai, beri tahu user bahwa situs siap dan minta mereka menjalankan `/web-creator:deploy` (preview dulu) atau `/web-creator:deploy production`.
+The deploy skill can only be run by the user on purpose, because it affects the outside world. When stage 6 is done, tell the user the site is ready and ask them to run `/web-creator:deploy` (preview first) or `/web-creator:deploy production`.
 
-## Aturan umum
+## General rules
 
-- Jawab dalam bahasa user. Konten website memakai bahasa yang ditetapkan di brief.
-- Anggap user bisa jadi pemula. Setiap keputusan teknis dijelaskan dalam satu atau dua kalimat sederhana: apa yang dipilih, kenapa, dan alternatifnya. Istilah teknis dijelaskan saat pertama kali muncul.
-- Setelah tiap tahap selesai, centang tahap itu di bagian Progres `docs/site-brief.md`.
-- Kode secukupnya sesuai `${CLAUDE_PLUGIN_ROOT}/references/lean-code.md`. Setiap laporan halaman atau fitur diakhiri satu atau dua kalimat tentang yang sengaja dilewati atau belum dicek beserta risikonya.
-- Bukti sebelum klaim. Sebuah tahap atau item hanya dinyatakan selesai setelah perintah verifikasinya dari `docs/stack.md` dijalankan di sesi ini dan outputnya terlihat lolos. Sebutkan perintah dan hasilnya saat melapor ke user. Laporan dari subagent dicek ulang lewat file atau diff sebelum dipercaya.
-- Kalau sebuah tahap gagal (misalnya build error), cari akar masalahnya sebelum memperbaiki: baca pesan error lengkap, ulangi masalahnya, cek perubahan terakhir, lalu uji satu dugaan per percobaan. Kalau tiga perbaikan untuk masalah yang sama gagal, berhenti dan diskusikan dengan user karena kemungkinan rancangannya yang perlu diubah. Jelaskan penyebabnya ke user setelah selesai, dan jangan melompati tahap.
-- Untuk proyek besar seperti marketplace, bangun MVP dari profil dulu. Fitur lanjutan baru dikerjakan setelah MVP lolos review.
-- Jangan deploy ke production, membeli domain, memakai kunci production gateway pembayaran, mengirim data ke layanan pihak ketiga tanpa persetujuan, atau meminta user mengetik password dan token ke dalam chat.
+- Reply in the language the user writes in (for example Indonesian), even though these instructions are in English. Website content uses the content language set in the brief. Project documents under `docs/` keep the section headings from the templates in English so every skill can find them; the text under the headings is written in the user's language.
+- Assume the user may be a beginner. Explain every technical decision in one or two simple sentences: what was chosen, why, and the alternative. Explain technical terms the first time they appear.
+- After each stage is done, tick it in the Progress section of `docs/site-brief.md`.
+- Lean code, following `${CLAUDE_PLUGIN_ROOT}/references/lean-code.md`. Every page or feature report ends with one or two sentences about what was deliberately skipped or not yet checked, and the risk.
+- Evidence before claims. A stage or item is only called done after its verification command from `docs/stack.md` has run in this session and its output shows a pass. Mention the command and the result when reporting to the user. Reports from sub-agents are checked again against the files or the diff before they are trusted.
+- If a stage fails (for example a build error), find the root cause before fixing: read the full error message, reproduce the problem, check recent changes, then test one hypothesis per attempt. If three fixes for the same problem fail, stop and discuss it with the user, because the design itself probably needs to change. Explain the cause to the user afterwards, and do not skip stages.
+- For large projects such as a marketplace, build the MVP from the profile first. Advanced features come only after the MVP passes review.
+- Never deploy to production, buy a domain, use production payment gateway keys, send data to third-party services without approval, or ask the user to type passwords or tokens into the chat.

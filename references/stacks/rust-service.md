@@ -1,64 +1,64 @@
-# Stack: Layanan Rust (tambahan)
+# Stack: Rust service (add-on)
 
-Panduan ini untuk **layanan tambahan** yang ditulis dengan Rust di samping website utama, bukan untuk seluruh website.
+This guide is for an **add-on service** written in Rust next to the main website, not for the whole website.
 
-## Kapan memakai Rust
+## When to use Rust
 
-Pakai bila ada kebutuhan yang jelas:
-- Komputasi berat: pengolahan gambar atau video, pembuatan laporan besar, perhitungan harga atau rekomendasi yang kompleks.
-- API dengan trafik sangat tinggi atau latensi sangat rendah.
-- Layanan real-time yang menahan banyak koneksi.
-- Modul WebAssembly yang dijalankan di browser.
+Use it when there is a clear need:
+- Heavy computation: image or video processing, large report generation, complex pricing or recommendation calculations.
+- APIs with very high traffic or very low latency.
+- Real-time services that hold many connections.
+- WebAssembly modules run in the browser.
 
-Untuk halaman, CRUD biasa, login, dan checkout, Rust menambah bahasa kedua, waktu build, dan urusan deploy tanpa manfaat berarti. Jelaskan ini ke user dalam bahasa sederhana sebelum menambahkan layanan Rust.
+For pages, ordinary CRUD, sign-in, and checkout, Rust adds a second language, build time, and deploy work without meaningful benefit. Explain this to the user in simple language before adding a Rust service.
 
-## Identitas
-- Bahasa: Rust (stable)
-- Framework web: Axum di atas runtime Tokio
-- Akses database: SQLx (PostgreSQL, termasuk database Supabase)
-- Serialisasi: serde; logging: tracing
-- Dokumentasi resmi: https://www.rust-lang.org/learn, https://docs.rs/axum, https://docs.rs/sqlx
+## Identity
+- Language: Rust (stable)
+- Web framework: Axum on the Tokio runtime
+- Database access: SQLx (PostgreSQL, including the Supabase database)
+- Serialization: serde; logging: tracing
+- Official documentation: https://www.rust-lang.org/learn, https://docs.rs/axum, https://docs.rs/sqlx
 
-## Prasyarat
-| Tool | Perintah cek | Catatan |
+## Prerequisites
+| Tool | Check command | Notes |
 |---|---|---|
-| Rust | `rustc --version`, `cargo --version` | Pasang lewat rustup |
-| Docker | `docker --version` | Untuk build image deploy |
+| Rust | `rustc --version`, `cargo --version` | Install through rustup |
+| Docker | `docker --version` | For building the deploy image |
 
-## Perintah
-| Tujuan | Perintah |
+## Commands
+| Purpose | Command |
 |---|---|
-| Buat proyek | `cargo new <nama>` |
-| Tambah dependency | `cargo add <crate>`; cek fitur yang dibutuhkan (misalnya fitur runtime Tokio dan driver Postgres SQLx) di dokumentasi crate |
-| Dev | `cargo run` (opsional `cargo watch` untuk reload otomatis) |
-| Build production | `cargo build --release` |
+| Create project | `cargo new <name>` |
+| Add a dependency | `cargo add <crate>`; check the needed features (for example Tokio runtime features and the SQLx Postgres driver) in the crate documentation |
+| Dev | `cargo run` (optionally `cargo watch` for automatic reload) |
+| Production build | `cargo build --release` |
 | Format | `cargo fmt` |
 | Lint | `cargo clippy -- -D warnings` |
 | Test | `cargo test` |
-| Audit dependency | `cargo audit` (pasang `cargo-audit`) |
+| Dependency audit | `cargo audit` (install `cargo-audit`) |
 
-## Struktur folder
-| Isi | Lokasi |
+## Folder structure
+| Content | Location |
 |---|---|
-| Titik masuk dan router | `src/main.rs` |
-| Handler per fitur | `src/routes/` |
-| Akses database | `src/db.rs` atau `src/repo/` |
-| Verifikasi token | `src/auth.rs` |
-| Konfigurasi dari env | `src/config.rs` |
-| Image deploy | `Dockerfile` (multi-stage) |
+| Entry point and router | `src/main.rs` |
+| Handlers per feature | `src/routes/` |
+| Database access | `src/db.rs` or `src/repo/` |
+| Token verification | `src/auth.rs` |
+| Configuration from env | `src/config.rs` |
+| Deploy image | `Dockerfile` (multi-stage) |
 
-## Integrasi dengan website utama
-- **Satu pemilik migrasi**: bila database dikelola Supabase, migrasi tetap ditulis di `supabase/migrations/`. Layanan Rust tidak menjalankan migrasinya sendiri.
-- **Autentikasi**: website mengirim access token Supabase milik pengguna di header `Authorization: Bearer <token>`. Layanan Rust memverifikasi token dengan JWKS proyek (`https://<project-ref>.supabase.co/auth/v1/.well-known/jwks.json`), dengan issuer `https://<project-ref>.supabase.co/auth/v1` dan audience `authenticated`.
-- **Otorisasi**: koneksi database langsung dari layanan tidak otomatis terkena RLS seperti request dari browser. Pakai role database khusus dengan hak minimum, dan periksa kepemilikan data di kode Rust.
-- **Panggilan antar layanan** (misalnya dari job atau webhook): pakai secret bersama di environment variable, bukan token pengguna.
+## Integration with the main website
+- **One migration owner**: when the database is managed by Supabase, migrations are still written in `supabase/migrations/`. The Rust service does not run its own migrations.
+- **Authentication**: the website sends the user's Supabase access token in the `Authorization: Bearer <token>` header. The Rust service verifies the token with the project's JWKS (`https://<project-ref>.supabase.co/auth/v1/.well-known/jwks.json`), with issuer `https://<project-ref>.supabase.co/auth/v1` and audience `authenticated`.
+- **Authorization**: direct database connections from the service are not automatically subject to RLS like requests from the browser. Use a dedicated database role with minimum privileges, and check data ownership in the Rust code.
+- **Service-to-service calls** (for example from jobs or webhooks): use a shared secret in an environment variable, not a user token.
 
 ## Deploy
-- Image Docker ke Fly.io, Railway, Render, atau VPS.
-- Vercel juga mendukung runtime Rust untuk fungsi kecil; cek dokumentasi Vercel terbaru sebelum memilih opsi ini.
-- Environment variable: URL database, project ref atau URL JWKS Supabase, secret antar layanan.
+- A Docker image on Fly.io, Railway, Render, or a VPS.
+- Vercel also supports a Rust runtime for small functions; check the latest Vercel documentation before choosing this option.
+- Environment variables: database URL, Supabase project ref or JWKS URL, service-to-service secret.
 
-## Catatan keamanan khas stack
-- Hindari `unwrap()` pada input dari luar; kembalikan error HTTP yang jelas.
-- Batasi ukuran body request dan timeout.
-- Query SQL selalu memakai parameter (SQLx `query!` atau `bind`), tidak pernah menyambung string.
+## Stack-specific security notes
+- Avoid `unwrap()` on outside input; return clear HTTP errors.
+- Limit request body size and set timeouts.
+- SQL queries always use parameters (SQLx `query!` or `bind`), never string concatenation.

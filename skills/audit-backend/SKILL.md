@@ -1,63 +1,63 @@
 ---
 name: audit-backend
-description: Mengaudit sisi back-end website dalam stack apa pun, yaitu login dan sesi, hak akses termasuk aturan akses per baris di database, validasi input, rahasia yang bocor, webhook dan alur pembayaran, integritas data dan migrasi, penanganan error dan log, rate limit, serta dependency, lalu melaporkan temuan dari yang paling parah dengan penjelasan awam tanpa mengubah kode. Gunakan sebelum rilis, setelah membangun fitur login, uang, atau data pribadi, atau saat user minta cek keamanan server.
-argument-hint: "[fitur atau area, kosong = seluruh back-end]"
+description: Audits the back end of a website in any stack, covering sign-in and sessions, permissions including row-level access rules in the database, input validation, leaked secrets, webhooks and payment flows, data integrity and migrations, error handling and logs, rate limits, and dependencies, then reports findings from most to least severe with plain explanations, without changing code. Use before release, after building sign-in, money, or personal-data features, or when the user asks to check server security.
+argument-hint: "[feature or area, empty = whole back end]"
 ---
 
-# Audit back-end
+# Back-end audit
 
-Cakupan: $ARGUMENTS (kosong = seluruh back-end).
+Scope: $ARGUMENTS (empty = the whole back end).
 
-Audit ini hanya membaca dan melapor. Jangan mengubah kode, menjalankan migrasi, mengubah data, atau mengirim request ke layanan production. Perbaikan dikerjakan setelah user melihat laporan dan memintanya, atau lewat skill `site-review`.
+This audit only reads and reports. Do not change code, run migrations, change data, or send requests to production services. Fixes happen after the user has seen the report and asks for them, or through the `site-review` skill.
 
-## 1. Baca konteks
+## 1. Read the context
 
-Baca `docs/site-brief.md`, `docs/stack.md`, `docs/architecture.md` (peran, model data, alur status, route dan API, integrasi), dan file profil di `${CLAUDE_PLUGIN_ROOT}/references/profiles/` (atau `docs/profile.md`). Bila ada pembayaran, baca juga `${CLAUDE_PLUGIN_ROOT}/references/integrations/payments.md`. Semua perintah diambil dari `docs/stack.md`.
+Read `docs/site-brief.md`, `docs/stack.md`, `docs/architecture.md` (roles, data model, status flows, routes and API, integrations), and the profile file in `${CLAUDE_PLUGIN_ROOT}/references/profiles/` (or `docs/profile.md`). When there are payments, also read `${CLAUDE_PLUGIN_ROOT}/references/integrations/payments.md`. Every command comes from `docs/stack.md`.
 
-Situs tanpa backend (statis): audit tetap dijalankan dalam versi ringan, yaitu rahasia di repo, form yang mengirim data ke layanan luar, dan header keamanan dari hosting. Sebutkan di laporan bahwa bagian lain tidak berlaku.
+Sites without a backend (static): the audit still runs in a light version, covering secrets in the repo, forms that send data to outside services, and security headers from the host. Say in the report that the other parts do not apply.
 
-## 2. Cek otomatis
+## 2. Automated checks
 
-Jalankan yang tersedia dan catat hasilnya apa adanya, termasuk yang gagal dijalankan:
+Run what is available and record the results as they are, including checks that failed to run:
 
-- Seluruh test, terutama test akses ditolak dan kasus tepi dari `build-feature`.
-- Pemeriksaan kerentanan dependency dengan alat ekosistemnya (misalnya `npm audit --omit=dev`, `composer audit`, `pip-audit`, atau `cargo audit`).
-- Migrasi bisa dijalankan ulang dari nol di database lokal (misalnya `supabase db reset`, `php artisan migrate:fresh`, atau `python manage.py migrate` di database kosong). Jangan pernah menjalankannya terhadap database production.
-- Untuk Supabase: advisor keamanan dan performa database lewat MCP Supabase bila terpasang (terhubung ke proyek development), CLI, atau dashboard, terutama tabel tanpa RLS. Advisor hanya dibaca; perbaikannya lewat migrasi di repo, bukan perubahan langsung di database.
-- Kalau hook security-guidance aktif dan sempat memberi peringatan selama proyek dibangun, pastikan polanya sudah diperbaiki di kode.
-- Pencarian rahasia di repo dan riwayat Git: file `.env` yang ter-commit (`git ls-files`), serta pola kunci seperti `sk_live_`, `xnd_production_`, `sb_secret_`, `service_role`, `whsec_`, dan `-----BEGIN`. Kalau alat pemindai rahasia seperti gitleaks sudah terpasang, pakai juga.
+- The whole test suite, especially the access-denied and edge-case tests from `build-feature`.
+- Dependency vulnerability checks with the ecosystem's tool (for example `npm audit --omit=dev`, `composer audit`, `pip-audit`, or `cargo audit`).
+- Migrations can be re-run from zero on the local database (for example `supabase db reset`, `php artisan migrate:fresh`, or `python manage.py migrate` on an empty database). Never run this against a production database.
+- For Supabase: the database security and performance advisors through the Supabase MCP when installed (connected to the development project), the CLI, or the dashboard, especially tables without RLS. Advisors are only read; fixes go through migrations in the repo, not direct changes in the database.
+- If the security-guidance hook is active and warned during the build, make sure those patterns have been fixed in the code.
+- A search for secrets in the repo and Git history: committed `.env` files (`git ls-files`), and key patterns such as `sk_live_`, `xnd_production_`, `sb_secret_`, `service_role`, `whsec_`, and `-----BEGIN`. If a secret scanner such as gitleaks is already installed, use it too.
 
-## 3. Review independen
+## 3. Independent review
 
-Delegasikan pemeriksaan kode ke agent `web-creator:backend-auditor` agar penilaiannya tidak terpengaruh konteks pembuatan. Berikan path proyek, cakupan audit, dan hasil cek otomatis.
+Delegate the code review to the `web-creator:backend-auditor` agent so the judgment is not influenced by the context in which the code was written. Give it the project path, the audit scope, and the automated check results.
 
 ## 4. Checklist
 
-- **Login dan sesi**: password di-hash oleh mekanisme bawaan framework atau layanan auth, cookie sesi `HttpOnly`, `Secure`, dan `SameSite`, token reset password berumur pendek dan sekali pakai, logout menghapus sesi, pengecekan login dilakukan di server (untuk Supabase: `getClaims()` atau `getUser()`, bukan hanya `getSession()`).
-- **Hak akses**: setiap endpoint, server action, dan query memeriksa peran **dan** kepemilikan (tidak bisa membuka data orang lain dengan mengganti ID di URL), sesuai matriks di `docs/architecture.md`. Area admin dilindungi di server. Untuk database dengan aturan akses per baris (misalnya RLS di Supabase): aktif di setiap tabel, policy terpisah per aksi, `with check` pada insert dan update, policy storage untuk file privat, dan fungsi `security definer` dengan `search_path` yang dikunci.
-- **Validasi input**: semua input divalidasi di server dengan skema; field yang boleh diisi dibatasi (tidak ada mass assignment); upload dicek tipe dan ukurannya; query memakai ORM atau parameter, bukan string gabungan; URL dari pengguna tidak dipakai untuk request server tanpa daftar tujuan yang diizinkan.
-- **Rahasia**: kunci hanya di environment variable server, tidak di repo, tidak di kode klien, dan tidak memakai awalan variabel yang dikirim ke browser. `.env` di-ignore dan `.env.example` tanpa nilai. Kunci production tidak dipakai di lokal.
-- **Pembayaran dan webhook** (bila ada): semua butir checklist di `payments.md`, terutama signature webhook diverifikasi, event diproses idempoten, jumlah dihitung ulang di server, status pembayaran hanya berubah dari webhook atau pengecekan server, dan refund atau payout dibatasi peran.
-- **Integritas data dan migrasi**: semua perubahan skema lewat migrasi yang tersimpan di repo; foreign key, unique, not null, dan check constraint sesuai `docs/architecture.md`; uang sebagai integer atau decimal; perubahan stok, saldo, dan status order dalam transaksi; index untuk kolom filter dan relasi; seeder tidak berisi data pribadi asli.
-- **Error dan log**: pengguna tidak melihat stack trace atau pesan database; mode debug mati di production; log tidak mencatat password, token, nomor kartu, atau data pribadi lengkap; ada pemantauan error.
-- **Rate limit dan penyalahgunaan**: login, daftar, reset password, OTP, form publik, dan endpoint mahal dibatasi; daftar data memakai paginasi dengan batas maksimal; form publik punya perlindungan bot bila dibutuhkan.
-- **Header, CORS, dan CSRF**: CORS tidak memakai `*` untuk request dengan kredensial; form berbasis cookie dilindungi CSRF; header keamanan (misalnya CSP, HSTS, `X-Content-Type-Options`, `frame-ancestors`) diatur di server atau hosting.
-- **Job dan queue**: job idempoten, punya batas retry, dan kegagalannya tercatat.
-- **Data pribadi**: hanya data yang perlu yang disimpan, akses ke data pribadi dibatasi peran, dan ada cara menghapus akun atau data bila diminta pengguna.
-- **Kode secukupnya**: tanda kode berlebihan di `${CLAUDE_PLUGIN_ROOT}/references/lean-code.md`. Kumpulkan semua `TODO(pintasan)` di back-end; masukkan sebagai Penting bila kondisi peningkatannya sudah terpenuhi atau pintasannya menyentuh keamanan atau uang, selain itu sebagai Saran.
-- **Khusus profil**: butir "Checklist review tambahan" pada profil yang berkaitan dengan server, data, dan uang.
+- **Sign-in and sessions**: passwords hashed by the framework's or auth service's built-in mechanism, session cookies `HttpOnly`, `Secure`, and `SameSite`, password reset tokens short-lived and single-use, sign-out removes the session, sign-in checks happen on the server (for Supabase: `getClaims()` or `getUser()`, not only `getSession()`).
+- **Permissions**: every endpoint, server action, and query checks role **and** ownership (nobody can open someone else's data by changing an ID in the URL), following the matrix in `docs/architecture.md`. Admin areas are protected on the server. For databases with row-level access rules (for example RLS in Supabase): enabled on every table, separate policies per action, `with check` on insert and update, storage policies for private files, and `security definer` functions with a locked `search_path`.
+- **Input validation**: all input validated on the server with a schema; writable fields are limited (no mass assignment); uploads checked for type and size; queries use an ORM or parameters, not concatenated strings; user-supplied URLs are not used for server requests without an allowlist of destinations.
+- **Secrets**: keys only in server environment variables, not in the repo, not in client code, and not using variable prefixes that are sent to the browser. `.env` is ignored and `.env.example` has no values. Production keys are not used locally.
+- **Payments and webhooks** (when present): every checklist item in `payments.md`, especially webhook signatures verified, events processed idempotently, amounts recalculated on the server, payment status changed only by webhooks or server-side checks, and refunds or payouts restricted by role.
+- **Data integrity and migrations**: every schema change goes through migrations stored in the repo; foreign key, unique, not null, and check constraints follow `docs/architecture.md`; money as integer or decimal; stock, balance, and order status changes inside transactions; indexes on filter and relation columns; seeders contain no real personal data.
+- **Errors and logs**: users never see stack traces or database messages; debug mode is off in production; logs do not record passwords, tokens, card numbers, or full personal data; error monitoring exists.
+- **Rate limits and abuse**: sign-in, sign-up, password reset, OTP, public forms, and expensive endpoints are limited; data lists use pagination with a maximum size; public forms have bot protection when needed.
+- **Headers, CORS, and CSRF**: CORS does not use `*` for credentialed requests; cookie-based forms are protected against CSRF; security headers (for example CSP, HSTS, `X-Content-Type-Options`, `frame-ancestors`) are set on the server or host.
+- **Jobs and queues**: jobs are idempotent, have a retry limit, and their failures are recorded.
+- **Personal data**: only the data that is needed is stored, access to personal data is restricted by role, and there is a way to delete an account or data when the user asks.
+- **Lean code**: the signs of excess code in `${CLAUDE_PLUGIN_ROOT}/references/lean-code.md`. Collect every `TODO(shortcut)` in the back end; list it as Important when its upgrade condition is already met or the shortcut touches security or money, otherwise as Suggestion.
+- **Profile-specific**: the items of the profile's "Additional review checklist" that relate to the server, data, and money.
 
-## 5. Laporan
+## 5. Report
 
-Tulis laporan ke `docs/audit/backend-<YYYY-MM-DD>.md`:
+Write the report to `docs/audit/backend-<YYYY-MM-DD>.md`, in the user's language:
 
-1. Ringkasan: cakupan, hasil cek otomatis, jumlah temuan per kategori, dan cek yang tidak bisa dijalankan.
-2. Temuan, dikelompokkan dan diurutkan dari yang paling parah:
-   - **Kritis**: bisa membocorkan data, mengambil alih akun, memanipulasi uang atau stok, atau merusak data.
-   - **Penting**: celah yang butuh kondisi tertentu, atau masalah keandalan yang nyata (migrasi tidak bisa diulang, error tidak tercatat).
-   - **Saran**: penguatan tambahan.
-3. Setiap temuan berisi: lokasi (`path:baris`), masalahnya, skenario penyalahgunaan dalam bahasa sehari-hari (misalnya "pembeli lain bisa melihat alamat pembeli ini dengan mengganti angka di URL"), cara memperbaikinya, dan perkiraan usaha (kecil, sedang, besar).
+1. Summary: scope, automated check results, number of findings per category, and checks that could not be run.
+2. Findings, grouped and ordered from most to least severe:
+   - **Critical**: can leak data, take over accounts, manipulate money or stock, or corrupt data.
+   - **Important**: holes that need specific conditions, or real reliability problems (migrations cannot be re-run, errors are not recorded).
+   - **Suggestion**: extra hardening.
+3. Every finding has: location (`path:line`), the problem, an abuse scenario in everyday words (for example "another buyer can see this buyer's address by changing a number in the URL"), how to fix it, and estimated effort (small, medium, large).
 
-Jangan pernah menulis nilai rahasia di laporan atau di chat; cukup lokasi dan beberapa karakter awalnya. Kalau ada kunci yang terlanjur bocor ke repo, temuan itu Kritis dan sarankan user mengganti (rotate) kunci tersebut di dashboard penyedianya, karena menghapus dari kode saja tidak cukup.
+Never write secret values in the report or in the chat; give only the location and the first few characters. If a key has already leaked into the repo, that finding is Critical; advise the user to rotate the key in the provider's dashboard, because removing it from the code is not enough.
 
-Tandai dugaan yang belum diverifikasi sebagai "perlu dicek manual". Lalu tunjukkan ringkasan ke user dan tanyakan temuan mana yang ingin diperbaiki. Kalau dipanggil dari `site-review`, kembalikan laporan ke alur itu.
+Mark unverified suspicions as "needs a manual check". Then show the summary to the user and ask which findings they want fixed. When called from `site-review`, hand the report back to that flow.

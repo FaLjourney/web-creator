@@ -1,157 +1,159 @@
 ---
 name: site-brief
-description: Menyusun brief website lewat wawancara singkat, yaitu memilih profil jenis website, menetapkan tujuan, audiens, halaman, konten, arah visual, sumber desain (kode, Figma, atau FigCraft), elemen 3D, stack (default Next.js + Supabase, atau bahasa dan framework pilihan user), dan target deploy, lalu menyimpannya ke docs/site-brief.md dan docs/stack.md. Gunakan di awal proyek website atau saat kebutuhan situs belum jelas.
-argument-hint: "[deskripsi singkat website]"
+description: Writes the website brief through a short interview, choosing the website profile and setting the goal, audience, pages, content, visual direction, design source (code, Figma, or FigCraft), 3D elements, stack (default Next.js + Supabase, or the user's chosen language and framework), and deploy target, then saves it to docs/site-brief.md and docs/stack.md. Use at the start of a website project or when the site's needs are still unclear.
+argument-hint: "[short description of the website]"
 ---
 
-# Brief website
+# Website brief
 
-Input awal: $ARGUMENTS
+Starting input: $ARGUMENTS
 
-## 1. Baca yang sudah ada
+Ask every question in the language the user writes in, in plain words. The template headings below stay in English so the other skills can find them; write the answers under them in the user's language.
 
-Baca `docs/site-brief.md`, `docs/stack.md`, `README.md`, file dependency proyek (misalnya `package.json`, `composer.json`, `requirements.txt`, `pyproject.toml`, `Cargo.toml`, `go.mod`), dan isi percakapan. Jangan menanyakan hal yang sudah terjawab di sana. Kalau proyek sudah punya kode, stack-nya sudah ditentukan oleh kode itu.
+## 1. Read what already exists
 
-## 2. Pilih profil jenis website
+Read `docs/site-brief.md`, `docs/stack.md`, `README.md`, the project's dependency files (for example `package.json`, `composer.json`, `requirements.txt`, `pyproject.toml`, `Cargo.toml`, `go.mod`), and the conversation. Do not ask about anything already answered there. If the project already has code, its stack is already decided by that code.
 
-Baca `${CLAUDE_PLUGIN_ROOT}/references/profiles/README.md`, pilih profil yang paling cocok (atau gabungan), lalu baca file profilnya. Untuk jenis yang tidak ada di daftar, ikuti bagian "Jenis yang tidak ada di daftar" di README itu. Sebutkan ke user profil yang dipilih dan alasannya dalam satu kalimat.
+## 2. Choose the website profile
 
-## 3. Wawancara
+Read `${CLAUDE_PLUGIN_ROOT}/references/profiles/README.md`, choose the best-fitting profile (or a combination), then read the profile file. For a kind of site that is not on the list, follow the "Kinds not on the list" section of that README. Tell the user which profile you chose and why, in one sentence.
 
-Tanyakan hanya yang belum diketahui, maksimal 4 pertanyaan per pesan, diurutkan dari yang paling menentukan. Pakai pilihan ganda bila jawabannya bisa ditebak (tool pertanyaan pilihan ganda bila tersedia), karena lebih mudah dijawab pemula. Gabungkan:
+## 3. Interview
 
-- Pertanyaan umum: tujuan utama dan aksi yang paling diharapkan dari pengunjung, audiens dan bahasa konten, materi yang sudah ada (logo, warna, foto, teks, domain), contoh situs yang disukai dan tidak disukai.
-- Bagian "Pertanyaan brief tambahan" dari profil.
-- Sumber desain: "Apakah tampilan website sudah pernah didesain, misalnya di Figma, FigCraft, atau berupa gambar? Kalau belum, saya buatkan desainnya langsung sebagai kode." Jawaban yang mungkin: belum ada (default), Figma, FigCraft, atau gambar. Kalau Figma, minta link frame sesuai `${CLAUDE_PLUGIN_ROOT}/references/integrations/figma.md`. Kalau FigCraft, minta lokasi file dan nama frame sesuai `${CLAUDE_PLUGIN_ROOT}/references/integrations/figcraft.md`. Kalau gambar, minta user meletakkan filenya di folder proyek.
-- Elemen 3D: "Apakah ada bagian yang perlu tampil 3D, misalnya produk yang bisa diputar? Kebanyakan website tidak butuh ini." Kalau ya, catat halaman, tujuan, dan apakah user sudah punya file modelnya. Detailnya dikerjakan skill `add-3d`.
+Ask only what is still unknown, at most 4 questions per message, ordered from the most decisive. Use multiple choice when the answers can be predicted (the multiple-choice question tool when available), because it is easier for beginners. Combine:
 
-Pertanyaan stack ditanyakan terpisah di langkah 4. Tulis pertanyaan dengan bahasa sederhana dan beri contoh jawaban, karena user bisa jadi pemula. Kalau user tidak tahu jawabannya, pakai default dari profil dan catat sebagai asumsi. Sisa pertanyaan boleh ditanyakan di pesan berikutnya.
+- General questions: the main goal and the action you most want from visitors, the audience and content language, existing material (logo, colors, photos, text, domain), example sites the user likes and dislikes.
+- The "Additional brief questions" section of the profile.
+- Design source: "Has the look of the website been designed already, for example in Figma, FigCraft, or as images? If not, I will design it directly in code." Possible answers: not yet (default), Figma, FigCraft, or images. For Figma, ask for frame links as described in `${CLAUDE_PLUGIN_ROOT}/references/integrations/figma.md`. For FigCraft, ask for the file location and frame names as described in `${CLAUDE_PLUGIN_ROOT}/references/integrations/figcraft.md`. For images, ask the user to put the files in the project folder.
+- 3D elements: "Is there a part that should be shown in 3D, for example a product you can rotate? Most websites do not need this." If yes, note the page, the purpose, and whether the user already has the model file. The details are handled by the `add-3d` skill.
 
-## 4. Tentukan stack bersama user
+The stack questions are asked separately in step 4. Write questions in simple language with example answers, because the user may be a beginner. If the user does not know an answer, use the profile's default and record it as an assumption. Remaining questions can go in the next message.
 
-Stack ditentukan dari jawaban user, bukan diasumsikan plugin. Banyak user tidak tahu istilah seperti stack, frontend, atau backend, jadi jangan memulai dengan pertanyaan teknis. Kalau stack sudah jelas dari kode yang ada atau dari percakapan, langsung ke langkah 4d.
+## 4. Decide the stack together with the user
 
-Baca `${CLAUDE_PLUGIN_ROOT}/references/stacks/README.md` sebagai bahan, lalu ikuti jalur di bawah.
+The stack comes from the user's answers, not from the plugin's assumptions. Many users do not know terms like stack, frontend, or backend, so do not open with technical questions. If the stack is already clear from existing code or the conversation, go straight to step 4d.
 
-### 4a. Pertanyaan pembuka
+Read `${CLAUDE_PLUGIN_ROOT}/references/stacks/README.md` as material, then follow the paths below.
 
-Ajukan satu pertanyaan dengan bahasa sehari-hari, misalnya: "Untuk teknologi pembuatnya, kamu sudah punya pilihan (misalnya bahasa pemrograman atau framework tertentu), atau mau saya pilihkan yang paling cocok berdasarkan kebutuhanmu?"
+### 4a. Opening question
 
-Sediakan dua pilihan: **Pilihkan untuk saya** dan **Saya sudah punya pilihan**. Kalau tool pertanyaan pilihan ganda tersedia, pakai itu. Jawaban seperti "tidak tahu", "terserah", "bingung", atau "apa itu stack?" dianggap **Pilihkan untuk saya**.
+Ask one question in everyday language, for example: "For the technology to build it with, do you already have a preference (for example a particular programming language or framework), or should I pick what fits your needs best?"
 
-### 4b. Jalur "Pilihkan untuk saya"
+Offer two options: **Pick for me** and **I already have a preference**. Use the multiple-choice question tool if it is available. Answers like "I don't know", "whatever works", "I'm confused", or "what is a stack?" count as **Pick for me**.
 
-Jangan menanyakan frontend, backend, framework, database, atau bahasa pemrograman. Tanyakan kebutuhan dengan bahasa sehari-hari, hanya yang belum terjawab di langkah 3 (maksimal 6 pertanyaan, beri contoh jawaban):
+### 4b. The "Pick for me" path
 
-1. Apakah pengunjung perlu membuat akun dan masuk?
-2. Apakah website menerima pembayaran? Kalau ya, pembelinya dari negara mana saja?
-3. Siapa yang akan mengubah isi website setelah jadi: kamu sendiri, tim yang tidak paham coding, atau developer?
-4. Perkiraan pengunjung atau transaksi di awal: puluhan, ratusan, atau ribuan per hari?
-5. Anggaran bulanan untuk hosting dan layanan: ingin gratis dulu, kecil, atau tidak masalah?
-6. Pengalaman coding: belum pernah, pemula, atau sudah terbiasa? Kalau sudah, bahasa apa yang dikuasai?
+Do not ask about frontend, backend, frameworks, databases, or programming languages. Ask about needs in everyday language, only what step 3 did not answer (at most 6 questions, with example answers):
 
-Lalu usulkan **satu** stack lengkap dalam tabel: setiap lapisan yang relevan (tampilan website, logic di server, database, login, penyimpanan file, pembayaran, hosting) dengan pilihan dan alasan satu kalimat yang dikaitkan dengan jawaban user. Contoh alasan: "Supabase untuk database dan login, karena kamu butuh akun pengguna tanpa harus mengurus server sendiri." Sebutkan secara umum lapisan mana yang punya paket gratis dan mana yang nanti berbayar, dan sarankan user mengecek harga terbaru. Minta konfirmasi. Kalau user ingin mengganti satu lapisan, ganti lapisan itu saja.
+1. Do visitors need to create an account and sign in?
+2. Does the website take payments? If so, which countries are the buyers in?
+3. Who will change the website's content once it is built: you, a team that does not code, or a developer?
+4. Expected visitors or transactions at the start: tens, hundreds, or thousands per day?
+5. Monthly budget for hosting and services: free at first, small, or not a concern?
+6. Coding experience: never, beginner, or comfortable? If comfortable, which languages?
 
-Dasar pemilihan:
-- Tanpa alasan khusus: Next.js + Supabase (`nextjs-supabase.md`) untuk profil yang butuh backend, Next.js saja (`nextjs.md`) untuk situs tanpa backend.
-- User sudah menguasai satu bahasa: utamakan stack di bahasa itu bila cocok untuk profilnya (misalnya PHP ke Laravel, Python ke Django).
-- Isi website akan diubah orang yang tidak paham coding: sertakan cara mengelola konten (panel admin atau CMS).
-- Pembayaran: penyedia yang mendukung negara pembeli dan negara usaha user. Ikuti `${CLAUDE_PLUGIN_ROOT}/references/integrations/payments.md`.
-- Anggaran nol: pilih layanan dengan paket gratis dan sebutkan batasannya.
+Then propose **one** complete stack in a table: every relevant layer (website interface, server logic, database, sign-in, file storage, payments, hosting) with the choice and a one-sentence reason tied to the user's answers. Example reason: "Supabase for the database and sign-in, because you need user accounts without running your own server." Say in general terms which layers have a free tier and which will cost money later, and suggest the user check current prices. Ask for confirmation. If the user wants to change one layer, change only that layer.
 
-### 4c. Jalur "Saya sudah punya pilihan"
+Basis for choosing:
+- No special reason: Next.js + Supabase (`nextjs-supabase.md`) for profiles that need a backend, Next.js alone (`nextjs.md`) for sites without a backend.
+- The user already knows a language: prefer a stack in that language when it suits the profile (for example PHP leads to Laravel, Python to Django).
+- Content will be edited by people who do not code: include a way to manage content (an admin panel or a CMS).
+- Payments: a provider that supports the buyers' countries and the user's business country. Follow `${CLAUDE_PLUGIN_ROOT}/references/integrations/payments.md`.
+- Zero budget: choose services with a free tier and mention their limits.
 
-Tanyakan per lapisan yang relevan untuk profil ini (tampilan website atau framework, logic di server, database, login, penyimpanan file, pembayaran, hosting). Untuk setiap lapisan, beri satu kalimat penjelasan awam tentang fungsinya dan dua atau tiga contoh pilihan populer dari tabel "Lapisan stack". User boleh menjawab bebas, termasuk bahasa atau framework yang tidak ada di daftar.
+### 4c. The "I already have a preference" path
 
-- Pakai jawaban user apa adanya.
-- Lapisan yang dijawab "tidak tahu" atau tidak dijawab diisi rekomendasi, dengan alasan satu kalimat, dan dicatat sebagai rekomendasi di brief.
-- Kalau pilihan user lemah untuk profilnya, jelaskan risikonya sekali beserta alternatif, lalu ikuti keputusan user.
+Ask about each layer relevant to this profile (website interface or framework, server logic, database, sign-in, file storage, payments, hosting). For each layer, give one plain-language sentence about what it does and two or three popular choices from the "Stack layers" table. The user may answer freely, including languages or frameworks that are not on the list.
 
-### 4d. Tulis docs/stack.md
+- Use the user's answer as given.
+- Layers answered with "I don't know" or left blank get a recommendation with a one-sentence reason, recorded as a recommendation in the brief.
+- If the user's choice is weak for the profile, explain the risk once with an alternative, then follow the user's decision.
 
-- Kombinasi yang cocok dengan satu panduan: salin panduannya.
-- Kombinasi beberapa panduan: gabungkan bagian yang relevan dan tambahkan bagian "Integrasi".
-- Stack tanpa panduan: cari dokumentasi resmi terbaru, lalu isi `${CLAUDE_PLUGIN_ROOT}/references/stacks/_template.md` dengan sumber untuk setiap perintah.
-- Bila ada pembayaran, baca `${CLAUDE_PLUGIN_ROOT}/references/integrations/payments.md` dan tanyakan pertanyaan di sana yang belum terjawab.
+### 4d. Write docs/stack.md
 
-Setelah stack ditetapkan, isi tabel Stack di brief (termasuk kolom "Dipilih user atau rekomendasi") dan jelaskan ke user dalam dua atau tiga kalimat sederhana bagian mana mengerjakan apa.
+- A combination that matches one guide: copy that guide.
+- A combination of several guides: merge the relevant parts and add an "Integration" section.
+- A stack without a guide: look up the latest official documentation, then fill in `${CLAUDE_PLUGIN_ROOT}/references/stacks/_template.md` with a source for every command.
+- When there are payments, read `${CLAUDE_PLUGIN_ROOT}/references/integrations/payments.md` and ask its questions that are still unanswered.
 
-## 5. Tulis docs/site-brief.md
+Once the stack is settled, fill in the Stack table in the brief (including the "Chosen by user or recommended" column) and explain to the user in two or three simple sentences which part does what.
 
-Pakai template di bawah. Isi sitemap awal dari bagian "Halaman" di profil, lalu buang atau tambah sesuai jawaban user. Tunjukkan ringkasannya ke user dan minta konfirmasi sebelum tahap berikutnya.
+## 5. Write docs/site-brief.md
+
+Use the template below. Fill the initial sitemap from the profile's "Pages" section, then remove or add pages according to the user's answers. Show the user a summary and ask for confirmation before the next stage.
 
 ~~~markdown
-# Brief: <nama situs>
+# Brief: <site name>
 
-## Profil
-- Profil utama:
-- Bagian dari profil lain:
-- Ruang lingkup: MVP | lengkap
+## Profile
+- Main profile:
+- Parts from other profiles:
+- Scope: MVP | full
 
-## Tujuan
-- Tujuan utama:
-- Aksi utama pengunjung (CTA):
-- Ukuran sukses:
+## Goal
+- Main goal:
+- Main visitor action (CTA):
+- Measure of success:
 
-## Audiens
-- Siapa:
-- Bahasa konten:
-- Perangkat dominan:
+## Audience
+- Who:
+- Content language:
+- Main devices:
 
-## Peran pengguna (bila ada login)
-| Peran | Bisa melakukan |
+## User roles (when there is sign-in)
+| Role | Can do |
 |---|---|
 
 ## Sitemap
-| Halaman | Path | Isi utama | Peran yang bisa akses | Status |
+| Page | Path | Main content | Roles with access | Status |
 |---|---|---|---|---|
 
-## Fitur
+## Features
 - MVP:
-- Lanjutan (setelah MVP):
+- Later (after the MVP):
 
-## Konten dan aset
-- Sudah tersedia:
-- Perlu dibuat (sementara memakai draf bertanda TODO(konten)):
+## Content and assets
+- Already available:
+- Still needed (drafts marked TODO(content) for now):
 
-## Arah visual
-- Kesan yang dituju (3 kata):
-- Warna brand:
-- Referensi disukai / tidak disukai:
+## Visual direction
+- Intended feel (3 words):
+- Brand colors:
+- References liked / disliked:
 
-## Sumber desain
-- Sumber: kode langsung (default) | Figma | FigCraft | gambar
-- Figma: link frame per halaman. FigCraft: lokasi file .figcraft dan nama frame per halaman. Gambar: lokasi file:
+## Design source
+- Source: code directly (default) | Figma | FigCraft | images
+- Figma: frame link per page. FigCraft: location of the .figcraft file and frame name per page. Images: file locations:
 
-## Elemen 3D
-| Elemen | Halaman | Tujuan | File model sudah ada? | Status |
+## 3D elements
+| Element | Page | Purpose | Model file exists? | Status |
 |---|---|---|---|---|
-(kosongkan bila tidak ada)
+(leave empty when there are none)
 
-## Stack (dipilih user; detail di docs/stack.md)
-| Lapisan | Pilihan | Dipilih user atau rekomendasi |
+## Stack (chosen with the user; details in docs/stack.md)
+| Layer | Choice | Chosen by user or recommended |
 |---|---|---|
-| Framework web | | |
-| Logic server | | |
+| Web framework | | |
+| Server logic | | |
 | Database | | |
-| Login | | |
-| Penyimpanan file | | |
-| Pembayaran | | |
+| Sign-in | | |
+| File storage | | |
+| Payments | | |
 | Hosting | | |
 
-## Integrasi lain
-- Kurir, email, analitik, dan lainnya:
+## Other integrations
+- Shipping, email, analytics, and others:
 - Domain:
 
-## Asumsi
+## Assumptions
 -
 
-## Progres
+## Progress
 - [x] Brief
-- [ ] Arsitektur (atau: tidak diperlukan)
+- [ ] Architecture (or: not needed)
 - [ ] Scaffold
 - [ ] Design system
-- [ ] Halaman dan fitur
+- [ ] Pages and features
 - [ ] Review
 - [ ] Deploy
 ~~~

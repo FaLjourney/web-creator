@@ -1,36 +1,36 @@
 ---
 name: architecture
-description: Merancang arsitektur website yang butuh backend, yaitu peran dan hak akses, model data, alur status, route dan API, integrasi pihak ketiga, kebutuhan non-fungsional, dan urutan pembangunan, lalu menyimpannya ke docs/architecture.md. Gunakan setelah brief untuk toko online, marketplace, web app, atau situs dengan login, pembayaran, atau database.
+description: Designs the architecture of a website that needs a backend, covering roles and permissions, data model, status flows, routes and API, third-party integrations, non-functional needs, and build order, then saves it to docs/architecture.md. Use after the brief for an online store, marketplace, web app, or any site with sign-in, payments, or a database.
 ---
 
-# Arsitektur
+# Architecture
 
-Baca `docs/site-brief.md`, `docs/stack.md`, dan file profil di `${CLAUDE_PLUGIN_ROOT}/references/profiles/` (atau `docs/profile.md` untuk profil kustom). Profil adalah titik awal, bukan hasil akhir: sesuaikan dengan jawaban user di brief.
+Read `docs/site-brief.md`, `docs/stack.md`, and the profile file in `${CLAUDE_PLUGIN_ROOT}/references/profiles/` (or `docs/profile.md` for a custom profile). The profile is a starting point, not the final answer: adapt it to the user's answers in the brief.
 
-Untuk situs tanpa backend (landing page, portfolio, company profile atau blog statis), tulis "Arsitektur: tidak diperlukan" di Progres brief dan lewati skill ini.
+For a site without a backend (a static landing page, portfolio, company profile, or blog), write "Architecture: not needed" in the Progress section of the brief and skip this skill.
 
-## Sebelum menulis
+## Before writing
 
-1. Kalau proyek sudah punya kode, jelajahi dulu: struktur folder, model dan migrasi yang ada, pola autentikasi, dan konvensi penamaan. Catat 5 sampai 10 file kunci yang menjadi acuan. Rancangan baru mengikuti pola yang sudah ada kecuali ada alasan kuat.
-2. Daftar pertanyaan terbuka yang memengaruhi rancangan, misalnya batas ruang lingkup MVP, apa yang terjadi bila pembayaran gagal atau dibatalkan, siapa yang menyelesaikan sengketa, data apa yang wajib dan apa yang opsional, dan integrasi yang detailnya belum jelas. Tanyakan ke user dengan bahasa sederhana dan tunggu jawabannya. Jangan mengisi celah ini dengan asumsi diam-diam.
-3. Kalau ada beberapa hal terpisah yang perlu diriset (misalnya beberapa bagian kode yang sudah ada, atau dokumentasi resmi penyedia pembayaran, kurir, dan email), riset itu boleh dikerjakan bersamaan oleh beberapa sub-agent, masing-masing satu topik, diluncurkan dalam satu pesan. Ikuti bagian "Pekerjaan baca saja" di `${CLAUDE_PLUGIN_ROOT}/references/parallel.md`, termasuk persetujuan kuota. Untuk satu atau dua topik kecil, kerjakan langsung tanpa sub-agent.
-4. Untuk setiap keputusan besar (misalnya aliran dana, model peran, atau cara pencarian), pilih satu rekomendasi dan sebutkan satu alternatif utama beserta untung ruginya dalam satu kalimat.
+1. If the project already has code, explore it first: folder structure, existing models and migrations, the authentication pattern, and naming conventions. Note 5 to 10 key files to use as references. The new design follows the existing patterns unless there is a strong reason not to.
+2. List the open questions that affect the design, for example where the MVP scope ends, what happens when a payment fails or is cancelled, who resolves disputes, which data is required and which is optional, and integrations whose details are still unclear. Ask the user in simple language and wait for the answers. Do not fill these gaps with silent assumptions.
+3. If several separate things need research (for example several parts of the existing code, or the official documentation of payment, shipping, and email providers), that research may be done at the same time by several sub-agents, one topic each, launched in one message. Follow the "Read-only work" section of `${CLAUDE_PLUGIN_ROOT}/references/parallel.md`, including the quota approval. For one or two small topics, do the research directly without sub-agents.
+4. For every major decision (for example the flow of funds, the role model, or how search works), choose one recommendation and name one main alternative with its trade-off in one sentence.
 
-## Isi docs/architecture.md
+## Contents of docs/architecture.md
 
-1. **Ringkasan**: satu paragraf tentang apa yang dibangun, ruang lingkup MVP, dan stack.
-2. **Peran dan hak akses**: matriks peran terhadap aksi (lihat, buat, ubah, hapus, aksi khusus) per entitas. Tulis aturan kepemilikan secara eksplisit, misalnya "penjual hanya bisa mengubah produk dengan `store_id` miliknya".
-3. **Model data**: diagram mermaid `erDiagram` dengan kolom penting, tipe, relasi, dan index. Terapkan aturan model data dari profil (uang bukan float, salinan harga di item order, ledger untuk saldo, soft delete).
-4. **Alur status**: diagram mermaid `stateDiagram-v2` untuk setiap objek yang punya status (order, pembayaran, payout, booking), beserta siapa atau apa yang memicu setiap transisi.
-5. **Route dan API**: tabel halaman (path, peran, data yang ditampilkan) dan tabel endpoint atau action (method, path atau nama, peran, input, output). Sesuaikan dengan konvensi di `docs/stack.md`.
-6. **Integrasi**: tabel layanan pihak ketiga dengan tujuan, mode sandbox, nama environment variable (tanpa nilai), dan endpoint webhook. Bila ada pembayaran, rancang lapisan pembayaran sesuai `${CLAUDE_PLUGIN_ROOT}/references/integrations/payments.md`: penyedia yang dipilih di brief, aturan pemilihan penyedia, model aliran dana, dan tabel `payments` serta `payment_events`.
-7. **Non-fungsional**: metode autentikasi dan sesi, rate limit, penyimpanan file, queue dan job terjadwal, email, logging dan pemantauan error, backup database, perkiraan beban.
-8. **Rencana build**: daftar berurutan potongan vertikal (setiap item selesai dari database sampai UI dan test), dimulai dari fondasi (autentikasi dan peran), lalu alur inti profil, lalu fitur pendukung. Tandai setiap item sebagai `halaman` (dikerjakan dengan `build-page`), `fitur` (dikerjakan dengan `build-feature`), atau `3d` (elemen dari tabel Elemen 3D di brief, dikerjakan dengan `add-3d` setelah halaman tempatnya). Beri kolom **Bergantung pada** (item yang harus selesai lebih dulu) dan **Status**. Kolom Bergantung pada dipakai untuk menentukan item mana yang boleh dikerjakan bersamaan.
+1. **Summary**: one paragraph on what is being built, the MVP scope, and the stack.
+2. **Roles and permissions**: a matrix of roles against actions (view, create, update, delete, special actions) per entity. Write ownership rules explicitly, for example "a seller can only update products whose `store_id` they own".
+3. **Data model**: a mermaid `erDiagram` with the important columns, types, relations, and indexes. Apply the profile's data model rules (money is never a float, a copy of the price on order items, a ledger for balances, soft delete).
+4. **Status flows**: a mermaid `stateDiagram-v2` for every object that has a status (order, payment, payout, booking), with who or what triggers each transition.
+5. **Routes and API**: a table of pages (path, role, data shown) and a table of endpoints or actions (method, path or name, role, input, output). Follow the conventions in `docs/stack.md`.
+6. **Integrations**: a table of third-party services with purpose, sandbox mode, environment variable names (without values), and webhook endpoints. When there are payments, design the payment layer following `${CLAUDE_PLUGIN_ROOT}/references/integrations/payments.md`: the providers chosen in the brief, the provider selection rule, the flow-of-funds model, and the `payments` and `payment_events` tables.
+7. **Non-functional**: authentication and session method, rate limits, file storage, queues and scheduled jobs, email, logging and error monitoring, database backups, expected load.
+8. **Build plan**: an ordered list of vertical slices (each item is finished from the database to the UI and tests), starting with the foundation (authentication and roles), then the profile's core flow, then supporting features. Tag every item as `page` (built with `build-page`), `feature` (built with `build-feature`), or `3d` (an element from the 3D elements table in the brief, built with `add-3d` after the page that holds it). Add a **Depends on** column (items that must be finished first) and a **Status** column. The Depends on column decides which items may be built at the same time.
 
-Contoh awal rencana build untuk marketplace: autentikasi dan peran, onboarding toko, kelola produk, katalog dan pencarian, keranjang, checkout dan pembayaran (sandbox), order penjual dan pengiriman, ulasan, saldo dan payout, panel admin, halaman informasi.
+Example start of a build plan for a marketplace: authentication and roles, store onboarding, product management, catalog and search, cart, checkout and payment (sandbox), seller orders and shipping, reviews, balance and payouts, admin panel, information pages.
 
-## Setelah ditulis
+## After writing
 
-1. Tunjukkan ringkasan (peran, entitas utama, alur status, dan rencana build) ke user dengan bahasa sederhana, dan jelaskan istilah seperti tabel, relasi, atau webhook saat pertama kali muncul. Minta persetujuan; bagian yang menyangkut uang dan data pribadi wajib disetujui eksplisit.
-2. Tambahkan semua nama environment variable ke daftar yang nanti dipakai `scaffold` untuk `.env.example`.
-3. Centang **Arsitektur** di bagian Progres brief.
+1. Show the user a summary (roles, main entities, status flows, and the build plan) in simple language, and explain terms like table, relation, or webhook the first time they appear. Ask for approval; anything involving money or personal data must be approved explicitly.
+2. Add every environment variable name to the list that `scaffold` will later use for `.env.example`.
+3. Tick **Architecture** in the Progress section of the brief.

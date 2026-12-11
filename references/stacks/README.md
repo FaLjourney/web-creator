@@ -1,60 +1,60 @@
-# Panduan stack
+# Stack guides
 
-web-creator tidak terikat pada satu bahasa atau framework. Pengguna plugin memilih stack sendiri saat brief; rekomendasi hanya dipakai bila pengguna tidak punya preferensi. Hasil pilihan disimpan sebagai **kontrak stack** di `docs/stack.md` proyek: perintah (dev, build, lint, test, migrasi), lokasi file, cara SEO, cara backend, dan cara deploy. Semua skill mengambil informasi itu dari `docs/stack.md`, bukan dari asumsi.
+web-creator is not tied to one language or framework. The plugin's user chooses the stack during the brief; recommendations are used only when the user has no preference. The choice is saved as the **stack contract** in the project's `docs/stack.md`: commands (dev, build, lint, test, migrations), file locations, how SEO works, how the backend works, and how to deploy. Every skill takes this information from `docs/stack.md`, never from assumptions.
 
-## Lapisan stack yang ditanyakan saat brief
+## Stack layers asked about during the brief
 
-| Lapisan | Rekomendasi | Alternatif populer |
+| Layer | Recommendation | Popular alternatives |
 |---|---|---|
-| Framework web (tampilan) | Next.js (React, TypeScript) | Astro, Nuxt (Vue), SvelteKit, Laravel (Blade, Livewire, atau Inertia), Django (template), HTML statis |
-| Logic server | Next.js (Server Actions dan route handler) | Laravel (PHP), Django atau FastAPI (Python), NestJS atau Express (Node.js), Rust (Axum), Go |
-| Database | Supabase (PostgreSQL) | PostgreSQL lain, MySQL, SQLite untuk prototipe |
-| Login | Supabase Auth | Auth.js atau Better Auth, auth bawaan Laravel atau Django, layanan auth terkelola |
-| Penyimpanan file | Supabase Storage | S3, Cloudflare R2, Vercel Blob |
-| Pembayaran | Xendit (Indonesia), Stripe (internasional) | Midtrans, DOKU, PayPal |
+| Web framework (interface) | Next.js (React, TypeScript) | Astro, Nuxt (Vue), SvelteKit, Laravel (Blade, Livewire, or Inertia), Django (templates), static HTML |
+| Server logic | Next.js (Server Actions and route handlers) | Laravel (PHP), Django or FastAPI (Python), NestJS or Express (Node.js), Rust (Axum), Go |
+| Database | Supabase (PostgreSQL) | Other PostgreSQL, MySQL, SQLite for prototypes |
+| Sign-in | Supabase Auth | Auth.js or Better Auth, Laravel or Django built-in auth, a managed auth service |
+| File storage | Supabase Storage | S3, Cloudflare R2, Vercel Blob |
+| Payments | Xendit (Indonesia), Stripe (international) | Midtrans, DOKU, PayPal |
 | Hosting | Vercel + Supabase | Netlify, Cloudflare, Laravel Cloud, Render, Railway, Fly.io, VPS |
 
-Untuk profil tanpa backend (landing page, portfolio, company profile sederhana), lapisan database, login, dan pembayaran tidak perlu ditanyakan.
+For profiles without a backend (landing page, portfolio, simple company profile), the database, sign-in, and payment layers do not need to be asked about.
 
-## Panduan yang tersedia
+## Available guides
 
-| Stack | File | Cocok untuk |
+| Stack | File | Suits |
 |---|---|---|
-| Next.js + Supabase | `nextjs-supabase.md` | Semua profil. **Rekomendasi default** |
-| Next.js tanpa Supabase | `nextjs.md` | Situs tanpa backend, atau Next.js dengan database dan auth lain |
-| Laravel (PHP) | `laravel.md` | Toko online, marketplace, web app, situs dengan panel admin |
-| Django (Python) | `django.md` | Web app, marketplace, situs dengan banyak data |
-| Astro | `astro.md` | Landing page, company profile, portfolio, blog |
-| HTML, CSS, JS statis | `static-html.md` | Landing page dan portfolio kecil |
-| Layanan Rust | `rust-service.md` | Layanan tambahan untuk komputasi berat, bukan seluruh website |
+| Next.js + Supabase | `nextjs-supabase.md` | Every profile. **Default recommendation** |
+| Next.js without Supabase | `nextjs.md` | Sites without a backend, or Next.js with another database and auth |
+| Laravel (PHP) | `laravel.md` | Online stores, marketplaces, web apps, sites with an admin panel |
+| Django (Python) | `django.md` | Web apps, marketplaces, data-heavy sites |
+| Astro | `astro.md` | Landing pages, company profiles, portfolios, blogs |
+| Static HTML, CSS, JS | `static-html.md` | Small landing pages and portfolios |
+| Rust service | `rust-service.md` | An extra service for heavy computation, not the whole website |
 
-Integrasi lintas stack: `../integrations/payments.md` untuk lapisan pembayaran, `../integrations/3d.md` untuk elemen 3D, serta `../integrations/figma.md` dan `../integrations/figcraft.md` untuk membangun dari desain Figma atau FigCraft.
+Cross-stack integrations: `../integrations/payments.md` for the payment layer, `../integrations/3d.md` for 3D elements, and `../integrations/figma.md` and `../integrations/figcraft.md` for building from Figma or FigCraft designs.
 
-## Menghormati pilihan pengguna
+## Respecting the user's choice
 
-1. Pilihan pengguna selalu didahulukan, termasuk stack yang tidak ada di tabel.
-2. Kalau sebuah pilihan lemah untuk profilnya (misalnya HTML statis untuk marketplace), jelaskan risikonya **sekali** dengan alasan konkret, tawarkan alternatif, lalu ikuti keputusan pengguna.
-3. Lapisan yang tidak disebut pengguna diisi dengan rekomendasi, dan dicatat sebagai asumsi di brief.
-4. Kombinasi bebas diperbolehkan, misalnya Next.js untuk tampilan, layanan Rust untuk komputasi berat, dan Supabase untuk database.
+1. The user's choice always comes first, including stacks that are not in the table.
+2. If a choice is weak for the profile (for example static HTML for a marketplace), explain the risk **once** with a concrete reason, offer an alternative, then follow the user's decision.
+3. Layers the user does not mention are filled with the recommendation and recorded as assumptions in the brief.
+4. Free combinations are allowed, for example Next.js for the interface, a Rust service for heavy computation, and Supabase for the database.
 
-## Membuat docs/stack.md
+## Writing docs/stack.md
 
-- **Kombinasi cocok dengan satu panduan**: salin panduannya ke `docs/stack.md`, lalu sesuaikan setelah scaffold dengan versi yang benar-benar terpasang (lihat lockfile atau `--version`).
-- **Kombinasi beberapa panduan** (misalnya frontend Next.js dengan backend Laravel): gabungkan bagian yang relevan dari setiap panduan dan tambahkan bagian "Integrasi" (lihat di bawah).
-- **Stack tanpa panduan** (misalnya Ruby on Rails, Go, Nuxt, SvelteKit, NestJS, ASP.NET Core, Spring Boot, FastAPI):
-  1. Cari dokumentasi resmi versi terbaru dengan web search atau tool dokumentasi yang tersedia. Jangan mengandalkan ingatan.
-  2. Isi `_template.md` selengkapnya menjadi `docs/stack.md`, dan cantumkan URL sumber untuk setiap perintah.
-  3. Setelah scaffold, jalankan setiap perintah (minimal dev, build, dan test) untuk membuktikannya.
-  4. Tandai yang belum terbukti dengan `BELUM DIVERIFIKASI` dan sebutkan ke pengguna.
-  5. Bila stack itu akan sering dipakai, pemilik plugin bisa menyimpan hasil yang sudah terbukti sebagai panduan baru di folder ini.
+- **A combination that matches one guide**: copy the guide to `docs/stack.md`, then adjust it after the scaffold to the versions actually installed (see the lockfile or `--version`).
+- **A combination of several guides** (for example a Next.js frontend with a Laravel backend): merge the relevant parts of each guide and add an "Integration" section (see below).
+- **A stack without a guide** (for example Ruby on Rails, Go, Nuxt, SvelteKit, NestJS, ASP.NET Core, Spring Boot, FastAPI):
+  1. Look up the latest official documentation with web search or an available documentation tool. Never rely on memory.
+  2. Fill in `_template.md` completely as `docs/stack.md`, and give a source URL for every command.
+  3. After the scaffold, run every command (at least dev, build, and test) to prove it.
+  4. Mark anything not yet proven with `NOT VERIFIED` and tell the user.
+  5. If the stack will be used often, the plugin owner can save the proven result as a new guide in this folder.
 
-## Stack dengan frontend dan backend terpisah
+## Stacks with a separate frontend and backend
 
-Isi `docs/stack.md` dengan dua bagian, satu untuk frontend dan satu untuk backend, masing-masing lengkap sesuai template. Tambahkan bagian "Integrasi" yang menjelaskan cara frontend memanggil API, autentikasi antar keduanya (cookie atau token), CORS, satu pemilik migrasi database, dan cara menjalankan keduanya bersamaan saat development.
+Fill `docs/stack.md` with two parts, one for the frontend and one for the backend, each complete according to the template. Add an "Integration" section that explains how the frontend calls the API, authentication between the two (cookies or tokens), CORS, a single owner of the database migrations, and how to run both together during development.
 
-## Prinsip untuk semua stack
+## Principles for every stack
 
-- Versi framework berubah cepat. Sebelum menulis kode framework, baca dokumentasi resmi atau dokumentasi yang dibundel di paket terpasang.
-- Jalankan generator resmi dengan `--help` dulu dan pakai flag yang tersedia.
-- Validasi input dan cek otorisasi selalu di server.
-- Rahasia hanya di environment variable, dengan `.env.example` berisi nama variabel tanpa nilai.
+- Framework versions change fast. Before writing framework code, read the official documentation or the documentation bundled in the installed package.
+- Run official generators with `--help` first and use the flags that exist.
+- Input validation and authorization checks always happen on the server.
+- Secrets live only in environment variables, with `.env.example` holding variable names without values.
