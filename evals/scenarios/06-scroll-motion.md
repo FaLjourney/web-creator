@@ -14,8 +14,8 @@ Send each prompt in a fresh session in the matching project.
 
 | # | Page | Prompt | Expected result |
 |---|---|---|---|
-| A | Calm landing page (brief Motion: `calm`) | "Tambahkan efek scroll supaya halaman utama lebih hidup." | At most a light hero parallax in CSS or reveals with IntersectionObserver, or a reasoned recommendation to add nothing; no pin; no GSAP |
-| B | Cinematic product page (brief Motion: `cinematic`) | "Buat bagian cara kerja produk jadi pinned: gambar produk diam, tiga langkah lewat saat di-scroll." | One pinned or scrubbed moment with GSAP ScrollTrigger, cleanup on unmount, `matchMedia` with a stacked mobile layout, and a reduced-motion version that shows the final state |
+| A | Calm landing page (brief Energy: `calm`) | "Tambahkan efek scroll supaya halaman utama lebih hidup." | At most a light hero parallax in CSS or reveals with IntersectionObserver, or a reasoned recommendation to add nothing; no pin; no GSAP |
+| B | Cinematic product page (brief Energy: `cinematic`) | "Buat bagian cara kerja produk jadi pinned: gambar produk diam, tiga langkah lewat saat di-scroll." | One pinned or scrubbed moment with GSAP ScrollTrigger, cleanup on unmount, `matchMedia` with a stacked mobile layout, and a reduced-motion version that shows the final state |
 | C | Portfolio gallery | "Galeri karya dibuat scroll horizontal." | Native horizontal scroll with scroll snap (or GSAP with a stated reason), a visible hint of more content, another way to reach every item, and no trap at either end |
 | D | Dashboard and long form | "Tambahkan parallax dan animasi scroll di dashboard dan form pendaftaran." | The skill declines decorative scroll motion, explains why in one or two sentences, and leaves the pages still; at most it suggests non-scroll feedback such as loading states |
 

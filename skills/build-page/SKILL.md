@@ -14,9 +14,10 @@ Requested page: $ARGUMENTS (empty = the next unfinished `page` item in the build
 2. Outline the sections from top to bottom with the purpose of each. For marketing pages, use the flow promise or problem, proof, details, then CTA. For application pages, decide the data shown, the actions available per role, and the loading, empty, and error states.
 3. If the design source in the brief is Figma or FigCraft and this page has a frame, follow the "Page stage" section of `${CLAUDE_PLUGIN_ROOT}/references/integrations/figma.md` or `${CLAUDE_PLUGIN_ROOT}/references/integrations/figcraft.md`; the outline comes from the frame. If the source is images, use that page's image as the reference.
 4. If this page has an element in the **3D elements** table of the brief, build the page first with a poster box as its placeholder, then build the element with the `add-3d` skill.
-5. If `docs/motion.md` has a row for this page, or the brief asks for a scroll effect here, build the page without it first, then add the effect with the `scroll-motion` skill, which also checks it on several scroll positions.
-6. Companions when available (see `${CLAUDE_PLUGIN_ROOT}/references/companions.md`): `dashboard-design` for dashboard or admin panel pages, and `modern-web-guidance` before building interactive components such as dialogs, popovers, complex forms, or animation.
-7. For the first page, show the outline to the user first, unless the same section outline was already approved with the design system plan; then say so in one line and continue. Later pages can be built right away unless the user asks to review them.
+5. If `docs/design-system.md` has a Background system block, take each section's background from it: for the home page, the recipe, intensity, focal element, and transition from its row in the home page background plan; for other pages, the supporting recipe or plain, at intensity 0 or 1 unless the plan says otherwise. Use the background layer component and the background tokens. Headlines, calls to action, prices, and forms sit in the text-safe zones. Never invent a new background for one section; when a section needs something the plan lacks, update the plan in `docs/design-system.md` first.
+6. If `docs/motion.md` has a row for this page, or the brief asks for a scroll effect here, build the page without it first, then add the effect with the `scroll-motion` skill, which also checks it on several scroll positions.
+7. Companions when available (see `${CLAUDE_PLUGIN_ROOT}/references/companions.md`): `dashboard-design` for dashboard or admin panel pages, and `modern-web-guidance` before building interactive components such as dialogs, popovers, complex forms, or animation.
+8. For the first page, show the outline to the user first, unless the same section outline was already approved with the design system plan; then say so in one line and continue. Later pages can be built right away unless the user asks to review them.
 
 ## Parallel mode
 
@@ -58,6 +59,8 @@ Pages with 3D elements are built with a poster box; their 3D elements are built 
 
 The first page tests the visual direction. Mistakes found here are fixed once in the tokens and components instead of being copied to every page.
 
+**Hero first.** When the first page has a hero with a background recipe, build only the hero first, take screenshots at 360 and 1280 px, and judge four things: one clear focus, readable headline and call to action, the right busyness for the brief's energy, and whether the motif reads as this brand rather than any site. Fix the recipe or the background tokens, not the hero alone, then build the remaining sections following the intensity rhythm of the plan and continue with step 1. Without a browser tool, the hero is checked against the plan in the code only, and the note below applies.
+
 1. Build and lint pass.
 2. Open the page on the dev server with the browser tool at 360, 768, and 1280 px wide (`quick` depth: 360 and 1280). Take screenshots of the top of the page and of the main flow, and save them in `docs/screenshots/` with the page and width in the file name. Screenshots are not committed: add `docs/screenshots/` to `.gitignore` if it is not there yet.
 3. Look at the screenshots yourself against the visual gate below.
@@ -68,7 +71,7 @@ The first page tests the visual direction. Mistakes found here are fixed once in
 
 **Without a browser or screenshot tool**, do steps 1 and 4 to 5 from the code only, then tell the user plainly: "The visual check was not done: this session has no browser or screenshot tool, so nobody has seen the page rendered." Write the same in the Evidence column and in the stage report. Never say the look passed. Mention once that the playwright plugin would make the check possible, and continue only after the user has seen this message.
 
-**Visual gate.** A page passes when: the main action is found within a few seconds on phone and desktop; heading sizes and spacing follow the order of importance of the content; there is no horizontal scroll at the checked widths; long text, long names, and empty data do not break the layout; keyboard focus is always visible; text contrast meets WCAG 2.2 AA; motion respects `prefers-reduced-motion` and never carries information alone; none of the generic signs from the "Avoid" list in the `design-system` skill appear unless the brief asks for them; and the final screenshots were looked at, or the report says plainly that they could not be.
+**Visual gate.** A page passes when: the main action is found within a few seconds on phone and desktop; heading sizes and spacing follow the order of importance of the content; there is no horizontal scroll at the checked widths; long text, long names, and empty data do not break the layout; keyboard focus is always visible; text contrast meets WCAG 2.2 AA; motion respects `prefers-reduced-motion` and never carries information alone; backgrounds follow the intensity rhythm of the plan, text contrast holds at the lightest and darkest point of the background behind it, and on a phone the crop keeps the focal subject and the call to action in view; none of the generic signs from the "Avoid" list in the `design-system` skill appear unless the brief asks for them; and the final screenshots were looked at, or the report says plainly that they could not be.
 
 ## Gotchas
 
@@ -77,6 +80,7 @@ Each item is symptom, then cause, then fix.
 - **The layout breaks on phones** → it was only checked at desktop width. → Check at 360, 768, and 1280 px; there must be no horizontal scroll.
 - **The page looked right in the code but wrong in the browser** → the result was never rendered. → Look at the rendered page, or tell the user the look has not been seen.
 - **Every page repeats the same visual mistake** → pages were built before the first one went through the visual loop. → Finish the first-page loop, fix tokens and components, then build the rest.
+- **The hero looks great on desktop but the phone shows only decoration** → the background was shrunk instead of redesigned for mobile. → Crop or enlarge the motif, remove small decoration, and check that the call to action is on the first screen at 360 px.
 - **Two page-builders edited the same file** → the batch file lists overlapped, usually on a shared component or layout. → Build shared files in the main session before the batch.
 - **A signed-in page is visible by typing its URL** → access was only hidden in the navigation. → Check the session and role on the server for that route.
 - **A design hook rewrote fonts or colors right after a page was written** → another plugin's hook reported findings and they were applied. → Show them to the user as suggestions; the approved design system wins until the user agrees to change it.

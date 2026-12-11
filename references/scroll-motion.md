@@ -14,7 +14,7 @@ The starting budget for one page. The brief may change it; record any deviation 
 - Smooth scrolling is not a default. Use it only when the brief asks for a cinematic feel and every anchor, modal, nested scroll area, and keyboard path has been tested.
 - Dashboards, data pages, checkout, and long forms stay still.
 
-The brief's **Motion** line sets the level: `calm` (no scroll effects, or light reveals only), `lively` (reveals plus one light main moment), or `cinematic` (one scrubbed or pinned main moment, still within the budget).
+The brief's **Energy** line sets the level for motion and backgrounds together: `calm` (no scroll effects, or light reveals only), `lively` (reveals plus one light main moment), or `cinematic` (one scrubbed or pinned main moment, still within the budget). The **Scroll effects** line lists effects the user wants or does not want.
 
 ## Effect catalog
 
@@ -55,6 +55,18 @@ CSS scroll-driven animations are not in every browser a visitor may use (see Ver
 - Text and calls to action stay where they are read.
 - On mobile, shorten the movement or turn off decorative layers.
 - Parallax never covers for a weak hierarchy.
+
+### Background motion
+
+Moving backgrounds come from the Background system block in `docs/design-system.md` and the recipes in `backgrounds.md` in this folder.
+
+- At most one moving background per page, on the hero or one stage section; `calm` energy has none.
+- Parallax moves only the background layer; text, buttons, and prices stay still.
+- Ambient motion (a slow gradient, aurora, or shader) is slow enough not to draw the eye away from the headline, and loops without a visible jump.
+- Prefer an animated CSS gradient or a CSS transform; canvas or a shader only when CSS cannot produce the recipe, with the reason recorded.
+- Pause when the section is off screen or the tab is hidden; show one static frame with `prefers-reduced-motion: reduce`.
+- Canvas and shaders have a static poster that is complete on its own, a capped pixel ratio, and a lower resolution and frame rate on mobile; turn them off on weak devices.
+- Never on dashboards, checkout, forms, or tables.
 
 ### Pinned sections
 

@@ -1,6 +1,6 @@
 ---
 name: design-system
-description: Sets up the site's design system, meaning color, typography, spacing, and radius tokens, base components, and components specific to the kind of site (for example a product card for a marketplace or a data table for a web app), in the way that fits the project's stack. Use after the scaffold and before building pages, or when the site's look feels inconsistent. Not for building whole pages (use build-page) or for reviewing the rendered look of a finished site (use audit-frontend).
+description: Sets up the site's design system, meaning color, typography, spacing, and radius tokens, the background system (recipes from a catalog, intensity per home page section, background tokens, and one background layer component), base components, and components specific to the kind of site (for example a product card for a marketplace or a data table for a web app), in the way that fits the project's stack. Use after the scaffold and before building pages, when the site's look feels inconsistent, or when backgrounds look plain or generic. Not for building whole pages (use build-page) or for reviewing the rendered look of a finished site (use audit-frontend).
 ---
 
 # Design system
@@ -30,7 +30,19 @@ Define every token in one place with the mechanism from `docs/stack.md`: the Tai
 - **Motion**: two or three durations (for example fast, base, slow), one or two easing curves, the reveal distance, and the rule that `prefers-reduced-motion: reduce` turns off non-essential motion. Keep it small for a `calm` brief. Scroll effects themselves are planned by the `scroll-motion` skill.
 - **Dark mode**: only if the brief asks for it.
 
-## 3. Components
+## 3. Background system
+
+Plan the backgrounds now, before any page is built, from `${CLAUDE_PLUGIN_ROOT}/references/backgrounds.md`. Pages are later built from this plan; nobody invents a new background per section while coding.
+
+1. **Choose recipes** from the catalog: a primary recipe for the hero, a supporting recipe for textured sections, a closing echo for the final call to action, and the forbidden recipes for this project (including everything under **Do not want** in the brief). Give each a one-sentence reason tied to the brief's **Motif source**. A motif that cannot be explained from the product, subject, or brand is replaced.
+2. **Set the intensity** of each home page section on the 0 to 3 scale, within the ceiling the brief's **Energy** line sets (table in the reference). Dashboards, admin panels, checkout, long forms, and data tables stay at 0 or 1: a request for a busy or moving background there is declined in one sentence and recorded under Forbidden.
+3. **Add background tokens** (`--bg-base`, `--bg-raised`, `--bg-tint`, `--bg-contrast`, `--bg-pattern`, `--bg-pattern-strong`, `--bg-overlay`, `--bg-focal`, `--bg-transition`) with the token mechanism above. Dark mode, when the brief asks for it, gets its own values. Calculate text contrast at the lightest and darkest point of each background, not its average.
+4. **Choose the lightest technique** per recipe in the reference's order (CSS and SVG, then optimized images, then canvas, and a shader only for a hero that justifies it), following `${CLAUDE_PLUGIN_ROOT}/references/lean-code.md`. Record the reason for anything above CSS, SVG, or images.
+5. **Write** the `## Background system` block and, when the site has a home page, the `### Home page background plan` table in `docs/design-system.md`, using the templates in the reference.
+
+In `quick` depth, the plan covers the home page only and the supporting recipe may be a plain tint. The background plan is shown together with the visual direction plan whenever that plan waits for approval; otherwise it is recorded and the user sees it with the first page. Background motion is planned in `docs/motion.md` by the `scroll-motion` skill, never added here.
+
+## 4. Components
 
 Build components with the stack's component mechanism (React, Vue, Svelte, or Astro components; Blade components; Django template partials; or documented HTML patterns for static sites), in the location set by `docs/stack.md`. The lists below are a menu, not a requirement: build only the components, variants, and sizes that the pages in the brief use (following `${CLAUDE_PLUGIN_ROOT}/references/lean-code.md`), and add others when a later page needs them.
 
@@ -38,12 +50,13 @@ Build components with the stack's component mechanism (React, Vue, Svelte, or As
 - **Forms** (when there are forms): Input, Select, Textarea, Checkbox, and Radio with a visible label, help text, and error messages linked through `aria-describedby`.
 - **Application** (profiles with sign-in): Table or DataTable, status Badge, Alert, Toast, confirmation Dialog, Pagination, EmptyState, Skeleton.
 - **Profile-specific**: every component in the profile's "Characteristic UI components" section, for example ProductCard, Price, and OrderTimeline for a marketplace.
+- **Background layer** (when the background system uses more than plain colors): one component or partial, for example `BackgroundLayer`, with the contract in `${CLAUDE_PLUGIN_ROOT}/references/backgrounds.md`: decorative layers are `aria-hidden` and never catch clicks or focus, content stays above them, light and dark token values apply, decoration simplifies on mobile, motion stops with reduced motion, and canvas or shader backgrounds have a static fallback.
 
 Every component uses semantic HTML, has a visible focus state, and never conveys meaning through color alone.
 
-## 4. Documentation
+## 5. Documentation
 
-Write `docs/design-system.md` with the visual direction plan and its second-pass result, a token table, the component list, and usage examples. Later polish rounds add a dated line here saying which tokens or components changed and why. In `quick` depth, list only the tokens and components the site uses. A `/styleguide` page that shows every component is built only when the user asks for it, never in `quick` depth; when built, it is marked `noindex`, left out of the sitemap, and excluded from the production build when the stack allows it.
+Write `docs/design-system.md` with the visual direction plan and its second-pass result, a token table, the background system block and home page background plan, the component list, and usage examples. Later polish rounds add a dated line here saying which tokens or components changed and why. In `quick` depth, list only the tokens and components the site uses. A `/styleguide` page that shows every component is built only when the user asks for it, never in `quick` depth; when built, it is marked `noindex`, left out of the sitemap, and excluded from the production build when the stack allows it.
 
 ## Visual direction revisions
 
@@ -57,6 +70,7 @@ Users often give feedback in everyday words after seeing the result. Translate i
 | "Text is hard to read" | Body text size, line-height, line length, or the font pairing |
 | "Too cramped" or "too spread out" | The spacing scale and component padding |
 | "Feels static" or "too much animation" | One deliberate motion moment, for example on page load or in response to an action; respect `prefers-reduced-motion` |
+| "The background is plain" or "the background is too busy" | The recipe or the intensity in the home page background plan, and the background tokens. Plain: raise the hero by one level or switch to a recipe closer to the motif source. Busy: lower the supporting sections to 0 or 1 and widen the text-safe zones |
 
 Suggestions that arrive from another plugin's hook or design skill (for example a font flagged as overused or a background flagged as too common) are revisions too: show them to the user as suggestions and change an approved palette, font, or layout only after the user agrees. For every revision: show before and after screenshots when a browser tool is available, recalculate contrast, and record the change and the reason in `docs/design-system.md`. If the design source is Figma or FigCraft, ask first whether the revision happens in the design file or directly in code, because the two will differ afterwards.
 
@@ -70,6 +84,7 @@ The choices below show up often on AI-made sites because they are defaults, not 
 - Numbering like 01, 02, 03 for content that is not a sequence of steps.
 - Emoji as icons, made-up statistics or testimonials, and entrance animations on every section.
 - All text centered, and color or size values written directly outside the tokens.
+- Any background from the anti-pattern list in `${CLAUDE_PLUGIN_ROOT}/references/backgrounds.md`, for example the same decoration in every section or a pattern behind long paragraphs.
 
 ## Check
 
@@ -79,6 +94,7 @@ Run these yourself before calling the stage done:
 2. Search the component folder for raw color values outside the token file, for example `grep -rnE '#[0-9a-fA-F]{3,8}\b|rgb\(' <component folder>`. Pass: no matches, apart from SVG files and the token file itself.
 3. Every text and background pair in the token table has a calculated contrast ratio written next to it. Pass: at least 4.5:1, or 3:1 for large text.
 4. When a browser tool is available, open the style guide page or one page using the components at 360 and 1280 px wide and look at the result.
+5. `docs/design-system.md` has the `## Background system` block. Pass: the primary recipe has a reason tied to the motif source, Forbidden includes the brief's Do not want items, and when there is a home page, every section in its background plan has an intensity within the Energy ceiling with no two level 3 sections in a row (or a recorded reason).
 
 Then tick **Design system** in the Progress section of the brief.
 
@@ -90,4 +106,6 @@ Each item is symptom, then cause, then fix.
 - **The site looks like every other template** → the plan kept choices that would fit any similar site. → Do the second pass of step 1 and replace those choices with ones taken from the subject or the brand.
 - **Contrast fails in the audit** → ratios were guessed from how the colors look. → Calculate each pair and write the ratio in `docs/design-system.md`.
 - **The same color drifts across pages** → components use raw values instead of tokens. → Use tokens only, and check with the search in step 2 above.
+- **Every section has the same gradient or pattern** → backgrounds were added per section while coding instead of from a plan. → Write the home page background plan first and build each section from its row.
+- **The background looks like any AI-made site** → the recipe was picked for looking modern, not from the subject. → Replace it with a recipe whose motif comes from the product, place, or brand, and add the old one to Forbidden.
 - **Fonts jump after the page loads** → fonts load without the stack's font mechanism or a fallback with similar metrics. → Load fonts the way `docs/stack.md` describes.
