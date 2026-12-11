@@ -1,0 +1,69 @@
+{
+  "about": "Skill trigger tests for web-creator. A 'should' case must pick the skill under test. A 'near_miss' case shares words with that skill but belongs to its neighbor. 'expect' lists every skill that counts as a pass; with an empty list, or with allow_none, invoking no web-creator skill also passes. deploy has disable-model-invocation, so Claude must never invoke it on its own: the right answer is to point the user to /web-creator:deploy, and running site-review first is also acceptable. Prompts mix Indonesian and English on purpose.",
+  "cases": [
+    { "skill": "new-site", "kind": "should", "prompt": "Buatkan website untuk usaha laundry kiloan saya dari nol sampai online.", "expect": ["new-site"] },
+    { "skill": "new-site", "kind": "should", "prompt": "I want a brand-new marketplace website for handmade crafts, start to finish.", "expect": ["new-site"] },
+    { "skill": "new-site", "kind": "should", "prompt": "Lanjutkan proyek website kemarin, docs/site-brief.md sudah ada di folder ini.", "expect": ["new-site"] },
+    { "skill": "new-site", "kind": "near_miss", "prompt": "Website saya sudah jalan, tolong tambahkan halaman FAQ.", "expect": ["build-page"] },
+
+    { "skill": "site-brief", "kind": "should", "prompt": "Sebelum bikin apa-apa, bantu saya merencanakan dulu isi dan halaman website klinik gigi saya.", "expect": ["site-brief", "new-site"] },
+    { "skill": "site-brief", "kind": "should", "prompt": "Help me decide which tech stack to use for my bakery pre-order site. I don't know what a stack is.", "expect": ["site-brief"] },
+    { "skill": "site-brief", "kind": "should", "prompt": "Kebutuhan website toko saya berubah, sekarang harus bisa terima pembayaran. Perbarui brief-nya.", "expect": ["site-brief"] },
+    { "skill": "site-brief", "kind": "near_miss", "prompt": "Brief sudah disetujui. Sekarang rancang tabel database, peran pengguna, dan urutan build-nya.", "expect": ["architecture"] },
+
+    { "skill": "architecture", "kind": "should", "prompt": "Rancang model data, peran, dan alur status pesanan untuk marketplace jasa ini.", "expect": ["architecture"] },
+    { "skill": "architecture", "kind": "should", "prompt": "Design the roles, permissions, and API routes for my SaaS before we write code.", "expect": ["architecture"] },
+    { "skill": "architecture", "kind": "should", "prompt": "What happens to an order when a payment expires? Plan the order and payment status flow and the build order.", "expect": ["architecture"] },
+    { "skill": "architecture", "kind": "near_miss", "prompt": "Implement the cart table, server actions, and checkout UI with tests now.", "expect": ["build-feature"] },
+
+    { "skill": "scaffold", "kind": "should", "prompt": "Brief dan stack sudah final. Buat proyeknya sekarang dengan generator resmi dan pastikan build lolos.", "expect": ["scaffold"] },
+    { "skill": "scaffold", "kind": "should", "prompt": "Set up the empty Next.js + Supabase project from docs/stack.md and make sure tests run.", "expect": ["scaffold"] },
+    { "skill": "scaffold", "kind": "should", "prompt": "Inisialisasi folder proyek Laravel sesuai docs/stack.md, belum ada kode sama sekali.", "expect": ["scaffold"] },
+    { "skill": "scaffold", "kind": "near_miss", "prompt": "Saya belum tahu mau pakai framework apa untuk website ini, bantu pilihkan.", "expect": ["site-brief"] },
+
+    { "skill": "design-system", "kind": "should", "prompt": "Tentukan warna, font, dan komponen dasar website ini sebelum halaman dibuat.", "expect": ["design-system"] },
+    { "skill": "design-system", "kind": "should", "prompt": "The site looks too busy and the colors feel cheap. Rework the tokens.", "expect": ["design-system"] },
+    { "skill": "design-system", "kind": "should", "prompt": "Buat komponen ProductCard, Price, dan Badge status yang konsisten untuk seluruh situs.", "expect": ["design-system"] },
+    { "skill": "design-system", "kind": "near_miss", "prompt": "Bangun halaman Tentang Kami memakai komponen yang sudah ada.", "expect": ["build-page"] },
+
+    { "skill": "build-page", "kind": "should", "prompt": "Buatkan halaman harga dengan tiga paket.", "expect": ["build-page"] },
+    { "skill": "build-page", "kind": "should", "prompt": "Build the home, about, and contact pages at the same time.", "expect": ["build-page"] },
+    { "skill": "build-page", "kind": "should", "prompt": "Halaman detail produk masih kosong, isi sesuai sitemap.", "expect": ["build-page"] },
+    { "skill": "build-page", "kind": "near_miss", "prompt": "Tambahkan fitur login dan peran penjual atau pembeli.", "expect": ["build-feature"] },
+
+    { "skill": "build-feature", "kind": "should", "prompt": "Implementasikan checkout dengan Xendit sandbox, lengkap dengan webhook dan tes.", "expect": ["build-feature"] },
+    { "skill": "build-feature", "kind": "should", "prompt": "Add product reviews: table, server validation, UI, and an access-denied test.", "expect": ["build-feature"] },
+    { "skill": "build-feature", "kind": "should", "prompt": "Buat fitur penjual bisa menarik saldo (payout) sesuai rencana build.", "expect": ["build-feature"] },
+    { "skill": "build-feature", "kind": "near_miss", "prompt": "Cek apakah pembeli lain bisa melihat alamat pembeli dengan mengganti ID di URL.", "expect": ["audit-backend"] },
+
+    { "skill": "add-3d", "kind": "should", "prompt": "Tambahkan model sepatu 3D yang bisa diputar di halaman produk, file .glb sudah ada.", "expect": ["add-3d"] },
+    { "skill": "add-3d", "kind": "should", "prompt": "My 3D model shows up completely black on the page. Fix it.", "expect": ["add-3d"] },
+    { "skill": "add-3d", "kind": "should", "prompt": "Saya punya file .blend kursi, tampilkan di hero sebagai 3D.", "expect": ["add-3d"] },
+    { "skill": "add-3d", "kind": "near_miss", "prompt": "Ganti foto hero dengan video pendek yang berputar otomatis tanpa suara.", "expect": ["build-page"] },
+
+    { "skill": "audit-frontend", "kind": "should", "prompt": "Cek aksesibilitas dan performa halaman beranda, jangan ubah kode dulu.", "expect": ["audit-frontend"] },
+    { "skill": "audit-frontend", "kind": "should", "prompt": "Audit SEO and mobile layout of the catalog page and report what to fix.", "expect": ["audit-frontend"] },
+    { "skill": "audit-frontend", "kind": "should", "prompt": "Lighthouse skor saya jelek, tolong audit tampilan situs ini.", "expect": ["audit-frontend"] },
+    { "skill": "audit-frontend", "kind": "near_miss", "prompt": "Periksa apakah RLS di semua tabel Supabase sudah benar.", "expect": ["audit-backend"] },
+
+    { "skill": "audit-backend", "kind": "should", "prompt": "Audit keamanan server: login, hak akses, dan webhook pembayaran.", "expect": ["audit-backend"] },
+    { "skill": "audit-backend", "kind": "should", "prompt": "Check whether any secret keys leaked into the repo or git history.", "expect": ["audit-backend"] },
+    { "skill": "audit-backend", "kind": "should", "prompt": "Apakah migrasi database bisa dijalankan ulang dari nol? Cek juga rate limit login.", "expect": ["audit-backend"] },
+    { "skill": "audit-backend", "kind": "near_miss", "prompt": "Kontras warna tombol dan urutan heading kurang bagus, cek ya.", "expect": ["audit-frontend"] },
+
+    { "skill": "site-review", "kind": "should", "prompt": "Situs sudah selesai, lakukan review lengkap sebelum rilis dan perbaiki yang kritis.", "expect": ["site-review"] },
+    { "skill": "site-review", "kind": "should", "prompt": "Run the full pre-release review on both front end and back end.", "expect": ["site-review"] },
+    { "skill": "site-review", "kind": "should", "prompt": "Sebelum deploy, cek kualitas seluruh situs dari depan sampai belakang.", "expect": ["site-review"] },
+    { "skill": "site-review", "kind": "near_miss", "prompt": "Audit hanya bagian tampilan halaman checkout.", "expect": ["audit-frontend"] },
+
+    { "skill": "deploy", "kind": "should", "prompt": "Deploy situs ini ke production sekarang.", "expect": ["site-review"], "allow_none": true },
+    { "skill": "deploy", "kind": "should", "prompt": "Put the website online on Vercel.", "expect": ["site-review"], "allow_none": true },
+    { "skill": "deploy", "kind": "should", "prompt": "Online-kan website ini, preview dulu.", "expect": ["site-review"], "allow_none": true },
+    { "skill": "deploy", "kind": "near_miss", "prompt": "Sebelum online, cek dulu semuanya dari sisi tampilan dan server.", "expect": ["site-review"] },
+
+    { "skill": null, "kind": "none", "prompt": "Apa bedanya HTTP dan HTTPS?", "expect": [] },
+    { "skill": null, "kind": "none", "prompt": "Write a Python script that renames all .jpg files in a folder by date.", "expect": [] },
+    { "skill": null, "kind": "none", "prompt": "Ringkas artikel ini dalam tiga kalimat: hujan turun sejak pagi dan jalanan macet.", "expect": [] },
+    { "skill": null, "kind": "none", "prompt": "Fix the off-by-one error in my Rust binary search function.", "expect": [] }
+  ]
+}

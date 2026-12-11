@@ -132,9 +132,10 @@ Repository checks, which CI runs on every pull request (`.github/workflows/check
 node scripts/check-plugin.mjs            # frontmatter, links, anchors, plugin paths, inventories
 node --test scripts/tests/*.test.mjs     # tests for the check script
 npx markdownlint-cli2                    # Markdown lint, configured in .markdownlint-cli2.jsonc
+node evals/run-triggers.mjs --check      # structure of the skill trigger tests
 ```
 
-Planned work and its status are in the [roadmap](docs/roadmap.md).
+How the plugin itself is evaluated (five fixed website scenarios, a scoring rubric, and skill trigger tests) is in [evals/README.md](evals/README.md). None of these has been run yet. Planned work and its status are in the [roadmap](docs/roadmap.md).
 
 ## License
 
