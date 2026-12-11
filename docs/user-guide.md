@@ -60,7 +60,7 @@ A plugin loaded with `--plugin-dir` is active only in that session. This is the 
    /web-creator:new-site a website for a small bakery that takes pre-orders
    ```
 
-3. Answer the brief questions. Claude asks at most four per message, mostly as multiple choice. "I don't know" is a fine answer: Claude picks a sensible default and records it as an assumption you can change later.
+3. Answer the brief questions. Claude asks at most four per message, mostly as multiple choice. For the look, sites you like and dislike (with the reason) help far more than words like "modern". "I don't know" is a fine answer: Claude picks a sensible default and records it as an assumption you can change later.
 4. After each stage, Claude shows a short summary. How often it waits for your approval depends on the depth (see section 3). Say "continue" to approve, or say what to change. Saying "keep going" removes the stage approvals, but not the ones for money, personal data, sign-in, production, or fixes.
 5. When the review stage is done, Claude asks you to run `/web-creator:deploy` yourself.
 
@@ -186,7 +186,24 @@ web-creator uses skills from other plugins when they happen to be installed, and
 
 After installing, run `/reload-plugins` or start a new session. For Supabase, follow the sign-in steps in `/mcp` and pick the development project.
 
-Other companions are used when present, for example `frontend-design` for visual direction, `dashboard-design` for admin panels, `modern-web-guidance` for interactive components, the official Figma plugin's skills for reading designs, `ui-design-review` and `unslop` during the front-end audit, `meshy-3d-agent` for generating 3D models, the vercel plugin for deploying, and typescript-lsp or pyright-lsp for type checking.
+Other companions are used when present, for example `dashboard-design` for admin panels, the official Figma plugin's skills for reading designs, `unslop` for a generic look, `meshy-3d-agent` for generating 3D models, the vercel plugin for deploying, and typescript-lsp or pyright-lsp for type checking.
+
+### For a better-looking site
+
+Most AI-made sites look generic because the code is written before the look is decided, and nobody looks at the rendered page. web-creator fixes the order: the visual direction is planned and checked against your brief before any code, and the **first page** goes through a visual loop before any other page is built: screenshots at 360, 768, and 1280 px wide, a critique, a polish round, and screenshots again. In `quick` depth the loop is shorter (phone and desktop, one polish round). Fixes go into the design tokens and components, so the rest of the site inherits them.
+
+Four companions make this loop much better. Install the ones you want yourself:
+
+| Companion | Role in the loop | Install |
+|---|---|---|
+| frontend-design | Sets the visual direction from your subject and audience | `/plugin install frontend-design@claude-plugins-official` |
+| playwright | Lets Claude open the page and take screenshots. Without a browser tool, Claude tells you the visual check was not done instead of claiming it passed | `/plugin install playwright@claude-plugins-official` |
+| modern-web-guidance | Accessible patterns for dialogs, forms, and animation | `/plugin install modern-web-guidance@claude-plugins-official` |
+| ui-design-review | Critique (`ui-review`) and polish (`ui-polish`) of the rendered page | Not in the official marketplace; install it from the marketplace you got it from |
+
+To see what is available in a session, type `/` and look for the skill names, open `/plugin` and the **Installed** tab, or ask Claude "which design skills are available in this session?". Without any of them, web-creator still plans the direction, builds with tokens, and checks the code; you lose the critique of the rendered page.
+
+When the advice of different tools conflicts, your brief and brand win, then accessibility and security, then `docs/stack.md`, then the design system, and only then a companion's suggestion. Two things are never used: impeccable's `live` mode and companion hooks that run on their own.
 
 ## 8. Optional MCP servers
 
@@ -340,7 +357,7 @@ Every skill description ends with a "Not for ... (use X)" clause naming the neig
 
 Read these before relying on the plugin for real work.
 
-- **Not yet tested end to end on a real project.** The plugin passes `claude plugin validate --strict` and loads correctly, but no website has yet been built from brief to production with it. Expect rough edges in the first projects, and review each stage's output instead of approving automatically. The depth modes, the evidence columns, and the decision log are new in v0.15.0 and are written but not yet tried on a real project.
+- **Not yet tested end to end on a real project.** The plugin passes `claude plugin validate --strict` and loads correctly, but no website has yet been built from brief to production with it. Expect rough edges in the first projects, and review each stage's output instead of approving automatically. The depth modes, the evidence columns, and the decision log (v0.15.0) and the first-page visual loop (v0.16.0) are written but not yet tried on a real project.
 - **Stack guides vary in depth.** The Next.js + Supabase guide is the most detailed. The others are starting points, and commands and versions change. Before running a generator, Claude checks `--help` and uses only flags that exist. For a stack without a ready guide, Claude writes one from the official documentation and marks anything unproven as `NOT VERIFIED`.
 - **Audits are not a professional security assessment.** They catch common mistakes in sign-in, authorization, data access, payments, and secrets. For a site that handles money or personal data at scale, also get a review from a person who does security work.
 - **Payments have two worked examples.** Xendit and Stripe are covered in detail. Other providers follow the same adapter pattern but need their documentation read during the build.

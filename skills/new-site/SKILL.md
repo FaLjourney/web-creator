@@ -16,7 +16,7 @@ Run the stages below in order. Each stage has its own skill in this plugin; invo
 | 2 | Architecture | `web-creator:architecture` | `docs/architecture.md` with a build plan. Required when the profile needs a backend; may be skipped for static sites |
 | 3 | Scaffold | `web-creator:scaffold` | A project that passes the build, lint, and test commands in `docs/stack.md` |
 | 4 | Design system | `web-creator:design-system` | Tokens, base components and profile-specific components, `docs/design-system.md` |
-| 5 | Pages and features | `web-creator:build-page`, `web-creator:build-feature`, and `web-creator:add-3d` when there are 3D elements. Items that do not depend on each other may be built at the same time (see Parallel work) | Every item in the build plan (or the sitemap for static sites) and every 3D element in the brief is done |
+| 5 | Pages and features | `web-creator:build-page`, `web-creator:build-feature`, and `web-creator:add-3d` when there are 3D elements. The first page goes through the first-page visual loop in `build-page` before anything else is built. After that, items that do not depend on each other may be built at the same time (see Parallel work) | Every item in the build plan (or the sitemap for static sites) and every 3D element in the brief is done |
 | 6 | Review | `web-creator:site-review` (runs `audit-frontend` and `audit-backend` at the same time) | Reports in `docs/audit/` and no Critical findings |
 | 7 | Deploy | `/web-creator:deploy` (run by the user) | Live URL |
 
@@ -33,7 +33,7 @@ Set the depth as soon as the brief has the profile and the answers about sign-in
 Rules for every depth:
 
 - Risk sets the minimum. Sign-in, money, or stored personal data always means `full`, even when the user asks for less; explain why once. The user may always choose a deeper mode.
-- No depth skips the evidence rule, the secret search, the visual check of the first page, the review with no Critical findings, or the deploy that only the user runs.
+- No depth skips the evidence rule, the secret search, the first-page visual loop (shortened in `quick` to phone and desktop screenshots and one polish round), the review with no Critical findings, or the deploy that only the user runs. Without a browser tool, the visual loop is reported as not done, never as passed.
 - When the brief changes the risk (for example sign-in is added later), set the depth again, update the line in the brief, and add a decision log entry.
 - "Keep going" removes stage approvals in any depth, but not the approvals that `build-feature`, `deploy`, and `site-review` ask for money, personal data, authentication, production, or fixes.
 
@@ -55,7 +55,7 @@ This plugin does not install the Figma, FigCraft, or Blender MCPs. If one is nee
 
 ## Parallel work
 
-In stage 5, several pages or features that do not depend on each other and do not touch the same files may be built at the same time by sub-agents (`web-creator:page-builder` and `web-creator:feature-builder`), at most 4 per batch. Stages 1 to 4, the database schema, authentication, core payments, 3D elements, and deploy are always sequential. Before the first batch, tell the user that parallel work is faster but uses more quota, and ask for approval once. After every batch, the main session checks the diff, runs build, lint, and test, then updates the statuses. The full rules are in `${CLAUDE_PLUGIN_ROOT}/references/parallel.md`.
+In stage 5, several pages or features that do not depend on each other and do not touch the same files may be built at the same time by sub-agents (`web-creator:page-builder` and `web-creator:feature-builder`), at most 4 per batch. Stages 1 to 4, the database schema, authentication, core payments, 3D elements, and deploy are always sequential. The first batch starts only after the first page has been through its visual loop. Before the first batch, tell the user that parallel work is faster but uses more quota, and ask for approval once. After every batch, the main session checks the diff, runs build, lint, and test, then updates the statuses. The full rules are in `${CLAUDE_PLUGIN_ROOT}/references/parallel.md`.
 
 Parallel work is worth it when at least two items are ready. For a small site with two or three simple pages, work sequentially, because checking a batch costs more than the time it saves.
 

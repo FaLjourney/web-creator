@@ -13,12 +13,12 @@ Check the **Design source** section of the brief. For Figma, follow the "Design 
 
 ## 1. Set the visual direction in two passes
 
-If the `frontend-design` skill is available in the session (see `${CLAUDE_PLUGIN_ROOT}/references/companions.md`), use it for this step. The token, contrast, and component rules below still apply.
+When the `frontend-design` skill is in the session's skill list, load it first: it is the standard way to do this step. Without it, the two passes below are the complete fallback; tell the user once that the plugin `frontend-design` would help, and continue. Either way the token, contrast, and component rules below apply, and the brief's brand colors and assets win over any suggested palette (priority order in `${CLAUDE_PLUGIN_ROOT}/references/companions.md`).
 
-1. **Short plan** from the **Visual direction** section and the subject of the site in the brief: 4 to 6 named core colors with hex values, font families and their roles, the layout concept in one sentence plus a simple ASCII wireframe of the main page, text alignment, and 2 to 3 principles that make this site different.
+1. **Short plan** from the **Visual direction** section and the subject of the site in the brief: 4 to 6 named core colors with hex values, at most 2 font families and their roles, the layout concept in one sentence plus a simple ASCII wireframe of the main page, text alignment, 2 to 3 principles that make this site different, the single most memorable element (from the brief when the user named one), and a list of generic choices this project deliberately avoids.
 2. **Check against the brief**: mark the parts of the plan that would be the same for any similar site, then replace them with choices that come from the subject, the audience, or the user's brand material. Say what you replaced and why.
 
-Show the checked plan to the user before writing code. Choose the single most memorable element (for example product photos, heading typography, or one illustration) and keep everything else calm.
+Write the checked plan and the result of the second pass at the top of `docs/design-system.md`. When this stage waits for approval (see the depth in the `new-site` skill), show the plan to the user before writing code; in `quick` depth, or when the user has said to keep going, record it and continue, and the user sees it with the first page. Keep everything except the most memorable element calm.
 
 ## 2. Tokens
 
@@ -42,7 +42,7 @@ Every component uses semantic HTML, has a visible focus state, and never conveys
 
 ## 4. Documentation
 
-Write `docs/design-system.md` with the visual direction, a token table, the component list, and usage examples. Optional: a `/styleguide` page that shows every component, marked `noindex` and left out of the sitemap.
+Write `docs/design-system.md` with the visual direction plan and its second-pass result, a token table, the component list, and usage examples. Later polish rounds add a dated line here saying which tokens or components changed and why. In `quick` depth, list only the tokens and components the site uses. Optional: a `/styleguide` page that shows every component, marked `noindex` and left out of the sitemap.
 
 ## Visual direction revisions
 
@@ -85,6 +85,7 @@ Then tick **Design system** in the Progress section of the brief.
 
 Each item is symptom, then cause, then fix.
 
+- **The visual direction is fine on paper but the first page looks generic** → the plan was never compared with the rendered page. → Run the first-page visual loop in `build-page` before building other pages.
 - **The site looks like every other template** → the plan kept choices that would fit any similar site. → Do the second pass of step 1 and replace those choices with ones taken from the subject or the brand.
 - **Contrast fails in the audit** → ratios were guessed from how the colors look. → Calculate each pair and write the ratio in `docs/design-system.md`.
 - **The same color drifts across pages** → components use raw values instead of tokens. → Use tokens only, and check with the search in step 2 above.

@@ -14,7 +14,7 @@ Turn web-creator from a sensible workflow outline into a plugin that is proven t
 4. **The website lives on after deploy.** Operations and maintenance are part of the product.
 5. **Capability modules, not a profile explosion.** Booking, CMS, subscriptions, and search can be combined into many profiles.
 
-Sizes are rough (S small, M medium, L large), not time promises. Version numbers in the headings are targets for each group; a release can carry items from a later group when they are ready earlier (v0.15.0 carries items 7 and 9 to 13).
+Sizes are rough (S small, M medium, L large), not time promises. Version numbers in the headings are targets for each group; a release can carry items from a later group when they are ready earlier (v0.15.0 carries items 7 and 9 to 13, and v0.16.0 the design combination below).
 
 ## P0, v0.15: prove the workflow
 
@@ -78,6 +78,12 @@ Stack order should follow real users. If early users are mostly in Indonesia and
 | 28 | Light load tests for critical flows and rate limits | M | Safe starting limits are known before promotion or a traffic spike | Not started |
 | 29 | Threat model and anti-abuse for marketplaces and SaaS: fraud, spam, account takeover, refund and payout abuse | L | The back-end audit checks abuse scenarios, not only configuration | Not started |
 | 30 | Periodic payment reconciliation between the gateway, the database, and the ledger | M | Money mismatches are found as a report, not a user complaint | Not started |
+
+## Added outside the original list
+
+| Work | Done when | Status |
+|---|---|---|
+| Design combination: `frontend-design` as the standard direction step, a first-page visual loop (screenshots at 360, 768, and 1280 px, critique, polish, screenshots again) as a gate before other pages, tiers of design companions, and a priority order when their advice conflicts | The three-condition comparison in `evals/README.md` shows the full loop clearly beats no design companions and `frontend-design` alone | Written, not tested (v0.16.0). Without a browser tool the loop is reported as not done |
 
 ## Conditions for v1.0
 

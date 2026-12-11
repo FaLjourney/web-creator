@@ -25,7 +25,7 @@ Run what is available and record the results as they are, including checks that 
 - JavaScript size per page from the build output, when the stack shows it.
 - Grep for `TODO(content)`, lorem ipsum, and placeholder text.
 - When a browser tool is available (for example the Playwright MCP): open pages at 360, 768, and 1280 px wide; go through the main flow using only the keyboard (Tab, Shift+Tab, Enter, Esc) and make sure focus is always visible; trigger every state that can be triggered (loading, empty, error, no permission, very long text, very large amounts of data); record console errors and failed requests.
-- If the `ui-review` skill from the ui-design-review plugin is available, use it to judge the rendered look and include its findings in this report. See `${CLAUDE_PLUGIN_ROOT}/references/companions.md`.
+- If the `ui-review` skill from the ui-design-review plugin is available, use it to judge the rendered look. Its findings go into this report, merged with the auditor's (one finding per problem), not into a second list. See `${CLAUDE_PLUGIN_ROOT}/references/companions.md`.
 - File sizes of 3D models and other large assets in the public folder (for example `ls -l`), because the auditor agent cannot run commands.
 
 Commands allowed in an audit only read or test: build, lint and type check **without** fix options, Lighthouse with its report written outside the repo or not committed, the browser tool, `ls`, and `grep`. Not allowed: any `--fix` or `--write` option, formatters, installing or upgrading packages, migrations, and deploying. The audit writes only its report and temporary check output that is not committed.
@@ -56,7 +56,7 @@ Delegate the code review to the `web-creator:frontend-auditor` agent so the judg
 
 Write the report to `docs/audit/frontend-<YYYY-MM-DD>.md`, in the user's language:
 
-1. Summary: scope, Lighthouse scores per page, number of findings per category, and checks that could not be run.
+1. Summary: scope, Lighthouse scores per page, number of findings per category, and checks that could not be run. Then the visual part: which pages were seen rendered, with their screenshot paths and widths, and which were only read as code; whether `ui-review` was used; and for each item of the "Avoid" list in the `design-system` skill, found (with where) or not found.
 2. Findings, grouped and ordered from most to least severe:
    - **Critical**: makes a feature unusable, leaks data, or blocks users with disabilities from the main flow.
    - **Important**: noticeably lowers quality (poor performance, broken SEO, layout breaking on phones).
@@ -65,7 +65,7 @@ Write the report to `docs/audit/frontend-<YYYY-MM-DD>.md`, in the user's languag
 
 Mark unverified suspicions as "needs a manual check".
 
-Check the report before showing it: it has the summary, every finding has a location and a fix, and every check that could not run is named. Pass: no finding without a location.
+Check the report before showing it: it has the summary with its visual part, every finding has a location and a fix, and every check that could not run is named. Pass: no finding without a location, and no claim that the look was checked without screenshot paths.
 
 Then show the summary to the user and ask which findings they want fixed. If many findings are about a generic look and the `unslop` skill is available, offer that skill to fix them after the user chooses. When called from `site-review`, hand the report back to that flow.
 

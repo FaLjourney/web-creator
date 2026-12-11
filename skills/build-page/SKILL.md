@@ -21,7 +21,7 @@ Requested page: $ARGUMENTS (empty = the next unfinished `page` item in the build
 
 If the user asks for several pages at once, or `$ARGUMENTS` names more than one page, pages that do not depend on each other may be built at the same time by the `web-creator:page-builder` agent. Follow `${CLAUDE_PLUGIN_ROOT}/references/parallel.md`:
 
-1. Make sure the design system is done and the outline of the first page has been shown to the user (step 6 above).
+1. Make sure the design system is done and the first page has passed the first-page visual loop, or the user has been told it could not be checked.
 2. Map the files for each page. Shared components needed by more than one page are built first in the main session.
 3. Ask for quota approval if it has not been given yet, then launch at most 4 page-builders in one message, each with its file list and its completion criteria.
 4. When all of them are done, the main session runs "After the page is done" for every page: build and lint, a browser check of the look, then the status.
@@ -49,9 +49,25 @@ Pages with 3D elements are built with a poster box; their 3D elements are built 
 
 1. The build and lint commands from `docs/stack.md` pass.
 2. Search the page's files for `lorem` and count `TODO(content)` markers. Pass: no lorem ipsum; every `TODO(content)` is listed in the report to the user.
-3. When a browser tool is available (for example the Playwright MCP, see `${CLAUDE_PLUGIN_ROOT}/references/companions.md`), open the page on the dev server, take screenshots at mobile and desktop widths, then judge the result like a designer: is the main action clear, does the hierarchy read well, and are there no signs of the generic look from the "Avoid" list in the design system. Fix before moving on. Without a browser tool, tell the user the look has not been seen directly. For a Figma or FigCraft design source, compare with the frame image.
+3. Look at the rendered page. For the **first page** of the site, run the full visual loop below; it is a gate, and no other page or parallel batch starts before it is done. For later pages, when a browser tool is available (for example the Playwright MCP, see `${CLAUDE_PLUGIN_ROOT}/references/companions.md`), take screenshots at 360 and 1280 px, check them against the visual gate below, and fix before moving on. For a Figma or FigCraft design source, compare with the frame image.
 4. Check the item's Done when criteria in the build plan, when it has them. Pass: each one is met.
-5. Set that page's Status in the build plan or sitemap to `done` and fill its Evidence in one line: the build and lint commands with their result, the widths checked, and the screenshot paths or "look not seen: no browser tool". A page without evidence stays `in progress`. When every page and feature item is done, tick **Pages and features** in the Progress section of the brief.
+5. Set that page's Status in the build plan or sitemap to `done` and fill its Evidence in one line: the build and lint commands with their result, the widths checked, and the screenshot paths or "visual check not done: no browser tool". A page without evidence stays `in progress`. When every page and feature item is done, tick **Pages and features** in the Progress section of the brief.
+
+## First-page visual loop
+
+The first page tests the visual direction. Mistakes found here are fixed once in the tokens and components instead of being copied to every page.
+
+1. Build and lint pass.
+2. Open the page on the dev server with the browser tool at 360, 768, and 1280 px wide (`quick` depth: 360 and 1280). Take screenshots of the top of the page and of the main flow, and save them in `docs/screenshots/` with the page and width in the file name. Screenshots are not committed: add `docs/screenshots/` to `.gitignore` if it is not there yet.
+3. Look at the screenshots yourself against the visual gate below.
+4. Critique: when `ui-review` is available, run it on the rendered page. Merge its findings with yours and order them by impact.
+5. Polish the most important findings with one polish tool at a time (see "Design combination" in `${CLAUDE_PLUGIN_ROOT}/references/companions.md`), or by hand without companions. Change tokens and components rather than this page alone, and add a line to `docs/design-system.md` saying what changed. `quick` depth: one polish round.
+6. Take the screenshots again at the same widths and compare them with the first set. Pass: the findings you chose are fixed and the visual gate holds.
+7. Show the user the final screenshots and the list of changes. This is an approval point in every depth, unless the user has said to keep going; then record it and continue.
+
+**Without a browser or screenshot tool**, do steps 1 and 4 to 5 from the code only, then tell the user plainly: "The visual check was not done: this session has no browser or screenshot tool, so nobody has seen the page rendered." Write the same in the Evidence column and in the stage report. Never say the look passed. Mention once that the playwright plugin would make the check possible, and continue only after the user has seen this message.
+
+**Visual gate.** A page passes when: the main action is found within a few seconds on phone and desktop; heading sizes and spacing follow the order of importance of the content; there is no horizontal scroll at the checked widths; long text, long names, and empty data do not break the layout; keyboard focus is always visible; text contrast meets WCAG 2.2 AA; motion respects `prefers-reduced-motion` and never carries information alone; none of the generic signs from the "Avoid" list in the `design-system` skill appear unless the brief asks for them; and the final screenshots were looked at, or the report says plainly that they could not be.
 
 ## Gotchas
 
@@ -59,6 +75,7 @@ Each item is symptom, then cause, then fix.
 
 - **The layout breaks on phones** → it was only checked at desktop width. → Check at 360, 768, and 1280 px; there must be no horizontal scroll.
 - **The page looked right in the code but wrong in the browser** → the result was never rendered. → Look at the rendered page, or tell the user the look has not been seen.
+- **Every page repeats the same visual mistake** → pages were built before the first one went through the visual loop. → Finish the first-page loop, fix tokens and components, then build the rest.
 - **Two page-builders edited the same file** → the batch file lists overlapped, usually on a shared component or layout. → Build shared files in the main session before the batch.
 - **A signed-in page is visible by typing its URL** → access was only hidden in the navigation. → Check the session and role on the server for that route.
 - **Search results show the wrong title or a duplicate description** → metadata was copied from another page. → Give each page a unique title and description.

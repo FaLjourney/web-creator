@@ -94,7 +94,7 @@ To add a kind of website or a stack, copy the `_template.md` in the matching fol
 
 ## Companion plugins and optional MCP servers
 
-web-creator uses skills from other plugins when they happen to be installed, and stays complete without them. The recommended ones are playwright (real browser checks), supabase (database tools, connected to a development project only), and security-guidance (warnings on risky code patterns). The plugin registers no MCP server of its own; Figma, FigCraft, Blender, and Sculta are optional. Install steps for all of them are in the [user guide](docs/user-guide.md#7-companion-plugins).
+web-creator uses skills from other plugins when they happen to be installed, and stays complete without them. The recommended ones are playwright (real browser checks), supabase (database tools, connected to a development project only), and security-guidance (warnings on risky code patterns). For the look, frontend-design, playwright, ui-design-review, and modern-web-guidance together power the first-page visual loop; without a browser tool, Claude reports that the visual check was not done. The plugin registers no MCP server of its own; Figma, FigCraft, Blender, and Sculta are optional. Install steps for all of them are in the [user guide](docs/user-guide.md#7-companion-plugins).
 
 ## Patterns taken from other plugins
 
