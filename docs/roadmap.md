@@ -14,7 +14,7 @@ Turn web-creator from a sensible workflow outline into a plugin that is proven t
 4. **The website lives on after deploy.** Operations and maintenance are part of the product.
 5. **Capability modules, not a profile explosion.** Booking, CMS, subscriptions, and search can be combined into many profiles.
 
-Sizes are rough (S small, M medium, L large), not time promises. Version numbers in the headings are targets for each group; a release can carry items from a later group when they are ready earlier (v0.15.0 carries items 7 and 9 to 13, and v0.16.0 the design combination below).
+Sizes are rough (S small, M medium, L large), not time promises. Version numbers in the headings are targets for each group; a release can carry items from a later group when they are ready earlier (v0.15.0 carries items 7 and 9 to 13, v0.16.0 the design combination, and v0.17.0 the scroll-motion skill below).
 
 ## P0, v0.15: prove the workflow
 
@@ -24,7 +24,7 @@ Release goal: know, with evidence, where the workflow succeeds and fails.
 |---|---|---|---|---|
 | 1 | Eval harness with 5 fixed scenarios: static landing page, blog or CMS, single-seller online store, SaaS with accounts, simple marketplace | L | Every scenario has a starting prompt, prepared brief answers, and the same scoring rubric | Written, not run: five scenarios in `evals/scenarios/`, each with a starting prompt, prepared answers, expected result, checks, and a stop rule |
 | 2 | Result rubric: finished or not, build-lint-test, basic security, accessibility, responsiveness, visual quality, number of user corrections, and done claims without evidence | M | Results of each run can be compared across plugin versions | Written, not run: `evals/rubric.md`, the results template, and `evals/tools/responsive-check.mjs`; the rubric also defines the three-condition visual design comparison |
-| 3 | Skill trigger tests: requests that must pick each skill, and near misses that must pick its neighbor | M | No skill triggers wrongly on the test set; failures are recorded as issues | Written, not run: 52 cases in `evals/triggers.json` and the runner `evals/run-triggers.mjs`; CI checks the file structure only. A scored run needs a signed-in Claude Code |
+| 3 | Skill trigger tests: requests that must pick each skill, and near misses that must pick its neighbor | M | No skill triggers wrongly on the test set; failures are recorded as issues | Written, not run: three should cases and one near miss per skill in `evals/triggers.json` and the runner `evals/run-triggers.mjs`; CI checks the file structure only. A scored run needs a signed-in Claude Code |
 | 4 | Repository CI: plugin validation, Markdown lint, internal link checks, and README inventories of skills, profiles, and stacks | S | CI fails when documents and repository contents drift apart | Done: `scripts/check-plugin.mjs`, its tests, Markdown lint, and `claude plugin validate --strict` run in `.github/workflows/check.yml` |
 | 5 | Run all five scenarios end to end up to a preview deploy, then fix Critical and Important findings | L | At least 4 of 5 scenarios finish without intervention beyond the designed stage approvals | Not started |
 | 6 | Publish a summary of eval results and the limits that still apply in the user guide | S | README claims match test results, not aspirations | Not started |
@@ -84,6 +84,7 @@ Stack order should follow real users. If early users are mostly in Indonesia and
 | Work | Done when | Status |
 |---|---|---|
 | Design combination: `frontend-design` as the standard direction step, a first-page visual loop (screenshots at 360, 768, and 1280 px, critique, polish, screenshots again) as a gate before other pages, tiers of design companions, and a priority order when their advice conflicts | The three-condition comparison in `evals/README.md` shows the full loop clearly beats no design companions and `frontend-design` alone | Written, not tested (v0.16.0). Without a browser tool the loop is reported as not done |
+| `scroll-motion` skill: a motion inventory in `docs/motion.md`, a motion budget, the lightest technology first (CSS, IntersectionObserver, then GSAP ScrollTrigger), and checks on several scroll positions with reduced motion and without JavaScript | Scenario 6 in `evals/scenarios/` passes on all four pages, including the refusal on the dashboard and form | Written, not tested (v0.17.0). Added at the user's request before the evals ran |
 
 ## Conditions for v1.0
 

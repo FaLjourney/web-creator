@@ -4,7 +4,7 @@ How web-creator is tested, so results can be compared between plugin versions. N
 
 | File | What it is | Runs without a model? |
 |---|---|---|
-| `scenarios/` | Five fixed website scenarios with a starting prompt and prepared answers | No, a person runs them with Claude Code |
+| `scenarios/` | Five fixed website scenarios with a starting prompt and prepared answers, plus scenario 6 for scroll motion on four kinds of page | No, a person runs them with Claude Code |
 | `rubric.md` | How a scenario run is scored, including the visual design comparison | Scoring is partly by script, partly by a person |
 | `triggers.json` and `run-triggers.mjs` | Skill trigger tests: requests that must pick each skill, and near misses that must pick its neighbor | `--check` does; the real run uses the signed-in Claude Code CLI |
 | `tools/responsive-check.mjs` | Overflow, console, and failed-request check at 360, 768, and 1280 px with screenshots | Yes (needs Playwright) |
@@ -19,11 +19,11 @@ Written on 2026-12-11 for v0.14.0 and later. **None of the five scenarios and no
 ```shell
 node evals/run-triggers.mjs --check                 # validate the test file (CI runs this)
 node evals/run-triggers.mjs --dry-run --limit 3     # show the commands without running them
-node evals/run-triggers.mjs --model haiku           # run all 52 cases with your signed-in Claude Code
+node evals/run-triggers.mjs --model haiku           # run every case with your signed-in Claude Code
 node evals/run-triggers.mjs --only build-page       # run one skill's cases
 ```
 
-Each case starts a fresh `claude -p` session in an empty temporary folder with this plugin loaded and only the Skill tool available, so Claude can choose a skill but cannot change files. Your user settings and other plugins are not loaded unless you pass `--with-user-settings`, so the result reflects web-creator's own descriptions. A full run is 52 short sessions and uses your Claude quota; `--budget` caps the spend per case (default 0.30 USD on API billing).
+Each case starts a fresh `claude -p` session in an empty temporary folder with this plugin loaded and only the Skill tool available, so Claude can choose a skill but cannot change files. Your user settings and other plugins are not loaded unless you pass `--with-user-settings`, so the result reflects web-creator's own descriptions. A full run is one short session per case (four per skill) and uses your Claude quota; `--budget` caps the spend per case (default 0.30 USD on API billing).
 
 A failed case means one of three things: the description of the skill under test is too weak, the neighbor's description claims too much, or the test prompt is ambiguous. Fix the description (the "Not for" clause first), never the test, unless the prompt really is ambiguous; record which one it was in the results file. Roadmap item 3 is done when a run on the current version has no failures, and every failure along the way was recorded.
 

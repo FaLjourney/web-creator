@@ -41,6 +41,11 @@
     { "skill": "add-3d", "kind": "should", "prompt": "Saya punya file .blend kursi, tampilkan di hero sebagai 3D.", "expect": ["add-3d"] },
     { "skill": "add-3d", "kind": "near_miss", "prompt": "Ganti foto hero dengan video pendek yang berputar otomatis tanpa suara.", "expect": ["build-page"] },
 
+    { "skill": "scroll-motion", "kind": "should", "prompt": "Tambahkan efek parallax ringan di hero halaman utama.", "expect": ["scroll-motion"] },
+    { "skill": "scroll-motion", "kind": "should", "prompt": "I want a pinned section where the product photo stays while the three steps scroll past.", "expect": ["scroll-motion"] },
+    { "skill": "scroll-motion", "kind": "should", "prompt": "Galeri horizontal saya macet dan menjebak di HP saat di-scroll, tolong perbaiki.", "expect": ["scroll-motion"] },
+    { "skill": "scroll-motion", "kind": "near_miss", "prompt": "Tambahkan animasi hover yang halus pada kartu harga.", "expect": ["build-page", "design-system"] },
+
     { "skill": "audit-frontend", "kind": "should", "prompt": "Cek aksesibilitas dan performa halaman beranda, jangan ubah kode dulu.", "expect": ["audit-frontend"] },
     { "skill": "audit-frontend", "kind": "should", "prompt": "Audit SEO and mobile layout of the catalog page and report what to fix.", "expect": ["audit-frontend"] },
     { "skill": "audit-frontend", "kind": "should", "prompt": "Lighthouse skor saya jelek, tolong audit tampilan situs ini.", "expect": ["audit-frontend"] },
