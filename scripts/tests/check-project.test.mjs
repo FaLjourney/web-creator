@@ -184,6 +184,16 @@ test('a broken link in a project document is reported', () => {
   });
 });
 
+test('a malformed link is reported, and links in a longer fence are skipped', () => {
+  const doc = '# Notes\n\n````markdown\n```\n[example](missing.md)\n```\n````\n\n[budget](100%.md)\n';
+  withProject({ 'docs/notes.md': doc }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.doesNotMatch(out, /missing\.md/);
+    assert.match(out, /docs\/notes\.md:9: malformed link: 100%\.md/);
+  });
+});
+
 test('the script changes no files', () => {
   withProject({ 'docs/site-brief.md': BRIEF.replace('## Audience', '## Audiens') }, (dir) => {
     const snapshot = () => {
