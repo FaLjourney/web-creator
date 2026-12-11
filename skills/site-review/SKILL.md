@@ -34,7 +34,8 @@ Make one combined list from both reports: remove duplicate findings, then order 
 2. Fix them one at a time. For back-end findings, add a test that proves the hole is closed (for example an access-denied test).
 3. Re-run the checks that failed and the parts of the audits related to the fix. After fixes that change the look or accessibility, run Lighthouse again and take new screenshots at 360, 768, and 1280 px, and test the keyboard path and mobile menu with the browser tool when one is available; scores and screenshots from before the fixes are not evidence for the fixed site.
 4. In the report, separate fixes that were proven (with the command, score, test, or screenshot) from fixes that were only made in code and still need a check. A fix that only holds on one host (for example a site URL that falls back correctly only on Vercel) is reported with that limit.
-5. If a key has leaked, fixing the code is not enough. Ask the user to rotate that key in the provider's dashboard; never ask for the new key to be typed into the chat.
+5. Before a release at depth `standard` or `full`, also run what the project has set up: the visual regression tests (a failure is shown to the user with the expected and actual images before any baseline is updated, `${CLAUDE_PLUGIN_ROOT}/references/visual-regression.md`); and at depth `full`, the recovery drill for any risky migration in this release (`${CLAUDE_PLUGIN_ROOT}/references/recovery.md`) and, before a launch or an expected traffic spike, a light load test against a preview with the user's approval (`${CLAUDE_PLUGIN_ROOT}/references/load-testing.md`). Record each result as evidence or as "not run" with the reason.
+6. If a key has leaked, fixing the code is not enough. Ask the user to rotate that key in the provider's dashboard; never ask for the new key to be typed into the chat.
 
 ## 4. Close
 

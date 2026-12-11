@@ -71,6 +71,7 @@ The first page tests the visual direction. Mistakes found here are fixed once in
 5. Polish the most important findings with one polish tool at a time (see "Design combination" in `${CLAUDE_PLUGIN_ROOT}/references/companions.md`), or by hand without companions. Change tokens and components rather than this page alone, and add a line to `docs/design-system.md` saying what changed. `quick` depth: one polish round.
 6. Take the screenshots again at the same widths and compare them with the first set. Pass: the findings you chose are fixed and the visual gate holds.
 7. Show the user the final screenshots and the list of changes. This is an approval point in every depth, unless the user has said to keep going; then record it and continue.
+8. `standard` and `full` depth, when the stack uses Playwright Test (or the user agrees to add it): once the page is approved, add a visual regression test for it following `${CLAUDE_PLUGIN_ROOT}/references/visual-regression.md`, look at the new baseline images, and commit them with the page. Later business pages (the main conversion page, checkout or sign-up) get one too.
 
 **Without a browser or screenshot tool**, do steps 1 and 4 to 5 from the code only, then tell the user plainly: "The visual check was not done: this session has no browser or screenshot tool, so nobody has seen the page rendered." Write the same in the Evidence column and in the stage report. Never say the look passed. Mention once that the playwright plugin would make the check possible, and continue only after the user has seen this message.
 

@@ -81,12 +81,14 @@ const depth = depthLine?.text.match(/Depth\s*:\s*\**\s*(quick|standard|full)\b/i
 if (!depthLine) add('WARN', briefPath, profile?.line ?? 1, 'no "- Depth:" line under ## Profile', 'add "- Depth: quick | standard | full" with the reason (see the new-site skill)');
 else if (!depth) add('ERROR', briefPath, depthLine.n, 'Depth must be quick, standard, or full', 'write one of the three words after "Depth:"');
 const stackTable = table(findSection(briefSecs, 'Stack'));
-if (depth && depth !== 'full' && stackTable) {
-  for (const r of stackTable.rows) {
+const NONE = /^(none|no|not needed|tidak ada|tidak perlu|tanpa)\b/i;
+const usedLayers = (stackTable?.rows ?? []).filter((r) => !empty((r.cells[1] ?? '').trim()) && !NONE.test((r.cells[1] ?? '').trim()));
+const takesPayments = usedLayers.some((r) => /payments/i.test(r.cells[0] ?? ''));
+if (depth && depth !== 'full') {
+  for (const r of usedLayers) {
     const layer = (r.cells[0] ?? '').toLowerCase();
-    const choice = (r.cells[1] ?? '').trim();
-    if (/sign-in|payments/.test(layer) && !empty(choice) && !/^(none|no|not needed|tidak ada|tidak perlu|tanpa)\b/i.test(choice)) {
-      add('WARN', briefPath, r.n, `depth is ${depth} but the ${layer} layer is "${choice}"`, 'sites with accounts or payments use depth full');
+    if (/sign-in|payments/.test(layer)) {
+      add('WARN', briefPath, r.n, `depth is ${depth} but the ${layer} layer is "${r.cells[1].trim()}"`, 'sites with accounts or payments use depth full');
     }
   }
 }
@@ -148,6 +150,9 @@ function checkPlan(file, sec, needCriteria, label) {
 const sitemapDone = checkPlan(briefPath, findSection(briefSecs, 'Sitemap'), false, 'Sitemap');
 const planSec = existsSync(archPath) ? findSection(sections(read(archPath)), 'Build plan') : null;
 if (existsSync(archPath) && !planSec) add('ERROR', archPath, 1, 'no "## Build plan" section', 'add the build plan (architecture skill)');
+if (depth === 'full' && existsSync(archPath) && !findSection(sections(read(archPath)), 'Threats and abuse')) {
+  add('WARN', archPath, 1, 'depth is full but there is no "## Threats and abuse" section', 'write the abuse table per core flow (architecture skill, references/threat-model.md)');
+}
 const planDone = planSec ? checkPlan(archPath, planSec, true, 'Build plan') : null;
 if (ticked('Pages and features')) {
   const rows = planDone ?? sitemapDone ?? [];
@@ -192,6 +197,9 @@ if (existsSync(opsPath)) {
   const t = table(schedule);
   const due = t ? t.header.findIndex((h) => h.startsWith('next due')) : -1;
   if (t && due < 0) add('ERROR', opsPath, schedule.line, 'Schedule table has no "Next due" column', 'add the column; dates are written YYYY-MM-DD');
+  if (t && takesPayments && !t.rows.some((r) => /^payment reconciliation/i.test((r.cells[0] ?? '').trim()))) {
+    add('WARN', opsPath, schedule.line, 'the site takes payments but the Schedule has no "Payment reconciliation" row', 'add it (references/integrations/reconciliation.md)');
+  }
   const today = new Date().toISOString().slice(0, 10);
   for (const r of due >= 0 ? t.rows : []) {
     const date = (r.cells[due] ?? '').match(/\b(\d{4}-\d{2}-\d{2})\b/)?.[1];

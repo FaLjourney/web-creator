@@ -89,4 +89,4 @@ stateDiagram-v2
 
 ## Version notes
 
-Last checked: 2026-12-11. The exclusion constraint above was run in PGlite 0.6.3 (PostgreSQL 19.0) with `btree_gist`: back-to-back slots, the same time on another resource, and a cancelled booking were accepted, and an overlapping held booking was rejected with "conflicting key value violates exclusion constraint". It was not run on a hosted database; before relying on it, check that the host offers the extension with `select name from pg_available_extensions where name = 'btree_gist';` and enable it in a migration.
+Last checked: 2026-12-11. The exclusion constraint above was run in PGlite 0.6.3 (PostgreSQL 19.0) with `btree_gist`: back-to-back slots, the same time on another resource, and a cancelled booking were accepted, and an overlapping held booking was rejected with "conflicting key value violates exclusion constraint". The same test gave the same results on a local PostgreSQL 16.15 server. It was not run on a hosted database; before relying on it, check that the host offers the extension with `select name from pg_available_extensions where name = 'btree_gist';` and enable it in a migration.

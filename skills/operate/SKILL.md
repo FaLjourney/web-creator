@@ -18,7 +18,7 @@ Read `docs/site-brief.md` (Depth, Measure of success, Stack, Other integrations,
 4. **Write `docs/operations.md`** from the template, filled for this site, in the user's language with the headings in English. Fill **Next due** for every row with a date (`YYYY-MM-DD`), counted from today. The Incident runbook names this site's host, rollback path, and backup location, not placeholders.
 5. **Propose the scheduled files** (when the repository is on GitHub): `.github/dependabot.yml` for each package manager in the stack, and `.github/workflows/scheduled-checks.yml` with `lighthouserc.json`, adapted from the reference to the stack's install and audit commands and the production URL. Show what each file runs and when, then write them with the Write tool only after the user says yes. They take effect when the user commits and pushes them.
 6. **Guide the sign-ups the user does themselves**: the uptime monitor (and a test alert that the owner confirms arrived), error tracking when the depth needs it, automatic backups on the database host. The user signs in and pastes any key into the host's environment settings, never into the chat.
-7. **First restore test** for sites with a database (`full` depth): follow "Restore test" in the reference, into a copy, with the user's approval for anything created or removed on the host. Record the result. A site whose data cannot be restored yet gets that as the first Finding, Severity Critical.
+7. **First restore test** for sites with a database (`full` depth): follow "Restore test" in the reference and drill 2 of `${CLAUDE_PLUGIN_ROOT}/references/recovery.md`, into a copy, with the user's approval for anything created or removed on the host. Record the result. A site whose data cannot be restored yet gets that as the first Finding, Severity Critical.
 8. **Check and report** (see Check).
 
 ## Run
@@ -32,6 +32,7 @@ Read `docs/site-brief.md` (Depth, Measure of success, Stack, Other integrations,
    - **Restore test**: as in Setup step 7.
    - **Full audits** when due: run `web-creator:site-review` in its report-only part (both audits), not its fixes.
    - **Analytics report**: one row in Reports, following `${CLAUDE_PLUGIN_ROOT}/references/integrations/analytics.md`.
+   - **Payment reconciliation**: read the reports since the last run (or, without a job, compare the provider's transaction report with the site's payments by hand), following `${CLAUDE_PLUGIN_ROOT}/references/integrations/reconciliation.md`. Every difference becomes a Finding; money differences are Important or Critical.
    - **Cost review**, **domain renewal**, **privacy review**: as described in the reference and in `${CLAUDE_PLUGIN_ROOT}/references/privacy.md`.
 3. Update each row: **Last done** today, **Next due** moved by its interval, **Result and evidence** with the command and its result or what was looked at. A check that could not be done (no access, service down) keeps its old date and gets a note; it is never marked done.
 4. Write every problem as a row in Findings with Severity Critical, Important, or Suggestion. Tell the user about Critical findings at once (the site is down, a backup cannot be restored, a key is exposed, a security update for a known exploited flaw). Fixes go through `build-page` or `build-feature` with their own approval; this skill changes no application code.
