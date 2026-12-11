@@ -17,6 +17,17 @@ Halaman yang diminta: $ARGUMENTS (kosong = item `halaman` berikutnya yang belum 
 5. Pendamping bila tersedia (lihat `${CLAUDE_PLUGIN_ROOT}/references/companions.md`): `dashboard-design` untuk halaman dashboard atau panel admin, dan `modern-web-guidance` sebelum membuat komponen interaktif seperti dialog, popover, form kompleks, atau animasi.
 6. Untuk halaman pertama, tunjukkan outline ke user dulu. Halaman berikutnya boleh langsung dikerjakan kecuali user minta meninjau.
 
+## Mode paralel
+
+Kalau user minta beberapa halaman sekaligus, atau `$ARGUMENTS` berisi lebih dari satu halaman, halaman yang tidak saling bergantung boleh dibangun bersamaan oleh agent `web-creator:page-builder`. Ikuti `${CLAUDE_PLUGIN_ROOT}/references/parallel.md`:
+
+1. Pastikan design system sudah selesai dan outline halaman pertama sudah ditunjukkan ke user (langkah 6 di atas).
+2. Petakan file tiap halaman. Komponen bersama yang dibutuhkan lebih dari satu halaman dibuat dulu di sesi utama.
+3. Minta persetujuan kuota bila belum pernah, lalu luncurkan paling banyak 4 page-builder dalam satu pesan, masing-masing dengan daftar file dan kriteria selesainya.
+4. Setelah semua selesai, sesi utama menjalankan langkah "Setelah halaman selesai" untuk setiap halaman: build dan lint, cek tampilan di browser, lalu status.
+
+Halaman dengan elemen 3D dibangun dengan kotak poster; elemen 3D-nya dikerjakan dengan `add-3d` di sesi utama setelah batch.
+
 ## Aturan implementasi
 
 - Letakkan file sesuai tabel Struktur folder di `docs/stack.md`.

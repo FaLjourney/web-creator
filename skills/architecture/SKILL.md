@@ -13,7 +13,8 @@ Untuk situs tanpa backend (landing page, portfolio, company profile atau blog st
 
 1. Kalau proyek sudah punya kode, jelajahi dulu: struktur folder, model dan migrasi yang ada, pola autentikasi, dan konvensi penamaan. Catat 5 sampai 10 file kunci yang menjadi acuan. Rancangan baru mengikuti pola yang sudah ada kecuali ada alasan kuat.
 2. Daftar pertanyaan terbuka yang memengaruhi rancangan, misalnya batas ruang lingkup MVP, apa yang terjadi bila pembayaran gagal atau dibatalkan, siapa yang menyelesaikan sengketa, data apa yang wajib dan apa yang opsional, dan integrasi yang detailnya belum jelas. Tanyakan ke user dengan bahasa sederhana dan tunggu jawabannya. Jangan mengisi celah ini dengan asumsi diam-diam.
-3. Untuk setiap keputusan besar (misalnya aliran dana, model peran, atau cara pencarian), pilih satu rekomendasi dan sebutkan satu alternatif utama beserta untung ruginya dalam satu kalimat.
+3. Kalau ada beberapa hal terpisah yang perlu diriset (misalnya beberapa bagian kode yang sudah ada, atau dokumentasi resmi penyedia pembayaran, kurir, dan email), riset itu boleh dikerjakan bersamaan oleh beberapa sub-agent, masing-masing satu topik, diluncurkan dalam satu pesan. Ikuti bagian "Pekerjaan baca saja" di `${CLAUDE_PLUGIN_ROOT}/references/parallel.md`, termasuk persetujuan kuota. Untuk satu atau dua topik kecil, kerjakan langsung tanpa sub-agent.
+4. Untuk setiap keputusan besar (misalnya aliran dana, model peran, atau cara pencarian), pilih satu rekomendasi dan sebutkan satu alternatif utama beserta untung ruginya dalam satu kalimat.
 
 ## Isi docs/architecture.md
 
@@ -24,7 +25,7 @@ Untuk situs tanpa backend (landing page, portfolio, company profile atau blog st
 5. **Route dan API**: tabel halaman (path, peran, data yang ditampilkan) dan tabel endpoint atau action (method, path atau nama, peran, input, output). Sesuaikan dengan konvensi di `docs/stack.md`.
 6. **Integrasi**: tabel layanan pihak ketiga dengan tujuan, mode sandbox, nama environment variable (tanpa nilai), dan endpoint webhook. Bila ada pembayaran, rancang lapisan pembayaran sesuai `${CLAUDE_PLUGIN_ROOT}/references/integrations/payments.md`: penyedia yang dipilih di brief, aturan pemilihan penyedia, model aliran dana, dan tabel `payments` serta `payment_events`.
 7. **Non-fungsional**: metode autentikasi dan sesi, rate limit, penyimpanan file, queue dan job terjadwal, email, logging dan pemantauan error, backup database, perkiraan beban.
-8. **Rencana build**: daftar berurutan potongan vertikal (setiap item selesai dari database sampai UI dan test), dimulai dari fondasi (autentikasi dan peran), lalu alur inti profil, lalu fitur pendukung. Tandai setiap item sebagai `halaman` (dikerjakan dengan `build-page`), `fitur` (dikerjakan dengan `build-feature`), atau `3d` (elemen dari tabel Elemen 3D di brief, dikerjakan dengan `add-3d` setelah halaman tempatnya), dan beri kolom Status.
+8. **Rencana build**: daftar berurutan potongan vertikal (setiap item selesai dari database sampai UI dan test), dimulai dari fondasi (autentikasi dan peran), lalu alur inti profil, lalu fitur pendukung. Tandai setiap item sebagai `halaman` (dikerjakan dengan `build-page`), `fitur` (dikerjakan dengan `build-feature`), atau `3d` (elemen dari tabel Elemen 3D di brief, dikerjakan dengan `add-3d` setelah halaman tempatnya). Beri kolom **Bergantung pada** (item yang harus selesai lebih dulu) dan **Status**. Kolom Bergantung pada dipakai untuk menentukan item mana yang boleh dikerjakan bersamaan.
 
 Contoh awal rencana build untuk marketplace: autentikasi dan peran, onboarding toko, kelola produk, katalog dan pencarian, keranjang, checkout dan pembayaran (sandbox), order penjual dan pengiriman, ulasan, saldo dan payout, panel admin, halaman informasi.
 
