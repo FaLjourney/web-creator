@@ -16,8 +16,8 @@ Jalankan tahap di bawah secara berurutan. Setiap tahap punya skill sendiri di pl
 | 2 | Arsitektur | `web-creator:architecture` | `docs/architecture.md` dengan rencana build. Wajib bila profil butuh backend; boleh dilewati untuk situs statis |
 | 3 | Scaffold | `web-creator:scaffold` | Proyek yang lolos perintah build, lint, dan test di `docs/stack.md` |
 | 4 | Design system | `web-creator:design-system` | Token, komponen dasar dan komponen khas profil, `docs/design-system.md` |
-| 5 | Halaman dan fitur | `web-creator:build-page`, `web-creator:build-feature`, dan `web-creator:add-3d` bila ada elemen 3D | Semua item di rencana build (atau sitemap untuk situs statis) dan semua elemen 3D di brief selesai |
-| 6 | Review | `web-creator:site-review` (menjalankan `audit-frontend` dan `audit-backend`) | Laporan di `docs/audit/` dan tidak ada temuan Kritis |
+| 5 | Halaman dan fitur | `web-creator:build-page`, `web-creator:build-feature`, dan `web-creator:add-3d` bila ada elemen 3D. Item yang tidak saling bergantung boleh dikerjakan bersamaan (lihat Kerja paralel) | Semua item di rencana build (atau sitemap untuk situs statis) dan semua elemen 3D di brief selesai |
+| 6 | Review | `web-creator:site-review` (menjalankan `audit-frontend` dan `audit-backend` bersamaan) | Laporan di `docs/audit/` dan tidak ada temuan Kritis |
 | 7 | Deploy | `/web-creator:deploy` (dipanggil user) | URL live |
 
 ## Sumber acuan
@@ -35,6 +35,12 @@ Dua jalur ini hanya dipakai bila brief memintanya. Tanpa itu, alur di atas berja
 - **Elemen 3D**: kalau tabel **Elemen 3D** di brief terisi, kerjakan setiap elemen dengan `web-creator:add-3d` di tahap 5, setelah halaman tempatnya dibangun. MCP Blender bersifat opsional; tanpa itu, model diambil dari file user atau pustaka aset.
 
 MCP Figma, FigCraft, dan Blender tidak dipasang oleh plugin ini. Kalau dibutuhkan tetapi belum terpasang, arahkan user ke bagian "MCP opsional" di README plugin.
+
+## Kerja paralel
+
+Di tahap 5, beberapa halaman atau fitur yang tidak saling bergantung dan tidak menyentuh file yang sama boleh dibangun bersamaan oleh sub-agent (`web-creator:page-builder` dan `web-creator:feature-builder`), paling banyak 4 per batch. Tahap 1 sampai 4, skema database, autentikasi, inti pembayaran, elemen 3D, dan deploy selalu berurutan. Sebelum batch pertama, beri tahu user bahwa kerja paralel lebih cepat tetapi memakai kuota lebih banyak, dan minta persetujuan sekali. Setelah setiap batch, sesi utama memeriksa diff, menjalankan build, lint, dan test, lalu memperbarui status. Aturan lengkapnya di `${CLAUDE_PLUGIN_ROOT}/references/parallel.md`.
+
+Kerja paralel layak dipakai bila ada minimal dua item yang siap dikerjakan. Untuk situs kecil dengan dua atau tiga halaman sederhana, kerjakan berurutan saja karena biaya pemeriksaan setelah batch lebih besar daripada waktu yang dihemat.
 
 ## Melanjutkan pekerjaan
 

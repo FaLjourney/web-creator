@@ -1,6 +1,6 @@
 ---
 name: site-review
-description: Pemeriksaan sebelum rilis yang menjalankan audit-frontend dan audit-backend, menggabungkan temuannya menjadi satu daftar dari yang paling parah, lalu memperbaiki temuan Kritis dan Penting setelah user setuju. Gunakan sebelum deploy, setelah perubahan besar, atau saat user minta cek kualitas seluruh situs.
+description: Pemeriksaan sebelum rilis yang menjalankan audit-frontend dan audit-backend bersamaan, menggabungkan temuannya menjadi satu daftar dari yang paling parah, lalu memperbaiki temuan Kritis dan Penting setelah user setuju. Gunakan sebelum deploy, setelah perubahan besar, atau saat user minta cek kualitas seluruh situs.
 ---
 
 # Review sebelum rilis
@@ -14,9 +14,15 @@ Skill ini adalah tahap Review di alur `new-site`. Pemeriksaannya dikerjakan oleh
 
 Kalau user hanya ingin mengecek satu sisi, arahkan ke skill audit yang sesuai, bukan skill ini.
 
-## 1. Jalankan kedua audit
+## 1. Jalankan kedua audit bersamaan
 
-Baca `docs/site-brief.md` dan `docs/stack.md`, lalu jalankan `audit-frontend` dan `audit-backend` untuk seluruh situs. Masing-masing menulis laporan di `docs/audit/`.
+Baca `docs/site-brief.md` dan `docs/stack.md`, lalu jalankan `audit-frontend` dan `audit-backend` untuk seluruh situs dengan kedua agent bekerja bersamaan:
+
+1. Kerjakan langkah 1 dan 2 (konteks dan cek otomatis) dari `audit-frontend`, lalu dari `audit-backend`, di sesi utama. Cek otomatis tidak dijalankan bersamaan karena bisa bentrok, misalnya dua build sekaligus.
+2. Luncurkan `web-creator:frontend-auditor` dan `web-creator:backend-auditor` dalam **satu pesan** dengan dua pemanggilan agent sekaligus. Kalau dipanggil di pesan terpisah, keduanya berjalan berurutan. Masing-masing diberi path proyek, cakupan, dan hasil cek otomatisnya.
+3. Setelah keduanya selesai, kerjakan langkah 4 dan 5 (checklist dan laporan) dari masing-masing audit. Hasilnya dua laporan di `docs/audit/`.
+
+Kedua agent memang selalu dijalankan, jadi menjalankannya bersamaan tidak menambah kuota. Aturan lengkap kerja paralel ada di `${CLAUDE_PLUGIN_ROOT}/references/parallel.md`.
 
 ## 2. Gabungkan
 

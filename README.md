@@ -18,17 +18,23 @@ Plugin ini tidak terikat pada satu jenis website atau satu stack:
 | Skill `architecture` | `/web-creator:architecture` | Peran, model data, alur status, API, integrasi, rencana build di `docs/architecture.md` |
 | Skill `scaffold` | `/web-creator:scaffold [folder]` | Membuat proyek dengan generator resmi stack pilihan dan memastikan build serta test lolos |
 | Skill `design-system` | `/web-creator:design-system` | Token, komponen dasar, dan komponen khas jenis website |
-| Skill `build-page` | `/web-creator:build-page [halaman]` | Membangun satu halaman |
-| Skill `build-feature` | `/web-creator:build-feature [fitur]` | Membangun satu fitur dari database sampai UI dan test |
+| Skill `build-page` | `/web-creator:build-page [halaman]` | Membangun satu halaman, atau beberapa halaman bersamaan lewat sub-agent |
+| Skill `build-feature` | `/web-creator:build-feature [fitur]` | Membangun satu fitur dari database sampai UI dan test, atau beberapa fitur terpisah bersamaan lewat sub-agent |
 | Skill `add-3d` | `/web-creator:add-3d [elemen]` | Menambahkan elemen 3D: model, optimasi GLB, tampilan di stack proyek, dan tampilan pengganti |
 | Skill `audit-frontend` | `/web-creator:audit-frontend [halaman]` | Audit tampilan: aksesibilitas, performa, SEO, responsif, design system, keamanan di browser, 3D. Hanya melapor |
 | Skill `audit-backend` | `/web-creator:audit-backend [fitur]` | Audit server: login, hak akses, aturan akses database, validasi, rahasia, pembayaran, data, log, rate limit. Hanya melapor |
-| Skill `site-review` | `/web-creator:site-review` | Menjalankan kedua audit sebelum rilis, menggabungkan temuan, lalu memperbaiki yang Kritis dan Penting setelah kamu setuju |
+| Skill `site-review` | `/web-creator:site-review` | Menjalankan kedua audit bersamaan sebelum rilis, menggabungkan temuan, lalu memperbaiki yang Kritis dan Penting setelah kamu setuju |
 | Skill `deploy` | `/web-creator:deploy [preview\|production]` | Deploy ke hosting. Hanya jalan bila dipanggil sendiri |
 | Agent `frontend-auditor` | `@agent-web-creator:frontend-auditor` | Auditor front-end independen yang hanya membaca dan melapor |
 | Agent `backend-auditor` | `@agent-web-creator:backend-auditor` | Auditor back-end independen yang hanya membaca dan melapor |
+| Agent `page-builder` | Dipanggil oleh `build-page` dan `new-site` | Membangun satu halaman dalam batch paralel, hanya di file yang ditentukan |
+| Agent `feature-builder` | Dipanggil oleh `build-feature` dan `new-site` | Membangun satu fitur dalam batch paralel, memakai migrasi yang sudah disiapkan |
 
 Semua skill kecuali `deploy` juga bisa dipilih Claude secara otomatis saat permintaan cocok, misalnya "buatkan website marketplace".
+
+### Kerja paralel
+
+Beberapa pekerjaan bisa dikerjakan bersamaan oleh sub-agent: kedua audit di `site-review` selalu jalan bersamaan, beberapa halaman atau fitur yang tidak saling bergantung bisa dibangun dalam batch berisi paling banyak 4 item, dan riset awal di `architecture` bisa dibagi per topik. Kerja paralel lebih cepat tetapi memakai kuota lebih banyak, jadi Claude meminta persetujuanmu sekali sebelum batch pertama (audit tidak perlu karena biayanya sama). Brief, arsitektur, scaffold, design system, skema database, login, inti pembayaran, elemen 3D, dan deploy selalu dikerjakan berurutan. Aturannya di `references/parallel.md`.
 
 ## Bahan rujukan
 
@@ -38,6 +44,7 @@ Semua skill kecuali `deploy` juga bisa dipilih Claude secara otomatis saat permi
 | `references/stacks/` | Panduan stack (Next.js + Supabase, Next.js, Laravel, Django, Astro, HTML statis, layanan Rust) dan template untuk stack lain |
 | `references/lean-code.md` | Kode secukupnya: perubahan terkecil yang lengkap, yang tidak boleh dikurangi, dan pencatatan pintasan |
 | `references/companions.md` | Plugin lain yang dipakai bila terpasang, dan aturannya |
+| `references/parallel.md` | Kapan pekerjaan boleh dikerjakan bersamaan oleh sub-agent, cara menyusun batch, batas file, dan pemeriksaan setelahnya |
 | `references/integrations/payments.md` | Lapisan pembayaran yang bisa ditukar, dengan contoh Xendit dan Stripe |
 | `references/integrations/3d.md` | Elemen 3D: kapan layak, sumber model, Blender, optimasi, patokan ukuran, cara tampil, tampilan pengganti |
 | `references/integrations/figma.md` | Membangun dari desain Figma: token, halaman, aset, dan pengecekan kesesuaian |
@@ -88,6 +95,7 @@ Pola yang diambil dari plugin lain dan ditulis ulang di web-creator (bukan disal
 | Langkah resmi membaca desain Figma | figma (figma-design-to-code) | `references/integrations/figma.md` |
 | Menerjemahkan masukan visual sehari-hari menjadi perubahan token, dan daftar kondisi nyata yang harus ditahan halaman | impeccable (Apache-2.0) | `design-system`, `build-page`, `audit-frontend` |
 | Kode secukupnya, daftar yang tidak boleh dikurangi, catatan pintasan, dan laporan hal yang dilewati | ponytail (MIT) | `references/lean-code.md`, `build-page`, `build-feature`, audit |
+| Meluncurkan sub-agent untuk tugas terpisah dalam satu pesan, prompt delegasi yang lengkap, dan memeriksa hasilnya sebelum digabung | superpowers (dispatching-parallel-agents) | `references/parallel.md`, `site-review` |
 
 Sengaja tidak diambil: hook otomatis saat sesi dimulai (rawan gagal di Windows bila shell atau Node tidak tersedia, dan `new-site` sudah melanjutkan dari Progres), folder `commands/` (skill sudah bisa dipanggil sebagai perintah), server LSP bawaan (lebih baik dipasang sebagai plugin LSP terpisah), brightdata (pengambilan data web tidak dibutuhkan alur pembuatan website), serta dari ponytail: hook yang menyuntikkan aturan ke setiap sesi dan mengubah `~/.claude/settings.json`, tingkat lite, full, dan ultra, serta papan skor benchmark (aturan web-creator cukup berlaku di dalam skill-nya, tanpa mengubah pengaturan global). Dari impeccable: detektor dan hook desainnya (mengunduh binary sendiri ke folder home dan hook tetap jalan walau perintah ditolak), mode `live` (bisa menjalankan CLI agen dengan persetujuan dimatikan), pengambilan katalog arah visual dari situsnya, serta perintah kritik, audit, dan polish yang sudah tertutup oleh frontend-design, ui-design-review, unslop, dan audit web-creator.
 
@@ -194,6 +202,7 @@ Jalankan dari PowerShell atau terminal. Ganti path bila folder workspace berbeda
 
 3. Di dalam sesi, cek plugin termuat:
    - Ketik `/web-creator:` dan pastikan kedua belas skill muncul.
+   - Ketik `/agents` dan pastikan keempat agent web-creator terdaftar.
    - Jalankan `/plugin`, buka tab **Installed** untuk melihat komponen, dan tab **Errors** bila ada yang gagal dimuat.
 
 4. Coba alurnya dengan beberapa jenis website agar terlihat plugin menyesuaikan diri, misalnya:
