@@ -49,7 +49,7 @@ Delegate the code review to the `web-creator:backend-auditor` agent so the judgm
 - **Personal data**: only the data that is needed is stored, access to personal data is restricted by role, and there is a way to delete an account or data when the user asks. When `docs/privacy.md` exists, the code matches it: no personal data that is not listed there, every service that receives personal data is listed as a processor, and the deletion path and retention it states are implemented (`${CLAUDE_PLUGIN_ROOT}/references/privacy.md`).
 - **Email** (when the site sends email): a transactional provider, not a personal mailbox; for Supabase Auth, custom SMTP set before real users; sends happen after the action is saved and at most once per message; bounces and complaints are handled; no secrets or full personal data in templates or logs (`${CLAUDE_PLUGIN_ROOT}/references/integrations/email.md`). SPF, DKIM, and DMARC on the sending domain are checked after deploy, from the message headers or a DNS lookup.
 - **Lean code**: the signs of excess code in `${CLAUDE_PLUGIN_ROOT}/references/lean-code.md`. Collect every `TODO(shortcut)` in the back end; list it as Important when its upgrade condition is already met or the shortcut touches security or money, otherwise as Suggestion.
-- **Profile-specific**: the items of the profile's "Additional review checklist" that relate to the server, data, and money.
+- **Profile and modules**: the items of the profile's "Additional review checklist" and of each chosen module's review checklist (`${CLAUDE_PLUGIN_ROOT}/references/modules/`) that relate to the server, data, and money.
 
 ## 5. Report
 

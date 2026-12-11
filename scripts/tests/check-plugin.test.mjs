@@ -113,6 +113,14 @@ test('reports inventories that drift from the files', () => withCopy((dir) => {
   assert.match(r.out, new RegExp(`says "all ${WORDS[count - 1]} skills" but there are ${count} skills`));
 }));
 
+test('reports a module file that the module list does not name', () => withCopy((dir) => {
+  renameSync(join(dir, 'references', 'modules', 'search.md'), join(dir, 'references', 'modules', 'find.md'));
+  const r = run(dir);
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /module "find\.md" exists but is not listed/);
+  assert.match(r.out, /module "search\.md" is listed but does not exist/);
+}));
+
 test('an auditor with a tool that can change files is reported', () => withCopy((dir) => {
   edit(dir, 'agents/backend-auditor.md', 'tools: Read, Grep, Glob', 'tools: Read, Grep, Glob, Bash');
   const r = run(dir);

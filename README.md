@@ -4,7 +4,7 @@ A Claude Code plugin for building a website from start to finish: brief, archite
 
 The plugin is not tied to one kind of website or one stack:
 
-- **Kind of website** is chosen through a profile (landing page, company profile, portfolio, blog, online store, product marketplace, services and requests marketplace, web app). Other kinds are built from the closest profile.
+- **Kind of website** is chosen through a profile (landing page, company profile, portfolio, blog, online store, product marketplace, services and requests marketplace, web app, booking, online courses, events and tickets). Capability modules (booking, subscriptions, search, notifications) add what a site can do to any profile. Other kinds are built from the closest profile plus modules.
 - **Stack** is asked layer by layer (web framework, server logic, database, sign-in, file storage, payments, hosting). When you have no preference, Claude recommends the lightest stack that fits: static HTML or Astro for a site without a backend, Next.js + Supabase for one with sign-in, payments, or stored data. For business sites it points out which free hosting plans do not allow commercial use.
 - **Payments** go through one interface with one adapter per provider, so providers can be swapped or used side by side.
 - **Design** is done directly in code by default. If you already have a design in Figma or FigCraft, the plugin reads it through that tool's MCP server (optional).
@@ -70,7 +70,9 @@ Some work can be done by sub-agents at the same time: the two audits in `site-re
 | Folder | Contents |
 |---|---|
 | `references/profiles/` | Website profiles and a template for new ones |
-| `references/stacks/` | Stack guides (Next.js + Supabase, Next.js, Laravel, Django, Astro, static HTML, Rust service) and a template for other stacks |
+| `references/stacks/` | Stack guides (Next.js + Supabase, Next.js, Laravel, Django, Astro, SvelteKit, Nuxt, static HTML, Rust service) and a template for other stacks; the SvelteKit and Nuxt guides were written from a real scaffold run |
+| `references/modules/` | Capability modules for any profile: booking and time slots, subscriptions and access, search and filters, notifications |
+| `references/i18n.md` | Multilingual sites: URLs per language, `hreflang`, translation files, formats, right-to-left layouts, and checks |
 | `references/backgrounds.md` | Background system: 20 background recipes (BG-01 to BG-20), the intensity scale and home page rhythm, layers, tokens, the background layer component, mobile, dark mode, performance, and anti-patterns |
 | `references/scroll-motion.md` | Scroll motion: the motion budget, effect catalog, implementation rules per stack, accessibility, and performance |
 | `references/operations.md` | Operations after release: defaults per depth, the `docs/operations.md` template, tools per job, backups and restore tests, Dependabot and a scheduled GitHub Actions workflow, and the incident runbook |
@@ -82,6 +84,9 @@ Some work can be done by sub-agents at the same time: the two audits in `site-re
 | `references/integrations/analytics.md` | From the brief's measure of success to events, a funnel, and a monthly report; cookieless tools first |
 | `references/integrations/cms.md` | Content editing for people who do not code: options from a marked data file to a headless CMS, drafts, media, editorial SEO, and the editor's guide |
 | `references/integrations/email.md` | Transactional and marketing email: provider choice, SPF, DKIM, and DMARC, sending without blocking, no duplicates, bounces, and Supabase Auth's SMTP limits |
+| `references/integrations/shipping.md` | Shipping rates, shipments, and tracking through an adapter, with Indonesian and international aggregators as examples |
+| `references/integrations/maps.md` | Maps from a plain link to interactive maps: keys, costs, OpenStreetMap tile rules, privacy, and performance |
+| `references/integrations/file-storage.md` | User uploads in object storage: private buckets, signed URLs, server-side validation, images, deletion, and backups |
 | `references/integrations/3d.md` | 3D elements: when they are worth it, model sources, Blender, optimization, size targets, display, fallbacks |
 | `references/integrations/figma.md` | Building from a Figma design: tokens, pages, assets, and fidelity checks |
 | `references/integrations/figcraft.md` | Building from a FigCraft design with the same flow |

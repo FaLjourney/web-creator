@@ -16,7 +16,7 @@ Read `docs/site-brief.md`, `docs/stack.md`, `README.md`, the project's dependenc
 
 ## 2. Choose the website profile
 
-Read `${CLAUDE_PLUGIN_ROOT}/references/profiles/README.md`, choose the best-fitting profile (or a combination), then read the profile file. For a kind of site that is not on the list, follow the "Kinds not on the list" section of that README. Tell the user which profile you chose and why, in one sentence.
+Read `${CLAUDE_PLUGIN_ROOT}/references/profiles/README.md`, choose the best-fitting profile (or a combination), then read the profile file. For a kind of site that is not on the list, follow the "Kinds not on the list" section of that README. Then add the capability modules the request points to (booking, subscriptions, search, notifications) from `${CLAUDE_PLUGIN_ROOT}/references/modules/README.md`; a module adds a capability without changing the profile. Tell the user which profile and modules you chose and why, in one sentence.
 
 ## 3. Interview
 
@@ -33,7 +33,8 @@ Ask only what is still unknown, at most 4 questions per message, ordered from th
   7. Whether the site needs a dark mode.
 
   For a small content-only site (likely `quick` depth, step 5), ask only 1, 2, and 5. Derive the motif from the subject, the energy from the feel words, and dark mode as not needed, and list them under Assumptions so the user can correct them in the summary. If the user has no references, propose a direction from the subject of the site, not from a template for the industry, and record it as an assumption.
-- The "Additional brief questions" section of the profile.
+- The "Additional brief questions" section of the profile, and the "Brief questions" of each chosen module.
+- More than one content language: the brief questions in `${CLAUDE_PLUGIN_ROOT}/references/i18n.md`.
 - Personal data, when the site will collect any (sign-up, orders, bookings, stored form submissions, newsletters, uploads, or analytics that sets cookies): the four questions in "Questions for the brief" of `${CLAUDE_PLUGIN_ROOT}/references/privacy.md` (what data and from whom, where the users live, which outside services see it, how long it must be kept). Ask them before any such feature is planned; they count toward the limit of 4 per message.
 - The measure of success as a number, a period, and the action that counts it (for example "20 WhatsApp orders a week"), following `${CLAUDE_PLUGIN_ROOT}/references/integrations/analytics.md`. When the user has no number yet, propose one as an assumption.
 - Design source and 3D are not questions. Add one plain sentence to a message instead, for example: "If you already have a design (in Figma, or as pictures) or want part of the site in 3D, just tell me; otherwise I design it directly in code." Only when the user says yes: for Figma, ask for frame links as described in `${CLAUDE_PLUGIN_ROOT}/references/integrations/figma.md`; for FigCraft, the file location and frame names as described in `${CLAUDE_PLUGIN_ROOT}/references/integrations/figcraft.md`; for images, ask the user to put the files in the project folder; for 3D, note the page, the purpose, and whether the user already has the model file (the details are handled by the `add-3d` skill).
@@ -107,6 +108,7 @@ Choose the **Depth** from the answers: `full` when there is any sign-in, payment
 - Parts from other profiles:
 - Scope: MVP | full
 - Depth: quick | standard | full (reason)
+- Modules (from references/modules):
 
 ## Goal
 - Main goal:
@@ -115,7 +117,7 @@ Choose the **Depth** from the answers: `full` when there is any sign-in, payment
 
 ## Audience
 - Who:
-- Content language:
+- Content languages (default first):
 - Main devices:
 - Where the users live (decides which privacy rules apply):
 

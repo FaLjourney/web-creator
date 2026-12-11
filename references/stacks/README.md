@@ -6,7 +6,7 @@ web-creator is not tied to one language or framework. The plugin's user chooses 
 
 | Layer | Recommendation | Popular alternatives |
 |---|---|---|
-| Web framework (interface) | Next.js (React, TypeScript) | Astro, Nuxt (Vue), SvelteKit, Laravel (Blade, Livewire, or Inertia), Django (templates), static HTML |
+| Web framework (interface) | Next.js (React, TypeScript) | Astro, Nuxt (Vue), SvelteKit (Svelte), Laravel (Blade, Livewire, or Inertia), Django (templates), static HTML |
 | Server logic | Next.js (Server Actions and route handlers) | Laravel (PHP), Django or FastAPI (Python), NestJS or Express (Node.js), Rust (Axum), Go |
 | Database | Supabase (PostgreSQL) | Other PostgreSQL, MySQL, SQLite for prototypes |
 | Sign-in | Supabase Auth | Auth.js or Better Auth, Laravel or Django built-in auth, a managed auth service |
@@ -48,10 +48,18 @@ When the brief describes a business, write the hosting choice with its plan and 
 | Laravel (PHP) | `laravel.md` | Online stores, marketplaces, web apps, sites with an admin panel |
 | Django (Python) | `django.md` | Web apps, marketplaces, data-heavy sites |
 | Astro | `astro.md` | Landing pages, company profiles, portfolios, blogs. **Default for content sites without a backend** |
+| SvelteKit | `sveltekit.md` | Users who prefer Svelte: content sites (static with adapter-static) and apps with form actions. Scaffold-tested |
+| Nuxt | `nuxt.md` | Users who prefer Vue: content sites (`nuxt generate`) and apps with server routes. Scaffold-tested |
 | Static HTML, CSS, JS | `static-html.md` | Small landing pages and portfolios. **Default for 3 pages or fewer without a backend** |
 | Rust service | `rust-service.md` | An extra service for heavy computation, not the whole website |
 
-Cross-stack integrations: `../integrations/payments.md` for the payment layer, `../integrations/3d.md` for 3D elements, and `../integrations/figma.md` and `../integrations/figcraft.md` for building from Figma or FigCraft designs.
+Cross-stack integrations in `../integrations/`: `payments.md`, `shipping.md`, `maps.md`, `file-storage.md`, `email.md`, `analytics.md`, `cms.md`, `3d.md`, and `figma.md` and `figcraft.md` for building from designs. Capabilities shared by many profiles (booking, subscriptions, search, notifications) are in `../modules/`, and multilingual sites follow `../i18n.md`.
+
+## Hosted store builders and WordPress
+
+Some owners are better served by a platform than by a built site: a single seller with a standard catalog and checkout who wants to manage everything alone can start on a hosted store builder (for example Shopify) faster and cheaper than with a custom online store, and an owner who already runs WordPress may want to keep it. Say so during the brief when it fits, with the trade-off (monthly fees and platform limits against building and maintaining a site).
+
+web-creator has no tested guide for these yet: neither could be scaffolded in the plugin's test environment, so no commands are claimed. When the user chooses one, follow "A stack without a guide" below (official documentation, every command proven after setup, `NOT VERIFIED` until then). The profiles, modules, design system, audits, and `operate` still apply; the build stages change to the platform's theme or plugin work.
 
 ## Respecting the user's choice
 
@@ -64,7 +72,7 @@ Cross-stack integrations: `../integrations/payments.md` for the payment layer, `
 
 - **A combination that matches one guide**: copy the guide to `docs/stack.md`, then adjust it after the scaffold to the versions actually installed (see the lockfile or `--version`).
 - **A combination of several guides** (for example a Next.js frontend with a Laravel backend): merge the relevant parts of each guide and add an "Integration" section (see below).
-- **A stack without a guide** (for example Ruby on Rails, Go, Nuxt, SvelteKit, NestJS, ASP.NET Core, Spring Boot, FastAPI):
+- **A stack without a guide** (for example Ruby on Rails, Go, NestJS, ASP.NET Core, Spring Boot, FastAPI, WordPress):
   1. Look up the latest official documentation with web search or an available documentation tool. Never rely on memory.
   2. Fill in `_template.md` completely as `docs/stack.md`, and give a source URL for every command.
   3. After the scaffold, run every command (at least dev, build, and test) to prove it.

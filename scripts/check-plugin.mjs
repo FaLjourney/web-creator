@@ -189,6 +189,8 @@ const profilesReadme = join(root, 'references', 'profiles', 'README.md');
 compare(profilesReadme, 'profile', tableNames(profilesReadme, '## Profile list', /^\|[^|]*\| `([\w-]+\.md)`/gm), filesIn(join(root, 'references', 'profiles')));
 const stacksReadme = join(root, 'references', 'stacks', 'README.md');
 compare(stacksReadme, 'stack guide', tableNames(stacksReadme, '## Available guides', /^\|[^|]*\| `([\w-]+\.md)`/gm), filesIn(join(root, 'references', 'stacks')));
+const modulesReadme = join(root, 'references', 'modules', 'README.md');
+compare(modulesReadme, 'module', tableNames(modulesReadme, '## Module list', /^\|[^|]*\| `([\w-]+\.md)`/gm), filesIn(join(root, 'references', 'modules')));
 
 // Counts written as words, for example "all twelve skills" or "the four web-creator agents".
 for (const file of [readme, join(root, 'docs', 'user-guide.md')].filter(existsSync)) {
