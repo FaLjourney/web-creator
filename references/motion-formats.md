@@ -18,6 +18,8 @@ Start at the top and move down only when the storyboard needs it. Write the reas
 | 8 | Shader (WebGL) | GPU effects that are the main moment | Only for the main moment, with a static poster and a WebGL failure path |
 | 9 | 3D (Three.js and similar) | Objects and scenes in 3D | Goes through the `add-3d` skill, never built inside `motion-graphics` |
 
+A separate path, outside the ladder: `anatomy-figure`, one detailed isometric figure made with the Anatomy companion when the offer gate in `anatomy.md` passes. It sits between SVG and WebGL in weight, depending on its tier.
+
 The page motion budget and the energy level still apply whatever the format. A heavier format does not buy a larger budget.
 
 ## Format notes
@@ -87,6 +89,7 @@ All are optional. Without them, `motion-graphics` uses CSS, SVG, and the stack's
 | `rive` | rive-app/skills plugin by Rive | Rive files, state machines, and runtimes |
 | Remotion skills | remotion-dev/skills | Rendering a video motion graphic from React (MG-24) |
 | `motion-background`, `shader-glsl` | iart-ai, third-party | Moving backgrounds only, through the background system |
+| `anatomy` | wheresryan22/anatomy, third-party | One detailed isometric explanatory figure, through `anatomy.md` |
 
 ## Version notes
 

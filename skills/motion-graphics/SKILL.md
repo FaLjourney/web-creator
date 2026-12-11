@@ -20,6 +20,7 @@ A motion graphic earns its place by making something clearer: who the brand is, 
 | Scroll triggers, pins, scrubbing, parallax, horizontal scroll | `scroll-motion` |
 | Background motif, intensity, and moving backgrounds | Background system in `design-system`, built by `scroll-motion` |
 | 3D objects and scenes | `add-3d` |
+| A detailed isometric explanatory figure | The Anatomy companion, through `${CLAUDE_PLUGIN_ROOT}/references/anatomy.md` |
 | Final review | `audit-frontend` |
 
 When a motion graphic is driven by scroll (MG-21, MG-22, or any scrubbed MG), this skill writes its content and storyboard, and `scroll-motion` builds the trigger and scroll behavior. Both use the one page motion budget in `motion-graphics.md`.
@@ -47,12 +48,15 @@ When this stage waits for approval (see the depth in the `new-site` skill), show
 - branded assets must be made or bought;
 - the motion needs a video or 3D that changes the scope;
 - a render service, an asset, or a license costs money (for example a Remotion Company License, see `motion-formats.md`);
+- an Anatomy figure would be Epic tier, or Hero tier without a time budget in the brief;
 - the motion would change the product's message in a material way;
 - the motion cannot meet the performance budget.
 
 ## 4. Format
 
 Take the lightest format from the ladder in `motion-formats.md` that can show the storyboard, and write the reason in the storyboard when it is not CSS and SVG. 3D goes to `add-3d`; scroll triggers go to `scroll-motion`; a moving background goes to the background system.
+
+For an explanation of a system, algorithm, or mechanism (usually MG-05 or MG-07), check the offer gate in `${CLAUDE_PLUGIN_ROOT}/references/anatomy.md`. When it passes, the format is `anatomy-figure`: ask the figure questions from that file, write its figure contract, and follow its tiers (an Epic always waits for the user's choice) and its fallback when the Anatomy skill is not installed.
 
 Companions when present (see `${CLAUDE_PLUGIN_ROOT}/references/companions.md`): `gsap-core`, `gsap-timeline`, `gsap-plugins`, and `gsap-react` from gsap-skills for GSAP work; `motion-design` from LottieFiles for timing and choreography; `rive` from Rive's plugin for Rive files; Remotion's skills for rendering a video. Without them, follow the reference files and check the library's current documentation before writing code. A missing companion never stops the page.
 
