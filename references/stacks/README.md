@@ -16,16 +16,29 @@ web-creator is not tied to one language or framework. The plugin's user chooses 
 
 For profiles without a backend (landing page, portfolio, simple company profile), the database, sign-in, and payment layers do not need to be asked about.
 
+## Sites without a backend
+
+A site needs a backend when visitors sign in, the site takes payments, or the site itself stores data that visitors send. Without any of these, pick the lightest stack that fits, because every extra layer is something a beginner has to host, update, and pay for.
+
+| Situation | Recommendation | Why |
+|---|---|---|
+| About 3 pages or fewer, content changes rarely, the owner does not code | Static HTML (`static-html.md`) | Nothing to build or update; any static host serves it for free |
+| More pages, or regular content such as a blog, news, or many portfolio items | Astro (`astro.md`) with Markdown content | Pages are generated from content files; still static output |
+| Content edited often by people who do not code | Astro with a headless CMS, or the user's preferred CMS | Editors get a form instead of files |
+| Sign-in, a dashboard, or other app features are already planned under "Later" in the brief, or the user already works with React | Next.js (`nextjs.md`) | Avoids a rewrite when the app part arrives |
+
+Contact forms do not need a backend: use a `mailto:` or WhatsApp link, or a form service, and record the service in the brief. If messages must be stored by the site itself, the site has a backend and the depth becomes `full`.
+
 ## Available guides
 
 | Stack | File | Suits |
 |---|---|---|
 | Next.js + Supabase | `nextjs-supabase.md` | Every profile. **Default recommendation** |
-| Next.js without Supabase | `nextjs.md` | Sites without a backend, or Next.js with another database and auth |
+| Next.js without Supabase | `nextjs.md` | Sites without a backend that will soon need app features, or Next.js with another database and auth |
 | Laravel (PHP) | `laravel.md` | Online stores, marketplaces, web apps, sites with an admin panel |
 | Django (Python) | `django.md` | Web apps, marketplaces, data-heavy sites |
-| Astro | `astro.md` | Landing pages, company profiles, portfolios, blogs |
-| Static HTML, CSS, JS | `static-html.md` | Small landing pages and portfolios |
+| Astro | `astro.md` | Landing pages, company profiles, portfolios, blogs. **Default for content sites without a backend** |
+| Static HTML, CSS, JS | `static-html.md` | Small landing pages and portfolios. **Default for 3 pages or fewer without a backend** |
 | Rust service | `rust-service.md` | An extra service for heavy computation, not the whole website |
 
 Cross-stack integrations: `../integrations/payments.md` for the payment layer, `../integrations/3d.md` for 3D elements, and `../integrations/figma.md` and `../integrations/figcraft.md` for building from Figma or FigCraft designs.

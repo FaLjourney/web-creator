@@ -26,6 +26,9 @@ Run what is available and record the results as they are, including checks that 
 - Grep for `TODO(content)`, lorem ipsum, and placeholder text.
 - When a browser tool is available (for example the Playwright MCP): open pages at 360, 768, and 1280 px wide; go through the main flow using only the keyboard (Tab, Shift+Tab, Enter, Esc) and make sure focus is always visible; trigger every state that can be triggered (loading, empty, error, no permission, very long text, very large amounts of data); record console errors and failed requests.
 - If the `ui-review` skill from the ui-design-review plugin is available, use it to judge the rendered look and include its findings in this report. See `${CLAUDE_PLUGIN_ROOT}/references/companions.md`.
+- File sizes of 3D models and other large assets in the public folder (for example `ls -l`), because the auditor agent cannot run commands.
+
+Commands allowed in an audit only read or test: build, lint and type check **without** fix options, Lighthouse with its report written outside the repo or not committed, the browser tool, `ls`, and `grep`. Not allowed: any `--fix` or `--write` option, formatters, installing or upgrading packages, migrations, and deploying. The audit writes only its report and temporary check output that is not committed.
 
 Never say the look has been checked when you only read the code. Write in the report which pages were seen directly and which were only read as code.
 
@@ -33,7 +36,7 @@ Automated tools catch only part of the accessibility problems. The rest is check
 
 ## 3. Independent review
 
-Delegate the code review to the `web-creator:frontend-auditor` agent so the judgment is not influenced by the context in which the code was written. Give it the project path, the audit scope, and the automated check results.
+Delegate the code review to the `web-creator:frontend-auditor` agent so the judgment is not influenced by the context in which the code was written. Give it the project path, the audit scope, and the automated check results, including file sizes. The agent can only read and search files, so any result it needs from a command must come from you.
 
 ## 4. Checklist
 

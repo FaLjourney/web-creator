@@ -58,4 +58,4 @@ PostCard, PostMeta (author, date, reading time), Prose (article typography style
 
 ## Suitable stacks
 
-Next.js (general recommendation, add Supabase when a CMS or comments are needed) or Astro (lightest for a pure blog). Laravel or Django when a custom CMS is needed.
+Astro with Markdown content (lightest for a pure blog), with a headless CMS when non-coders write posts; Next.js + Supabase only when comments, sign-in, or a custom CMS stored by the site are needed. Laravel or Django when a custom CMS is needed. The rule is in "Sites without a backend" in `../stacks/README.md`.

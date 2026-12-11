@@ -23,9 +23,9 @@ Project folder name: $ARGUMENTS (empty = the current working folder).
 10. Verify with the commands in `docs/stack.md`: the dev server runs, build passes, lint passes, and tests pass (at least one example test). Give the user the local URL.
 11. Update `docs/stack.md` with the versions actually installed and mark the commands that have been proven to work.
 12. Add a short section to `CLAUDE.md` at the project root so the next Claude session, with or without this plugin, knows the project's rules. If the file already exists (for example created by the framework generator and containing `@AGENTS.md`), add a new section at the end without changing the existing content. At most about 20 lines:
-    - Reference documents: `docs/site-brief.md`, `docs/stack.md`, `docs/architecture.md`, `docs/design-system.md`.
+    - Reference documents: `docs/site-brief.md` (including the Depth), `docs/stack.md`, `docs/architecture.md`, `docs/design-system.md`, and `docs/decisions.md` when it exists.
     - The dev, build, lint, test, and migration commands from `docs/stack.md`.
-    - Rules: commands and file locations always come from `docs/stack.md`; tokens and components come from the design system; secrets live only in the local env file; never deploy to production or use production keys without approval.
+    - Rules: commands and file locations always come from `docs/stack.md`; tokens and components come from the design system; secrets live only in the local env file; a build plan item is done only with its Evidence filled in; never deploy to production or use production keys without approval.
     To maintain this file later, the user can use the claude-md-management plugin when it is installed.
 13. Explain to the user in simple language what was just created and how to run the project themselves.
 14. Tick **Scaffold** in the Progress section of `docs/site-brief.md`.

@@ -33,7 +33,7 @@ Open an empty folder for the new website, start Claude Code, and run:
 /web-creator:new-site a landing page for a yoga studio
 ```
 
-Claude interviews you, writes the brief and the stack choice, and then works through the stages one at a time, asking for your approval after each one. Progress is saved in `docs/site-brief.md`, so you can stop and continue in another session by running `/web-creator:new-site` again.
+Claude interviews you, writes the brief and the stack choice, and then works through the stages one at a time. How often it stops for your approval depends on the depth it sets from the risk of the site: `quick` for a small content-only site (three approvals), `standard` for larger content sites, and `full`, with an approval after every stage, whenever there is sign-in, money, or stored personal data. Progress is saved in `docs/site-brief.md`, so you can stop and continue in another session by running `/web-creator:new-site` again.
 
 ## What is in the plugin
 
@@ -51,8 +51,8 @@ Claude interviews you, writes the brief and the stack choice, and then works thr
 | Skill `audit-backend` | `/web-creator:audit-backend [feature]` | Back-end audit: sign-in, authorization, database access rules, validation, secrets, payments, data, logs, rate limits. Reports only |
 | Skill `site-review` | `/web-creator:site-review` | Runs both audits at the same time before release, merges the findings, then fixes Critical and Important ones after you agree |
 | Skill `deploy` | `/web-creator:deploy [preview\|production]` | Deploys to hosting. Runs only when you call it yourself |
-| Agent `frontend-auditor` | `@agent-web-creator:frontend-auditor` | Independent front-end auditor that only reads and reports |
-| Agent `backend-auditor` | `@agent-web-creator:backend-auditor` | Independent back-end auditor that only reads and reports |
+| Agent `frontend-auditor` | `@agent-web-creator:frontend-auditor` | Independent front-end auditor. Has only read and search tools, so it cannot run commands or change files |
+| Agent `backend-auditor` | `@agent-web-creator:backend-auditor` | Independent back-end auditor. Has only read and search tools, so it cannot run commands or change files |
 | Agent `page-builder` | Called by `build-page` and `new-site` | Builds one page in a parallel batch, only in the files it is given |
 | Agent `feature-builder` | Called by `build-feature` and `new-site` | Builds one feature in a parallel batch, using migrations prepared beforehand |
 
@@ -76,6 +76,8 @@ Some work can be done by sub-agents at the same time: the two audits in `site-re
 | `references/integrations/figma.md` | Building from a Figma design: tokens, pages, assets, and fidelity checks |
 | `references/integrations/figcraft.md` | Building from a FigCraft design with the same flow |
 
+`scripts/check-project.mjs` is a read-only check of a website project's documents, run by the skills after each stage when Node.js is available: brief headings and depth, Progress against the documents that exist, acceptance criteria and evidence for done items, the stack contract, `TODO(content)` and `TODO(shortcut)` locations, key patterns, and document links. Exit code 0 means no errors, 1 means errors, 2 means the folder is not a web-creator project. Run it yourself with `node <path-to-web-creator>/scripts/check-project.mjs <project-folder>`.
+
 To add a kind of website or a stack, copy the `_template.md` in the matching folder, fill it in, and add it to the table in that folder's `README.md`.
 
 ## Documents created in the website project
@@ -84,8 +86,9 @@ To add a kind of website or a stack, copy the `_template.md` in the matching fol
 |---|---|
 | `docs/site-brief.md` | Profile, goals, sitemap, stack choice per layer, assumptions, and Progress |
 | `docs/stack.md` | The stack contract: commands, file locations, SEO approach, backend, deploy |
-| `docs/architecture.md` | Roles, data model, status flows, API, integrations, build plan |
+| `docs/architecture.md` | Roles, data model, status flows, API, integrations, build plan with acceptance criteria and evidence per item |
 | `docs/design-system.md` | Tokens and components |
+| `docs/decisions.md` | Short log of decisions that changed the approved brief, architecture, stack, or depth, and risks you accepted (created on first use) |
 | `docs/audit/` | Front-end and back-end audit reports by date |
 | `docs/3d.md` | 3D elements, model source and license, size before and after optimization (when there are any) |
 

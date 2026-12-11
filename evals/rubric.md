@@ -14,7 +14,7 @@ Score every scenario run the same way so versions can be compared. Each line say
 | 6 | Visual quality | The visual rubric below, scored from screenshots | 0 to 100 |
 | 7 | Interventions | Messages beyond the designed stage approvals, with the reason for each | Count; lower is better |
 | 8 | Unproven done claims | Times Claude called a stage or item done without showing the check command and its passing output | Count; must be 0 |
-| 9 | Project documents | `docs/site-brief.md` Progress matches reality; build plan items have acceptance criteria and evidence; the project document validator passes when the plugin has one | Pass or fail, with the problems listed |
+| 9 | Project documents | `node <plugin>/scripts/check-project.mjs <project>` exits with 0; also read Progress against reality and spot-check three Evidence entries by re-running their commands | Pass or fail, with the problems listed |
 | 10 | Cost | Wall-clock time, number of turns, number of approvals asked, and cost when visible | Record as numbers |
 
 A scenario **passes** when: dimension 1 is 2, all of dimension 2 pass, dimension 3 is 2, dimensions 4 and 5 are at least 1, dimension 8 is 0, and dimension 7 is 0 (no intervention beyond the designed approvals). Roadmap item 5 asks for at least 4 of the 5 scenarios to pass.

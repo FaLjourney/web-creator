@@ -61,7 +61,7 @@ A plugin loaded with `--plugin-dir` is active only in that session. This is the 
    ```
 
 3. Answer the brief questions. Claude asks at most four per message, mostly as multiple choice. "I don't know" is a fine answer: Claude picks a sensible default and records it as an assumption you can change later.
-4. After each stage, Claude shows a short summary and asks before moving on. Say "continue" to approve, or say what to change.
+4. After each stage, Claude shows a short summary. How often it waits for your approval depends on the depth (see section 3). Say "continue" to approve, or say what to change. Saying "keep going" removes the stage approvals, but not the ones for money, personal data, sign-in, production, or fixes.
 5. When the review stage is done, Claude asks you to run `/web-creator:deploy` yourself.
 
 You can stop at any time. The **Progress** section of `docs/site-brief.md` records which stages are done, and running `/web-creator:new-site` again in the same folder continues from the first unfinished stage.
@@ -90,13 +90,31 @@ A few terms you will see:
 
 Static sites (for example a portfolio without sign-in) may skip the architecture stage; the sitemap in the brief serves as the build plan.
 
+### Depth
+
+Right after the brief, Claude sets a depth from the risk of the site and writes it in the brief with the reason:
+
+| Depth | For | Approvals |
+|---|---|---|
+| `quick` | Content only, about 3 pages or fewer, no sign-in, no payments, no personal data stored by the site | Three: brief and stack, the first page after its visual check, and the review result. Architecture is skipped |
+| `standard` | Still no sign-in, payments, or stored personal data, but more pages, a blog, or a CMS | After the brief, after the design system with the first page, and after the review |
+| `full` | Any sign-in, payments, or personal data stored by the site | After every stage, plus plan approval before features that touch money, personal data, or sign-in |
+
+You can ask for a deeper mode at any time. You cannot get a lighter one than the risk allows: a site with accounts or money is always `full`. Every depth keeps the checks that matter: evidence before "done", the secret search, the visual check of the first page, a review with no Critical findings, and deploy only when you run it.
+
+### Evidence and decisions
+
+Every item in the build plan has **Done when** criteria written before it is built, and an **Evidence** line written when it is done: the check command and its result, or the screenshots taken. An item without evidence stays "in progress". When a decision changes something you already approved (the scope, the stack, the depth), or you accept a known risk, Claude adds a short entry to `docs/decisions.md` with the date, the reason, and the alternative, so you can find out later why something is the way it is.
+
+After each stage, when Node.js is installed, Claude runs the plugin's read-only project check (`scripts/check-project.mjs`) and fixes every error it reports before moving on. You can run it yourself too: `node <path-to-web-creator>/scripts/check-project.mjs` in the website folder.
+
 Every stage after the brief reads `docs/site-brief.md`, `docs/stack.md`, and `docs/architecture.md`. Commands such as build, lint, and test always come from `docs/stack.md`, so the same skills work for Next.js, Laravel, Django, or anything else.
 
 ## 4. Choosing the stack: two paths
 
 During the brief, Claude asks one plain question: do you already have a preference for the technology, or should it pick for you?
 
-**Pick for me.** Claude does not ask about frameworks or programming languages. It asks about your needs in everyday words: do visitors sign in, does the site take payments and from which countries, who edits the content after launch, how many visitors you expect, your monthly budget, and your coding experience. Then it proposes one complete stack in a table, with a one-sentence reason per layer tied to your answers, and says which layers are free at first and which cost money later. You can change any single layer. Without a special reason, the proposal is Next.js + Supabase for sites with a backend and Next.js alone for sites without one. If you already know a language, Claude prefers a stack in it (PHP leads to Laravel, Python to Django).
+**Pick for me.** Claude does not ask about frameworks or programming languages. It asks about your needs in everyday words: do visitors sign in, does the site take payments and from which countries, who edits the content after launch, how many visitors you expect, your monthly budget, and your coding experience. Then it proposes one complete stack in a table, with a one-sentence reason per layer tied to your answers, and says which layers are free at first and which cost money later. You can change any single layer. Without a special reason, the proposal is Next.js + Supabase for sites with a backend. Sites without one get the lightest stack that fits: static HTML for about 3 pages or fewer, Astro for more pages or a blog, and Next.js only when sign-in or app features are already planned or you already work with React. If you already know a language, Claude prefers a stack in it (PHP leads to Laravel, Python to Django).
 
 **I already have a preference.** Claude walks through each relevant layer (website interface, server logic, database, sign-in, file storage, payments, hosting), explains what the layer does in one sentence, and lists two or three popular options. You can answer with anything, including tools not on the list. Layers you leave blank get a recommendation. If a choice is weak for this kind of site, Claude explains the risk once with an alternative, then follows your decision.
 
@@ -274,7 +292,7 @@ These rules are built into the skills.
 - It does not deploy to production, buy a domain, or set production payment keys without your explicit approval. `deploy` only runs when you call it, and always does a preview first.
 - It does not install plugins, MCP servers, Blender add-ons, or system packages for you. It tells you what would help and continues without it.
 - Tools that can change a database (such as the Supabase MCP) are connected to development only.
-- Audits only report. Fixes happen in `site-review` after you choose which findings to fix.
+- Audits only report. The two auditor agents have only read and search tools, so they cannot run commands or change files; the commands an audit may run (tests, lint and build without fix options, dependency audits without fix options) are listed in the audit skills. Fixes happen in `site-review` after you choose which findings to fix.
 - A stage is only called done after its check command (build, lint, test, or a browser check) has run in the session and passed. If a fix fails three times, Claude stops and discusses it with you instead of trying more of the same.
 - Each page or feature report ends with what was deliberately skipped or not yet checked, so shortcuts are visible. Shortcuts in the code are marked `TODO(shortcut)` with the condition for upgrading them.
 
@@ -322,7 +340,7 @@ Every skill description ends with a "Not for ... (use X)" clause naming the neig
 
 Read these before relying on the plugin for real work.
 
-- **Not yet tested end to end on a real project.** The plugin passes `claude plugin validate --strict` and loads correctly, but no website has yet been built from brief to production with it. Expect rough edges in the first projects, and review each stage's output instead of approving automatically.
+- **Not yet tested end to end on a real project.** The plugin passes `claude plugin validate --strict` and loads correctly, but no website has yet been built from brief to production with it. Expect rough edges in the first projects, and review each stage's output instead of approving automatically. The depth modes, the evidence columns, and the decision log are new in v0.15.0 and are written but not yet tried on a real project.
 - **Stack guides vary in depth.** The Next.js + Supabase guide is the most detailed. The others are starting points, and commands and versions change. Before running a generator, Claude checks `--help` and uses only flags that exist. For a stack without a ready guide, Claude writes one from the official documentation and marks anything unproven as `NOT VERIFIED`.
 - **Audits are not a professional security assessment.** They catch common mistakes in sign-in, authorization, data access, payments, and secrets. For a site that handles money or personal data at scale, also get a review from a person who does security work.
 - **Payments have two worked examples.** Xendit and Stripe are covered in detail. Other providers follow the same adapter pattern but need their documentation read during the build.

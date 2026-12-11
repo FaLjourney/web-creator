@@ -8,7 +8,7 @@ argument-hint: "[short description of the website]"
 
 User request: $ARGUMENTS
 
-Run the stages below in order. Each stage has its own skill in this plugin; invoke that skill and follow its instructions. At the end of each stage, show the result briefly and ask the user for approval before moving on, unless the user has said to keep going.
+Run the stages below in order. Each stage has its own skill in this plugin; invoke that skill and follow its instructions. After each stage, show the result briefly. Which stages wait for the user's approval depends on the depth (next section); the user can also say to keep going without stage approvals.
 
 | # | Stage | Skill | Required result |
 |---|---|---|---|
@@ -19,6 +19,23 @@ Run the stages below in order. Each stage has its own skill in this plugin; invo
 | 5 | Pages and features | `web-creator:build-page`, `web-creator:build-feature`, and `web-creator:add-3d` when there are 3D elements. Items that do not depend on each other may be built at the same time (see Parallel work) | Every item in the build plan (or the sitemap for static sites) and every 3D element in the brief is done |
 | 6 | Review | `web-creator:site-review` (runs `audit-frontend` and `audit-backend` at the same time) | Reports in `docs/audit/` and no Critical findings |
 | 7 | Deploy | `/web-creator:deploy` (run by the user) | Live URL |
+
+## Depth
+
+Set the depth as soon as the brief has the profile and the answers about sign-in, payments, and personal data. Record it under **Profile** in the brief as `- Depth: <depth> (<reason>)`, and tell the user in one sentence which depth was chosen and why.
+
+| Depth | When | How the workflow changes |
+|---|---|---|
+| `quick` | Content only, about 3 pages or fewer: no sign-in, no payments, and the site stores no personal data (a WhatsApp link or a form handled by an outside form service is fine) | Architecture is skipped ("Architecture: not needed"). Scaffold and design system run without their own approval; their result is shown with the first page. Three approvals: the brief and stack together, the first page after its visual check, and the review result before the user runs deploy. `docs/design-system.md` lists only the tokens and components in use. |
+| `standard` | Still no sign-in, payments, or stored personal data, but more pages, regular content such as a blog, or a CMS | Architecture only when the site has a backend for its content. Approvals after the brief, after the design system together with the first page, and after the review. |
+| `full` | Any sign-in or accounts, any payments or money, or personal data stored by the site | Every stage waits for approval, and `build-feature` keeps its plan approval and tests-first rule for money, personal data, and authentication. |
+
+Rules for every depth:
+
+- Risk sets the minimum. Sign-in, money, or stored personal data always means `full`, even when the user asks for less; explain why once. The user may always choose a deeper mode.
+- No depth skips the evidence rule, the secret search, the visual check of the first page, the review with no Critical findings, or the deploy that only the user runs.
+- When the brief changes the risk (for example sign-in is added later), set the depth again, update the line in the brief, and add a decision log entry.
+- "Keep going" removes stage approvals in any depth, but not the approvals that `build-feature`, `deploy`, and `site-review` ask for money, personal data, authentication, production, or fixes.
 
 ## Sources
 
@@ -54,9 +71,10 @@ The deploy skill can only be run by the user on purpose, because it affects the 
 
 - Reply in the language the user writes in (for example Indonesian), even though these instructions are in English. Website content uses the content language set in the brief. Project documents under `docs/` keep the section headings from the templates in English so every skill can find them; the text under the headings is written in the user's language.
 - Assume the user may be a beginner. Explain every technical decision in one or two simple sentences: what was chosen, why, and the alternative. Explain technical terms the first time they appear.
-- After each stage is done, tick it in the Progress section of `docs/site-brief.md`.
+- After each stage is done, tick it in the Progress section of `docs/site-brief.md`. Then, when Node.js is available, run the project document check `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-project.mjs"` and fix every ERROR before the next stage. It only reads files; exit code 0 means no errors. Without Node.js, check by hand that every ticked stage has its document and every done item has its evidence.
+- Decision log: when a decision changes the approved brief, architecture, stack, or depth, or when the user accepts a known risk, add an entry to `docs/decisions.md` (create it on first use). Each entry is a heading `## YYYY-MM-DD: <the decision in one line>` followed by `- Why:`, `- Alternative considered:`, and `- Documents changed:`. Write it in the user's language, at most five lines; it records reasons, not the conversation.
 - Lean code, following `${CLAUDE_PLUGIN_ROOT}/references/lean-code.md`. Every page or feature report ends with one or two sentences about what was deliberately skipped or not yet checked, and the risk.
-- Evidence before claims. A stage or item is only called done after its verification command from `docs/stack.md` has run in this session and its output shows a pass. Mention the command and the result when reporting to the user. Reports from sub-agents are checked again against the files or the diff before they are trusted.
+- Evidence before claims. A stage or item is only called done after its verification command from `docs/stack.md` has run in this session and its output shows a pass. Mention the command and the result when reporting to the user, and write them in the item's Evidence column in the build plan or sitemap. Reports from sub-agents are checked again against the files or the diff before they are trusted.
 - If a stage fails (for example a build error), find the root cause before fixing: read the full error message, reproduce the problem, check recent changes, then test one hypothesis per attempt. If three fixes for the same problem fail, stop and discuss it with the user, because the design itself probably needs to change. Explain the cause to the user afterwards, and do not skip stages.
 - For large projects such as a marketplace, build the MVP from the profile first. Advanced features come only after the MVP passes review.
 - Never deploy to production, buy a domain, use production payment gateway keys, send data to third-party services without approval, or ask the user to type passwords or tokens into the chat.
@@ -69,4 +87,6 @@ Each item is symptom, then cause, then fix.
 - **A command fails with "not found" in a later stage** → the command was assumed instead of read from `docs/stack.md`. → Take every command and path from `docs/stack.md`.
 - **The same error comes back after several fixes** → the fixes treated symptoms. → Follow the root-cause rule in the General rules and stop after three failed fixes.
 - **Claude says a stage is done but nothing was run** → a claim without evidence. → Name the check command and its passing output before calling a stage done.
+- **A one-page site asks for approval at every stage** → the depth was not set, so the workflow ran as `full`. → Set the depth from the brief's answers and record it under Profile.
+- **Nobody remembers why the stack or scope changed** → the change was agreed in the chat only. → Add a `docs/decisions.md` entry whenever an approved document changes.
 - **The user receives a long list of questions at once** → several stages asked their questions together. → Ask only the questions of the current stage.

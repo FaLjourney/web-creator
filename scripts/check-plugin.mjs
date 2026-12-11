@@ -126,6 +126,10 @@ for (const name of agents) {
   if (fm.data.name !== name) add(file, 2, `name "${fm.data.name}" does not match file "${name}.md"`, 'make the name equal the file name');
   if (!fm.data.description) add(file, 3, 'missing description', 'say when Claude should delegate to this agent');
   if (!fm.data.tools) add(file, 1, 'no tools list', 'list only the tools the agent needs');
+  if (name.endsWith('-auditor')) {
+    const extra = (fm.data.tools ?? '').split(',').map((t) => t.trim()).filter((t) => t && !['Read', 'Grep', 'Glob'].includes(t));
+    if (extra.length) add(file, 4, `auditor has tools that can change things: ${extra.join(', ')}`, 'auditors are read-only: tools: Read, Grep, Glob');
+  }
 }
 
 // 4. Links in Markdown files
