@@ -55,6 +55,8 @@ The brief's **Energy** line sets the ceiling:
 | `lively` | 2 to 3 | up to 2 | 2 | At most a light hero parallax |
 | `cinematic` | 3 | 2 to 3 | 2 to 3 | One ambient or parallax background, hero only |
 
+A moving background is one of the two supporting moments in the page motion budget in `motion-graphics.md` in this folder, next to the page's main moment.
+
 Dashboards, admin panels, checkout, long forms, and data tables stay at level 0 or 1 whatever the energy: no gradients, parallax, or moving decoration. A request for a busy background there is declined with a one-sentence reason and recorded under Forbidden.
 
 ## Layers

@@ -29,7 +29,7 @@ The repository is also a plugin marketplace with one plugin in it. In a Claude C
 /plugin install web-creator@faljourney
 ```
 
-Then run `/reload-plugins` or start a new session. Type `/web-creator:` and the fifteen skills should appear in the list.
+Then run `/reload-plugins` or start a new session. Type `/web-creator:` and the sixteen skills should appear in the list.
 
 To update later, from a terminal:
 
@@ -166,6 +166,7 @@ Run a skill by typing its command. Claude can also pick any skill except `deploy
 | `/web-creator:build-feature [feature]` | Building one feature end to end (database, server, UI, tests), or several independent features at once |
 | `/web-creator:add-3d [element]` | Adding a 3D element listed in the brief, after the page that holds it is built |
 | `/web-creator:scroll-motion [page] [effect]` | Adding scroll effects (reveal, parallax, a pinned or horizontal section, reading progress), or fixing scroll that stutters or traps visitors on phones |
+| `/web-creator:motion-graphics [page] [goal]` | Adding a motion graphic with a purpose: an animated logo or headline, a step-by-step explainer, a before-and-after, the product or app in action, an animated mascot or icon, page transitions, or a video. Not for scroll effects or moving backgrounds |
 | `/web-creator:audit-frontend [page]` | Checking the look and the browser side of one page or the whole site. It only reports and changes nothing |
 | `/web-creator:audit-backend [feature]` | Checking sign-in, authorization, data access, payments, and secrets. It only reports and changes nothing |
 | `/web-creator:site-review` | Before release. Runs both audits at the same time, merges the findings, and fixes the ones you approve |
@@ -203,11 +204,21 @@ Most websites do not need 3D. When one part really benefits from it (for example
 
 ### Scroll motion
 
-In the brief, Claude asks one energy level for motion and backgrounds together: `calm`, `lively`, or `cinematic`, and which scroll effects you do or do not want. For `lively` or `cinematic`, the `scroll-motion` skill first writes a motion inventory in `docs/motion.md`: each effect with its purpose, its mobile version, and what happens with reduced motion. An effect without a clear purpose is not built, and each page gets at most one main scroll moment.
+In the brief, Claude asks one energy level for motion and backgrounds together: `calm`, `lively`, or `cinematic`, and which scroll effects you do or do not want. For `lively` or `cinematic`, the `scroll-motion` skill first writes a motion inventory in `docs/motion.md`: each effect with its purpose, its mobile version, and what happens with reduced motion. An effect without a clear purpose is not built, and each page gets one main moment, shared with motion graphics (see below).
 
 Claude picks the lightest technology that works. CSS (sticky positioning, scroll snap, scroll-driven animations) and IntersectionObserver cover reveals, light parallax, reading progress, and sideways galleries, with no extra library. GSAP ScrollTrigger is added only for scrubbed timelines, pinned sections, or horizontal scroll driven by vertical scroll, and the reason and added size are recorded. Content always stays readable with reduced motion, without JavaScript, and in browsers without scroll timelines. Each effect is checked before, during, and after it at several widths, not only from a screenshot of the top of the page.
 
 For a quiet page, say so in the brief ("calm, no scroll effects"), or ask later: "make this page calm, remove the scroll effects". For GSAP work, the official gsap-skills plugin helps; install it yourself if you want it: `/plugin marketplace add greensock/gsap-skills`, then `/plugin install gsap-skills@gsap-skills`.
+
+### Motion graphics
+
+A motion graphic is animation that tells the visitor something: who the brand is, how the product works, or what changed. Claude picks it from a catalog of 24 types (`references/motion-graphics.md`), for example a logo reveal, a step-by-step process, a before-and-after, the interface in action, a configurator, or a short video. When your energy level is `lively` or `cinematic`, the brief also asks what the motion should do and which animation files you already have (a logo SVG, Lottie or Rive files, video, product screenshots).
+
+Before any code, Claude writes a storyboard in `docs/motion.md`: the start state, the change, the end state, the trigger, the duration, the format, the mobile version, and what happens with reduced motion. The page is built in its finished, still state first, so nothing depends on the animation. The format is the lightest that works: CSS and SVG first, then GSAP, Lottie, Rive, canvas, or video. 3D goes through `add-3d`, and scroll-driven parts through `scroll-motion`.
+
+One budget covers the whole page: one main moment (a main motion graphic or a main scroll effect, not both) and at most two supporting moments (one smaller motion graphic and one moving background). Dashboards, checkout, and forms get only small feedback such as an icon that confirms an action. Each motion graphic is checked from frames at the start, middle, and end at phone and desktop width, with reduced motion and without JavaScript.
+
+To ask for it: "buat animasi logo yang tenang di hero", "jelaskan cara kerja produk dengan animasi tiga langkah", or "make the home page feel alive, but calm". Optional helpers you can install yourself are listed in `references/companions.md`; Remotion, used to render videos, has its own license that is free only for individuals, small companies of up to three employees, and non-profits.
 
 ### Backgrounds
 
@@ -386,7 +397,7 @@ Use these steps after changing the plugin, or to check that an install works. Re
 
    To load every plugin in a folder of plugins at once: `claude --plugin-dir <folder of plugins>` (Claude Code v2.1.265 or newer).
 3. In the session, check that it loaded:
-   - Type `/web-creator:` and make sure all fifteen skills appear.
+   - Type `/web-creator:` and make sure all sixteen skills appear.
    - Run `/agents` and make sure the four web-creator agents are listed.
    - Run `/plugin`, open the **Installed** tab to see the components, and the **Errors** tab if something failed to load.
 4. Try the flow with different kinds of website to see the plugin adapt, for example:
