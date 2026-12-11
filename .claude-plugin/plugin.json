@@ -1,0 +1,10 @@
+{
+  "name": "web-creator",
+  "displayName": "Web Creator",
+  "version": "0.11.0",
+  "description": "Membantu membuat website dari awal hingga akhir untuk banyak jenis (landing page sampai marketplace) dan stack pilihan pengguna: brief, arsitektur, scaffold, design system, halaman, fitur, audit front-end dan back-end, dan deploy, dengan jalur opsional desain dari Figma atau FigCraft dan elemen 3D.",
+  "author": {
+    "name": "FaL"
+  },
+  "keywords": ["website", "marketplace", "web-app", "multi-stack", "nextjs", "supabase", "figma", "figcraft", "3d"]
+}
