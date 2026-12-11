@@ -1,6 +1,6 @@
 ---
 name: site-brief
-description: Writes the website brief through a short interview, choosing the website profile and setting the goal, audience, pages, content, visual direction, design source (code, Figma, or FigCraft), 3D elements, stack (default Next.js + Supabase, or the user's chosen language and framework), and deploy target, then saves it to docs/site-brief.md and docs/stack.md. Use at the start of a website project or when the site's needs are still unclear. Not for the data model, roles, or build plan (use architecture) or for creating project files (use scaffold).
+description: Writes the website brief through a short interview, choosing the website profile and setting the goal, audience, pages, content, visual direction, design source (code, Figma, or FigCraft), 3D elements, stack (the lightest that fits, Next.js plus Supabase when a backend is needed, or the user's chosen language and framework), and deploy target, then saves it to docs/site-brief.md and docs/stack.md. Use at the start of a website project or when the site's needs are still unclear. Not for the data model, roles, or build plan (use architecture) or for creating project files (use scaffold).
 argument-hint: "[short description of the website]"
 ---
 
@@ -20,19 +20,18 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/profiles/README.md`, choose the best-fitt
 
 ## 3. Interview
 
-Ask only what is still unknown, at most 4 questions per message, ordered from the most decisive. Use multiple choice when the answers can be predicted (the multiple-choice question tool when available), because it is easier for beginners. Combine:
+Ask only what is still unknown, at most 4 questions per message, ordered from the most decisive. Every sub-question counts as a question: "What is the goal, who is it for, and what language?" is three. Use multiple choice when the answers can be predicted (the multiple-choice question tool when available), because it is easier for beginners. Combine:
 
 - General questions: the main goal and the action you most want from visitors, the audience and content language, existing material (logo, colors, fonts, photos, text, domain).
 - Visual questions, because references decide the look far better than words like "modern" or "premium": three words for the feel the site should have; sites or images the user likes and dislikes, each with the reason; the one thing visitors should remember; anything the user explicitly does not want (for example pop-ups, stock photos of models, loud colors); and how much motion the site should have: calm, lively, or cinematic, with any scroll effects wanted or not wanted (for example parallax, pinned sections, horizontal galleries). If the user has no references, propose a direction from the subject of the site, not from a template for the industry, and record it as an assumption.
 - The "Additional brief questions" section of the profile.
-- Design source: "Has the look of the website been designed already, for example in Figma, FigCraft, or as images? If not, I will design it directly in code." Possible answers: not yet (default), Figma, FigCraft, or images. For Figma, ask for frame links as described in `${CLAUDE_PLUGIN_ROOT}/references/integrations/figma.md`. For FigCraft, ask for the file location and frame names as described in `${CLAUDE_PLUGIN_ROOT}/references/integrations/figcraft.md`. For images, ask the user to put the files in the project folder.
-- 3D elements: "Is there a part that should be shown in 3D, for example a product you can rotate? Most websites do not need this." If yes, note the page, the purpose, and whether the user already has the model file. The details are handled by the `add-3d` skill.
+- Design source and 3D are not questions. Add one plain sentence to a message instead, for example: "If you already have a design (in Figma, or as pictures) or want part of the site in 3D, just tell me; otherwise I design it directly in code." Only when the user says yes: for Figma, ask for frame links as described in `${CLAUDE_PLUGIN_ROOT}/references/integrations/figma.md`; for FigCraft, the file location and frame names as described in `${CLAUDE_PLUGIN_ROOT}/references/integrations/figcraft.md`; for images, ask the user to put the files in the project folder; for 3D, note the page, the purpose, and whether the user already has the model file (the details are handled by the `add-3d` skill).
 
-The stack questions are asked separately in step 4. Write questions in simple language with example answers, because the user may be a beginner. If the user does not know an answer, use the profile's default and record it as an assumption. Remaining questions can go in the next message.
+The stack questions are asked separately in step 4. Write questions in simple language with example answers, because the user may be a beginner. If the user does not know an answer, use the profile's default and record it as an assumption. Remaining questions go in the next message. A question you said you would ask later is either asked or shown to the user in the summary as an assumption; it is never dropped silently.
 
 ## 4. Decide the stack together with the user
 
-The stack comes from the user's answers, not from the plugin's assumptions. Many users do not know terms like stack, frontend, or backend, so do not open with technical questions. If the stack is already clear from existing code or the conversation, go straight to step 4d.
+The stack comes from the user's answers, not from the plugin's assumptions. Many users do not know terms like stack, frontend, or backend, so do not open with technical questions. The stack is clear only when the project already has code, or the user has named a language or framework themselves ("use Laravel", "I know Python"); then go straight to step 4d. In every other case ask 4a, even when a stack seems obvious, and never propose a stack in the first message of the brief.
 
 Read `${CLAUDE_PLUGIN_ROOT}/references/stacks/README.md` as material, then follow the paths below.
 
@@ -58,11 +57,13 @@ Then propose **one** complete stack in a table: every relevant layer (website in
 Basis for choosing:
 
 - The site needs a backend (sign-in, payments, or data the site stores) and there is no special reason for another stack: Next.js + Supabase (`nextjs-supabase.md`).
+- The user is a beginner (coding experience "never" or "beginner", or they ask for something easy) and the site needs no backend: static HTML for 1 to 5 pages, Astro for more pages or regular content. Never Next.js for this case unless app features are already planned under "Later".
 - The site needs no backend: choose the lightest stack that fits, following "Sites without a backend" in the stacks README. Static HTML (`static-html.md`) for about 3 pages or fewer whose content rarely changes; Astro (`astro.md`) for more pages or regular content such as a blog or news; Next.js (`nextjs.md`) only when sign-in or app features are already planned under "Later", or the user already works with React. Do not propose a database, sign-in, or a server for a site that needs none.
 - The user already knows a language: prefer a stack in that language when it suits the profile (for example PHP leads to Laravel, Python to Django).
-- Content will be edited by people who do not code: include a way to manage content (an admin panel or a CMS).
+- Content will be edited by people who do not code: include a way to manage content. For a site of one to a few pages where only a few values change (prices, opening hours, a phone number), first offer the simplest option, one clearly marked place to edit (a data file such as `content/menu.json` in Astro, or one commented block in `index.html` for static HTML), and say its weakness: the user edits a file and runs the deploy again. Offer an admin panel or a CMS when the user needs to edit without touching files. A solution without a guide in `${CLAUDE_PLUGIN_ROOT}/references/` (for example a spreadsheet as a data source) is marked "no guide" in `docs/stack.md` with a link to its official documentation.
 - Payments: a provider that supports the buyers' countries and the user's business country. Follow `${CLAUDE_PLUGIN_ROOT}/references/integrations/payments.md`.
 - Zero budget: choose services with a free tier and mention their limits.
+- Hosting for a business site (a shop, a cafe, a company, anything that earns money): Vercel's free Hobby plan is for personal, non-commercial use only, and GitHub Pages does not allow sites that mainly serve commercial transactions. Propose a paid plan (for example Vercel Pro) or a host whose free plan allows commercial use, and ask the user to check that host's current terms. Details in "Hosting for business sites" in the stacks README.
 
 ### 4c. The "I already have a preference" path
 
@@ -83,7 +84,7 @@ Once the stack is settled, fill in the Stack table in the brief (including the "
 
 ## 5. Write docs/site-brief.md
 
-Use the template below. Fill the initial sitemap from the profile's "Pages" section, then remove or add pages according to the user's answers. Write Status values as `not started`, `in progress`, or `done` (or `existing` for pages found by the `existing-site` skill) in English, because the project check reads them; the Evidence column is filled when a page is done.
+Use the template below. Leave **Brief** unticked until the user approves the summary in step 6. Fill the initial sitemap from the profile's "Pages" section, then remove or add pages according to the user's answers. Write Status values as `not started`, `in progress`, or `done` (or `existing` for pages found by the `existing-site` skill) in English, because the project check reads them; the Evidence column is filled when a page is done.
 
 Choose the **Depth** from the answers: `full` when there is any sign-in, payment, or personal data stored by the site; `quick` for a content-only site of about 3 pages or fewer; otherwise `standard`. What each depth changes is in the Depth section of the `new-site` skill.
 
@@ -159,7 +160,7 @@ Choose the **Depth** from the answers: `full` when there is any sign-in, payment
 -
 
 ## Progress
-- [x] Brief
+- [ ] Brief
 - [ ] Architecture (or: not needed)
 - [ ] Scaffold
 - [ ] Design system
@@ -180,7 +181,7 @@ Check the files yourself before showing them:
 
 When Node.js is available, also run `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-project.mjs"`; it checks the headings, the Depth line, and the links, and only reads files.
 
-Pass: all five hold and the project check reports no ERROR. Then show the user a summary and ask for confirmation before the next stage.
+Pass: all five hold and the project check reports no ERROR. Then show the user a summary and ask for confirmation before the next stage. Only after the user approves, tick **Brief** in Progress (and, for a site without a backend, write `- [x] Architecture: not needed`).
 
 ## Gotchas
 
@@ -189,4 +190,6 @@ Each item is symptom, then cause, then fix.
 - **Other skills cannot find a section of the brief** → the headings were translated into the user's language. → Keep the template headings in English; write the answers in the user's language.
 - **A beginner gets stuck on technology questions** → frontend, backend, or framework terms were used. → Switch to the "Pick for me" path and ask about needs in everyday words.
 - **The user stops answering** → too many questions in one message. → At most 4 per message, most decisive first, multiple choice where possible.
+- **A brief from an older version has translated headings** (for example `## Progres`) → it was written before the headings were fixed in English. → Rename those headings to the English template headings without changing the text under them; the project check names each one.
+- **A beginner who asked for "something easy" got Next.js** → the stack was proposed before step 4a, or the beginner rule in step 4b was skipped. → Ask 4a; for a beginner and a site without a backend, propose static HTML or Astro.
 - **The stack changes after scaffolding** → the stack was assumed rather than confirmed. → Get explicit confirmation of the stack table before leaving this skill.

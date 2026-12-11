@@ -4,7 +4,7 @@ How web-creator is tested, so results can be compared between plugin versions. N
 
 | File | What it is | Runs without a model? |
 |---|---|---|
-| `scenarios/` | Five fixed website scenarios with a starting prompt and prepared answers, plus scenario 6 (scroll motion on four kinds of page) and scenario 7 (taking over an existing site) | No, a person runs them with Claude Code |
+| `scenarios/` | Five fixed website scenarios with a starting prompt and prepared answers, plus scenario 6 (scroll motion on four kinds of page), scenario 7 (taking over an existing site), and scenario 8 (a regression run of the first real trial: a beginner's one-page cafe site, with and without the plugins that interfered) | No, a person runs them with Claude Code |
 | `rubric.md` | How a scenario run is scored, including the visual design comparison | Scoring is partly by script, partly by a person |
 | `triggers.json` and `run-triggers.mjs` | Skill trigger tests: requests that must pick each skill, and near misses that must pick its neighbor | `--check` does; the real run uses the signed-in Claude Code CLI |
 | `tools/responsive-check.mjs` | Overflow, console, and failed-request check at 360, 768, and 1280 px with screenshots | Yes (needs Playwright) |
@@ -12,7 +12,7 @@ How web-creator is tested, so results can be compared between plugin versions. N
 
 ## Status
 
-Written on 2026-12-11 for v0.14.0 and later. **None of the five scenarios and none of the trigger tests has been run yet.** The trigger runner was checked for its file validation, its dry run, its parsing of a sample stream, and its error path when Claude Code is not signed in; a real scored run still has to happen on a signed-in machine. Update this section when the first results land.
+Written on 2026-12-11 for v0.14.0 and later. **None of the five scenarios and none of the trigger tests has been run yet.** The trigger runner was checked for its file validation, its dry run, its parsing of a sample stream, and its error path when Claude Code is not signed in; a real scored run still has to happen on a signed-in machine. One manual trial run outside these scenarios took place in December 2026 on versions 0.10.0 to 0.14.0; its findings led to v0.19.0, and scenario 8 repeats it. Update this section when the first results land.
 
 ## Skill trigger tests
 

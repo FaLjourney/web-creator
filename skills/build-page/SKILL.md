@@ -16,7 +16,7 @@ Requested page: $ARGUMENTS (empty = the next unfinished `page` item in the build
 4. If this page has an element in the **3D elements** table of the brief, build the page first with a poster box as its placeholder, then build the element with the `add-3d` skill.
 5. If `docs/motion.md` has a row for this page, or the brief asks for a scroll effect here, build the page without it first, then add the effect with the `scroll-motion` skill, which also checks it on several scroll positions.
 6. Companions when available (see `${CLAUDE_PLUGIN_ROOT}/references/companions.md`): `dashboard-design` for dashboard or admin panel pages, and `modern-web-guidance` before building interactive components such as dialogs, popovers, complex forms, or animation.
-7. For the first page, show the outline to the user first. Later pages can be built right away unless the user asks to review them.
+7. For the first page, show the outline to the user first, unless the same section outline was already approved with the design system plan; then say so in one line and continue. Later pages can be built right away unless the user asks to review them.
 
 ## Parallel mode
 
@@ -31,7 +31,7 @@ Pages with 3D elements are built with a poster box; their 3D elements are built 
 
 ## Implementation rules
 
-- Put files where the Folder structure table in `docs/stack.md` says.
+- Put files where the Folder structure table in `docs/stack.md` says. Create and change them with the Write and Edit tools, not shell heredocs, `sed -i`, or `node -e`, so hooks, type checking, and the user's diff see every change.
 - Follow `${CLAUDE_PLUGIN_ROOT}/references/lean-code.md`: use built-in HTML and CSS before JavaScript or a new library, do not add sections or features that are not in the brief, and mark shortcuts with `TODO(shortcut)`.
 - Use existing components and tokens. New components that will be reused are added to the design system and recorded in `docs/design-system.md`.
 - Mobile-first. Check at 360, 768, and 1280 px wide; there must be no horizontal scroll.
@@ -40,7 +40,7 @@ Pages with 3D elements are built with a poster box; their 3D elements are built 
 - Application pages have every state: loading, empty, error, no permission, very long text, and very large amounts of data. No dead ends without a next step.
 - Withstand real conditions: submit buttons are disabled while processing so nothing is sent twice, images that fail to load have a fallback, very long names and titles do not break the layout, numbers, currency, and dates are formatted for the content language, and on multilingual sites longer translations still fit.
 - Copy: buttons say what happens ("Save changes", not "Submit"); one action keeps the same name throughout a flow; error messages explain what went wrong and how to fix it; empty states invite the user to act; no filler words.
-- Text uses the user's real content. If there is none yet, write a realistic draft that fits the brief and mark it with a `TODO(content)` comment. Never use lorem ipsum.
+- Text uses the user's real content. Values already in the brief (opening hours, address, phone number, prices, names) are copied exactly, and assumptions the user approved in the brief are not asked again. If there is no content yet, write a realistic draft that fits the brief and mark it with a `TODO(content)` comment. Never use lorem ipsum. Testimonials, ratings, customer counts, and other numbers that claim proof are never invented: use a clearly marked placeholder (for example "[Testimonial from a customer: waiting for the real quote]") with `TODO(content)`, or leave the section out until real ones exist.
 - Pages that need sign-in check the session and role on the server, not only by hiding links.
 - Dynamic data is fetched on the server when the page needs SEO (catalog, product detail, articles).
 - External links that open a new tab get `rel="noopener noreferrer"`.
@@ -79,4 +79,5 @@ Each item is symptom, then cause, then fix.
 - **Every page repeats the same visual mistake** → pages were built before the first one went through the visual loop. → Finish the first-page loop, fix tokens and components, then build the rest.
 - **Two page-builders edited the same file** → the batch file lists overlapped, usually on a shared component or layout. → Build shared files in the main session before the batch.
 - **A signed-in page is visible by typing its URL** → access was only hidden in the navigation. → Check the session and role on the server for that route.
+- **A design hook rewrote fonts or colors right after a page was written** → another plugin's hook reported findings and they were applied. → Show them to the user as suggestions; the approved design system wins until the user agrees to change it.
 - **Search results show the wrong title or a duplicate description** → metadata was copied from another page. → Give each page a unique title and description.

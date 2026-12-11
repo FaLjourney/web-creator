@@ -12,7 +12,7 @@ web-creator is not tied to one language or framework. The plugin's user chooses 
 | Sign-in | Supabase Auth | Auth.js or Better Auth, Laravel or Django built-in auth, a managed auth service |
 | File storage | Supabase Storage | S3, Cloudflare R2, Vercel Blob |
 | Payments | Xendit (Indonesia), Stripe (international) | Midtrans, DOKU, PayPal |
-| Hosting | Vercel + Supabase | Netlify, Cloudflare, Laravel Cloud, Render, Railway, Fly.io, VPS |
+| Hosting | Vercel + Supabase (a paid Vercel plan for business sites, see below) | Netlify, Cloudflare, Laravel Cloud, Render, Railway, Fly.io, VPS |
 
 For profiles without a backend (landing page, portfolio, simple company profile), the database, sign-in, and payment layers do not need to be asked about.
 
@@ -28,6 +28,16 @@ A site needs a backend when visitors sign in, the site takes payments, or the si
 | Sign-in, a dashboard, or other app features are already planned under "Later" in the brief, or the user already works with React | Next.js (`nextjs.md`) | Avoids a rewrite when the app part arrives |
 
 Contact forms do not need a backend: use a `mailto:` or WhatsApp link, or a form service, and record the service in the brief. If messages must be stored by the site itself, the site has a backend and the depth becomes `full`.
+
+## Hosting for business sites
+
+Free hosting plans have usage terms, and some exclude business use. Checked on 2026-12-11:
+
+- **Vercel Hobby** (free): the Vercel Terms of Service, section 4, allow the Hobby plan "only" for "personal or non-commercial use". A shop, a cafe, a company, or any site that earns money needs Vercel Pro (paid) or another host.
+- **GitHub Pages**: GitHub's usage limits say it is not intended or allowed as free hosting for an online business, an e-commerce site, or a site primarily directed at commercial transactions or SaaS. A promotional page for a business is a gray area; suggest another host.
+- **Cloudflare Pages** and **Netlify** free plans: the Cloudflare Pages limits page states no commercial-use restriction, and Netlify support answered in 2021 that the free plan may be used for commercial projects. Terms change, so ask the user to read the host's current terms before relying on a free plan.
+
+When the brief describes a business, write the hosting choice with its plan and this reason in `docs/stack.md`, and tell the user in one sentence. A personal portfolio or hobby site may use any free plan.
 
 ## Available guides
 

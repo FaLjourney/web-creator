@@ -18,7 +18,7 @@ If the user only wants to check one side, point them to the matching audit skill
 
 Read `docs/site-brief.md` and `docs/stack.md`, then run `audit-frontend` and `audit-backend` for the whole site with both agents working at the same time:
 
-1. Do steps 1 and 2 (context and automated checks) of `audit-frontend`, then of `audit-backend`, in the main session. Automated checks are not run at the same time because they can clash, for example two builds at once.
+1. Load `web-creator:audit-frontend` and `web-creator:audit-backend` with the Skill tool, so their full steps are in front of you, then do steps 1 and 2 (context and automated checks) of `audit-frontend`, then of `audit-backend`, in the main session. Automated checks are not run at the same time because they can clash, for example two builds at once.
 2. Launch `web-creator:frontend-auditor` and `web-creator:backend-auditor` in **one message** with two agent calls. If they are called in separate messages, they run one after the other. Give each one the project path, the scope, and its automated check results.
 3. When both are done, do steps 4 and 5 (checklist and report) of each audit. The result is two reports in `docs/audit/`.
 
@@ -32,8 +32,9 @@ Make one combined list from both reports: remove duplicate findings, then order 
 
 1. Ask the user for approval to fix every Critical and Important finding, unless the user has already said to keep going. The user may exclude specific findings.
 2. Fix them one at a time. For back-end findings, add a test that proves the hole is closed (for example an access-denied test).
-3. Re-run the checks that failed and the parts of the audits related to the fix.
-4. If a key has leaked, fixing the code is not enough. Ask the user to rotate that key in the provider's dashboard; never ask for the new key to be typed into the chat.
+3. Re-run the checks that failed and the parts of the audits related to the fix. After fixes that change the look or accessibility, run Lighthouse again and take new screenshots at 360, 768, and 1280 px, and test the keyboard path and mobile menu with the browser tool when one is available; scores and screenshots from before the fixes are not evidence for the fixed site.
+4. In the report, separate fixes that were proven (with the command, score, test, or screenshot) from fixes that were only made in code and still need a check. A fix that only holds on one host (for example a site URL that falls back correctly only on Vercel) is reported with that limit.
+5. If a key has leaked, fixing the code is not enough. Ask the user to rotate that key in the provider's dashboard; never ask for the new key to be typed into the chat.
 
 ## 4. Close
 

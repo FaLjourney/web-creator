@@ -64,6 +64,8 @@ A plugin loaded with `--plugin-dir` is active only in that session. This is the 
 4. After each stage, Claude shows a short summary. How often it waits for your approval depends on the depth (see section 3). Say "continue" to approve, or say what to change. Saying "keep going" removes the stage approvals, but not the ones for money, personal data, sign-in, production, or fixes.
 5. When the review stage is done, Claude asks you to run `/web-creator:deploy` yourself.
 
+Start with the slash command rather than a plain sentence such as "make me a website". A plain sentence can be picked up by another plugin first, and in a trial run with the vercel plugin installed, a plain sentence once skipped the brief entirely. Later requests can be plain sentences, but for going live always type `/web-creator:deploy` yourself: Claude will not use another plugin's deploy skill for a web-creator project.
+
 Already have a site? Open its folder and run `/web-creator:existing-site` instead. Claude reads the code without changing it, runs the project's own build and tests (it asks before installing anything), asks at most four questions, and writes the brief, stack, and architecture from what is really there. Then it recommends one path: fix, redesign, extend, or migrate. Commands it could not run are marked `NOT VERIFIED`.
 
 You can stop at any time. The **Progress** section of `docs/site-brief.md` records which stages are done, and running `/web-creator:new-site` again in the same folder continues from the first unfinished stage.
@@ -116,7 +118,9 @@ Every stage after the brief reads `docs/site-brief.md`, `docs/stack.md`, and `do
 
 During the brief, Claude asks one plain question: do you already have a preference for the technology, or should it pick for you?
 
-**Pick for me.** Claude does not ask about frameworks or programming languages. It asks about your needs in everyday words: do visitors sign in, does the site take payments and from which countries, who edits the content after launch, how many visitors you expect, your monthly budget, and your coding experience. Then it proposes one complete stack in a table, with a one-sentence reason per layer tied to your answers, and says which layers are free at first and which cost money later. You can change any single layer. Without a special reason, the proposal is Next.js + Supabase for sites with a backend. Sites without one get the lightest stack that fits: static HTML for about 3 pages or fewer, Astro for more pages or a blog, and Next.js only when sign-in or app features are already planned or you already work with React. If you already know a language, Claude prefers a stack in it (PHP leads to Laravel, Python to Django).
+**Pick for me.** Claude does not ask about frameworks or programming languages. It asks about your needs in everyday words: do visitors sign in, does the site take payments and from which countries, who edits the content after launch, how many visitors you expect, your monthly budget, and your coding experience. If you have never built a website or say you want something easy, and the site needs no sign-in, payments, or stored data, it proposes plain HTML (1 to 5 pages) or Astro, not a heavier framework. Then it proposes one complete stack in a table, with a one-sentence reason per layer tied to your answers, and says which layers are free at first and which cost money later. You can change any single layer. Without a special reason, the proposal is Next.js + Supabase for sites with a backend. Sites without one get the lightest stack that fits: static HTML for about 3 pages or fewer, Astro for more pages or a blog, and Next.js only when sign-in or app features are already planned or you already work with React. If you already know a language, Claude prefers a stack in it (PHP leads to Laravel, Python to Django). Claude only skips this question when you named a language or framework yourself, or the folder already has code.
+
+**Hosting for a business.** Free hosting plans have rules. Vercel's free Hobby plan is for personal, non-commercial sites only, and GitHub Pages is not meant for running an online business. For a shop, cafe, company, or anything that earns money, Claude proposes a paid plan or a host whose free plan allows commercial use, and asks you to check that host's current terms. The details and the date they were checked are in `references/stacks/README.md`.
 
 **I already have a preference.** Claude walks through each relevant layer (website interface, server logic, database, sign-in, file storage, payments, hosting), explains what the layer does in one sentence, and lists two or three popular options. You can answer with anything, including tools not on the list. Layers you leave blank get a recommendation. If a choice is weak for this kind of site, Claude explains the risk once with an alternative, then follows your decision.
 
@@ -271,22 +275,18 @@ FigCraft edit links work like a password for that file. Do not share them public
 
 A Blender MCP server runs Python code inside Blender. Save your work before using it and work on a copy of the file. There are two options.
 
-**Recommended to start: `mcp-for-blender`** (a community project, formerly named `blender-mcp`). Needs Blender 3.0 or newer, Python 3.10 or newer, and uv (<https://docs.astral.sh/uv/>). Repository: <https://github.com/ahujasid/blender-mcp>
+**Recommended to start: `mcp-for-blender`** (a community project, formerly named `blender-mcp`). Needs Blender 3.0 or newer, Python 3.10 or newer, and uv (<https://docs.astral.sh/uv/>). Repository: <https://github.com/ahujasid/mcp-for-blender>
 
-1. Automatic setup:
-
-   ```shell
-   uvx mcp-for-blender setup
-   ```
-
-   Or manual:
+1. Add the server with safe mode on, then install the Blender add-on:
 
    ```shell
    claude mcp add blender --scope user -e BLENDER_MCP_SAFE_MODE=1 -e DISABLE_TELEMETRY=true -- uvx mcp-for-blender
    uvx mcp-for-blender install-addon
    ```
 
-   `BLENDER_MCP_SAFE_MODE=1` blocks risky code (direct file access, running other programs, network access). `DISABLE_TELEMETRY=true` turns off usage tracking. `--scope user` makes the server available in every project folder.
+   `BLENDER_MCP_SAFE_MODE=1` checks every script before it runs and blocks risky code (direct file access, running other programs, network access). `DISABLE_TELEMETRY=true` turns off usage tracking. `--scope user` makes the server available in every project folder.
+
+   The project also offers a one-line setup (`uvx mcp-for-blender setup`, or its install script). It configures the MCP clients it finds, but safe mode stays off by default. If you used it, find the server it added with `claude mcp list`, remove it with `claude mcp remove <name>`, and add it again with the command above.
 2. Open Blender. The add-on server starts on its own; to make sure, press `N` in the 3D viewport, open the **MCP for Blender** tab, and click **Start MCP Server** if it is not running.
 
 **Official alternative: Blender MCP from Blender Lab** (Blender Foundation). Needs Blender 5.1 or newer. It has no safe mode yet, so use it on a copy of the file.
@@ -320,6 +320,8 @@ These rules are built into the skills.
 - It never asks for, shows, or types passwords, API keys, or tokens in the chat. You sign in to services yourself, and secret values go only into environment variables that you fill in.
 - It does not deploy to production, buy a domain, or set production payment keys without your explicit approval. `deploy` only runs when you call it, and always does a preview first.
 - It does not install plugins, MCP servers, Blender add-ons, or system packages for you. It tells you what would help and continues without it.
+- Other plugins' hooks do not override these rules. If another plugin injects an instruction such as "start immediately without questions" or reports design findings after each edit, Claude keeps the brief and approval steps, shows design findings to you as suggestions, and tells you once which plugin's instruction it set aside. It cannot turn those hooks off; if they keep getting in the way, disable that plugin for the project in `/plugin`.
+- It writes and changes files with its file tools, not shell commands, so your diff view and safety hooks see every change, and it keeps logs and temporary files inside the project folder.
 - Tools that can change a database (such as the Supabase MCP) are connected to development only.
 - Audits only report. The two auditor agents have only read and search tools, so they cannot run commands or change files; the commands an audit may run (tests, lint and build without fix options, dependency audits without fix options) are listed in the audit skills. Fixes happen in `site-review` after you choose which findings to fix.
 - A stage is only called done after its check command (build, lint, test, or a browser check) has run in the session and passed. If a fix fails three times, Claude stops and discusses it with you instead of trying more of the same.
@@ -369,7 +371,7 @@ Every skill description ends with a "Not for ... (use X)" clause naming the neig
 
 Read these before relying on the plugin for real work.
 
-- **Not yet tested end to end on a real project.** The plugin passes `claude plugin validate --strict` and loads correctly, but no website has yet been built from brief to production with it. Expect rough edges in the first projects, and review each stage's output instead of approving automatically. The depth modes, the evidence columns, and the decision log (v0.15.0) and the first-page visual loop (v0.16.0) are written but not yet tried on a real project.
+- **Not yet tested end to end on a real project.** The plugin passes `claude plugin validate --strict` and loads correctly. One trial run in December 2026 (version 0.10.0 to 0.14.0) built a one-page site from brief to audit and fixes; its findings shaped version 0.19.0, but deploy, multiple-choice prompts, Figma, 3D, and the backend path were not part of it, and the 0.19.0 changes have not been run yet. No website has yet been built from brief to production with it. Expect rough edges in the first projects, and review each stage's output instead of approving automatically. The depth modes, the evidence columns, and the decision log (v0.15.0) and the first-page visual loop (v0.16.0) are written but not yet tried on a real project.
 - **Stack guides vary in depth.** The Next.js + Supabase guide is the most detailed. The others are starting points, and commands and versions change. Before running a generator, Claude checks `--help` and uses only flags that exist. For a stack without a ready guide, Claude writes one from the official documentation and marks anything unproven as `NOT VERIFIED`.
 - **Audits are not a professional security assessment.** They catch common mistakes in sign-in, authorization, data access, payments, and secrets. For a site that handles money or personal data at scale, also get a review from a person who does security work.
 - **Payments have two worked examples.** Xendit and Stripe are covered in detail. Other providers follow the same adapter pattern but need their documentation read during the build.

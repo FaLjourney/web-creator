@@ -16,6 +16,7 @@ Read `docs/stack.md` (the Deploy section), `docs/site-brief.md` (deploy target a
 - Make sure **Review** is ticked in the Progress section of the brief. If not, suggest the user run the review first and ask whether they still want to continue.
 - The build and test commands from `docs/stack.md` pass on the local machine.
 - List every environment variable the code uses and make sure `.env.example` is complete, without secret values.
+- Build once with the production site URL set (for example `NEXT_PUBLIC_SITE_URL` or the stack's equivalent from `docs/stack.md`), then search the output for `localhost` in `robots.txt`, `sitemap.xml`, canonical links, and Open Graph URLs. Pass: no match. A fallback to `http://localhost` when the variable is empty is a bug on every host that does not set its own URL.
 - When deploying through Git, make sure there are no uncommitted changes.
 - When there is a backend: plan the database migrations (order, and how to roll back if one fails), prepare a backup of the production database before migrating, and make sure queue workers and scheduled jobs run too.
 
@@ -32,8 +33,8 @@ If a matching hosting plugin is installed (for example the `deploy` and `env` sk
 
 Examples for common hosts:
 
-- **Vercel** (Next.js frontend and server): check `vercel --version` (or use `npx vercel`), the user runs `vercel login`, then `vercel` for a preview and `vercel --prod` for production. Environment variables through `vercel env add <NAME> <environment>` or the dashboard.
-- **Supabase** (database, auth, storage): create a production project separate from the development project. The user runs `supabase login`, then `supabase link --project-ref <ref>` and `supabase db push` to apply migrations. Set the site URL and auth redirect URLs in the Supabase dashboard so sign-in and verification emails point to the production domain.
+- **Vercel** (Next.js frontend and server): the free Hobby plan is for personal, non-commercial use only, so for a business site confirm the user is on Vercel Pro or choose another host ("Hosting for business sites" in `${CLAUDE_PLUGIN_ROOT}/references/stacks/README.md`). Use `npx vercel`; no global install is needed, even when another plugin recommends one. The user runs `npx vercel login`, then `npx vercel` for a preview and `npx vercel --prod` for production. Environment variables through `npx vercel env add <NAME> <environment>` or the dashboard.
+- **Supabase** (database, auth, storage): create a production project separate from the development project. The user runs `npx supabase login`, then `npx supabase link --project-ref <ref>` and `npx supabase db push` to apply migrations (the CLI is a dev dependency of the project, so it runs through `npx`). Set the site URL and auth redirect URLs in the Supabase dashboard so sign-in and verification emails point to the production domain.
 - **Netlify**: `npx netlify-cli deploy` for a draft, add `--prod` for production.
 - **Cloudflare Pages**: `npx wrangler pages deploy <build-output-folder>`.
 - **Own server or PaaS** (common for Laravel, Django, and Rust services): follow the build-on-server, migration, and long-running process steps in `docs/stack.md`.

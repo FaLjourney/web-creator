@@ -24,7 +24,7 @@ Run what is available and record the results as they are, including checks that 
   Test the home page, at least one other important page, and every page with a 3D element. Do not commit the report file. If Chrome is not available, write in the report that scores were not measured.
 - JavaScript size per page from the build output, when the stack shows it.
 - Grep for `TODO(content)`, lorem ipsum, and placeholder text.
-- When a browser tool is available (for example the Playwright MCP): open pages at 360, 768, and 1280 px wide; go through the main flow using only the keyboard (Tab, Shift+Tab, Enter, Esc) and make sure focus is always visible; trigger every state that can be triggered (loading, empty, error, no permission, very long text, very large amounts of data); record console errors and failed requests.
+- When a browser tool is available (for example the Playwright MCP), these are required, not optional: open pages at 360, 768, and 1280 px wide and save screenshots; open the mobile menu at 360 px; go through the main flow using only the keyboard (Tab, Shift+Tab, Enter, Esc) and make sure focus is always visible; trigger every state that can be triggered (loading, empty, error, no permission, very long text, very large amounts of data); record console errors and failed requests.
 - If the `ui-review` skill from the ui-design-review plugin is available, use it to judge the rendered look. Its findings go into this report, merged with the auditor's (one finding per problem), not into a second list. See `${CLAUDE_PLUGIN_ROOT}/references/companions.md`.
 - File sizes of 3D models and other large assets in the public folder (for example `ls -l`), because the auditor agent cannot run commands.
 
@@ -41,7 +41,7 @@ Delegate the code review to the `web-creator:frontend-auditor` agent so the judg
 ## 4. Checklist
 
 - **Accessibility (WCAG 2.2 AA)**: contrast from the tokens, alt text, form labels and linked error messages, visible focus, keyboard navigation, heading order, landmarks, the `lang` attribute, touch targets of at least 24 px (44 px recommended), meaning never conveyed by color alone.
-- **Performance**: Core Web Vitals at the "good" level (LCP under 2.5 seconds, INP under 200 ms, CLS under 0.1), the LCP image prioritized, fonts that do not block rendering, images optimized and sized, no unnecessary client JavaScript, as few third-party scripts as possible.
+- **Performance**: Core Web Vitals at the "good" level: LCP under 2.5 seconds and CLS under 0.1 from Lighthouse, and Total Blocking Time (TBT) under 200 ms as the lab stand-in for INP, because Lighthouse cannot measure INP in a page load. Report INP (under 200 ms) only from field data after the site is live, for example Search Console or the host's analytics. Also: the LCP image prioritized, fonts that do not block rendering, images optimized and sized, no unnecessary client JavaScript, as few third-party scripts as possible.
 - **SEO**: unique title and description, canonical, Open Graph, sitemap, robots.txt, favicon, a 404 page, the structured data the profile asks for, `noindex` on signed-in areas, important content as HTML text.
 - **Responsive**: no horizontal scroll at 360, 768, and 1280 px; tables and media have clear mobile behavior.
 - **Content**: no leftover `TODO(content)`, lorem ipsum, placeholders, or dead links; CTAs match the brief.

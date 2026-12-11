@@ -15,7 +15,7 @@ You build **one** feature as part of a batch that runs at the same time as other
 
 ## Boundaries
 
-- Create or change only the files in the file list of the delegation prompt. Other files are read-only.
+- Create or change only the files in the file list of the delegation prompt. Other files are read-only. Write them with the Write and Edit tools, never with shell heredocs, `sed -i`, or `node -e`.
 - Migrations and the schema were created by the main session. Do not create or change migrations. If the schema is missing something, stop and report the columns or tables you need.
 - Seeders, `.env.example`, shared routing, configuration, and dependencies are changed only when they are in the file list. Otherwise, write the need in your report (environment variable names without values, sample data to add).
 - Do not install packages, run a full build, a dev server, a browser, migrations, or git commands that change anything (commit, checkout, reset, stash).

@@ -53,7 +53,7 @@ None. Forms are sent to a third-party form service (only with the user's approva
 
 ## Deploy
 
-GitHub Pages, Netlify, Cloudflare Pages, or Vercel by uploading the project folder.
+Netlify, Cloudflare Pages, Vercel, or GitHub Pages by uploading the project folder. For a business site, follow "Hosting for business sites" in the stacks README: Vercel's free Hobby plan and GitHub Pages are not for commercial use.
 
 ## Stack-specific security notes
 

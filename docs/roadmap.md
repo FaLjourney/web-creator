@@ -14,7 +14,7 @@ Turn web-creator from a sensible workflow outline into a plugin that is proven t
 4. **The website lives on after deploy.** Operations and maintenance are part of the product.
 5. **Capability modules, not a profile explosion.** Booking, CMS, subscriptions, and search can be combined into many profiles.
 
-Sizes are rough (S small, M medium, L large), not time promises. Version numbers in the headings are targets for each group; a release can carry items from a later group when they are ready earlier (v0.15.0 carries items 7 and 9 to 13, v0.16.0 the design combination, v0.17.0 the scroll-motion skill below, and v0.18.0 item 8).
+Sizes are rough (S small, M medium, L large), not time promises. Version numbers in the headings are targets for each group; a release can carry items from a later group when they are ready earlier (v0.15.0 carries items 7 and 9 to 13, v0.16.0 the design combination, v0.17.0 the scroll-motion skill below, v0.18.0 item 8, and v0.19.0 the fixes from the first trial run).
 
 ## P0, v0.15: prove the workflow
 
@@ -85,6 +85,7 @@ Stack order should follow real users. If early users are mostly in Indonesia and
 |---|---|---|
 | Design combination: `frontend-design` as the standard direction step, a first-page visual loop (screenshots at 360, 768, and 1280 px, critique, polish, screenshots again) as a gate before other pages, tiers of design companions, and a priority order when their advice conflicts | The three-condition comparison in `evals/README.md` shows the full loop clearly beats no design companions and `frontend-design` alone | Written, not tested (v0.16.0). Without a browser tool the loop is reported as not done |
 | `scroll-motion` skill: a motion inventory in `docs/motion.md`, a motion budget, the lightest technology first (CSS, IntersectionObserver, then GSAP ScrollTrigger), and checks on several scroll positions with reduced motion and without JavaScript | Scenario 6 in `evals/scenarios/` passes on all four pages, including the refusal on the dashboard and form | Written, not tested (v0.17.0). Added at the user's request before the evals ran |
+| Fixes from the first real trial run (a one-page cafe site, December 2026, versions 0.10.0 to 0.14.0): web-creator's gates win over other plugins' hooks, deploy only through `/web-creator:deploy`, files written with the Write and Edit tools, the stack question always asked and a lighter stack for beginners, business-use limits of free hosting, at most four questions counting sub-questions, a file existence check in `scaffold` and `check-project`, re-verification after fixes, lab TBT instead of INP, direct search for dangerous patterns, and outdated references (Stripe, Supabase keys, Blender safe mode, `npx supabase`) | A second trial run on v0.19.0 with the same plugins installed shows the brief and approvals held, the stack question was asked, and no file was reported that does not exist | Written, not tested (v0.19.0). Hooks from other plugins cannot be turned off from web-creator; it only detects and reports them |
 
 ## Conditions for v1.0
 

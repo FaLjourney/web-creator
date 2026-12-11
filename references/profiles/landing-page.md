@@ -14,7 +14,7 @@ One page with one goal, for example sign-ups, selling one product, a launch, or 
 1. Hero: main promise, subheading, CTA, product visual
 2. The visitor's problem or need
 3. Solution and benefits (3 to 5 points)
-4. Proof: testimonials, client logos, numbers, reviews
+4. Proof: testimonials, client logos, numbers, reviews. Only real ones; until the user provides them, a clearly marked placeholder with `TODO(content)`, never an invented quote or number
 5. How it works or product details
 6. Pricing or offer (when there is one)
 7. FAQ to answer objections

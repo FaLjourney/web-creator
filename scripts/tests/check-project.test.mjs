@@ -99,6 +99,8 @@ function project(changes = {}) {
     'docs/stack.md': STACK,
     'docs/design-system.md': '# Design system\n',
     'index.html': '<h1>Studio Napas</h1>\n<!-- TODO(content): real photo of the studio -->\n',
+    'CLAUDE.md': '# Studio Napas\n',
+    '.gitignore': 'node_modules/\n',
     ...changes,
   };
   for (const [name, text] of Object.entries(files)) {
@@ -165,6 +167,28 @@ test('a committed-looking key is reported without printing its value', () => {
     assert.equal(code, 1, out);
     assert.match(out, /possible Stripe live secret key: sk_live_\.\.\./);
     assert.ok(!out.includes(key), 'the full key must not be printed');
+  });
+});
+
+test('a ticked Scaffold without CLAUDE.md is reported', () => {
+  withProject({ 'CLAUDE.md': null }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /Scaffold is ticked but CLAUDE\.md is missing/);
+    assert.match(out, /WARN docs\/site-brief\.md:\d+: Scaffold is ticked but the folder is not a Git repository/);
+  });
+});
+
+test('a legacy Supabase service_role JWT is reported, an anon JWT is not', () => {
+  const jwt = (role) => ['{"alg":"HS256","typ":"JWT"}', JSON.stringify({ iss: 'supabase', role })]
+    .map((p) => Buffer.from(p).toString('base64url')).join('.') + '.c2lnbmF0dXJlLXBsYWNlaG9sZGVy';
+  const service = jwt('service_role');
+  withProject({ 'src/db.js': `const a = "${jwt('anon')}";\nconst s = "${service}";\n` }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /src\/db\.js:2: possible Supabase service_role key \(legacy JWT\): eyJhbGci\.\.\./);
+    assert.doesNotMatch(out, /src\/db\.js:1:/);
+    assert.ok(!out.includes(service), 'the full key must not be printed');
   });
 });
 
