@@ -1,6 +1,6 @@
 ---
 name: new-site
-description: Full workflow for building a website from scratch to live, for any kind of site (landing page, company profile, portfolio, blog, online store, marketplace, web app) and any stack, with Next.js + Supabase as the default. Use when the user asks for a new website from the start, or wants to continue a website project that has docs/site-brief.md. Not for a single page, feature, 3D element, or audit in a project that is already under way (use build-page, build-feature, add-3d, audit-frontend, or audit-backend) or for going live (use deploy).
+description: Full workflow for building a website from scratch to live, for any kind of site (landing page, company profile, portfolio, blog, online store, marketplace, web app) and any stack, with Next.js + Supabase as the default. Use when the user asks for a new website from the start, or wants to continue a website project that has docs/site-brief.md. Not for a single page, feature, 3D element, or audit in a project that is already under way (use build-page, build-feature, add-3d, audit-frontend, or audit-backend) a codebase that already exists without docs/site-brief.md (use existing-site), or going live (use deploy).
 argument-hint: "[short description of the website]"
 ---
 
@@ -61,7 +61,7 @@ Parallel work is worth it when at least two items are ready. For a small site wi
 
 ## Continuing work
 
-If `docs/site-brief.md` already exists, read its **Progress** section and continue from the first stage that is not ticked. For stage 5, continue from the first unfinished item in the build plan. Do not repeat finished stages unless the user asks.
+If the folder has website code but no `docs/site-brief.md`, run `web-creator:existing-site` first instead of starting a new brief and scaffold. If `docs/site-brief.md` already exists, read its **Progress** section and continue from the first stage that is not ticked. For stage 5, continue from the first unfinished item in the build plan. Do not repeat finished stages unless the user asks.
 
 ## Deploy stage
 
