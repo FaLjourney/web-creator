@@ -77,3 +77,9 @@
 
 ## Stack-specific security notes
 -
+
+## Version notes
+
+Last verified: <date>.
+
+- Versions installed or current when this guide was written, and the source of each command. Facts that go stale quickly (minimum versions, renamed commands, deprecated options) go here rather than in the sections above.

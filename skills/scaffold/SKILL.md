@@ -1,6 +1,6 @@
 ---
 name: scaffold
-description: Creates the website project skeleton with the stack in docs/stack.md (any language and framework, default Next.js + Supabase), sets up the database and environment when needed, cleans up the generator output, and makes sure the dev, build, lint, and test commands work. Use after the brief (and the architecture, when there is one) is approved, or when the user asks to set up a new web project.
+description: Creates the website project skeleton with the stack in docs/stack.md (any language and framework, default Next.js + Supabase), sets up the database and environment when needed, cleans up the generator output, and makes sure the dev, build, lint, and test commands work. Use after the brief (and the architecture, when there is one) is approved, or when the user asks to set up a new web project. Not for choosing the stack (use site-brief) or for adding pages and features to an existing project (use build-page or build-feature).
 argument-hint: "[project-folder-name]"
 ---
 
@@ -29,3 +29,13 @@ Project folder name: $ARGUMENTS (empty = the current working folder).
     To maintain this file later, the user can use the claude-md-management plugin when it is installed.
 13. Explain to the user in simple language what was just created and how to run the project themselves.
 14. Tick **Scaffold** in the Progress section of `docs/site-brief.md`.
+
+## Gotchas
+
+Each item is symptom, then cause, then fix.
+
+- **The generator refuses the folder** → the folder is not empty (often because `docs/` already exists). → Create the project in a new subfolder and move `docs/` into it.
+- **The generator fails with an unknown option** → flags changed between versions. → Run its `--help` first and use only the flags it lists.
+- **A tool is "not recognized" right after installing it on Windows** → the terminal still has the old PATH. → Open a new terminal, or use the full path to the program.
+- **Secrets show up in the first commit** → the env file was not ignored yet. → Check `.gitignore` before the first commit and run `git status` to confirm the env file is not listed.
+- **The default test command fails with "no tests found"** → the generator created no tests. → Add one small example test so the test command proves something.

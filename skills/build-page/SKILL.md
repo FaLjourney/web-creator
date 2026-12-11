@@ -1,6 +1,6 @@
 ---
 name: build-page
-description: Builds one page or section of a website from the sitemap or build plan using design system components, responsive, accessible, and complete with SEO metadata, in any stack. Can also build several independent pages at the same time with sub-agents. Use when the user asks to create or change pages such as home, about, services, catalog, product detail, pricing, contact, or blog.
+description: Builds one page or section of a website from the sitemap or build plan using design system components, responsive, accessible, and complete with SEO metadata, in any stack. Can also build several independent pages at the same time with sub-agents. Use when the user asks to create or change pages such as home, about, services, catalog, product detail, pricing, contact, or blog. Not for features with data, accounts, or payments (use build-feature), 3D elements (use add-3d), or quality reviews (use audit-frontend).
 argument-hint: "[page name or path]"
 ---
 
@@ -48,5 +48,16 @@ Pages with 3D elements are built with a poster box; their 3D elements are built 
 ## After the page is done
 
 1. The build and lint commands from `docs/stack.md` pass.
-2. When a browser tool is available (for example the Playwright MCP, see `${CLAUDE_PLUGIN_ROOT}/references/companions.md`), open the page on the dev server, take screenshots at mobile and desktop widths, then judge the result like a designer: is the main action clear, does the hierarchy read well, and are there no signs of the generic look from the "Avoid" list in the design system. Fix before moving on. Without a browser tool, tell the user the look has not been seen directly. For a Figma or FigCraft design source, compare with the frame image.
-3. Set that page's Status in the build plan or sitemap to done. When every page and feature item is done, tick **Pages and features** in the Progress section of the brief.
+2. Search the page's files for `lorem` and count `TODO(content)` markers. Pass: no lorem ipsum; every `TODO(content)` is listed in the report to the user.
+3. When a browser tool is available (for example the Playwright MCP, see `${CLAUDE_PLUGIN_ROOT}/references/companions.md`), open the page on the dev server, take screenshots at mobile and desktop widths, then judge the result like a designer: is the main action clear, does the hierarchy read well, and are there no signs of the generic look from the "Avoid" list in the design system. Fix before moving on. Without a browser tool, tell the user the look has not been seen directly. For a Figma or FigCraft design source, compare with the frame image.
+4. Set that page's Status in the build plan or sitemap to done. When every page and feature item is done, tick **Pages and features** in the Progress section of the brief.
+
+## Gotchas
+
+Each item is symptom, then cause, then fix.
+
+- **The layout breaks on phones** → it was only checked at desktop width. → Check at 360, 768, and 1280 px; there must be no horizontal scroll.
+- **The page looked right in the code but wrong in the browser** → the result was never rendered. → Look at the rendered page, or tell the user the look has not been seen.
+- **Two page-builders edited the same file** → the batch file lists overlapped, usually on a shared component or layout. → Build shared files in the main session before the batch.
+- **A signed-in page is visible by typing its URL** → access was only hidden in the navigation. → Check the session and role on the server for that route.
+- **Search results show the wrong title or a duplicate description** → metadata was copied from another page. → Give each page a unique title and description.

@@ -1,6 +1,6 @@
 ---
 name: deploy
-description: Deploys the website to hosting that fits the stack in docs/stack.md (for example Vercel and Supabase for Next.js, Laravel Cloud or a VPS for Laravel, a PaaS or VPS for Django, static hosting for Astro and HTML), with pre-deploy checks, a preview, then production after the user approves. Run manually by the user with /web-creator:deploy.
+description: Deploys the website to hosting that fits the stack in docs/stack.md (for example Vercel and Supabase for Next.js, Laravel Cloud or a VPS for Laravel, a PaaS or VPS for Django, static hosting for Astro and HTML), with pre-deploy checks, a preview, then production after the user approves. Run manually by the user with /web-creator:deploy. Not for pre-release checks (use site-review) or for changing the code of the site (use build-page or build-feature).
 disable-model-invocation: true
 argument-hint: "[preview|production]"
 ---
@@ -48,4 +48,20 @@ If the brief lists a domain, add it on the host, then show the DNS records the u
 - When there is a backend: try signing up and signing in, one core flow (for example checkout in sandbox), and make sure emails are sent and jobs run.
 - Make sure preview URLs are not indexed by search engines and the production URL is.
 - Make sure error monitoring and database backups are on when there is a backend.
+- Check from the terminal: `curl -sI <url>` returns `200` for the home page, `curl -sI <url>/a-page-that-does-not-exist` returns `404`, and `curl -sI http://<domain>` redirects to `https://`. Pass: all three hold.
 - Record the production URL in `docs/site-brief.md`, tick **Deploy** in the Progress section, and explain to the user how to ship the next update.
+
+## Gotchas
+
+Each item is symptom, then cause, then fix.
+
+- **Sign-in sends users back to localhost** → the site URL and redirect URLs in the auth provider still point to development. → Set the production URLs in the provider's dashboard.
+- **The build passes locally but fails on the host** → an environment variable is missing on the host, or the runtime version differs. → Compare the host's variables with `.env.example` and set the runtime version the stack uses.
+- **Payments work in preview but webhooks never arrive in production** → the webhook URL or secret in the gateway dashboard still belongs to another environment. → Register the production webhook URL and its own secret.
+- **Images or models are 404 only after deploy** → the host's file system is case-sensitive. → Match the letter case of file names and paths.
+
+## Version notes
+
+Last checked: 2026-12-11.
+
+- Current npm versions on that date: `vercel` 69.0.0, `supabase` 3.6.0, `netlify-cli` 27.29.0, `wrangler` 4.173.1. The commands above use long-standing command names, but flags change; run `<cli> --help` before using a flag.

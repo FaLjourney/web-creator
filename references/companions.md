@@ -37,3 +37,10 @@ web-creator can use skills from other plugins that happen to be installed in the
 | Maintaining the project's CLAUDE.md | `claude-md-improver`, `/revise-claude-md` (claude-md-management) | Keeping the project's `CLAUDE.md` accurate as the project grows |
 
 Skill names can change when plugins are updated. Match against the skill list in the session, not this table alone.
+
+## Version notes
+
+Last checked: 2026-12-11.
+
+- These names were present in the skill list of a Claude Code session on that date: `frontend-design`, `dashboard-layout` and `data-display` (dashboard-design), `modern-web-guidance`, `figma-design-to-code`, `figma-code-connect` and `figma-implement-motion` (figma), `ui-review` and `ui-polish` (ui-design-review), `unslop`, `meshy-3d-generation` (meshy-3d-agent), `vectorize` (svg-vectorizer), `deploy` and `env` (vercel), and the superpowers skills.
+- Not checked on that date because they were not installed in that session: playwright, supabase, security-guidance, impeccable, typescript-lsp, pyright-lsp, feature-dev, and claude-md-management.

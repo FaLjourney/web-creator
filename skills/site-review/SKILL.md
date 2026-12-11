@@ -1,6 +1,6 @@
 ---
 name: site-review
-description: Pre-release check that runs audit-frontend and audit-backend at the same time, merges their findings into one list from most to least severe, then fixes Critical and Important findings after the user agrees. Use before deploy, after big changes, or when the user asks to check the quality of the whole site.
+description: Pre-release check that runs audit-frontend and audit-backend at the same time, merges their findings into one list from most to least severe, then fixes Critical and Important findings after the user agrees. Use before deploy, after big changes, or when the user asks to check the quality of the whole site. Not for checking only one side (use audit-frontend or audit-backend) or for going live (use deploy).
 ---
 
 # Pre-release review
@@ -40,3 +40,12 @@ Make one combined list from both reports: remove duplicate findings, then order 
 - Tick **Review** in the Progress section of the brief only when no Critical findings remain.
 - If the user decides to release with Critical findings anyway, do not tick Review. Record those findings in the Assumptions section of the brief as a risk the user accepted, with the date.
 - Report to the user what was fixed, the remaining Suggestion findings and their impact, the `TODO(shortcut)` items still present with the condition under which each should be upgraded, and where both reports are.
+
+## Gotchas
+
+Each item is symptom, then cause, then fix.
+
+- **The two auditors ran one after the other** → they were launched in separate messages. → Launch both agents in one message.
+- **The same problem appears twice in the merged list** → both audits found it from different sides. → Merge findings with the same location or cause into one.
+- **A fix breaks something else** → checks were not re-run after the fix. → Run build, lint, and test after each fix, plus the audit part related to it.
+- **The fix list never ends** → Suggestion findings were mixed in. → Fix the Critical and Important findings the user approved, and list the rest.

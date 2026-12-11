@@ -169,7 +169,7 @@ Other companions are used when present, for example `frontend-design` for visual
 
 ## 8. Optional MCP servers
 
-The plugin registers no MCP server. Skills check whether Figma, FigCraft, or Blender tools exist in the session and take another path when they do not. Install only what you need. Run the commands below in PowerShell or a terminal, not inside a Claude Code session. After installing any of them, start a new session and check with `/mcp` that the server is connected.
+The plugin registers no MCP server. Skills check whether Figma, FigCraft, or Blender tools exist in the session and take another path when they do not. Install only what you need. These steps were written from each project's documentation in December 2026; if a command fails, follow the linked page, which wins over this guide. Run the commands below in PowerShell or a terminal, not inside a Claude Code session. After installing any of them, start a new session and check with `/mcp` that the server is connected.
 
 ### Figma (to build from an existing design)
 
@@ -288,6 +288,11 @@ Use these steps after changing the plugin, or to check that an install works. Re
    ```
    Try both stack paths: answer "pick for me" in one session, and name your own stack (for example Laravel) in another to make sure your choice is used. For the optional paths, say "the design is in Figma" (with a frame link) or "the design is in FigCraft" (with a file and frame name), or ask for one 3D element and run `/web-creator:add-3d`. Without the MCP server, Claude should explain the other options rather than stop.
 5. When editing plugin files while a session is running, run `/reload-plugins`. It reloads the changes without a restart and prints one `Reloaded:` line with the component counts. Then call the changed skill again to make sure the change was picked up.
+6. Optional trigger check after changing a skill's `description`: write three requests that should pick the skill and one near miss that should pick its neighbor (the skill named in its "Not for" clause). In a fresh session with the plugin loaded, send each request without naming a skill and note which skill Claude picks. A description that loses its near miss needs a sharper "Not for" clause.
+
+### How the skills are written
+
+Every skill description ends with a "Not for ... (use X)" clause naming the neighboring skill, so two skills do not compete for one request. Each skill has one **Gotchas** section written as symptom, cause, and fix, and each workflow ends with a check Claude runs itself and the result that counts as a pass. Facts that go stale quickly (library versions, CLI flags, skill names of other plugins) are kept in dated **Version notes** sections so they are easy to refresh. Keep these conventions when adding a skill or a reference file.
 
 ## 11. Limitations
 

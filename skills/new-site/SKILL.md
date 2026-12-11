@@ -1,6 +1,6 @@
 ---
 name: new-site
-description: Full workflow for building a website from scratch to live, for any kind of site (landing page, company profile, portfolio, blog, online store, marketplace, web app) and any stack, with Next.js + Supabase as the default. Use when the user asks for a new website from the start, or wants to continue a website project that has docs/site-brief.md.
+description: Full workflow for building a website from scratch to live, for any kind of site (landing page, company profile, portfolio, blog, online store, marketplace, web app) and any stack, with Next.js + Supabase as the default. Use when the user asks for a new website from the start, or wants to continue a website project that has docs/site-brief.md. Not for a single page, feature, 3D element, or audit in a project that is already under way (use build-page, build-feature, add-3d, audit-frontend, or audit-backend) or for going live (use deploy).
 argument-hint: "[short description of the website]"
 ---
 
@@ -60,3 +60,13 @@ The deploy skill can only be run by the user on purpose, because it affects the 
 - If a stage fails (for example a build error), find the root cause before fixing: read the full error message, reproduce the problem, check recent changes, then test one hypothesis per attempt. If three fixes for the same problem fail, stop and discuss it with the user, because the design itself probably needs to change. Explain the cause to the user afterwards, and do not skip stages.
 - For large projects such as a marketplace, build the MVP from the profile first. Advanced features come only after the MVP passes review.
 - Never deploy to production, buy a domain, use production payment gateway keys, send data to third-party services without approval, or ask the user to type passwords or tokens into the chat.
+
+## Gotchas
+
+Each item is symptom, then cause, then fix.
+
+- **A finished stage starts again in a new session** → its box in the Progress section of `docs/site-brief.md` was not ticked. → Tick each stage as soon as its check passes, and read Progress before starting.
+- **A command fails with "not found" in a later stage** → the command was assumed instead of read from `docs/stack.md`. → Take every command and path from `docs/stack.md`.
+- **The same error comes back after several fixes** → the fixes treated symptoms. → Follow the root-cause rule in the General rules and stop after three failed fixes.
+- **Claude says a stage is done but nothing was run** → a claim without evidence. → Name the check command and its passing output before calling a stage done.
+- **The user receives a long list of questions at once** → several stages asked their questions together. → Ask only the questions of the current stage.

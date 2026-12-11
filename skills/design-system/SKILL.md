@@ -1,6 +1,6 @@
 ---
 name: design-system
-description: Sets up the site's design system, meaning color, typography, spacing, and radius tokens, base components, and components specific to the kind of site (for example a product card for a marketplace or a data table for a web app), in the way that fits the project's stack. Use after the scaffold and before building pages, or when the site's look feels inconsistent.
+description: Sets up the site's design system, meaning color, typography, spacing, and radius tokens, base components, and components specific to the kind of site (for example a product card for a marketplace or a data table for a web app), in the way that fits the project's stack. Use after the scaffold and before building pages, or when the site's look feels inconsistent. Not for building whole pages (use build-page) or for reviewing the rendered look of a finished site (use audit-frontend).
 ---
 
 # Design system
@@ -70,4 +70,22 @@ The choices below show up often on AI-made sites because they are defaults, not 
 - Emoji as icons, made-up statistics or testimonials, and entrance animations on every section.
 - All text centered, and color or size values written directly outside the tokens.
 
-When done, run the build command from `docs/stack.md`, then tick **Design system** in the Progress section of the brief.
+## Check
+
+Run these yourself before calling the stage done:
+
+1. The build command from `docs/stack.md` passes.
+2. Search the component folder for raw color values outside the token file, for example `grep -rnE '#[0-9a-fA-F]{3,8}\b|rgb\(' <component folder>`. Pass: no matches, apart from SVG files and the token file itself.
+3. Every text and background pair in the token table has a calculated contrast ratio written next to it. Pass: at least 4.5:1, or 3:1 for large text.
+4. When a browser tool is available, open the style guide page or one page using the components at 360 and 1280 px wide and look at the result.
+
+Then tick **Design system** in the Progress section of the brief.
+
+## Gotchas
+
+Each item is symptom, then cause, then fix.
+
+- **The site looks like every other template** → the plan kept choices that would fit any similar site. → Do the second pass of step 1 and replace those choices with ones taken from the subject or the brand.
+- **Contrast fails in the audit** → ratios were guessed from how the colors look. → Calculate each pair and write the ratio in `docs/design-system.md`.
+- **The same color drifts across pages** → components use raw values instead of tokens. → Use tokens only, and check with the search in step 2 above.
+- **Fonts jump after the page loads** → fonts load without the stack's font mechanism or a fallback with similar metrics. → Load fonts the way `docs/stack.md` describes.
