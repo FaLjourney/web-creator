@@ -33,9 +33,9 @@ Home (latest and featured articles), article list with pagination, article detai
 
 | Need | Example services | Notes |
 |---|---|---|
-| CMS | Markdown in the repo, or a headless CMS | Choose what suits the writers |
-| Newsletter | An email marketing service | Form with consent |
-| Analytics | A web analytics service | Respect cookie and privacy rules |
+| CMS | Markdown in the repo, or a headless CMS | Choose what suits the writers (`${CLAUDE_PLUGIN_ROOT}/references/integrations/cms.md`) |
+| Newsletter | An email marketing service | Form with consent, unsubscribe in every message (`${CLAUDE_PLUGIN_ROOT}/references/integrations/email.md`) |
+| Analytics | A web analytics service | Respect cookie and privacy rules (`${CLAUDE_PLUGIN_ROOT}/references/integrations/analytics.md`) |
 
 ## Characteristic UI components
 

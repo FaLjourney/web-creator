@@ -14,7 +14,7 @@ Turn web-creator from a sensible workflow outline into a plugin that is proven t
 4. **The website lives on after deploy.** Operations and maintenance are part of the product.
 5. **Capability modules, not a profile explosion.** Booking, CMS, subscriptions, and search can be combined into many profiles.
 
-Sizes are rough (S small, M medium, L large), not time promises. Version numbers in the headings are targets for each group; a release can carry items from a later group when they are ready earlier (v0.15.0 carries items 7 and 9 to 13, v0.16.0 the design combination, v0.17.0 the scroll-motion skill below, v0.18.0 item 8, v0.19.0 the fixes from the first trial run, and v0.20.0 the background system).
+Sizes are rough (S small, M medium, L large), not time promises. Version numbers in the headings are targets for each group; a release can carry items from a later group when they are ready earlier (v0.15.0 carries items 7 and 9 to 13, v0.16.0 the design combination, v0.17.0 the scroll-motion skill below, v0.18.0 item 8, v0.19.0 the fixes from the first trial run, v0.20.0 the background system, and v0.21.0 items 14 to 19).
 
 ## P0, v0.15: prove the workflow
 
@@ -49,12 +49,12 @@ Release goal: comfortable for small projects and for existing codebases.
 
 | # | Work | Size | Done when | Status |
 |---|---|---|---|---|
-| 14 | An `operate` skill: monitoring, alerts, error tracking, backups, restore tests, dependency updates, cost review, and an incident runbook | L | Every site built with the plugin has a maintenance schedule and a way to prove backups restore | Not started |
-| 15 | Analytics and success measurement: events for the main CTA, a simple funnel, and periodic reports | M | The "Measure of success" in the brief is connected to data after release | Not started |
-| 16 | Basic privacy and legal checklist per context: data collected, retention, account and data deletion, cookies and consent, terms of service | M | The brief asks about these before personal-data features are built; a checklist that points to an expert when needed, not legal advice | Not started |
-| 17 | CMS and content operations: who edits content, draft and publish, media, editorial SEO | M | Blogs and company profiles do not depend on a developer for routine changes | Not started |
-| 18 | Email and notifications: transactional email, queues, templates, delivery failures, sending limits | M | Account and order features have a clear production email path, including SMTP and domain setup | Not started |
-| 19 | Scheduled audits for dependencies, secrets, accessibility, and performance | M | Old findings do not wait for the user to remember to run an audit | Not started |
+| 14 | An `operate` skill: monitoring, alerts, error tracking, backups, restore tests, dependency updates, cost review, and an incident runbook | L | Every site built with the plugin has a maintenance schedule and a way to prove backups restore | Written, not tested (v0.21.0): `skills/operate` (setup and run), `references/operations.md` with defaults per depth and the `docs/operations.md` template, stage 8 in `new-site`; `check-project.mjs` warns when a live site has no operations plan; eval scenario 10 |
+| 15 | Analytics and success measurement: events for the main CTA, a simple funnel, and periodic reports | M | The "Measure of success" in the brief is connected to data after release | Written, not tested (v0.21.0): `references/integrations/analytics.md`; the brief writes the measure as a number, a period, and an event; `build-page` wires the CTA event; `operate` adds a monthly report row |
+| 16 | Basic privacy and legal checklist per context: data collected, retention, account and data deletion, cookies and consent, terms of service | M | The brief asks about these before personal-data features are built; a checklist that points to an expert when needed, not legal advice | Written, not tested (v0.21.0): `references/privacy.md` with brief questions, the `docs/privacy.md` template, a checklist per feature, breach deadlines, and laws by region (Indonesia's GR 33/2026 checked from law-firm summaries); used by `site-brief`, `architecture`, `build-page`, `build-feature`, and both audits |
+| 17 | CMS and content operations: who edits content, draft and publish, media, editorial SEO | M | Blogs and company profiles do not depend on a developer for routine changes | Written, not tested (v0.21.0): `references/integrations/cms.md` with options from a marked data file to a headless CMS, drafts, media, editorial SEO, and `docs/content-guide.md`; no CMS was installed by the plugin |
+| 18 | Email and notifications: transactional email, queues, templates, delivery failures, sending limits | M | Account and order features have a clear production email path, including SMTP and domain setup | Written, not tested (v0.21.0): `references/integrations/email.md` (Supabase Auth's built-in limits, SPF, DKIM, DMARC, sender rules of Gmail, Yahoo, and Outlook), used by `architecture`, `build-feature`, `deploy`, and `audit-backend` |
+| 19 | Scheduled audits for dependencies, secrets, accessibility, and performance | M | Old findings do not wait for the user to remember to run an audit | Written, not tested (v0.21.0): Dependabot and a scheduled GitHub Actions workflow (dependency audit and Lighthouse CI) proposed by `operate` and written only after approval; due dates in `docs/operations.md`, overdue rows reported by `check-project.mjs` |
 
 ## P1/P2, v0.18: expand with modules, not claims
 

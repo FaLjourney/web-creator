@@ -44,7 +44,7 @@ Define them for the domain's core objects (for example a booking: `requested` â†
 | Need | Example services | Notes |
 |---|---|---|
 | Subscriptions | Xendit (recurring), Stripe Billing, or others | Follow `../integrations/payments.md`; subscription status comes from webhooks |
-| Email | A transactional email service | Through a queue |
+| Email | A transactional email service | Through a queue (`${CLAUDE_PLUGIN_ROOT}/references/integrations/email.md`) |
 | Files | Object storage | Signed URLs for private files |
 | Error monitoring | An error tracking service | On from the first production release |
 

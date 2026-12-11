@@ -53,6 +53,7 @@ Claude interviews you, writes the brief and the stack choice, and then works thr
 | Skill `audit-backend` | `/web-creator:audit-backend [feature]` | Back-end audit: sign-in, authorization, database access rules, validation, secrets, payments, data, logs, rate limits. Reports only |
 | Skill `site-review` | `/web-creator:site-review` | Runs both audits at the same time before release, merges the findings, then fixes Critical and Important ones after you agree |
 | Skill `deploy` | `/web-creator:deploy [preview\|production]` | Deploys to hosting. Runs only when you call it yourself |
+| Skill `operate` | `/web-creator:operate [setup\|run]` | After launch: uptime alerts, backups with a restore test, dependency and secret checks, scheduled Lighthouse runs, a monthly analytics report, costs, and an incident runbook in `docs/operations.md`; later runs do the checks that are due |
 | Agent `frontend-auditor` | `@agent-web-creator:frontend-auditor` | Independent front-end auditor. Has only read and search tools, so it cannot run commands or change files |
 | Agent `backend-auditor` | `@agent-web-creator:backend-auditor` | Independent back-end auditor. Has only read and search tools, so it cannot run commands or change files |
 | Agent `page-builder` | Called by `build-page` and `new-site` | Builds one page in a parallel batch, only in the files it is given |
@@ -72,10 +73,15 @@ Some work can be done by sub-agents at the same time: the two audits in `site-re
 | `references/stacks/` | Stack guides (Next.js + Supabase, Next.js, Laravel, Django, Astro, static HTML, Rust service) and a template for other stacks |
 | `references/backgrounds.md` | Background system: 20 background recipes (BG-01 to BG-20), the intensity scale and home page rhythm, layers, tokens, the background layer component, mobile, dark mode, performance, and anti-patterns |
 | `references/scroll-motion.md` | Scroll motion: the motion budget, effect catalog, implementation rules per stack, accessibility, and performance |
+| `references/operations.md` | Operations after release: defaults per depth, the `docs/operations.md` template, tools per job, backups and restore tests, Dependabot and a scheduled GitHub Actions workflow, and the incident runbook |
+| `references/privacy.md` | Privacy and legal basics (not legal advice): brief questions, `docs/privacy.md`, a checklist per feature, the privacy notice and terms, data breach deadlines, and laws by region |
 | `references/lean-code.md` | Just enough code: the smallest complete change, what must never be cut, and how shortcuts are recorded |
 | `references/companions.md` | Other plugins that are used when installed, and the rules for them |
 | `references/parallel.md` | When work may be done at the same time by sub-agents, how batches are built, file boundaries, and the checks afterwards |
 | `references/integrations/payments.md` | A swappable payment layer, with Xendit and Stripe as examples |
+| `references/integrations/analytics.md` | From the brief's measure of success to events, a funnel, and a monthly report; cookieless tools first |
+| `references/integrations/cms.md` | Content editing for people who do not code: options from a marked data file to a headless CMS, drafts, media, editorial SEO, and the editor's guide |
+| `references/integrations/email.md` | Transactional and marketing email: provider choice, SPF, DKIM, and DMARC, sending without blocking, no duplicates, bounces, and Supabase Auth's SMTP limits |
 | `references/integrations/3d.md` | 3D elements: when they are worth it, model sources, Blender, optimization, size targets, display, fallbacks |
 | `references/integrations/figma.md` | Building from a Figma design: tokens, pages, assets, and fidelity checks |
 | `references/integrations/figcraft.md` | Building from a FigCraft design with the same flow |
@@ -95,6 +101,9 @@ To add a kind of website or a stack, copy the `_template.md` in the matching fol
 | `docs/decisions.md` | Short log of decisions that changed the approved brief, architecture, stack, or depth, and risks you accepted (created on first use) |
 | `docs/motion.md` | Scroll effects and moving backgrounds with their purpose, technology, mobile and reduced-motion behavior, and the scroll checks done (when the site has any) |
 | `docs/audit/` | Front-end and back-end audit reports by date |
+| `docs/operations.md` | After launch: the schedule of checks with due dates, backups and restore tests, scheduled automation, the incident runbook, costs, monthly analytics reports, and findings |
+| `docs/privacy.md` | Personal data collected, the services that process it, cookies, how user requests and deletion work, and the breach plan (when the site collects personal data) |
+| `docs/content-guide.md` | One page for the person who edits content: where to sign in, drafts, images, and how long a change takes to appear (when someone other than the developer edits) |
 | `docs/3d.md` | 3D elements, model source and license, size before and after optimization (when there are any) |
 
 ## Companion plugins and optional MCP servers

@@ -34,6 +34,8 @@ Ask only what is still unknown, at most 4 questions per message, ordered from th
 
   For a small content-only site (likely `quick` depth, step 5), ask only 1, 2, and 5. Derive the motif from the subject, the energy from the feel words, and dark mode as not needed, and list them under Assumptions so the user can correct them in the summary. If the user has no references, propose a direction from the subject of the site, not from a template for the industry, and record it as an assumption.
 - The "Additional brief questions" section of the profile.
+- Personal data, when the site will collect any (sign-up, orders, bookings, stored form submissions, newsletters, uploads, or analytics that sets cookies): the four questions in "Questions for the brief" of `${CLAUDE_PLUGIN_ROOT}/references/privacy.md` (what data and from whom, where the users live, which outside services see it, how long it must be kept). Ask them before any such feature is planned; they count toward the limit of 4 per message.
+- The measure of success as a number, a period, and the action that counts it (for example "20 WhatsApp orders a week"), following `${CLAUDE_PLUGIN_ROOT}/references/integrations/analytics.md`. When the user has no number yet, propose one as an assumption.
 - Design source and 3D are not questions. Add one plain sentence to a message instead, for example: "If you already have a design (in Figma, or as pictures) or want part of the site in 3D, just tell me; otherwise I design it directly in code." Only when the user says yes: for Figma, ask for frame links as described in `${CLAUDE_PLUGIN_ROOT}/references/integrations/figma.md`; for FigCraft, the file location and frame names as described in `${CLAUDE_PLUGIN_ROOT}/references/integrations/figcraft.md`; for images, ask the user to put the files in the project folder; for 3D, note the page, the purpose, and whether the user already has the model file (the details are handled by the `add-3d` skill).
 
 The stack questions are asked separately in step 4. Write questions in simple language with example answers, because the user may be a beginner. If the user does not know an answer, use the profile's default and record it as an assumption. Remaining questions go in the next message. A question you said you would ask later is either asked or shown to the user in the summary as an assumption; it is never dropped silently.
@@ -69,7 +71,7 @@ Basis for choosing:
 - The user is a beginner (coding experience "never" or "beginner", or they ask for something easy) and the site needs no backend: static HTML for 1 to 5 pages, Astro for more pages or regular content. Never Next.js for this case unless app features are already planned under "Later".
 - The site needs no backend: choose the lightest stack that fits, following "Sites without a backend" in the stacks README. Static HTML (`static-html.md`) for about 3 pages or fewer whose content rarely changes; Astro (`astro.md`) for more pages or regular content such as a blog or news; Next.js (`nextjs.md`) only when sign-in or app features are already planned under "Later", or the user already works with React. Do not propose a database, sign-in, or a server for a site that needs none.
 - The user already knows a language: prefer a stack in that language when it suits the profile (for example PHP leads to Laravel, Python to Django).
-- Content will be edited by people who do not code: include a way to manage content. For a site of one to a few pages where only a few values change (prices, opening hours, a phone number), first offer the simplest option, one clearly marked place to edit (a data file such as `content/menu.json` in Astro, or one commented block in `index.html` for static HTML), and say its weakness: the user edits a file and runs the deploy again. Offer an admin panel or a CMS when the user needs to edit without touching files. A solution without a guide in `${CLAUDE_PLUGIN_ROOT}/references/` (for example a spreadsheet as a data source) is marked "no guide" in `docs/stack.md` with a link to its official documentation.
+- Content will be edited by people who do not code: include a way to manage content. For a site of one to a few pages where only a few values change (prices, opening hours, a phone number), first offer the simplest option, one clearly marked place to edit (a data file such as `content/menu.json` in Astro, or one commented block in `index.html` for static HTML), and say its weakness: the user edits a file and runs the deploy again. Offer an admin panel or a CMS when the user needs to edit without touching files, choosing from `${CLAUDE_PLUGIN_ROOT}/references/integrations/cms.md`. A solution without a guide in `${CLAUDE_PLUGIN_ROOT}/references/` (for example a spreadsheet as a data source) is marked "no guide" in `docs/stack.md` with a link to its official documentation.
 - Payments: a provider that supports the buyers' countries and the user's business country. Follow `${CLAUDE_PLUGIN_ROOT}/references/integrations/payments.md`.
 - Zero budget: choose services with a free tier and mention their limits.
 - Hosting for a business site (a shop, a cafe, a company, anything that earns money): Vercel's free Hobby plan is for personal, non-commercial use only, and GitHub Pages does not allow sites that mainly serve commercial transactions. Propose a paid plan (for example Vercel Pro) or a host whose free plan allows commercial use, and ask the user to check that host's current terms. Details in "Hosting for business sites" in the stacks README.
@@ -109,12 +111,13 @@ Choose the **Depth** from the answers: `full` when there is any sign-in, payment
 ## Goal
 - Main goal:
 - Main visitor action (CTA):
-- Measure of success:
+- Measure of success (number, period, and the event that counts it):
 
 ## Audience
 - Who:
 - Content language:
 - Main devices:
+- Where the users live (decides which privacy rules apply):
 
 ## User roles (when there is sign-in)
 | Role | Can do |
@@ -127,6 +130,7 @@ Choose the **Depth** from the answers: `full` when there is any sign-in, payment
 ## Features
 - MVP:
 - Later (after the MVP):
+- Personal data collected (what, from whom; details in docs/privacy.md):
 
 ## Content and assets
 - Already available:
@@ -165,7 +169,10 @@ Choose the **Depth** from the answers: `full` when there is any sign-in, payment
 | Hosting | | |
 
 ## Other integrations
-- Shipping, email, analytics, and others:
+- Analytics (tool and events):
+- Email (provider and sending domain):
+- Content editing (who edits, and how):
+- Shipping and others:
 - Domain:
 
 ## Assumptions
@@ -190,10 +197,11 @@ Check the files yourself before showing them:
 - Every row of the Stack table has a choice and says whether the user chose it or it was recommended.
 - `docs/stack.md` has the Commands table filled in, with a source for every command that did not come from a ready guide.
 - Every unanswered field is either filled with a default and listed under Assumptions, or left empty on purpose with a note.
+- The Measure of success has a number, a period, and an event, or is listed under Assumptions as still open; when the site collects personal data, the Features and Audience lines for it are filled.
 
 When Node.js is available, also run `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-project.mjs"`; it checks the headings, the Depth line, and the links, and only reads files.
 
-Pass: all five hold and the project check reports no ERROR. Then show the user a summary and ask for confirmation before the next stage. Only after the user approves, tick **Brief** in Progress (and, for a site without a backend, write `- [x] Architecture: not needed`).
+Pass: all six hold and the project check reports no ERROR. Then show the user a summary and ask for confirmation before the next stage. Only after the user approves, tick **Brief** in Progress (and, for a site without a backend, write `- [x] Architecture: not needed`).
 
 ## Gotchas
 

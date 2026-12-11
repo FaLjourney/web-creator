@@ -46,6 +46,9 @@ Required rules:
 - Payment, refund, and payout features follow `${CLAUDE_PLUGIN_ROOT}/references/integrations/payments.md`: one provider interface, one adapter per provider chosen in the brief, and standard events. Order logic never calls a provider SDK directly.
 - Webhooks: verify the signature, process idempotently, record received events, and respond quickly, then do heavy work in a queue.
 - Slow work (email, image processing, syncing) runs in a queue.
+- Email follows `${CLAUDE_PLUGIN_ROOT}/references/integrations/email.md`: sent after the action is saved, never blocking the user, at most once per message (a unique key such as order and kind), through the provider chosen in `docs/architecture.md`, and caught locally in development (for Supabase, Mailpit).
+- Features that store personal data match `docs/privacy.md`: only the fields listed there, the stated retention, and a working deletion path. Add a row there first when a feature needs new personal data, and tell the user.
+- Server-side analytics events (for example `purchase` or `sign_up`) fire after the database change succeeds, without personal data in their properties.
 - Status changes follow the flow in `docs/architecture.md` and their history is recorded.
 - Add sample data to the seeder so the feature can be tried locally.
 - Add new environment variables to `.env.example` without values.

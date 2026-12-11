@@ -179,7 +179,27 @@ if (existsSync(decisionsPath)) {
   }
 }
 
-// 7. Project files: TODO markers and secret patterns
+// 7. Operations after release (operate skill): the plan exists once the site is live, and no check is overdue
+const opsPath = join(root, 'docs', 'operations.md');
+if (ticked('Deploy') && !existsSync(opsPath)) add('WARN', briefPath, stages.Deploy.n, 'Deploy is ticked but docs/operations.md is missing', 'run the operate skill (setup): monitoring, backups, and scheduled checks');
+if (existsSync(opsPath)) {
+  const opsSecs = sections(read(opsPath));
+  const schedule = findSection(opsSecs, 'Schedule');
+  if (!schedule) add('ERROR', opsPath, 1, 'no "## Schedule" section', 'restore the Schedule table from the template in references/operations.md');
+  for (const name of ['Backups and restore', 'Incident runbook']) {
+    if (!findSection(opsSecs, name)) add('WARN', opsPath, 1, `section "## ${name}" is missing`, 'add it from the template in references/operations.md');
+  }
+  const t = table(schedule);
+  const due = t ? t.header.findIndex((h) => h.startsWith('next due')) : -1;
+  if (t && due < 0) add('ERROR', opsPath, schedule.line, 'Schedule table has no "Next due" column', 'add the column; dates are written YYYY-MM-DD');
+  const today = new Date().toISOString().slice(0, 10);
+  for (const r of due >= 0 ? t.rows : []) {
+    const date = (r.cells[due] ?? '').match(/\b(\d{4}-\d{2}-\d{2})\b/)?.[1];
+    if (date && date < today) add('WARN', opsPath, r.n, `"${r.cells[0]}" was due on ${date}`, 'run the operate skill (run), or move the date and write why');
+  }
+}
+
+// 8. Project files: TODO markers and secret patterns
 const SKIP_DIRS = new Set(['.git', 'node_modules', '.next', '.nuxt', '.svelte-kit', '.astro', '.vercel', '.turbo', '.cache',
   'dist', 'build', 'out', 'coverage', 'vendor', 'target', '.venv', 'venv', '__pycache__']);
 const BINARY = /\.(png|jpe?g|gif|webp|avif|ico|svgz|woff2?|ttf|otf|eot|mp4|webm|mp3|wav|pdf|zip|gz|glb|gltf|bin|hdr|ktx2|lock)$/i;
@@ -200,6 +220,10 @@ if (git && git.status === 0) {
     const base = f.split(/[\\/]/).pop();
     if (/^\.env(\..+)?$/.test(base) && base !== '.env.example' && spawnSync('git', ['ls-files', '--error-unmatch', rel(f)], { cwd: root }).status === 0) {
       add('ERROR', f, 1, 'an environment file is committed to Git', 'remove it from Git, add it to .gitignore, and rotate every key it held');
+    }
+    if (rel(f).startsWith('backups/')) {
+      const committed = spawnSync('git', ['ls-files', '--error-unmatch', rel(f)], { cwd: root }).status === 0;
+      add('ERROR', f, 1, committed ? 'a backup file is committed to Git' : 'a backup file is not ignored by Git', 'backups hold personal data: add backups/ to .gitignore, remove the file from Git, and keep backups in an access-controlled place');
     }
   }
 } else {
@@ -248,7 +272,7 @@ for (const f of files) {
   });
 }
 
-// 8. Links in project documents
+// 9. Links in project documents
 const docFiles = [join(root, 'README.md'), ...(existsSync(join(root, 'docs')) ? walk(join(root, 'docs')) : [])].filter((p) => p.endsWith('.md') && existsSync(p));
 for (const f of docFiles) {
   const inFence = fenceTracker();
