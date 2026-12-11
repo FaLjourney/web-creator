@@ -1,6 +1,6 @@
 ---
 name: audit-frontend
-description: Audits the front end of a website in any stack, covering accessibility, performance, SEO, responsive layout, content, consistency with the design system and design source, browser security, and 3D elements, then reports findings from most to least severe with plain explanations, without changing code. Use before release, after changing the look, or when the user asks to check the quality of the site's front end.
+description: Audits the front end of a website in any stack, covering accessibility, performance, SEO, responsive layout, content, consistency with the design system and design source, browser security, and 3D elements, then reports findings from most to least severe with plain explanations, without changing code. Use before release, after changing the look, or when the user asks to check the quality of the site's front end. Not for server, database, or payment checks (use audit-backend), or for fixing findings and a full pre-release review (use site-review).
 argument-hint: "[page or path, empty = whole site]"
 ---
 
@@ -46,7 +46,7 @@ Delegate the code review to the `web-creator:frontend-auditor` agent so the judg
 - **Design and UX**: the purpose and main action of each page are clear, the hierarchy reads well, no competing actions, every state exists with no dead ends, real conditions are handled (double submit, images that fail to load, long text, number and date formats, longer translations), clear copy (buttons say what happens, errors explain how to fix them), and no signs of the generic look from the "Avoid" list in the `design-system` skill.
 - **Design system**: colors, sizes, and spacing use tokens, not raw values; components are reused, not copied. When the design source is Figma or FigCraft, every item in the "Review checklist" of `${CLAUDE_PLUGIN_ROOT}/references/integrations/figma.md` or `${CLAUDE_PLUGIN_ROOT}/references/integrations/figcraft.md`.
 - **Browser security**: no secret keys in client code or in environment variables sent to the browser, no raw HTML from user input without sanitizing, `target="_blank"` links use `rel="noopener noreferrer"`, forms do not send sensitive data through the URL.
-- **3D elements** (when present): every item in the "Review checklist" of `${CLAUDE_PLUGIN_ROOT}/references/integrations/3d.md`.
+- **3D elements** (when present): every item in the "Review checklist" of `${CLAUDE_PLUGIN_ROOT}/references/integrations/3d.md`. Run `npx @gltf-transform/cli validate` on every model in the public folder, and run the smoke test from that file when Playwright is available: page errors, draw calls and triangles against the budget, and recovery after a lost GPU context. Check in the code that the pixel ratio is capped, still scenes render on demand, and GPU resources are disposed on unmount. For a model that renders black or invisible, use the diagnosis order in its Gotchas section.
 - **Profile-specific**: the items of the profile's "Additional review checklist" that relate to the front end.
 
 ## 5. Report
@@ -60,4 +60,17 @@ Write the report to `docs/audit/frontend-<YYYY-MM-DD>.md`, in the user's languag
    - **Suggestion**: small improvements.
 3. Every finding has: location (`path:line` or URL), the problem, its impact on visitors in everyday words, how to fix it, and estimated effort (small, medium, large).
 
-Mark unverified suspicions as "needs a manual check". Then show the summary to the user and ask which findings they want fixed. If many findings are about a generic look and the `unslop` skill is available, offer that skill to fix them after the user chooses. When called from `site-review`, hand the report back to that flow.
+Mark unverified suspicions as "needs a manual check".
+
+Check the report before showing it: it has the summary, every finding has a location and a fix, and every check that could not run is named. Pass: no finding without a location.
+
+Then show the summary to the user and ask which findings they want fixed. If many findings are about a generic look and the `unslop` skill is available, offer that skill to fix them after the user chooses. When called from `site-review`, hand the report back to that flow.
+
+## Gotchas
+
+Each item is symptom, then cause, then fix.
+
+- **Lighthouse scores jump between runs** → it ran against the dev server or only once. → Run it on the production build, three times, and report the median.
+- **Lighthouse does not start** → Chrome is not installed in this environment. → Write that scores were not measured; do not estimate them.
+- **Accessibility scores 100 but the keyboard gets stuck** → automated tools catch only part of the problems. → Do the keyboard pass by hand or with the browser tool.
+- **The report says the look was checked, but only code was read** → missing browser tool. → Name which pages were seen and which were only read.

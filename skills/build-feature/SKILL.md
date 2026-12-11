@@ -1,6 +1,6 @@
 ---
 name: build-feature
-description: Builds one web application feature end to end (model and migration, server logic, validation, authorization, UI, and tests) following docs/architecture.md, in any stack. Examples are sign-in and roles, product management, catalog, cart, checkout, payments, orders, seller dashboard, payouts, or bookings. Can also build several truly separate features at the same time with sub-agents. Use for features that involve data, accounts, or integrations, not static pages.
+description: Builds one web application feature end to end (model and migration, server logic, validation, authorization, UI, and tests) following docs/architecture.md, in any stack. Examples are sign-in and roles, product management, catalog, cart, checkout, payments, orders, seller dashboard, payouts, or bookings. Can also build several truly separate features at the same time with sub-agents. Use for features that involve data, accounts, or integrations, not static pages. Not for content-only pages (use build-page), the overall data model (use architecture), or a security review (use audit-backend).
 argument-hint: "[feature name]"
 ---
 
@@ -63,7 +63,17 @@ Run the test command from `docs/stack.md` until it passes.
 
 ## 4. Verify and record
 
-1. The build, lint, and test commands from `docs/stack.md` pass.
+1. The build, lint, and test commands from `docs/stack.md` pass. Pass: the test run exits with code 0 and its output lists the new success, access-denied, and edge-case tests.
 2. Try the flow on the dev server when a browser tool is available (for example the Playwright MCP), including with two different test accounts for features with data ownership. For the profile's core flows (for example sign-up, checkout, or booking), add one end-to-end test with the tool from `docs/stack.md` (for example Playwright Test) when the stack already uses it, or offer to add it.
 3. For features that touch sign-in, permissions, money, or personal data, run `web-creator:audit-backend` scoped to that feature and fix Critical findings before moving to the next item.
 4. Set the item's Status in the build plan to done. If any decision differs from `docs/architecture.md`, update that document.
+
+## Gotchas
+
+Each item is symptom, then cause, then fix.
+
+- **A user can open another user's data by changing an ID in the URL** → the query checks the role but not ownership. → Filter by the owner in every query and action, and keep the access-denied test.
+- **An order is marked paid twice, or a payment never updates the order** → the webhook is not idempotent, its signature is not verified, or it points to the wrong URL. → Verify the signature, record each event ID once, and test by sending the same webhook twice.
+- **The access-denied test passes before the feature exists** → it tests the wrong thing, for example a route that does not exist yet. → Run it before implementing and confirm it fails for the right reason.
+- **Migrations conflict after a parallel batch** → a feature-builder wrote its own migration. → The main session writes and runs all migrations before the batch.
+- **Pressing the button twice creates two records** → no duplicate protection. → Disable the button while submitting and add a unique constraint or idempotency key on the server.

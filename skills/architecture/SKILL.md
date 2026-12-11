@@ -1,6 +1,6 @@
 ---
 name: architecture
-description: Designs the architecture of a website that needs a backend, covering roles and permissions, data model, status flows, routes and API, third-party integrations, non-functional needs, and build order, then saves it to docs/architecture.md. Use after the brief for an online store, marketplace, web app, or any site with sign-in, payments, or a database.
+description: Designs the architecture of a website that needs a backend, covering roles and permissions, data model, status flows, routes and API, third-party integrations, non-functional needs, and build order, then saves it to docs/architecture.md. Use after the brief for an online store, marketplace, web app, or any site with sign-in, payments, or a database. Not for choosing the stack, pages, or look (use site-brief) or for writing feature code (use build-feature).
 ---
 
 # Architecture
@@ -33,4 +33,14 @@ Example start of a build plan for a marketplace: authentication and roles, store
 
 1. Show the user a summary (roles, main entities, status flows, and the build plan) in simple language, and explain terms like table, relation, or webhook the first time they appear. Ask for approval; anything involving money or personal data must be approved explicitly.
 2. Add every environment variable name to the list that `scaffold` will later use for `.env.example`.
-3. Tick **Architecture** in the Progress section of the brief.
+3. Check the document yourself: every page in the sitemap of the brief appears in the Routes table; every build plan item has a tag (`page`, `feature`, or `3d`), a Depends on value, and a Status; every role in the brief appears in the permissions matrix; every integration has its environment variable names. Pass: nothing is missing.
+4. Tick **Architecture** in the Progress section of the brief.
+
+## Gotchas
+
+Each item is symptom, then cause, then fix.
+
+- **One user can see or change another user's data later** → ownership rules were left implicit. → Write the ownership rule per entity in the permissions matrix, for example "only rows where `buyer_id` is the signed-in user".
+- **Orders or payments get stuck in a status** → the status flow has no path for failure, cancellation, or expiry. → Draw every transition, including the ones triggered by webhooks and scheduled jobs.
+- **Nothing in the build plan can be built in parallel** → items were not split by the files and tables they touch. → Keep vertical slices small and fill in Depends on honestly.
+- **A design gap is discovered mid-build** → an open question was filled with a silent assumption. → Ask the user during "Before writing" and record the answer.

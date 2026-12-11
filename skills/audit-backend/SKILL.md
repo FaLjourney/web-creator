@@ -1,6 +1,6 @@
 ---
 name: audit-backend
-description: Audits the back end of a website in any stack, covering sign-in and sessions, permissions including row-level access rules in the database, input validation, leaked secrets, webhooks and payment flows, data integrity and migrations, error handling and logs, rate limits, and dependencies, then reports findings from most to least severe with plain explanations, without changing code. Use before release, after building sign-in, money, or personal-data features, or when the user asks to check server security.
+description: Audits the back end of a website in any stack, covering sign-in and sessions, permissions including row-level access rules in the database, input validation, leaked secrets, webhooks and payment flows, data integrity and migrations, error handling and logs, rate limits, and dependencies, then reports findings from most to least severe with plain explanations, without changing code. Use before release, after building sign-in, money, or personal-data features, or when the user asks to check server security. Not for the look, accessibility, or browser performance (use audit-frontend), or for fixing findings and a full pre-release review (use site-review).
 argument-hint: "[feature or area, empty = whole back end]"
 ---
 
@@ -60,4 +60,17 @@ Write the report to `docs/audit/backend-<YYYY-MM-DD>.md`, in the user's language
 
 Never write secret values in the report or in the chat; give only the location and the first few characters. If a key has already leaked into the repo, that finding is Critical; advise the user to rotate the key in the provider's dashboard, because removing it from the code is not enough.
 
-Mark unverified suspicions as "needs a manual check". Then show the summary to the user and ask which findings they want fixed. When called from `site-review`, hand the report back to that flow.
+Mark unverified suspicions as "needs a manual check".
+
+Check the report before showing it: every finding has a location, an abuse scenario, and a fix, and a search of the report for the key patterns from step 2 finds no secret values. Pass: both hold.
+
+Then show the summary to the user and ask which findings they want fixed. When called from `site-review`, hand the report back to that flow.
+
+## Gotchas
+
+Each item is symptom, then cause, then fix.
+
+- **Database access rules are on, but data still leaks** → server code uses an admin or service key that skips the rules, on a path a normal user can reach. → Check which key each query uses, and test with two accounts.
+- **A secret is reachable in the browser** → it sits in an environment variable with a public prefix (for example `NEXT_PUBLIC_`) or is imported into client code. → Search the built client files for the key patterns.
+- **Migrations fail on a fresh database but work locally** → someone changed the local database by hand. → Re-run migrations from zero on the local database only.
+- **A dependency check reports many issues** → most are in development tools. → Report production dependencies first (for example `npm audit --omit=dev`).

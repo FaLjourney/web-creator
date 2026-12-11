@@ -1,6 +1,6 @@
 ---
 name: add-3d
-description: Adds an optional 3D element to a website, for example a product model you can rotate, a 3D hero, or an interactive scene, from the user's model file (including .blend files exported through headless Blender), Blender through MCP when available, or licensed assets, then exports to GLB, shrinks it, and shows it in the project's stack with a fallback for weak devices. Use when the brief lists 3D elements or the user asks for a 3D model on a page.
+description: Adds an optional 3D element to a website, for example a product model you can rotate, a 3D hero, or an interactive scene, from the user's model file (including .blend files exported through headless Blender), Blender through MCP when available, or licensed assets, then checks and shrinks the GLB, shows it in the project's stack with a fallback for weak devices, and smoke-tests it in a browser. Use when the brief lists 3D elements, the user asks for a 3D model on a page, or a 3D model is invisible, black, too big, or not animating. Not for ordinary images, video, or CSS animation (use build-page) or for reviewing a finished site (use audit-frontend).
 argument-hint: "[3D element and its page]"
 ---
 
@@ -8,7 +8,7 @@ argument-hint: "[3D element and its page]"
 
 Request: $ARGUMENTS (empty = the next unfinished 3D item in the **3D elements** section of `docs/site-brief.md`).
 
-Read `${CLAUDE_PLUGIN_ROOT}/references/integrations/3d.md` before starting. That file holds the 3D levels, model sources, Blender rules, optimization commands, size budgets, how to display per stack, fallbacks, and a checklist. Also read `docs/site-brief.md`, `docs/stack.md`, `docs/design-system.md`, and `docs/3d.md` when it exists.
+Read `${CLAUDE_PLUGIN_ROOT}/references/integrations/3d.md` before starting. That file holds the 3D levels, model sources, checks for models you did not make, the Blender export checklist, optimization commands, size budgets, how to display per stack, fallbacks, the smoke test, Gotchas, and dated Version notes. Library facts change between releases, so check the installed versions against those notes. Also read `docs/site-brief.md`, `docs/stack.md`, `docs/design-system.md`, and `docs/3d.md` when it exists.
 
 ## 1. Make sure 3D is really needed
 
@@ -25,28 +25,47 @@ Follow the order of sources in the reference file:
 3. Sculta through MCP for simple geometric objects (packaging, simple furniture, 3D logos or text), when its tools are in the session. Follow "Models from code with Sculta", including the rule against installing its package in the website.
 4. Asset libraries or model generation services, with the source and license recorded.
 
-Result of this stage: one GLB file and one poster image.
+Every model you did not make yourself goes through "Checking a model you did not make" in the reference file, including `inspect`, `validate`, scale, pivot, license, and recording the tool and prompt for generated models. Give the user the "Export checklist (Blender to glTF)" when they will export the model themselves.
+
+Result of this stage: one GLB file that passes `validate`, and one poster image.
 
 ## 3. Optimize
 
-1. Run `inspect` from glTF Transform and record the original size, triangle count, and texture sizes.
-2. Run `optimize` with a compression the chosen display method supports.
-3. Compare the result with the budgets in the reference file. If it is still too big, report it to the user with the options to fix it. Never quietly reduce quality until the shape breaks.
+1. Run `inspect` from glTF Transform before writing any display code, and record the original size, triangle count, texture sizes, animations, and compression extensions.
+2. Run `optimize` with a compression the chosen display method supports (the reference file has one command for Three.js and one for `<model-viewer>`). If the website code will look up parts or animations by name, add `--flatten false --join-named false --instance false` and confirm with `inspect` that the names survived.
+3. Run `validate` on the output. Compare the result with the budgets in the reference file. If it is still too big, report it to the user with the options to fix it. Never quietly reduce quality until the shape breaks.
 4. Keep the source file and the output file in the locations recorded in `docs/stack.md`. Optimize the poster image too, with the stack's image optimization.
 
 ## 4. Show it on the page
 
 - Install the needed packages with the package manager in `docs/stack.md`, with pinned versions. Read the official documentation for the installed version before writing code.
 - Build one reusable 3D component or partial, in the component location from `docs/stack.md`, and record it in `docs/design-system.md`.
-- Apply every rule in the "Showing it on the website", "Fallbacks for weak devices", and "Accessibility" sections of the reference file: poster first, lazy loaded in the browser only, capped pixel ratio, `prefers-reduced-motion` respected, and important information kept as HTML text.
+- Apply every rule in the "Showing it on the website", "Fallbacks for weak devices", and "Accessibility" sections of the reference file: poster first, lazy loaded in the browser only, pixel ratio capped at about 1.5, render on demand for still scenes, GPU resources disposed on unmount, `prefers-reduced-motion` respected, and important information kept as HTML text.
+- With Three.js, use one shared loader with the decoders the model needs, and give PBR models an environment map or lights.
 - Background color, lighting, and controls follow the design system tokens.
 
 ## 5. Test
 
-Run the tests in the reference file: build and lint, Lighthouse before and after, throttled mobile mode, the fallback path, and reduced motion. When a browser tool is available (for example the Playwright MCP), open the page and make sure the poster shows, the model loads, and the page still scrolls at 360 px wide.
+Run the tests in the reference file: `validate`, build and lint, Lighthouse before and after, throttled mobile mode, the fallback path, and reduced motion.
+
+Then run the check yourself instead of assuming it works:
+
+- When Playwright is available, run the smoke test from the reference file against the dev server. Pass: exit code 0 (no page errors), draw calls and triangles within budget, the model visible in the first screenshot, and still visible after the lost-context step.
+- When a browser tool is available, also make sure the poster shows first and the page still scrolls at 360 px wide.
+- Without browser automation, ask the user to open the page on a phone and report whether the poster shows, the model loads and turns, and any console errors. Say in the report that the check was done by the user.
 
 ## 6. Record and report
 
 1. Fill in or update `docs/3d.md` with the table from the reference file.
 2. Set the 3D item's status in the brief or build plan to done.
 3. Report to the user in simple language: size before and after, how the fallback works, and the effect on the performance score.
+
+## Gotchas
+
+Each item is symptom, then cause, then fix. Rendering problems (invisible, black, washed out, decoder errors, no animation, lost context) are in the Gotchas section of the reference file; follow its order for a black model.
+
+- **The shape looks broken after optimizing** → the default simplify step or strong compression went too far. → Run `optimize` again with `--simplify false` and compare before and after.
+- **Code can no longer find a part or animation by name** → `optimize` flattened and joined the hierarchy. → Use `--flatten false --join-named false --instance false` and check names with `inspect`.
+- **The poster and the 3D view do not line up when the poster is dismissed** → the poster was rendered from a different camera angle or size. → Render the poster from the initial web camera, at the same aspect ratio as the box.
+- **The model is fine on the dev server but 404 in production** → the file is outside the public folder, the letter case of the path differs, or the site runs under a base path. → Check the build output for the `.glb` and decoder files.
+- **A generated model looks fine in the preview but breaks on the page** → previews hide holes, inside-out faces, and bad UVs. → Run the checks in "Checking a model you did not make" before display code.

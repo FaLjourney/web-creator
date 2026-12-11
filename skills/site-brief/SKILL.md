@@ -1,6 +1,6 @@
 ---
 name: site-brief
-description: Writes the website brief through a short interview, choosing the website profile and setting the goal, audience, pages, content, visual direction, design source (code, Figma, or FigCraft), 3D elements, stack (default Next.js + Supabase, or the user's chosen language and framework), and deploy target, then saves it to docs/site-brief.md and docs/stack.md. Use at the start of a website project or when the site's needs are still unclear.
+description: Writes the website brief through a short interview, choosing the website profile and setting the goal, audience, pages, content, visual direction, design source (code, Figma, or FigCraft), 3D elements, stack (default Next.js + Supabase, or the user's chosen language and framework), and deploy target, then saves it to docs/site-brief.md and docs/stack.md. Use at the start of a website project or when the site's needs are still unclear. Not for the data model, roles, or build plan (use architecture) or for creating project files (use scaffold).
 argument-hint: "[short description of the website]"
 ---
 
@@ -80,7 +80,7 @@ Once the stack is settled, fill in the Stack table in the brief (including the "
 
 ## 5. Write docs/site-brief.md
 
-Use the template below. Fill the initial sitemap from the profile's "Pages" section, then remove or add pages according to the user's answers. Show the user a summary and ask for confirmation before the next stage.
+Use the template below. Fill the initial sitemap from the profile's "Pages" section, then remove or add pages according to the user's answers.
 
 ~~~markdown
 # Brief: <site name>
@@ -157,3 +157,23 @@ Use the template below. Fill the initial sitemap from the profile's "Pages" sect
 - [ ] Review
 - [ ] Deploy
 ~~~
+
+## 6. Check and confirm
+
+Check the files yourself before showing them:
+
+- `grep -c '^## ' docs/site-brief.md` returns 14, one per template heading, and none of the headings was translated.
+- Every row of the Stack table has a choice and says whether the user chose it or it was recommended.
+- `docs/stack.md` has the Commands table filled in, with a source for every command that did not come from a ready guide.
+- Every unanswered field is either filled with a default and listed under Assumptions, or left empty on purpose with a note.
+
+Pass: all four hold. Then show the user a summary and ask for confirmation before the next stage.
+
+## Gotchas
+
+Each item is symptom, then cause, then fix.
+
+- **Other skills cannot find a section of the brief** → the headings were translated into the user's language. → Keep the template headings in English; write the answers in the user's language.
+- **A beginner gets stuck on technology questions** → frontend, backend, or framework terms were used. → Switch to the "Pick for me" path and ask about needs in everyday words.
+- **The user stops answering** → too many questions in one message. → At most 4 per message, most decisive first, multiple choice where possible.
+- **The stack changes after scaffolding** → the stack was assumed rather than confirmed. → Get explicit confirmation of the stack table before leaving this skill.
