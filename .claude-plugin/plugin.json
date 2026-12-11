@@ -1,13 +1,13 @@
 {
   "name": "web-creator",
   "displayName": "Web Creator",
-  "version": "0.25.0",
-  "description": "Builds a website from start to finish for many kinds of sites (landing page to marketplace) and the stack the user chooses: brief, architecture, scaffold, design system, pages, features, front-end and back-end audits, and deploy, with optional paths for designs from Figma or FigCraft, motion graphics, and 3D elements. Replies in the user's language.",
+  "version": "0.26.0",
+  "description": "Builds a website from start to finish for many kinds of sites (landing page to marketplace) and the stack the user chooses: brief, architecture, scaffold, design system, pages, features, front-end and back-end audits, and deploy, with a visual director that keeps each page to one main visual moment, and optional paths for designs from Figma or FigCraft, motion graphics, and 3D elements. Replies in the user's language.",
   "author": {
     "name": "FaL"
   },
   "homepage": "https://github.com/FaLjourney/web-creator",
   "repository": "https://github.com/FaLjourney/web-creator",
   "license": "MIT",
-  "keywords": ["website", "marketplace", "web-app", "multi-stack", "nextjs", "supabase", "figma", "figcraft", "3d", "motion-graphics"]
+  "keywords": ["website", "marketplace", "web-app", "multi-stack", "nextjs", "supabase", "figma", "figcraft", "3d", "motion-graphics", "visual-direction"]
 }

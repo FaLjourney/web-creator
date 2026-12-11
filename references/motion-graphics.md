@@ -1,6 +1,6 @@
 # Motion graphics
 
-Reference for the `motion-graphics` skill and for the front-end audit: the page motion budget, a catalog of 24 motion graphic types (MG-01 to MG-24), how to choose between them, the storyboard every main motion graphic needs, timing, and anti-patterns. Formats and companions are in `motion-formats.md`; the checks are in `motion-qa.md`.
+Reference for the `motion-graphics` skill and for the front-end audit: a catalog of 24 motion graphic types (MG-01 to MG-24), how to choose between them, the storyboard every main motion graphic needs, timing, and anti-patterns. Formats and companions are in `motion-formats.md`; the checks are in `motion-qa.md`.
 
 A motion graphic is chosen by what it must communicate, not by what is in fashion. Every motion graphic can be described in three states:
 
@@ -12,33 +12,7 @@ If the end state is not clearer than the start state, the motion graphic is deco
 
 ## Page motion budget
 
-This is the one motion budget for a page. It covers motion graphics, scroll motion, and moving backgrounds together; `scroll-motion.md` and `backgrounds.md` add limits for their own effects but never a second budget. The brief may change it; record any deviation and its reason in `docs/motion.md`.
-
-- **One main moment per page.** It is either a main motion graphic or a main scroll moment (a pin, a scrubbed timeline, a horizontal showcase), never one of each. On the home page it sits in the hero or one showcase section.
-- **At most two supporting moments:** one supporting motion graphic that explains a process or a feature, and one moving background (see `backgrounds.md`). A moving background never replaces the main moment, and it is calm when the main moment is busy.
-- **Micro-interactions and light reveals** (MG-15, MG-16, MG-17, MG-20) may repeat with one pattern and do not count as moments.
-- The main moment and a supporting moment are never the largest thing in the same section.
-- Motion ends in a clear end state. Loops are only for atmosphere, a status that really continues, or a character that is meant to feel alive.
-- Dashboards, admin panels, checkout, long forms, and data tables get state feedback only (MG-15 where useful).
-
-The brief's **Energy** line sets the ceiling:
-
-| Energy | Main moment | Supporting moments |
-|---|---|---|
-| `calm` | None, or one explanatory motion graphic (MG-05, MG-06, MG-09) that plays once | Light reveals and micro-interactions; no moving background |
-| `lively` | One main moment, light: plays on load or on entering the viewport | One supporting motion graphic; at most a light hero parallax as the moving background, and only if the main moment is quiet |
-| `cinematic` | One main moment that may be scroll-driven, pinned, or a video | One supporting motion graphic, one ambient or parallax background in the hero, and page transitions (MG-19) |
-
-Starting budget per kind of page:
-
-| Page | Budget |
-|---|---|
-| Landing or home page | 1 main + 1 supporting |
-| Portfolio or campaign | 1 cinematic main + controlled page transitions |
-| Product or SaaS | 1 product proof (MG-10, MG-11, MG-13, MG-14) + 1 process (MG-05, MG-06, MG-07) |
-| Local service | 1 light identity or process moment, usually MG-06 with real photos |
-| Online store | A configurator or transformation (MG-13, MG-06) only where it helps choosing |
-| Dashboard or form | State feedback only |
+The page motion budget belongs to the visual director and is in `visual-director.md` in this folder: one main moment per page (or none), at most two supporting moments from different capabilities, and micro-interactions and light reveals that do not count. When `docs/experience-plan.md` exists, it says which motion graphics this page has, in which section, and with which limits; this skill builds those and asks for a plan change before adding another moment. The Energy ceiling and the starting budget per kind of page are in the same file.
 
 ## Catalog
 

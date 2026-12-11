@@ -44,6 +44,7 @@ Claude interviews you, writes the brief and the stack choice, and then works thr
 | Skill `site-brief` | `/web-creator:site-brief` | Picks the profile, interviews you, asks about the stack, writes `docs/site-brief.md` and `docs/stack.md` |
 | Skill `architecture` | `/web-creator:architecture` | Roles, data model, status flows, API, integrations, and the build plan in `docs/architecture.md` |
 | Skill `scaffold` | `/web-creator:scaffold [folder]` | Creates the project with the official generator of the chosen stack and makes sure build and tests pass |
+| Skill `visual-director` | `/web-creator:visual-director [page] [change]` | Decides each page's visual experience before design and build: one main moment, at most two supporting moments, rejected capabilities with reasons, section rhythm, budgets, and fallbacks in `docs/experience-plan.md`, checked by a validator; then critiques the first page and downgrades effects that fail |
 | Skill `design-system` | `/web-creator:design-system` | Tokens, the background system (recipes, intensity per home page section, background tokens), base components, and components specific to the kind of website |
 | Skill `build-page` | `/web-creator:build-page [page]` | Builds one page, or several pages at the same time through sub-agents |
 | Skill `build-feature` | `/web-creator:build-feature [feature]` | Builds one feature from database to UI and tests, or several independent features at the same time through sub-agents |
@@ -76,7 +77,9 @@ Some work can be done by sub-agents at the same time: the two audits in `site-re
 | `references/i18n.md` | Multilingual sites: URLs per language, `hreflang`, translation files, formats, right-to-left layouts, and checks |
 | `references/backgrounds.md` | Background system: 20 background recipes (BG-01 to BG-20), the intensity scale and home page rhythm, layers, tokens, the background layer component, mobile, dark mode, performance, and anti-patterns |
 | `references/scroll-motion.md` | Scroll motion: scroll limits within the page motion budget, effect catalog, implementation rules per stack, accessibility, and performance |
-| `references/motion-graphics.md`, `motion-formats.md`, `motion-qa.md` | Motion graphics: the page motion budget, 24 types (MG-01 to MG-24), the storyboard, formats lightest first with their packages and licenses, and frame checks |
+| `references/motion-graphics.md`, `motion-formats.md`, `motion-qa.md` | Motion graphics: 24 types (MG-01 to MG-24), the storyboard, formats lightest first with their packages and licenses, and frame checks |
+| `references/visual-director.md`, `capability-registry.md` | Visual director: hard gates, scoring, the conflict matrix, the one page motion budget, time and performance budgets, critique and downgrade, the experience plan format, and the registry of visual capabilities |
+| `references/experience-plans/` | The experience plan template and four filled examples (generator tool, SaaS with an Anatomy figure, physical product with 3D, local service) |
 | `references/anatomy.md` | Optional Anatomy companion for one detailed isometric explanatory figure: when to offer it, the figure contract, tiers and approval, stack adapters, brand adaptation, fallbacks, and verification |
 | `references/operations.md` | Operations after release: defaults per depth, the `docs/operations.md` template, tools per job, backups and restore tests, Dependabot and a scheduled GitHub Actions workflow, and the incident runbook |
 | `references/privacy.md` | Privacy and legal basics (not legal advice): brief questions, `docs/privacy.md`, a checklist per feature, the privacy notice and terms, data breach deadlines, and laws by region |
@@ -99,6 +102,8 @@ Some work can be done by sub-agents at the same time: the two audits in `site-re
 | `references/integrations/3d.md` | 3D elements: when they are worth it, model sources, Blender, optimization, size targets, display, fallbacks |
 | `references/integrations/figma.md` | Building from a Figma design: tokens, pages, assets, and fidelity checks |
 | `references/integrations/figcraft.md` | Building from a FigCraft design with the same flow |
+
+`scripts/validate-experience-plan.mjs` is a read-only check of a project's `docs/experience-plan.md` (one main moment, at most two supporting moments, nothing both chosen and rejected, registry names, section rhythm, fallbacks, poster for 3D, approval for an Anatomy Epic, static states, stop conditions, and budgets), run by `visual-director` and the front-end audit.
 
 `scripts/check-project.mjs` is a read-only check of a website project's documents, run by the skills after each stage when Node.js is available: brief headings and depth, Progress against the documents that exist, acceptance criteria and evidence for done items, the stack contract, `TODO(content)` and `TODO(shortcut)` locations, key patterns, and document links. Exit code 0 means no errors, 1 means errors, 2 means the folder is not a web-creator project. Run it yourself with `node <path-to-web-creator>/scripts/check-project.mjs <project-folder>`.
 
@@ -161,7 +166,7 @@ Repository checks, which CI runs on every pull request (`.github/workflows/check
 
 ```shell
 node scripts/check-plugin.mjs            # frontmatter, links, anchors, plugin paths, inventories
-node --test scripts/tests/*.test.mjs     # tests for the check script
+node --test scripts/tests/*.test.mjs     # tests for the check scripts
 npx markdownlint-cli2                    # Markdown lint, configured in .markdownlint-cli2.jsonc
 node evals/run-triggers.mjs --check      # structure of the skill trigger tests
 ```

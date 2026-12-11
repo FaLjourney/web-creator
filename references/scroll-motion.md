@@ -4,7 +4,7 @@ Reference for the `scroll-motion` skill and for the front-end audit. The rule be
 
 ## Motion budget
 
-The page motion budget is in `motion-graphics.md` in this folder: one main moment per page (a main motion graphic or a main scroll moment, never both) and at most two supporting moments. It counts scroll effects, motion graphics, and moving backgrounds together. The limits below apply to scroll effects within that budget; record any deviation the brief asks for, with its reason, in `docs/motion.md`.
+The page motion budget is in `visual-director.md` in this folder: one main moment per page (or none) and at most two supporting moments from different capabilities. It counts scroll effects, motion graphics, 3D, and moving backgrounds together. The limits below apply to scroll effects within that budget; record any deviation the brief asks for, with its reason, in `docs/motion.md`.
 
 - Light reveals may repeat, with one pattern, and not on every small element.
 - Parallax only on backgrounds, images, or decoration; never on body text, buttons, prices, forms, or navigation.
@@ -13,7 +13,7 @@ The page motion budget is in `motion-graphics.md` in this folder: one main momen
 - Smooth scrolling is not a default. Use it only when the brief asks for a cinematic feel and every anchor, modal, nested scroll area, and keyboard path has been tested.
 - Dashboards, data pages, checkout, and long forms stay still.
 
-The brief's **Energy** line sets the ceiling (table in `motion-graphics.md`): `calm` means no scroll effects or light reveals only, `lively` reveals plus one light main moment, and `cinematic` one scrubbed or pinned main moment. The **Scroll effects** line lists effects the user wants or does not want.
+The brief's **Energy** line sets the ceiling (table in `visual-director.md`): `calm` means no scroll effects or light reveals only, `lively` reveals plus one light main moment, and `cinematic` one scrubbed or pinned main moment. The **Scroll effects** line lists effects the user wants or does not want.
 
 ## Effect catalog
 
