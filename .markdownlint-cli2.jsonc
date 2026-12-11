@@ -1,0 +1,14 @@
+{
+  // Markdown lint for the plugin's documents. Rules turned off here are
+  // style choices the plugin makes on purpose, not ignored problems.
+  "config": {
+    "default": true,
+    "MD013": false,          // long lines: prose is written one paragraph per line
+    "MD041": false,          // agent files start with frontmatter, then text
+    "MD024": { "siblings_only": true },
+    "MD060": false,          // table column alignment
+    "MD033": false           // templates use <placeholder> text in angle brackets
+  },
+  "globs": ["**/*.md"],
+  "ignores": ["node_modules/**", ".git/**"]
+}

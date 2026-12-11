@@ -1,0 +1,105 @@
+# web-creator roadmap
+
+Baseline reviewed: version 0.14.0, commit `58bac78`, December 2026. The **Status** column is updated by the change that moves an item; "written" means the instructions or files exist, "tested" is only used when a run or a real project has proved it.
+
+## Goal
+
+Turn web-creator from a sensible workflow outline into a plugin that is proven to produce finished, safe, maintainable websites, without claiming more kinds of websites or stacks before the core workflow is tested.
+
+## Ordering principles
+
+1. **Prove first, expand later.** Evals and real projects come before new profiles, stacks, and integrations.
+2. **Lighten the user's load.** Small projects must not be forced through a marketplace-sized process.
+3. **Machine-checkable gates.** Important checklists must not depend only on the agent's discipline.
+4. **The website lives on after deploy.** Operations and maintenance are part of the product.
+5. **Capability modules, not a profile explosion.** Booking, CMS, subscriptions, and search can be combined into many profiles.
+
+Sizes are rough (S small, M medium, L large), not time promises.
+
+## P0, v0.15: prove the workflow
+
+Release goal: know, with evidence, where the workflow succeeds and fails.
+
+| # | Work | Size | Done when | Status |
+|---|---|---|---|---|
+| 1 | Eval harness with 5 fixed scenarios: static landing page, blog or CMS, single-seller online store, SaaS with accounts, simple marketplace | L | Every scenario has a starting prompt, prepared brief answers, and the same scoring rubric | Not started |
+| 2 | Result rubric: finished or not, build-lint-test, basic security, accessibility, responsiveness, visual quality, number of user corrections, and done claims without evidence | M | Results of each run can be compared across plugin versions | Not started |
+| 3 | Skill trigger tests: requests that must pick each skill, and near misses that must pick its neighbor | M | No skill triggers wrongly on the test set; failures are recorded as issues | Not started |
+| 4 | Repository CI: plugin validation, Markdown lint, internal link checks, and README inventories of skills, profiles, and stacks | S | CI fails when documents and repository contents drift apart | Done: `scripts/check-plugin.mjs`, its tests, Markdown lint, and `claude plugin validate --strict` run in `.github/workflows/check.yml` |
+| 5 | Run all five scenarios end to end up to a preview deploy, then fix Critical and Important findings | L | At least 4 of 5 scenarios finish without intervention beyond the designed stage approvals | Not started |
+| 6 | Publish a summary of eval results and the limits that still apply in the user guide | S | README claims match test results, not aspirations | Not started |
+
+The marketplace scenario may use sandbox payments and manual payouts. The aim is to test the workflow, not to build a production marketplace inside an eval.
+
+## P0/P1, v0.16: lighten and tidy the foundation
+
+Release goal: comfortable for small projects and for existing codebases.
+
+| # | Work | Size | Done when | Status |
+|---|---|---|---|---|
+| 7 | Depth modes `quick`, `standard`, `full`, chosen from risk: accounts, money, personal data, or content only | M | A simple landing page finishes with far fewer documents and approvals; sites that handle money keep the full gates | Not started |
+| 8 | An `existing-site` skill: read an existing codebase, write the brief and `docs/stack.md` from what is really there, then offer fix, redesign, or migration paths | L | A project without web-creator documents can enter the workflow without a new scaffold | Not started |
+| 9 | Acceptance criteria and test evidence for every build plan item | S | An item cannot be marked done without recorded criteria and check results | Not started |
+| 10 | A light decision log for decisions that change the brief, architecture, or stack | S | The reason for an old decision can be found without reading the whole chat history | Not started |
+| 11 | A read-only validator for project documents: brief headings, progress, stack contract completeness, `TODO(content)`, `TODO(shortcut)`, secret patterns, and document links | M | The validator gives problem locations and clear exit codes, and changes no files | Not started |
+| 12 | Make the auditors truly read-only as far as the platform allows; separate the check commands they may run | S | An audit cannot change code, data, or configuration just because of an agent instruction | Not started |
+| 13 | Clearer stack recommendations without a backend: when static HTML or Astro is enough and when Next.js is really needed | S | Beginners are not steered to a heavy stack without a need | Not started |
+
+## P1, v0.17: look after the website after release
+
+| # | Work | Size | Done when | Status |
+|---|---|---|---|---|
+| 14 | An `operate` skill: monitoring, alerts, error tracking, backups, restore tests, dependency updates, cost review, and an incident runbook | L | Every site built with the plugin has a maintenance schedule and a way to prove backups restore | Not started |
+| 15 | Analytics and success measurement: events for the main CTA, a simple funnel, and periodic reports | M | The "Measure of success" in the brief is connected to data after release | Not started |
+| 16 | Basic privacy and legal checklist per context: data collected, retention, account and data deletion, cookies and consent, terms of service | M | The brief asks about these before personal-data features are built; a checklist that points to an expert when needed, not legal advice | Not started |
+| 17 | CMS and content operations: who edits content, draft and publish, media, editorial SEO | M | Blogs and company profiles do not depend on a developer for routine changes | Not started |
+| 18 | Email and notifications: transactional email, queues, templates, delivery failures, sending limits | M | Account and order features have a clear production email path, including SMTP and domain setup | Not started |
+| 19 | Scheduled audits for dependencies, secrets, accessibility, and performance | M | Old findings do not wait for the user to remember to run an audit | Not started |
+
+## P1/P2, v0.18: expand with modules, not claims
+
+| # | Work | Size | Done when | Status |
+|---|---|---|---|---|
+| 20 | Combinable capability modules: booking and time slots, subscriptions, search and filters, notifications, CMS | L | A module can be added to a relevant profile without copying a whole new profile | Not started |
+| 21 | First-class profiles only when evals or users prove the need: booking, courses (LMS), events and tickets | M each | Each profile has its own brief questions, data model, status flows, and review checklist | Not started |
+| 22 | More stack guides: SvelteKit, Nuxt, WordPress or a headless CMS, Shopify for stores | M each | Each guide is tested with a real scaffold; commands and versions are proven, not only written | Not started |
+| 23 | Common integration references: shipping and rates, maps, search, file storage | M | Integrations follow the same pattern as payments: sandbox, secrets, webhooks or queues where relevant, and tests | Not started |
+| 24 | Explicit i18n support: languages, date and money formats, RTL where relevant, translation length | M | The front-end audit checks these on multilingual sites | Not started |
+
+Stack order should follow real users. If early users are mostly in Indonesia and build static sites, SvelteKit and WordPress are probably worth more than another backend framework.
+
+## P2, v0.19: deeper quality
+
+| # | Work | Size | Done when | Status |
+|---|---|---|---|---|
+| 25 | Visual regression for important pages and components | M | Unintended visual changes show up before release | Not started |
+| 26 | Browser and device matrix, including weak devices | M | Responsive claims do not rest on three viewport widths alone | Not started |
+| 27 | Migration rollback and backup restore tests for projects with a backend | M | A failed deploy has a way back that has been tried | Not started |
+| 28 | Light load tests for critical flows and rate limits | M | Safe starting limits are known before promotion or a traffic spike | Not started |
+| 29 | Threat model and anti-abuse for marketplaces and SaaS: fraud, spam, account takeover, refund and payout abuse | L | The back-end audit checks abuse scenarios, not only configuration | Not started |
+| 30 | Periodic payment reconciliation between the gateway, the database, and the ledger | M | Money mismatches are found as a report, not a user complaint | Not started |
+
+## Conditions for v1.0
+
+- The five main eval scenarios pass the published rubric.
+- At least three real websites from different profiles were built with the plugin and went through review and deploy.
+- Existing projects can enter through `existing-site` without a new scaffold.
+- `quick` mode is proven not to burden small projects.
+- The document validator and repository CI run on every change.
+- Sites built with the plugin have an operations path: monitoring, tested backups, updates, and scheduled audits.
+- The README only claims profiles and stacks whose guides have been tested.
+
+## Deliberately not added yet
+
+- New website profiles before the evals are done.
+- More 3D features; their depth already exceeds what most websites need.
+- MCP servers or global hooks owned by the plugin, because they add risk and install failures.
+- Production deploy automation without the user's explicit approval.
+- Stack guides that have not been tested with a real scaffold.
+
+## Main risks of this roadmap
+
+- **Evals get too expensive** if every run builds a full marketplace. Use sandboxes, small seed data, and a staged rubric.
+- **Quick mode weakens security** if a site is misclassified. Accounts, money, or personal data must force a stricter mode.
+- **The validator becomes a burden** with too many brittle rules. Start from checks that often fail in evals, not everything that could be checked.
+- **Scope widens again** before the foundation is proven. Every new profile or stack must answer a recorded user need.

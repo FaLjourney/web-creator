@@ -27,7 +27,7 @@ Saving applies to the method, not the scope. The following are never cut for the
 
 When you deliberately choose a simple solution that has a limit, write a comment in the code in this format:
 
-```
+```text
 TODO(shortcut): <the limit>; upgrade when <condition>
 ```
 

@@ -1,16 +1,19 @@
 # Stack: <name>
 
 ## Identity
+
 - Language and version:
 - Framework and version:
 - Package manager:
 - Official documentation:
 
 ## Prerequisites
+
 | Tool | Check command | Minimum version |
 |---|---|---|
 
 ## Commands
+
 | Purpose | Command |
 |---|---|
 | Create project | |
@@ -28,6 +31,7 @@
 | Scheduler | |
 
 ## Folder structure
+
 | Content | Location |
 |---|---|
 | Pages or routes | |
@@ -40,12 +44,14 @@
 | Tests | |
 
 ## UI and styling
+
 - Templating or components:
 - Styling (Tailwind, plain CSS, other):
 - Image optimization:
 - Font loading:
 
 ## SEO
+
 - Title and meta per page:
 - Canonical and Open Graph:
 - sitemap.xml and robots.txt:
@@ -53,6 +59,7 @@
 - Structured data (JSON-LD):
 
 ## Data and backend (fill in when the profile needs a backend)
+
 - Database and ORM:
 - Authentication:
 - Roles and authorization:
@@ -65,10 +72,12 @@
 - Payments (gateway SDK or HTTP API):
 
 ## Testing
+
 - Unit and feature:
 - End-to-end (optional):
 
 ## Deploy
+
 - Hosting options:
 - Build steps on the server:
 - Migrations on deploy:
@@ -76,6 +85,7 @@
 - Required environment variables:
 
 ## Stack-specific security notes
+
 -
 
 ## Version notes

@@ -3,6 +3,7 @@
 A Claude Code plugin for building a website from start to finish: brief, architecture, scaffold, design system, pages, features, quality review, and deploy.
 
 The plugin is not tied to one kind of website or one stack:
+
 - **Kind of website** is chosen through a profile (landing page, company profile, portfolio, blog, online store, product marketplace, services and requests marketplace, web app). Other kinds are built from the closest profile.
 - **Stack** is asked layer by layer (web framework, server logic, database, sign-in, file storage, payments, hosting). Next.js + Supabase is only the recommendation when you have no preference.
 - **Payments** go through one interface with one adapter per provider, so providers can be swapped or used side by side.
@@ -17,7 +18,7 @@ Read the **[User guide](docs/user-guide.md)** for the full walkthrough: installi
 
 In a Claude Code session:
 
-```
+```text
 /plugin marketplace add FaLjourney/web-creator
 /plugin install web-creator@faljourney
 ```
@@ -28,7 +29,7 @@ Then run `/reload-plugins` or start a new session. To try it for one session wit
 
 Open an empty folder for the new website, start Claude Code, and run:
 
-```
+```text
 /web-creator:new-site a landing page for a yoga studio
 ```
 
@@ -118,12 +119,22 @@ Deliberately not taken: hooks that run when a session starts (they fail easily o
 
 ## Developing the plugin
 
-```
+```shell
 claude plugin validate <path-to-web-creator>
 claude --plugin-dir <path-to-web-creator>
 ```
 
 The first command should print `Validation passed`. The second loads the plugin for one session; after editing plugin files in a running session, run `/reload-plugins`. More testing steps are in the [user guide](docs/user-guide.md#10-testing-the-plugin).
+
+Repository checks, which CI runs on every pull request (`.github/workflows/check.yml`) and which need only Node.js 18 or newer:
+
+```shell
+node scripts/check-plugin.mjs            # frontmatter, links, anchors, plugin paths, inventories
+node --test scripts/tests/*.test.mjs     # tests for the check script
+npx markdownlint-cli2                    # Markdown lint, configured in .markdownlint-cli2.jsonc
+```
+
+Planned work and its status are in the [roadmap](docs/roadmap.md).
 
 ## License
 

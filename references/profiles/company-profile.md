@@ -3,19 +3,23 @@
 An information site for a business or organization to build trust and bring in contacts.
 
 ## Additional brief questions
+
 1. Which services or products need their own page?
 2. Available trust signals: clients, testimonials, certifications, project portfolio, achievement numbers.
 3. Main contact channel: form, WhatsApp, phone, email, office visits?
 4. Who will update the content once the site is built?
 
 ## Pages
+
 Home, about, services (list and detail), projects or case studies, clients or testimonials, team (optional), careers (optional), blog or news (optional, see `blog.md`), contact with a map, privacy policy, 404.
 
 ## Features
+
 - **MVP**: the pages above, a contact form or WhatsApp button, a location map, local SEO.
 - **Later**: a CMS for news and projects, multiple languages, a jobs page with an application form.
 
 ## Common integrations
+
 | Need | Example services | Notes |
 |---|---|---|
 | Contact form | Own backend or a form service | Spam protection (honeypot or captcha) |
@@ -23,15 +27,19 @@ Home, about, services (list and detail), projects or case studies, clients or te
 | WhatsApp | `wa.me` link | Prefilled opening message |
 
 ## Characteristic UI components
+
 Hero, ServiceCard, LogoCloud (clients), Testimonial, StatStrip (achievement numbers), TeamCard, CTASection, ContactForm, MapEmbed.
 
 ## SEO and performance
+
 `Organization` or `LocalBusiness` structured data (address, opening hours, contact), a title per service with local keywords, Open Graph, optimized images.
 
 ## Additional review checklist
+
 - [ ] Name, address, and phone number are identical on every page and in the structured data.
 - [ ] The contact form really submits and has spam protection.
 - [ ] A contact button is visible on every page on mobile.
 
 ## Suitable stacks
+
 Next.js (general recommendation; Supabase only when stored forms or a CMS are needed), Astro, or static HTML for small sites. Laravel or Django when a custom CMS is needed.

@@ -24,7 +24,7 @@ Claude replies in the language you write in. The plugin's instructions are in En
 
 The repository is also a plugin marketplace with one plugin in it. In a Claude Code session:
 
-```
+```text
 /plugin marketplace add FaLjourney/web-creator
 /plugin install web-creator@faljourney
 ```
@@ -33,7 +33,7 @@ Then run `/reload-plugins` or start a new session. Type `/web-creator:` and the 
 
 To update later, from a terminal:
 
-```
+```shell
 claude plugin marketplace update faljourney
 claude plugin update web-creator@faljourney
 ```
@@ -44,7 +44,7 @@ To remove it: `claude plugin uninstall web-creator@faljourney`.
 
 Clone the repository anywhere and load it without installing:
 
-```
+```shell
 git clone https://github.com/FaLjourney/web-creator.git
 claude --plugin-dir <path>/web-creator
 ```
@@ -55,9 +55,11 @@ A plugin loaded with `--plugin-dir` is active only in that session. This is the 
 
 1. Create an empty folder for the website and open a terminal in it.
 2. Start Claude Code and describe the site in one sentence:
-   ```
+
+   ```text
    /web-creator:new-site a website for a small bakery that takes pre-orders
    ```
+
 3. Answer the brief questions. Claude asks at most four per message, mostly as multiple choice. "I don't know" is a fine answer: Claude picks a sensible default and records it as an assumption you can change later.
 4. After each stage, Claude shows a short summary and asks before moving on. Say "continue" to approve, or say what to change.
 5. When the review stage is done, Claude asks you to run `/web-creator:deploy` yourself.
@@ -79,6 +81,7 @@ You can stop at any time. The **Progress** section of `docs/site-brief.md` recor
 | 7 | Deploy | `deploy` (you run it) | A preview URL, then production | Approval for production |
 
 A few terms you will see:
+
 - **Profile**: the kind of website (for example online store or portfolio). It sets the default pages, features, data model, and extra review checks. Profiles live in `references/profiles/`.
 - **Stack**: the set of technologies the site is built with, layer by layer.
 - **Build plan**: the ordered list of pages and features in `docs/architecture.md`, each tagged `page`, `feature`, or `3d`, with what it depends on and its status.
@@ -173,16 +176,20 @@ The plugin registers no MCP server. Skills check whether Figma, FigCraft, or Ble
 
 ### Figma (to build from an existing design)
 
-The official MCP server from Figma, which runs on Figma's servers. Documentation: https://developers.figma.com/docs/figma-mcp-server/
+The official MCP server from Figma, which runs on Figma's servers. Documentation: <https://developers.figma.com/docs/figma-mcp-server/>
 
 1. Install through the official Figma plugin (recommended, because it brings Figma's own skills):
-   ```
+
+   ```shell
    claude plugin install figma@claude-plugins-official
    ```
+
    Or register only the server:
-   ```
+
+   ```shell
    claude mcp add --transport http figma https://mcp.figma.com/mcp --scope user
    ```
+
 2. In a Claude Code session, run `/mcp`, choose `figma`, then **Authenticate** and sign in in the browser.
 3. During the brief, say the design is in Figma and paste frame links.
 
@@ -190,21 +197,25 @@ Tool usage limits depend on your Figma plan.
 
 ### FigCraft (an open-source alternative to Figma)
 
-FigCraft is made by the ArtCraft team and is still in alpha. MCP documentation: https://github.com/storytold/figcraft (the `docs/mcp.md` file).
+FigCraft is made by the ArtCraft team and is still in alpha. MCP documentation: <https://github.com/storytold/figcraft> (the `docs/mcp.md` file).
 
-1. Install the FigCraft app from the releases page: https://github.com/storytold/figcraft/releases
-2. Get `figcraft-cli`. The documentation only mentions the Linux AppImage as bundling it. On Windows, build it yourself with Rust (https://rustup.rs), unless the installer you downloaded already includes `figcraft-cli.exe`:
-   ```
+1. Install the FigCraft app from the releases page: <https://github.com/storytold/figcraft/releases>
+2. Get `figcraft-cli`. The documentation only mentions the Linux AppImage as bundling it. On Windows, build it yourself with Rust (<https://rustup.rs>), unless the installer you downloaded already includes `figcraft-cli.exe`:
+
+   ```shell
    git clone https://github.com/storytold/figcraft
    cd figcraft
    cargo build --release -p figcraft-cli
    ```
+
    The result is `target\release\figcraft-cli.exe`. It is not added to PATH, so register it with its full path.
 3. In FigCraft, open **Preferences › AI agents…** and tick **Let AI agents use this window**.
 4. Register it with Claude Code. The agent folder is the only folder the MCP server may read and write; the documentation uses `Documents\ArtCraft\Agents\FigCraft` as an example:
-   ```
+
+   ```shell
    claude mcp add figcraft --scope user -- <path>\figcraft\target\release\figcraft-cli.exe mcp --automation-read-root <agent folder> --automation-write-root <agent folder>
    ```
+
 5. Save your `.figcraft` design files in that agent folder and open them in FigCraft.
 
 FigCraft edit links work like a password for that file. Do not share them publicly.
@@ -213,37 +224,43 @@ FigCraft edit links work like a password for that file. Do not share them public
 
 A Blender MCP server runs Python code inside Blender. Save your work before using it and work on a copy of the file. There are two options.
 
-**Recommended to start: `mcp-for-blender`** (a community project, formerly named `blender-mcp`). Needs Blender 3.0 or newer, Python 3.10 or newer, and uv (https://docs.astral.sh/uv/). Repository: https://github.com/ahujasid/blender-mcp
+**Recommended to start: `mcp-for-blender`** (a community project, formerly named `blender-mcp`). Needs Blender 3.0 or newer, Python 3.10 or newer, and uv (<https://docs.astral.sh/uv/>). Repository: <https://github.com/ahujasid/blender-mcp>
 
 1. Automatic setup:
-   ```
+
+   ```shell
    uvx mcp-for-blender setup
    ```
+
    Or manual:
-   ```
+
+   ```shell
    claude mcp add blender --scope user -e BLENDER_MCP_SAFE_MODE=1 -e DISABLE_TELEMETRY=true -- uvx mcp-for-blender
    uvx mcp-for-blender install-addon
    ```
+
    `BLENDER_MCP_SAFE_MODE=1` blocks risky code (direct file access, running other programs, network access). `DISABLE_TELEMETRY=true` turns off usage tracking. `--scope user` makes the server available in every project folder.
 2. Open Blender. The add-on server starts on its own; to make sure, press `N` in the 3D viewport, open the **MCP for Blender** tab, and click **Start MCP Server** if it is not running.
 
 **Official alternative: Blender MCP from Blender Lab** (Blender Foundation). Needs Blender 5.1 or newer. It has no safe mode yet, so use it on a copy of the file.
 
-1. Download and install the add-on from https://www.blender.org/lab/mcp-server/ (drag the file into Blender, or Preferences > Add-ons > Install from Disk), enable it, then start its server.
+1. Download and install the add-on from <https://www.blender.org/lab/mcp-server/> (drag the file into Blender, or Preferences > Add-ons > Install from Disk), enable it, then start its server.
 2. Register it with Claude Code. According to a third-party guide (not verified against the official page):
-   ```
+
+   ```shell
    git clone https://projects.blender.org/lab/blender_mcp.git
    cd blender_mcp\mcp
    uv sync
    claude mcp add blender-lab --scope user -- uv --directory <path>\blender_mcp\mcp run blender-mcp
    ```
+
    If the official page describes a different method, follow the official page.
 
 ### Sculta (geometric 3D models from code, without Blender)
 
-A code-based 3D modeling engine, licensed GPL-3.0-or-later: https://github.com/wrong-nebula/sculta. Good for packaging, simple furniture, and 3D logos or text; not suited to organic shapes. Needs Node.js.
+A code-based 3D modeling engine, licensed GPL-3.0-or-later: <https://github.com/wrong-nebula/sculta>. Good for packaging, simple furniture, and 3D logos or text; not suited to organic shapes. Needs Node.js.
 
-```
+```shell
 claude mcp add sculta --scope user -- cmd /c npx -y -p sculta-3d@0.4.6 sculta-mcp
 ```
 
@@ -266,26 +283,32 @@ These rules are built into the skills.
 Use these steps after changing the plugin, or to check that an install works. Replace the paths with your own.
 
 1. Validate the plugin:
-   ```
+
+   ```shell
    claude plugin validate <path>/web-creator
    ```
+
    Expected: `Validation passed`.
 2. Open an empty test folder and load the plugin for one session:
-   ```
+
+   ```shell
    mkdir test-site
    cd test-site
    claude --plugin-dir <path>/web-creator
    ```
+
    To load every plugin in a folder of plugins at once: `claude --plugin-dir <folder of plugins>` (Claude Code v2.1.265 or newer).
 3. In the session, check that it loaded:
    - Type `/web-creator:` and make sure all twelve skills appear.
    - Run `/agents` and make sure the four web-creator agents are listed.
    - Run `/plugin`, open the **Installed** tab to see the components, and the **Errors** tab if something failed to load.
 4. Try the flow with different kinds of website to see the plugin adapt, for example:
-   ```
+
+   ```text
    /web-creator:new-site a landing page for a yoga class
    /web-creator:new-site a marketplace where people offer and look for services
    ```
+
    Try both stack paths: answer "pick for me" in one session, and name your own stack (for example Laravel) in another to make sure your choice is used. For the optional paths, say "the design is in Figma" (with a frame link) or "the design is in FigCraft" (with a file and frame name), or ask for one 3D element and run `/web-creator:add-3d`. Without the MCP server, Claude should explain the other options rather than stop.
 5. When editing plugin files while a session is running, run `/reload-plugins`. It reloads the changes without a restart and prints one `Reloaded:` line with the component counts. Then call the changed skill again to make sure the change was picked up.
 6. Optional trigger check after changing a skill's `description`: write three requests that should pick the skill and one near miss that should pick its neighbor (the skill named in its "Not for" clause). In a fresh session with the plugin loaded, send each request without naming a skill and note which skill Claude picks. A description that loses its near miss needs a sharper "Not for" clause.

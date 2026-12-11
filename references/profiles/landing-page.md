@@ -3,12 +3,14 @@
 One page with one goal, for example sign-ups, selling one product, a launch, or an ad campaign.
 
 ## Additional brief questions
+
 1. What single action should visitors take?
 2. Where do visitors come from (ads, social media, email)? This sets the message at the top.
 3. Where does form data go, and is conversion tracking needed?
 4. Is there a deadline (launch date or end of a promotion)?
 
 ## Section structure (usual order)
+
 1. Hero: main promise, subheading, CTA, product visual
 2. The visitor's problem or need
 3. Solution and benefits (3 to 5 points)
@@ -20,25 +22,31 @@ One page with one goal, for example sign-ups, selling one product, a launch, or 
 9. A short footer with the privacy policy
 
 ## Features
+
 - **MVP**: the sections above, one form or CTA button, conversion tracking when requested.
 - **Later**: A/B tests of headlines, a countdown, page variants per ad source.
 
 ## Common integrations
+
 | Need | Example services | Notes |
 |---|---|---|
 | Forms | Own backend, a form service, or email marketing | User consent for the data |
 | Analytics and ad pixels | Analytics services and ad platforms | Ask for the user's approval, respect cookie rules |
 
 ## Characteristic UI components
+
 Hero, FeatureGrid, Testimonial, LogoCloud, PricingCard, FAQAccordion, StickyCTA on mobile, LeadForm.
 
 ## SEO and performance
+
 Loads very fast (hero image prioritized, minimal JavaScript), title and description matching the ad message, Open Graph for sharing.
 
 ## Additional review checklist
+
 - [ ] The CTA is visible without scrolling on mobile.
 - [ ] Only one main goal; no outbound links that pull attention away.
 - [ ] The form submits and conversions are recorded (when used).
 
 ## Suitable stacks
+
 Next.js (general recommendation, without Supabase), Astro, or static HTML.

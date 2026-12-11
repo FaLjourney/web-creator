@@ -2,7 +2,7 @@
 
 Reference material for `design-system` and `build-page` when the design source in the brief is FigCraft. Works with any stack.
 
-FigCraft is an open-source interface design app (MIT or Apache-2.0 license) from the ArtCraft team, running on Windows, macOS, Linux, and the web. It is still in alpha. FigCraft has its own MCP server through `figcraft-cli mcp`. Documentation: https://github.com/storytold/figcraft (the `docs/mcp.md` file).
+FigCraft is an open-source interface design app (MIT or Apache-2.0 license) from the ArtCraft team, running on Windows, macOS, Linux, and the web. It is still in alpha. FigCraft has its own MCP server through `figcraft-cli mcp`. Documentation: <https://github.com/storytold/figcraft> (the `docs/mcp.md` file).
 
 ## Principles
 

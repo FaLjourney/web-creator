@@ -1,0 +1,182 @@
+#!/usr/bin/env node
+// Read-only consistency checks for the web-creator plugin repository.
+// Usage: node scripts/check-plugin.mjs [plugin-root] [--json]
+// Exit codes: 0 = no errors, 1 = errors found, 2 = the folder is not a plugin.
+// Uses only the Node.js standard library (Node 18 or newer). Writes nothing.
+
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { join, relative, dirname, resolve, basename } from 'node:path';
+
+const args = process.argv.slice(2);
+const asJson = args.includes('--json');
+const root = resolve(args.find((a) => !a.startsWith('--')) ?? '.');
+const errors = [];
+const add = (file, line, message, fix) => errors.push({ file: relative(root, file) || '.', line, message, fix });
+
+if (!existsSync(join(root, '.claude-plugin', 'plugin.json'))) {
+  console.error(`Not a plugin: ${join(root, '.claude-plugin', 'plugin.json')} is missing.`);
+  process.exit(2);
+}
+
+const read = (p) => readFileSync(p, 'utf8');
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+  'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+
+function walk(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    if (name === '.git' || name === 'node_modules') continue;
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walk(p, out); else out.push(p);
+  }
+  return out;
+}
+
+// Minimal frontmatter reader: top-level "key: value" lines between the first two --- lines.
+function frontmatter(text) {
+  const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/);
+  if (!m) return null;
+  const data = {};
+  for (const line of m[1].split(/\r?\n/)) {
+    const kv = line.match(/^([A-Za-z][\w-]*):\s*(.*)$/);
+    if (kv) data[kv[1]] = kv[2].replace(/^(["'])(.*)\1$/, '$2');
+  }
+  return { data, bodyStart: m[0].split('\n').length };
+}
+
+// GitHub-style heading anchors.
+function anchorsOf(text) {
+  const seen = new Map();
+  const anchors = new Set();
+  let inFence = false;
+  for (const line of text.split(/\r?\n/)) {
+    if (/^\s*(```|~~~)/.test(line)) { inFence = !inFence; continue; }
+    if (inFence) continue;
+    const h = line.match(/^#{1,6}\s+(.*?)\s*#*\s*$/);
+    if (!h) continue;
+    let slug = h[1].toLowerCase().replace(/`/g, '').replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
+    const n = seen.get(slug) ?? 0;
+    seen.set(slug, n + 1);
+    anchors.add(n ? `${slug}-${n}` : slug);
+  }
+  return anchors;
+}
+
+// 1. Manifests
+let plugin;
+try { plugin = JSON.parse(read(join(root, '.claude-plugin', 'plugin.json'))); }
+catch (e) { add(join(root, '.claude-plugin', 'plugin.json'), 1, `invalid JSON: ${e.message}`, 'fix the JSON syntax'); }
+if (plugin && !/^\d+\.\d+\.\d+$/.test(plugin.version ?? '')) {
+  add(join(root, '.claude-plugin', 'plugin.json'), 1, `version "${plugin.version}" is not MAJOR.MINOR.PATCH`, 'set a semantic version');
+}
+const mpPath = join(root, '.claude-plugin', 'marketplace.json');
+if (existsSync(mpPath)) {
+  try {
+    const mp = JSON.parse(read(mpPath));
+    const names = (mp.plugins ?? []).map((p) => p.name);
+    if (plugin && !names.includes(plugin.name)) add(mpPath, 1, `no marketplace entry named "${plugin.name}"`, 'add the plugin to the plugins list');
+  } catch (e) { add(mpPath, 1, `invalid JSON: ${e.message}`, 'fix the JSON syntax'); }
+}
+
+// 2. Skills
+const skillsDir = join(root, 'skills');
+const skills = existsSync(skillsDir) ? readdirSync(skillsDir).filter((d) => existsSync(join(skillsDir, d, 'SKILL.md'))).sort() : [];
+for (const name of skills) {
+  const file = join(skillsDir, name, 'SKILL.md');
+  const text = read(file);
+  const fm = frontmatter(text);
+  if (!fm) { add(file, 1, 'missing frontmatter', 'start the file with --- name and description ---'); continue; }
+  if (fm.data.name !== name) add(file, 2, `name "${fm.data.name}" does not match folder "${name}"`, 'make the name equal the folder name');
+  const d = fm.data.description ?? '';
+  if (!d) add(file, 3, 'missing description', 'describe what the skill does and when to use it');
+  if (d.length > 1024) add(file, 3, `description is ${d.length} characters (limit 1024)`, 'shorten the description');
+  if (d && !/Not for /.test(d)) add(file, 3, 'description has no "Not for ... (use X)" clause', 'name the neighboring skill that owns nearby work');
+  if (!/^## Gotchas\s*$/m.test(text)) add(file, 1, 'no "## Gotchas" section', 'add one Gotchas section written as symptom, cause, fix');
+  const lines = text.split('\n').length;
+  if (lines >= 500) add(file, 1, `${lines} lines (keep SKILL.md under 500)`, 'move long material to a reference file');
+}
+
+// 3. Agents
+const agentsDir = join(root, 'agents');
+const agents = existsSync(agentsDir) ? readdirSync(agentsDir).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3)).sort() : [];
+for (const name of agents) {
+  const file = join(agentsDir, `${name}.md`);
+  const fm = frontmatter(read(file));
+  if (!fm) { add(file, 1, 'missing frontmatter', 'add --- name, description, tools ---'); continue; }
+  if (fm.data.name !== name) add(file, 2, `name "${fm.data.name}" does not match file "${name}.md"`, 'make the name equal the file name');
+  if (!fm.data.description) add(file, 3, 'missing description', 'say when Claude should delegate to this agent');
+  if (!fm.data.tools) add(file, 1, 'no tools list', 'list only the tools the agent needs');
+}
+
+// 4. Links in Markdown files
+const mdFiles = walk(root).filter((p) => p.endsWith('.md'));
+const anchorCache = new Map();
+const anchorsFor = (p) => { if (!anchorCache.has(p)) anchorCache.set(p, anchorsOf(read(p))); return anchorCache.get(p); };
+for (const file of mdFiles) {
+  const lines = read(file).split(/\r?\n/);
+  let inFence = false;
+  lines.forEach((line, i) => {
+    if (/^\s*(```|~~~)/.test(line)) { inFence = !inFence; return; }
+    if (inFence) return;
+    const prose = line.replace(/`[^`]*`/g, '');
+    for (const m of prose.matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)) {
+      const target = m[1];
+      if (/^(https?:|mailto:)/.test(target)) continue;
+      const [pathPart, anchor] = target.split('#');
+      const dest = pathPart ? resolve(dirname(file), decodeURIComponent(pathPart)) : file;
+      if (!existsSync(dest)) { add(file, i + 1, `broken link: ${target}`, 'fix the path or remove the link'); continue; }
+      if (anchor && dest.endsWith('.md') && !anchorsFor(dest).has(anchor)) {
+        add(file, i + 1, `missing anchor: ${target}`, 'link to an existing heading');
+      }
+    }
+    for (const m of line.matchAll(/\$\{CLAUDE_PLUGIN_ROOT\}\/([\w./-]+)/g)) {
+      const rel = m[1].replace(/[.,;:]+$/, '');
+      if (!existsSync(join(root, rel))) add(file, i + 1, `missing plugin file: \${CLAUDE_PLUGIN_ROOT}/${rel}`, 'fix the path');
+    }
+  });
+}
+
+// 5. Inventories
+function tableNames(file, section, pattern) {
+  if (!existsSync(file)) return null;
+  const text = read(file);
+  const start = text.indexOf(section);
+  if (start < 0) { add(file, 1, `section "${section}" not found`, 'restore the section heading'); return null; }
+  const rest = text.slice(start + section.length);
+  const end = rest.search(/\n## /);
+  const body = end < 0 ? rest : rest.slice(0, end);
+  return [...body.matchAll(pattern)].map((m) => m[1]).sort();
+}
+function compare(file, label, listed, actual) {
+  if (!listed) return;
+  for (const n of actual) if (!listed.includes(n)) add(file, 1, `${label} "${n}" exists but is not listed`, `add ${n} to the table`);
+  for (const n of listed) if (!actual.includes(n)) add(file, 1, `${label} "${n}" is listed but does not exist`, `remove ${n} from the table or add the file`);
+}
+const readme = join(root, 'README.md');
+compare(readme, 'skill', tableNames(readme, '## What is in the plugin', /^\| Skill `([a-z0-9-]+)`/gm), skills);
+compare(readme, 'agent', tableNames(readme, '## What is in the plugin', /^\| Agent `([a-z0-9-]+)`/gm), agents);
+const filesIn = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.md') && f !== 'README.md' && !f.startsWith('_')).sort() : []);
+const profilesReadme = join(root, 'references', 'profiles', 'README.md');
+compare(profilesReadme, 'profile', tableNames(profilesReadme, '## Profile list', /^\|[^|]*\| `([\w-]+\.md)`/gm), filesIn(join(root, 'references', 'profiles')));
+const stacksReadme = join(root, 'references', 'stacks', 'README.md');
+compare(stacksReadme, 'stack guide', tableNames(stacksReadme, '## Available guides', /^\|[^|]*\| `([\w-]+\.md)`/gm), filesIn(join(root, 'references', 'stacks')));
+
+// Counts written as words, for example "all twelve skills" or "the four web-creator agents".
+for (const file of [readme, join(root, 'docs', 'user-guide.md')].filter(existsSync)) {
+  read(file).split(/\r?\n/).forEach((line, i) => {
+    for (const m of line.matchAll(/\b(?:all|the)\s+([a-z]+)\s+(?:web-creator\s+)?(skills|agents)\b/gi)) {
+      const n = NUMBER_WORDS.indexOf(m[1].toLowerCase());
+      if (n < 0) continue;
+      const actual = m[2].toLowerCase() === 'skills' ? skills.length : agents.length;
+      if (n !== actual) add(file, i + 1, `says "${m[0]}" but there are ${actual} ${m[2].toLowerCase()}`, `write "${NUMBER_WORDS[actual] ?? actual}"`);
+    }
+  });
+}
+
+// Report
+if (asJson) {
+  console.log(JSON.stringify({ tool: 'check-plugin', root, skills: skills.length, agents: agents.length, error_count: errors.length, errors }, null, 2));
+} else {
+  for (const e of errors) console.log(`ERROR ${e.file}:${e.line}: ${e.message}\n  fix: ${e.fix}`);
+  console.log(`Summary: ${skills.length} skills, ${agents.length} agents, ${mdFiles.length} Markdown files checked, ${errors.length} error(s).`);
+}
+process.exit(errors.length ? 1 : 0);

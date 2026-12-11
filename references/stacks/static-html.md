@@ -1,16 +1,19 @@
 # Stack: Static HTML, CSS, and JavaScript
 
 ## Identity
+
 - Language: HTML, CSS, JavaScript without a framework
 - Build step: none (optionally the Tailwind CLI)
-- Reference documentation: https://developer.mozilla.org
+- Reference documentation: <https://developer.mozilla.org>
 
 Suits 1 to 5 pages. Beyond that, headers and footers duplicated in every file become hard to maintain; suggest Astro.
 
 ## Prerequisites
+
 A browser and a text editor. Node.js or Python only for a local server and check tools.
 
 ## Commands
+
 | Purpose | Command |
 |---|---|
 | Create project | Create the folder structure below by hand |
@@ -21,6 +24,7 @@ A browser and a text editor. Node.js or Python only for a local server and check
 | Test | Manual check in the browser; Playwright optional |
 
 ## Folder structure
+
 | Content | Location |
 |---|---|
 | Pages | `index.html`, `about.html`, and so on at the root |
@@ -30,23 +34,28 @@ A browser and a text editor. Node.js or Python only for a local server and check
 | SEO | `robots.txt`, `sitemap.xml`, `404.html` at the root |
 
 ## UI and styling
+
 - Color, typography, and spacing tokens as CSS custom properties on `:root`.
 - "Components" are consistent HTML patterns. Document the patterns in `docs/design-system.md` and copy them exactly on every page.
 - Images: provide several sizes with `srcset` and `sizes`, WebP or AVIF formats, `loading="lazy"` except for the hero image, and `width` and `height`.
 - Fonts: self-hosted with `font-display: swap` and a preload for the main font.
 
 ## SEO
+
 - Title, meta description, canonical, and Open Graph written by hand in the `<head>` of every page.
 - `sitemap.xml` written by hand and updated whenever a page is added.
 - `404.html` is supported by most static hosts.
 - Structured data with `<script type="application/ld+json">`.
 
 ## Data and backend
+
 None. Forms are sent to a third-party form service (only with the user's approval), to a separate backend, or replaced with a WhatsApp or email link.
 
 ## Deploy
+
 GitHub Pages, Netlify, Cloudflare Pages, or Vercel by uploading the project folder.
 
 ## Stack-specific security notes
+
 - Never put secret API keys in JavaScript; everything in static files can be read by anyone.
 - External links with `target="_blank"` get `rel="noopener noreferrer"`.

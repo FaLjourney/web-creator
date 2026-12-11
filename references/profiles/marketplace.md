@@ -43,6 +43,7 @@ Every action is checked on the server against role **and** data ownership. Selle
 ## Pages
 
 ### Public
+
 - Home: categories, featured products, promotions
 - Catalog and search results with filters (category, price, location, rating) and sorting
 - Product detail: gallery, variants, price, stock, seller info, reviews, similar products
@@ -54,10 +55,12 @@ Every action is checked on the server against role **and** data ownership. Selle
 - Information: about, how to shop, how to sell, FAQ, terms and conditions (buyers and sellers), privacy policy, returns policy, contact
 
 ### Buyer account
+
 - Order list and order detail: status, tracking number, confirm receipt, file a complaint
 - Addresses, wishlist, my reviews, notifications, profile
 
 ### Seller dashboard
+
 - Summary: new orders, sales, balance
 - Products: add, edit, variants, stock, photos, active or draft status
 - Orders: accept or reject, enter tracking number, change status
@@ -66,6 +69,7 @@ Every action is checked on the server against role **and** data ownership. Selle
 - Reviews and complaints
 
 ### Admin
+
 - Sellers: approve, suspend, verify
 - Products: moderation, violation reports
 - Categories and product attributes
