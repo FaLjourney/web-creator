@@ -5,7 +5,7 @@
 // Uses only the Node.js standard library (Node 18 or newer). Writes nothing.
 
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
-import { join, relative, dirname, resolve, basename } from 'node:path';
+import { join, relative, dirname, resolve } from 'node:path';
 
 const args = process.argv.slice(2);
 const asJson = args.includes('--json');
@@ -32,25 +32,46 @@ function walk(dir, out = []) {
 }
 
 // Minimal frontmatter reader: top-level "key: value" lines between the first two --- lines.
+// A value written as a YAML block scalar (">" or "|") takes the indented lines below it.
 function frontmatter(text) {
   const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/);
   if (!m) return null;
   const data = {};
+  let block = null;
   for (const line of m[1].split(/\r?\n/)) {
+    if (block && (/^\s+\S/.test(line) || line.trim() === '')) {
+      data[block] = [data[block], line.trim()].filter(Boolean).join(' ');
+      continue;
+    }
+    block = null;
     const kv = line.match(/^([A-Za-z][\w-]*):\s*(.*)$/);
-    if (kv) data[kv[1]] = kv[2].replace(/^(["'])(.*)\1$/, '$2');
+    if (!kv) continue;
+    if (/^[>|][+-]?$/.test(kv[2])) { block = kv[1]; data[block] = ''; continue; }
+    data[kv[1]] = kv[2].replace(/^(["'])(.*)\1$/, '$2');
   }
-  return { data, bodyStart: m[0].split('\n').length };
+  return { data };
 }
+
+// Fenced code blocks: a fence closes only with the same character and at least the same length.
+function fenceTracker() {
+  let open = null;
+  return (line) => {
+    const f = line.match(/^\s{0,3}(`{3,}|~{3,})/);
+    if (!f) return open !== null;
+    if (open === null) { open = f[1]; return true; }
+    if (f[1][0] === open[0] && f[1].length >= open.length && line.trim() === f[1]) { open = null; }
+    return true;
+  };
+}
+const decode = (s) => { try { return decodeURIComponent(s); } catch { return null; } };
 
 // GitHub-style heading anchors.
 function anchorsOf(text) {
   const seen = new Map();
   const anchors = new Set();
-  let inFence = false;
+  const inFence = fenceTracker();
   for (const line of text.split(/\r?\n/)) {
-    if (/^\s*(```|~~~)/.test(line)) { inFence = !inFence; continue; }
-    if (inFence) continue;
+    if (inFence(line)) continue;
     const h = line.match(/^#{1,6}\s+(.*?)\s*#*\s*$/);
     if (!h) continue;
     let slug = h[1].toLowerCase().replace(/`/g, '').replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
@@ -113,16 +134,19 @@ const anchorCache = new Map();
 const anchorsFor = (p) => { if (!anchorCache.has(p)) anchorCache.set(p, anchorsOf(read(p))); return anchorCache.get(p); };
 for (const file of mdFiles) {
   const lines = read(file).split(/\r?\n/);
-  let inFence = false;
+  const inFence = fenceTracker();
   lines.forEach((line, i) => {
-    if (/^\s*(```|~~~)/.test(line)) { inFence = !inFence; return; }
-    if (inFence) return;
+    if (inFence(line)) return;
     const prose = line.replace(/`[^`]*`/g, '');
     for (const m of prose.matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)) {
       const target = m[1];
       if (/^(https?:|mailto:)/.test(target)) continue;
-      const [pathPart, anchor] = target.split('#');
-      const dest = pathPart ? resolve(dirname(file), decodeURIComponent(pathPart)) : file;
+      const [pathPart, rawAnchor] = target.split('#');
+      const path = decode(pathPart);
+      const anchor = rawAnchor === undefined ? undefined : decode(rawAnchor);
+      if (path === null || anchor === null) { add(file, i + 1, `malformed link: ${target}`, 'escape a literal % as %25'); continue; }
+      // A leading slash means the repository root, as on GitHub.
+      const dest = path ? (path.startsWith('/') ? join(root, path) : resolve(dirname(file), path)) : file;
       if (!existsSync(dest)) { add(file, i + 1, `broken link: ${target}`, 'fix the path or remove the link'); continue; }
       if (anchor && dest.endsWith('.md') && !anchorsFor(dest).has(anchor)) {
         add(file, i + 1, `missing anchor: ${target}`, 'link to an existing heading');
@@ -152,8 +176,10 @@ function compare(file, label, listed, actual) {
   for (const n of listed) if (!actual.includes(n)) add(file, 1, `${label} "${n}" is listed but does not exist`, `remove ${n} from the table or add the file`);
 }
 const readme = join(root, 'README.md');
-compare(readme, 'skill', tableNames(readme, '## What is in the plugin', /^\| Skill `([a-z0-9-]+)`/gm), skills);
-compare(readme, 'agent', tableNames(readme, '## What is in the plugin', /^\| Agent `([a-z0-9-]+)`/gm), agents);
+const components = tableNames(readme, '## What is in the plugin', /^\| ((?:Skill|Agent) `[a-z0-9-]+`)/gm);
+const named = (kind) => components && components.filter((c) => c.startsWith(kind)).map((c) => c.match(/`(.+)`/)[1]).sort();
+compare(readme, 'skill', named('Skill'), skills);
+compare(readme, 'agent', named('Agent'), agents);
 const filesIn = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.md') && f !== 'README.md' && !f.startsWith('_')).sort() : []);
 const profilesReadme = join(root, 'references', 'profiles', 'README.md');
 compare(profilesReadme, 'profile', tableNames(profilesReadme, '## Profile list', /^\|[^|]*\| `([\w-]+\.md)`/gm), filesIn(join(root, 'references', 'profiles')));

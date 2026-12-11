@@ -3,7 +3,7 @@
 // checks that the script reports it. The real repository is never changed.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, readFileSync, writeFileSync, renameSync, rmSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, writeFileSync, renameSync, rmSync, readdirSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,12 +11,9 @@ import { spawnSync } from 'node:child_process';
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const script = join(repo, 'scripts', 'check-plugin.mjs');
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+  'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 
-function copyRepo() {
-  const dir = mkdtempSync(join(tmpdir(), 'wc-check-'));
-  cpSync(repo, dir, { recursive: true, filter: (src) => !/[\\/](\.git|node_modules)([\\/]|$)/.test(src) });
-  return dir;
-}
 function run(dir) {
   const r = spawnSync(process.execPath, [script, dir], { encoding: 'utf8' });
   return { code: r.status, out: r.stdout + r.stderr };
@@ -27,6 +24,16 @@ function edit(dir, file, from, to) {
   assert.ok(text.includes(from), `fixture text not found in ${file}`);
   writeFileSync(p, text.replace(from, to));
 }
+// Copy the repository, let the test change the copy, and always remove the copy afterwards.
+function withCopy(fn) {
+  const dir = mkdtempSync(join(tmpdir(), 'wc-check-'));
+  try {
+    cpSync(repo, dir, { recursive: true, filter: (src) => !/[\\/](\.git|node_modules)([\\/]|$)/.test(src) });
+    fn(dir);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
 
 test('the repository itself passes', () => {
   const r = run(repo);
@@ -35,29 +42,36 @@ test('the repository itself passes', () => {
 
 test('a folder without a plugin manifest exits 2', () => {
   const dir = mkdtempSync(join(tmpdir(), 'wc-empty-'));
-  assert.equal(run(dir).code, 2);
-  rmSync(dir, { recursive: true });
+  try {
+    assert.equal(run(dir).code, 2);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
-test('reports a skill description without a Not for clause', () => {
-  const dir = copyRepo();
+test('reports a skill description without a Not for clause', () => withCopy((dir) => {
   const p = join(dir, 'skills', 'deploy', 'SKILL.md');
   writeFileSync(p, readFileSync(p, 'utf8').replace(/ Not for [^\n]*/, ''));
   const r = run(dir);
   assert.equal(r.code, 1);
   assert.match(r.out, /skills\/deploy\/SKILL\.md:3: description has no "Not for/);
-  rmSync(dir, { recursive: true });
-});
+}));
 
-test('reports a missing Gotchas section', () => {
-  const dir = copyRepo();
+test('reads a description written as a YAML block scalar', () => withCopy((dir) => {
+  const p = join(dir, 'skills', 'deploy', 'SKILL.md');
+  const text = readFileSync(p, 'utf8');
+  const line = text.match(/^description: (.*)$/m)[1];
+  writeFileSync(p, text.replace(`description: ${line}`, `description: >\n  ${line}`));
+  const r = run(dir);
+  assert.equal(r.code, 0, r.out);
+}));
+
+test('reports a missing Gotchas section', () => withCopy((dir) => {
   edit(dir, 'skills/scaffold/SKILL.md', '## Gotchas', '## Notes');
   assert.match(run(dir).out, /scaffold\/SKILL\.md:1: no "## Gotchas" section/);
-  rmSync(dir, { recursive: true });
-});
+}));
 
-test('reports broken links, missing anchors, and missing plugin files', () => {
-  const dir = copyRepo();
+test('reports broken links, missing anchors, and missing plugin files', () => withCopy((dir) => {
   edit(dir, 'README.md', '(docs/user-guide.md#1-install)', '(docs/user-guide.md#99-install)');
   edit(dir, 'README.md', '[LICENSE](LICENSE)', '[LICENSE](LICENCE)');
   edit(dir, 'skills/build-page/SKILL.md', '${CLAUDE_PLUGIN_ROOT}/references/lean-code.md', '${CLAUDE_PLUGIN_ROOT}/references/lean.md');
@@ -65,16 +79,36 @@ test('reports broken links, missing anchors, and missing plugin files', () => {
   assert.match(r.out, /missing anchor: docs\/user-guide\.md#99-install/);
   assert.match(r.out, /broken link: LICENCE/);
   assert.match(r.out, /missing plugin file: \$\{CLAUDE_PLUGIN_ROOT\}\/references\/lean\.md/);
-  rmSync(dir, { recursive: true });
-});
+}));
 
-test('reports inventories that drift from the files', () => {
-  const dir = copyRepo();
+test('handles root-relative links, encoded anchors, and malformed percent signs', () => withCopy((dir) => {
+  writeFileSync(join(dir, 'docs', 'cafe.md'), '# Café\n\nSee [the license](/LICENSE) and [the heading](#caf%C3%A9).\n\nAlso [notes](100%.md).\n');
+  const r = run(dir);
+  assert.equal(r.code, 1, r.out);
+  assert.doesNotMatch(r.out, /\/LICENSE/);
+  assert.doesNotMatch(r.out, /caf%C3%A9/);
+  assert.match(r.out, /docs\/cafe\.md:5: malformed link: 100%\.md/);
+}));
+
+test('skips links inside a longer code fence', () => withCopy((dir) => {
+  writeFileSync(join(dir, 'docs', 'fence.md'), '# Fence\n\n````markdown\n```\n[example](missing-example.md)\n```\n````\n\n[real](missing-real.md)\n');
+  const r = run(dir);
+  assert.doesNotMatch(r.out, /missing-example\.md/);
+  assert.match(r.out, /docs\/fence\.md:9: broken link: missing-real\.md/);
+}));
+
+test('reports a missing README section once', () => withCopy((dir) => {
+  edit(dir, 'README.md', '## What is in the plugin', '## Contents of the plugin');
+  const r = run(dir);
+  assert.equal(r.out.match(/section "## What is in the plugin" not found/g)?.length, 1, r.out);
+}));
+
+test('reports inventories that drift from the files', () => withCopy((dir) => {
+  const count = readdirSync(join(dir, 'skills')).filter((d) => existsSync(join(dir, 'skills', d, 'SKILL.md'))).length;
   renameSync(join(dir, 'references', 'profiles', 'blog.md'), join(dir, 'references', 'profiles', 'news.md'));
-  edit(dir, 'docs/user-guide.md', 'all twelve skills', 'all eleven skills');
+  edit(dir, 'docs/user-guide.md', `all ${WORDS[count]} skills`, `all ${WORDS[count - 1]} skills`);
   const r = run(dir);
   assert.match(r.out, /profile "news\.md" exists but is not listed/);
   assert.match(r.out, /profile "blog\.md" is listed but does not exist/);
-  assert.match(r.out, /says "all eleven skills" but there are 12 skills/);
-  rmSync(dir, { recursive: true });
-});
+  assert.match(r.out, new RegExp(`says "all ${WORDS[count - 1]} skills" but there are ${count} skills`));
+}));
