@@ -23,7 +23,16 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/profiles/README.md`, choose the best-fitt
 Ask only what is still unknown, at most 4 questions per message, ordered from the most decisive. Every sub-question counts as a question: "What is the goal, who is it for, and what language?" is three. Use multiple choice when the answers can be predicted (the multiple-choice question tool when available), because it is easier for beginners. Combine:
 
 - General questions: the main goal and the action you most want from visitors, the audience and content language, existing material (logo, colors, fonts, photos, text, domain).
-- Visual questions, because references decide the look far better than words like "modern" or "premium": three words for the feel the site should have; sites or images the user likes and dislikes, each with the reason; the one thing visitors should remember; anything the user explicitly does not want (for example pop-ups, stock photos of models, loud colors); and how much motion the site should have: calm, lively, or cinematic, with any scroll effects wanted or not wanted (for example parallax, pinned sections, horizontal galleries). If the user has no references, propose a direction from the subject of the site, not from a template for the industry, and record it as an assumption.
+- Visual questions, because references decide the look far better than words like "modern" or "premium". Ask each of these once; the answers feed the visual direction, the background system, and scroll motion together:
+  1. Three words for the feel the site should have.
+  2. Sites, images, or backgrounds the user likes and dislikes, each with the reason.
+  3. The one thing visitors should remember.
+  4. What from the product, the subject, or the brand could become a visual motif (for example a pattern the product makes, real photos of the place or team, a material, a map), with example answers.
+  5. Anything the user explicitly does not want (for example gradients, stock photos of models, pop-ups, loud colors, animation).
+  6. One energy level for motion and backgrounds together: calm, lively, or cinematic, plus any scroll effects wanted or not wanted (for example parallax, pinned sections, horizontal galleries).
+  7. Whether the site needs a dark mode.
+
+  For a small content-only site (likely `quick` depth, step 5), ask only 1, 2, and 5. Derive the motif from the subject, the energy from the feel words, and dark mode as not needed, and list them under Assumptions so the user can correct them in the summary. If the user has no references, propose a direction from the subject of the site, not from a template for the industry, and record it as an assumption.
 - The "Additional brief questions" section of the profile.
 - Design source and 3D are not questions. Add one plain sentence to a message instead, for example: "If you already have a design (in Figma, or as pictures) or want part of the site in 3D, just tell me; otherwise I design it directly in code." Only when the user says yes: for Figma, ask for frame links as described in `${CLAUDE_PLUGIN_ROOT}/references/integrations/figma.md`; for FigCraft, the file location and frame names as described in `${CLAUDE_PLUGIN_ROOT}/references/integrations/figcraft.md`; for images, ask the user to put the files in the project folder; for 3D, note the page, the purpose, and whether the user already has the model file (the details are handled by the `add-3d` skill).
 
@@ -126,11 +135,14 @@ Choose the **Depth** from the answers: `full` when there is any sign-in, payment
 ## Visual direction
 - Intended feel (3 words):
 - Brand assets (logo, colors, fonts, photos):
-- References liked, with reasons:
+- References liked, with reasons (sites, images, or backgrounds):
 - References disliked, with reasons:
 - The one thing visitors should remember:
+- Motif source (from the product, subject, or brand):
 - Do not want:
-- Motion: calm | lively | cinematic; effects wanted; effects not wanted:
+- Energy (motion and backgrounds): calm | lively | cinematic
+- Scroll effects wanted; not wanted:
+- Dark mode: not needed | yes | follows the device setting
 
 ## Design source
 - Source: code directly (default) | Figma | FigCraft | images

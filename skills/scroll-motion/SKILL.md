@@ -1,6 +1,6 @@
 ---
 name: scroll-motion
-description: Plans and builds scroll-driven motion for a website (reveal on scroll, parallax, scrubbed timelines, pinned sections, horizontal scroll, sticky storytelling, reading progress), choosing the lightest technology that works (CSS scroll-driven animations, IntersectionObserver, or GSAP ScrollTrigger) and proving the result on several scroll positions, with reduced motion and without JavaScript. Use when the brief or the user asks for scroll effects, parallax, pinned or horizontal sections, or scrollytelling, or when an existing scroll effect is janky, traps the visitor, or breaks on mobile. Not for ordinary hover, page-load, or component transitions (use build-page), 3D scenes (use add-3d), or a general visual redesign (use design-system).
+description: Plans and builds scroll-driven motion for a website (reveal on scroll, parallax, moving backgrounds, scrubbed timelines, pinned sections, horizontal scroll, sticky storytelling, reading progress), choosing the lightest technology that works (CSS scroll-driven animations, IntersectionObserver, or GSAP ScrollTrigger) and proving the result on several scroll positions, with reduced motion and without JavaScript. Use when the brief or the user asks for scroll effects, parallax, pinned or horizontal sections, or scrollytelling, or when an existing scroll effect is janky, traps the visitor, or breaks on mobile. Not for ordinary hover, page-load, or component transitions (use build-page), 3D scenes (use add-3d), or a general visual redesign (use design-system).
 argument-hint: "[page or section] [effect, optional]"
 ---
 
@@ -12,12 +12,14 @@ Scroll is how visitors read and control a page, not a stage that must always mov
 
 ## 1. Motion inventory
 
-Read `docs/site-brief.md` (the **Motion** line under Visual direction, the depth under Profile), `docs/design-system.md` (motion tokens), `docs/stack.md`, and the page in question. Then write or update `docs/motion.md` with one row per effect:
+Read `docs/site-brief.md` (the **Energy** and **Scroll effects** lines under Visual direction, the depth under Profile), `docs/design-system.md` (motion tokens, and the Motion line of the Background system block), `docs/stack.md`, and the page in question. Then write or update `docs/motion.md` with one row per effect:
 
 | Section | Purpose of the motion | Effect | Technology | Mobile | Reduced motion |
 |---|---|---|---|---|---|
 
 Each effect must answer three questions in the Purpose column: what information or feeling does it help, what is lost if it is removed, and can the visitor still read and act without it. If the first answer is unclear, the effect is not built. Apply the motion budget from the reference file: one main scroll moment per page, parallax only on backgrounds and decoration, at most one pinned section, and none on dashboards, data pages, checkout, or long forms. A deviation the brief asks for is recorded with its reason.
+
+Moving backgrounds (a parallax background layer, or ambient motion such as a slow aurora or a shader) are effects too and get their own row; follow "Background motion" in the reference file: at most one moving background per page, on the hero or one stage section only, never on dashboards, checkout, forms, or tables.
 
 When this stage waits for approval (see the depth in the `new-site` skill), show the inventory to the user before writing code. In `quick` depth or when the user has said to keep going, record it and continue.
 
@@ -25,7 +27,7 @@ When this stage waits for approval (see the depth in the `new-site` skill), show
 
 Start from the lightest option in the catalog and move up only when the effect needs it: CSS (`position: sticky`, scroll snap, scroll-driven animations inside `@supports`), then IntersectionObserver, then GSAP ScrollTrigger. GSAP is added to the project only for scrubbed timelines, pins, horizontal scroll driven by vertical scroll, or many layered speeds; write the reason and the added JavaScript size in `docs/motion.md`, and install it with the package manager from `docs/stack.md`.
 
-Companions when present (see `${CLAUDE_PLUGIN_ROOT}/references/companions.md`): `gsap-scrolltrigger`, `gsap-core`, `gsap-timeline`, and `gsap-react` from the gsap-skills plugin for GSAP work, and `modern-web-guidance` for CSS scroll-driven animations. Without them, follow the reference file and check the current GSAP or MDN documentation before writing code.
+Companions when present (see `${CLAUDE_PLUGIN_ROOT}/references/companions.md`): `gsap-scrolltrigger`, `gsap-core`, `gsap-timeline`, and `gsap-react` from the gsap-skills plugin for GSAP work, `modern-web-guidance` for CSS scroll-driven animations, and the third-party `motion-background` or `shader-glsl` skills only for a moving background that CSS cannot do. Without them, follow the reference file and check the current GSAP or MDN documentation before writing code.
 
 ## 3. Build
 
@@ -35,6 +37,7 @@ Follow the implementation rules in the reference file. The ones that are never s
 - Animate `transform` and `opacity` only. No raw `scroll` listeners driving every frame, and one scroll system per page.
 - `prefers-reduced-motion: reduce` turns off parallax, scrubbing, pinning, and smooth scrolling and shows the final state.
 - Anchor links, back-to-top, modals, drawers, nested scroll, and the keyboard keep working.
+- Moving backgrounds pause when off screen or when the tab is hidden, show one static frame with reduced motion, and have a static poster when canvas or a shader fails; on mobile they run slower, at lower resolution, or not at all.
 - GSAP effects are created in the framework's client-side lifecycle and cleaned up on unmount or navigation (for React, the `useGSAP` hook from `@gsap/react` or `gsap.context()` with `revert()`), with `gsap.matchMedia()` for desktop, mobile, and reduced motion, and no `markers` in production.
 
 ## 4. Check on several scroll positions

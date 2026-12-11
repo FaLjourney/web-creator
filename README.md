@@ -44,12 +44,12 @@ Claude interviews you, writes the brief and the stack choice, and then works thr
 | Skill `site-brief` | `/web-creator:site-brief` | Picks the profile, interviews you, asks about the stack, writes `docs/site-brief.md` and `docs/stack.md` |
 | Skill `architecture` | `/web-creator:architecture` | Roles, data model, status flows, API, integrations, and the build plan in `docs/architecture.md` |
 | Skill `scaffold` | `/web-creator:scaffold [folder]` | Creates the project with the official generator of the chosen stack and makes sure build and tests pass |
-| Skill `design-system` | `/web-creator:design-system` | Tokens, base components, and components specific to the kind of website |
+| Skill `design-system` | `/web-creator:design-system` | Tokens, the background system (recipes, intensity per home page section, background tokens), base components, and components specific to the kind of website |
 | Skill `build-page` | `/web-creator:build-page [page]` | Builds one page, or several pages at the same time through sub-agents |
 | Skill `build-feature` | `/web-creator:build-feature [feature]` | Builds one feature from database to UI and tests, or several independent features at the same time through sub-agents |
 | Skill `add-3d` | `/web-creator:add-3d [element]` | Adds a 3D element: the model, GLB optimization, display in the project's stack, and a fallback |
 | Skill `scroll-motion` | `/web-creator:scroll-motion [page] [effect]` | Scroll effects with a purpose: a motion inventory, the lightest technology (CSS, IntersectionObserver, or GSAP), and checks on several scroll positions with reduced motion and without JavaScript |
-| Skill `audit-frontend` | `/web-creator:audit-frontend [page]` | Front-end audit: accessibility, performance, SEO, responsiveness, design system, browser security, 3D. Reports only |
+| Skill `audit-frontend` | `/web-creator:audit-frontend [page]` | Front-end audit: accessibility, performance, SEO, responsiveness, design system and backgrounds, browser security, 3D. Reports only |
 | Skill `audit-backend` | `/web-creator:audit-backend [feature]` | Back-end audit: sign-in, authorization, database access rules, validation, secrets, payments, data, logs, rate limits. Reports only |
 | Skill `site-review` | `/web-creator:site-review` | Runs both audits at the same time before release, merges the findings, then fixes Critical and Important ones after you agree |
 | Skill `deploy` | `/web-creator:deploy [preview\|production]` | Deploys to hosting. Runs only when you call it yourself |
@@ -70,6 +70,7 @@ Some work can be done by sub-agents at the same time: the two audits in `site-re
 |---|---|
 | `references/profiles/` | Website profiles and a template for new ones |
 | `references/stacks/` | Stack guides (Next.js + Supabase, Next.js, Laravel, Django, Astro, static HTML, Rust service) and a template for other stacks |
+| `references/backgrounds.md` | Background system: 20 background recipes (BG-01 to BG-20), the intensity scale and home page rhythm, layers, tokens, the background layer component, mobile, dark mode, performance, and anti-patterns |
 | `references/scroll-motion.md` | Scroll motion: the motion budget, effect catalog, implementation rules per stack, accessibility, and performance |
 | `references/lean-code.md` | Just enough code: the smallest complete change, what must never be cut, and how shortcuts are recorded |
 | `references/companions.md` | Other plugins that are used when installed, and the rules for them |
@@ -90,9 +91,9 @@ To add a kind of website or a stack, copy the `_template.md` in the matching fol
 | `docs/site-brief.md` | Profile, goals, sitemap, stack choice per layer, assumptions, and Progress |
 | `docs/stack.md` | The stack contract: commands, file locations, SEO approach, backend, deploy |
 | `docs/architecture.md` | Roles, data model, status flows, API, integrations, build plan with acceptance criteria and evidence per item |
-| `docs/design-system.md` | Tokens and components |
+| `docs/design-system.md` | Visual direction, tokens, the background system and home page background plan, and components |
 | `docs/decisions.md` | Short log of decisions that changed the approved brief, architecture, stack, or depth, and risks you accepted (created on first use) |
-| `docs/motion.md` | Scroll effects with their purpose, technology, mobile and reduced-motion behavior, and the scroll checks done (when the site has any) |
+| `docs/motion.md` | Scroll effects and moving backgrounds with their purpose, technology, mobile and reduced-motion behavior, and the scroll checks done (when the site has any) |
 | `docs/audit/` | Front-end and back-end audit reports by date |
 | `docs/3d.md` | 3D elements, model source and license, size before and after optimization (when there are any) |
 

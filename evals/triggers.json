@@ -29,6 +29,7 @@
     { "skill": "design-system", "kind": "should", "prompt": "Tentukan warna, font, dan komponen dasar website ini sebelum halaman dibuat.", "expect": ["design-system"] },
     { "skill": "design-system", "kind": "should", "prompt": "The site looks too busy and the colors feel cheap. Rework the tokens.", "expect": ["design-system"] },
     { "skill": "design-system", "kind": "should", "prompt": "Buat komponen ProductCard, Price, dan Badge status yang konsisten untuk seluruh situs.", "expect": ["design-system"] },
+    { "skill": "design-system", "kind": "should", "prompt": "Semua section memakai gradasi ungu yang sama dan terlihat generik. Rancang ulang background home page dari identitas produk kami.", "expect": ["design-system"] },
     { "skill": "design-system", "kind": "near_miss", "prompt": "Bangun halaman Tentang Kami memakai komponen yang sudah ada.", "expect": ["build-page"] },
 
     { "skill": "build-page", "kind": "should", "prompt": "Buatkan halaman harga dengan tiga paket.", "expect": ["build-page"] },
@@ -49,6 +50,7 @@
     { "skill": "scroll-motion", "kind": "should", "prompt": "Tambahkan efek parallax ringan di hero halaman utama.", "expect": ["scroll-motion"] },
     { "skill": "scroll-motion", "kind": "should", "prompt": "I want a pinned section where the product photo stays while the three steps scroll past.", "expect": ["scroll-motion"] },
     { "skill": "scroll-motion", "kind": "should", "prompt": "Galeri horizontal saya macet dan menjebak di HP saat di-scroll, tolong perbaiki.", "expect": ["scroll-motion"] },
+    { "skill": "scroll-motion", "kind": "should", "prompt": "Make the hero background move slowly like an aurora, but stop it when the visitor prefers reduced motion.", "expect": ["scroll-motion"] },
     { "skill": "scroll-motion", "kind": "near_miss", "prompt": "Tambahkan animasi hover yang halus pada kartu harga.", "expect": ["build-page", "design-system"] },
 
     { "skill": "audit-frontend", "kind": "should", "prompt": "Cek aksesibilitas dan performa halaman beranda, jangan ubah kode dulu.", "expect": ["audit-frontend"] },

@@ -139,7 +139,7 @@ Run a skill by typing its command. Claude can also pick any skill except `deploy
 | `/web-creator:site-brief` | You only want to plan: the brief and stack choice, without building yet. Also when the needs of the site have changed |
 | `/web-creator:architecture` | The brief is approved and the site needs a backend (accounts, orders, payments, an admin panel) |
 | `/web-creator:scaffold [folder]` | Brief and stack are settled and there is no project folder yet |
-| `/web-creator:design-system` | Setting or revising the look. Also for feedback like "make it calmer" or "the colors feel cheap", which becomes token changes |
+| `/web-creator:design-system` | Setting or revising the look, including the background plan. Also for feedback like "make it calmer", "the background is too plain", or "the colors feel cheap", which becomes token or background plan changes |
 | `/web-creator:build-page [page]` | Building or rebuilding one page, or several independent pages at once |
 | `/web-creator:build-feature [feature]` | Building one feature end to end (database, server, UI, tests), or several independent features at once |
 | `/web-creator:add-3d [element]` | Adding a 3D element listed in the brief, after the page that holds it is built |
@@ -180,11 +180,25 @@ Most websites do not need 3D. When one part really benefits from it (for example
 
 ### Scroll motion
 
-In the brief, Claude asks how much motion you want: `calm`, `lively`, or `cinematic`, and which effects you do or do not want. For `lively` or `cinematic`, the `scroll-motion` skill first writes a motion inventory in `docs/motion.md`: each effect with its purpose, its mobile version, and what happens with reduced motion. An effect without a clear purpose is not built, and each page gets at most one main scroll moment.
+In the brief, Claude asks one energy level for motion and backgrounds together: `calm`, `lively`, or `cinematic`, and which scroll effects you do or do not want. For `lively` or `cinematic`, the `scroll-motion` skill first writes a motion inventory in `docs/motion.md`: each effect with its purpose, its mobile version, and what happens with reduced motion. An effect without a clear purpose is not built, and each page gets at most one main scroll moment.
 
 Claude picks the lightest technology that works. CSS (sticky positioning, scroll snap, scroll-driven animations) and IntersectionObserver cover reveals, light parallax, reading progress, and sideways galleries, with no extra library. GSAP ScrollTrigger is added only for scrubbed timelines, pinned sections, or horizontal scroll driven by vertical scroll, and the reason and added size are recorded. Content always stays readable with reduced motion, without JavaScript, and in browsers without scroll timelines. Each effect is checked before, during, and after it at several widths, not only from a screenshot of the top of the page.
 
 For a quiet page, say so in the brief ("calm, no scroll effects"), or ask later: "make this page calm, remove the scroll effects". For GSAP work, the official gsap-skills plugin helps; install it yourself if you want it: `/plugin marketplace add greensock/gsap-skills`, then `/plugin install gsap-skills@gsap-skills`.
+
+### Backgrounds
+
+Backgrounds are planned in the design system stage, before any page is built, so the site is neither plain nor covered in the same generic gradient everywhere. Claude picks from a catalog of 20 background recipes (`references/backgrounds.md`): one main recipe for the hero, one calmer recipe for supporting sections, and an echo of the main one for the closing call to action. The motif comes from your product, place, or brand, for example the pattern your product makes, real photos of your shop, a material, or a map. Each home page section gets an intensity from 0 (plain) to 3 (stage), and the plan is written in `docs/design-system.md`.
+
+How to ask for it:
+
+| You want | Say in the brief, or later |
+|---|---|
+| A quiet, readable home page | "calm" (for example "tenang, tanpa animasi"). The hero gets at most a light texture or color field; the rest stays plain or faintly tinted |
+| Some character | "lively". A clear hero recipe, quieter sections after it, and an echo at the end |
+| A memorable first screen | "cinematic". A strong hero stage and one more strong moment further down, never two in a row; at most one moving background, on the hero |
+
+Also mention what the motif could be and anything you do not want ("no gradients", "no stock photos"). Dashboards, admin panels, checkout, and forms always stay plain or very faint; Claude declines a busy or moving background there and says why. The hero is built and screenshotted first, on phone and desktop, so a wrong recipe is fixed once in the tokens before the rest of the page copies it. Moving backgrounds stop when the visitor has reduced motion turned on and have a still image if the animation cannot run.
 
 ### Parallel mode
 
@@ -202,7 +216,7 @@ web-creator uses skills from other plugins when they happen to be installed, and
 
 After installing, run `/reload-plugins` or start a new session. For Supabase, follow the sign-in steps in `/mcp` and pick the development project.
 
-Other companions are used when present, for example `dashboard-design` for admin panels, the official Figma plugin's skills for reading designs, `unslop` for a generic look, `meshy-3d-agent` for generating 3D models, the vercel plugin for deploying, and typescript-lsp or pyright-lsp for type checking.
+Other companions are used when present, for example `dashboard-design` for admin panels, the official Figma plugin's skills for reading designs, `unslop` for a generic look, `meshy-3d-agent` for generating 3D models, the vercel plugin for deploying, and typescript-lsp or pyright-lsp for type checking. For a moving hero background that CSS cannot produce, two third-party plugins from iart.ai can help: motion-design-skills (skill `motion-background`) and webgl-animation-skills (skill `shader-glsl`). They are not in the official marketplace and their install was not tested with web-creator; read their repositories before installing (the commands are in the Version notes of `references/companions.md`). Static backgrounds need neither.
 
 ### For a better-looking site
 
@@ -361,7 +375,7 @@ Use these steps after changing the plugin, or to check that an install works. Re
    Try both stack paths: answer "pick for me" in one session, and name your own stack (for example Laravel) in another to make sure your choice is used. For the optional paths, say "the design is in Figma" (with a frame link) or "the design is in FigCraft" (with a file and frame name), or ask for one 3D element and run `/web-creator:add-3d`. Without the MCP server, Claude should explain the other options rather than stop.
 5. When editing plugin files while a session is running, run `/reload-plugins`. It reloads the changes without a restart and prints one `Reloaded:` line with the component counts. Then call the changed skill again to make sure the change was picked up.
 6. Optional trigger check after changing a skill's `description`: write three requests that should pick the skill and one near miss that should pick its neighbor (the skill named in its "Not for" clause). In a fresh session with the plugin loaded, send each request without naming a skill and note which skill Claude picks. A description that loses its near miss needs a sharper "Not for" clause.
-7. For a repeatable version of steps 4 and 6, use the files in [`evals/`](../evals/README.md): five fixed website scenarios with prepared answers, a scoring rubric, and skill trigger test cases (three requests and one near miss per skill) with a runner that uses your signed-in Claude Code. They are written but have not been run yet.
+7. For a repeatable version of steps 4 and 6, use the files in [`evals/`](../evals/README.md): five fixed website scenarios with prepared answers, a scoring rubric, and skill trigger test cases (at least three requests and one near miss per skill) with a runner that uses your signed-in Claude Code. They are written but have not been run yet.
 
 ### How the skills are written
 
