@@ -25,14 +25,25 @@ if (!existsSync(briefPath)) {
 const stackPath = join(root, 'docs', 'stack.md');
 const archPath = join(root, 'docs', 'architecture.md');
 
+// Fenced code blocks: a fence closes only with the same character and at least the same length.
+function fenceTracker() {
+  let open = null;
+  return (line) => {
+    const f = line.match(/^\s{0,3}(`{3,}|~{3,})/);
+    if (!f) return open !== null;
+    if (open === null) { open = f[1]; return true; }
+    if (f[1][0] === open[0] && f[1].length >= open.length && line.trim() === f[1]) { open = null; }
+    return true;
+  };
+}
+
 // Split a Markdown file into "## " sections: { title, line, lines: [{ text, n }] }.
 function sections(text) {
   const out = [];
   let cur = null;
-  let inFence = false;
+  const inFence = fenceTracker();
   text.split(/\r?\n/).forEach((t, i) => {
-    if (/^\s*(```|~~~)/.test(t)) inFence = !inFence;
-    const h = !inFence && t.match(/^##\s+(.*?)\s*$/);
+    const h = !inFence(t) && t.match(/^##\s+(.*?)\s*$/);
     if (h) { cur = { title: h[1], line: i + 1, lines: [] }; out.push(cur); } else if (cur) cur.lines.push({ text: t, n: i + 1 });
   });
   return out;
@@ -229,15 +240,15 @@ for (const f of files) {
 // 8. Links in project documents
 const docFiles = [join(root, 'README.md'), ...(existsSync(join(root, 'docs')) ? walk(join(root, 'docs')) : [])].filter((p) => p.endsWith('.md') && existsSync(p));
 for (const f of docFiles) {
-  let inFence = false;
+  const inFence = fenceTracker();
   read(f).split(/\r?\n/).forEach((t, i) => {
-    if (/^\s*(```|~~~)/.test(t)) { inFence = !inFence; return; }
-    if (inFence) return;
+    if (inFence(t)) return;
     for (const m of t.replace(/`[^`]*`/g, '').matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)) {
       const target = m[1];
       if (/^([a-z]+:|#|\/)/i.test(target)) continue;
-      const path = target.split('#')[0];
-      if (path && !existsSync(resolve(dirname(f), decodeURIComponent(path)))) add('ERROR', f, i + 1, `broken link: ${target}`, 'fix the path or remove the link');
+      let path;
+      try { path = decodeURIComponent(target.split('#')[0]); } catch { add('ERROR', f, i + 1, `malformed link: ${target}`, 'escape a literal % as %25'); continue; }
+      if (path && !existsSync(resolve(dirname(f), path))) add('ERROR', f, i + 1, `broken link: ${target}`, 'fix the path or remove the link');
     }
   });
 }
