@@ -235,3 +235,66 @@ test('the script changes no files', () => {
     assert.equal(snapshot(), before);
   });
 });
+
+const OPS = `# Operations: Studio Napas
+
+## Overview
+- Production URL: https://studionapas.example
+
+## Schedule
+| Check | Every | How | Last done | Next due | Result and evidence |
+|---|---|---|---|---|---|
+| Uptime monitor | continuous | home page every 5 minutes | 2026-12-11 | continuous | test alert received |
+| Lighthouse | month | scheduled workflow | 2026-12-11 | 2999-01-01 | accessibility 0.97 |
+
+## Backups and restore
+- The Git repository is the backup.
+
+## Incident runbook
+1. Confirm on a phone without Wi-Fi.
+`;
+const LIVE = BRIEF.replace('- [ ] Review', '- [x] Review').replace('- [ ] Deploy', '- [x] Deploy');
+const AUDITS = { 'docs/audit/frontend-2026-12-10.md': '# Front-end audit\n', 'docs/audit/backend-2026-12-10.md': '# Back-end audit\n' };
+
+test('a live site without docs/operations.md is a warning', () => {
+  withProject({ 'docs/site-brief.md': LIVE, ...AUDITS }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 0, out);
+    assert.match(out, /WARN docs\/site-brief\.md:\d+: Deploy is ticked but docs\/operations\.md is missing/);
+  });
+});
+
+test('an overdue operations check is a warning, a future one is not', () => {
+  const ops = OPS.replace('| 2999-01-01 |', '| 2000-01-31 |');
+  withProject({ 'docs/site-brief.md': LIVE, ...AUDITS, 'docs/operations.md': ops }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 0, out);
+    assert.match(out, /WARN docs\/operations\.md:\d+: "Lighthouse" was due on 2000-01-31/);
+    assert.doesNotMatch(out, /Deploy is ticked but docs\/operations\.md is missing/);
+  });
+  withProject({ 'docs/site-brief.md': LIVE, ...AUDITS, 'docs/operations.md': OPS }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 0, out);
+    assert.doesNotMatch(out, /was due on/);
+  });
+});
+
+test('an operations file without a Schedule section is an error', () => {
+  withProject({ 'docs/operations.md': OPS.replace('## Schedule', '## Jadwal') }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /ERROR docs\/operations\.md:1: no "## Schedule" section/);
+  });
+});
+
+test('a backup file that Git does not ignore is an error', () => {
+  withProject({ 'backups/data.sql': 'COPY public.orders FROM stdin;\n' }, (dir) => {
+    spawnSync('git', ['init', '-q'], { cwd: dir });
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /ERROR backups\/data\.sql:1: a backup file is not ignored by Git/);
+    writeFileSync(join(dir, '.gitignore'), 'node_modules/\nbackups/\n');
+    const after = run(dir);
+    assert.doesNotMatch(after.out, /backup file/);
+  });
+});

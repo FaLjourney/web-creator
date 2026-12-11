@@ -178,7 +178,7 @@ Store them in S3-compatible object storage (for example AWS S3 or Cloudflare R2)
 
 ## Notifications
 
-Minimum transactional email: account verification, order created, payment received, new order for the seller, order shipped, complaint, and payout. Send through a queue.
+Minimum transactional email: account verification, order created, payment received, new order for the seller, order shipped, complaint, and payout. Send through a queue, following `${CLAUDE_PLUGIN_ROOT}/references/integrations/email.md`.
 
 ## Characteristic UI components
 
@@ -190,7 +190,7 @@ ProductCard, Price (with a struck-through price), Rating, QuantityStepper, Varia
 - Rate limits for sign-in, sign-up, forgot password, checkout, and search.
 - Sanitize product descriptions when rich text is allowed.
 - An audit log for admin actions and changes to seller bank accounts. Ask for re-confirmation (password or OTP) when a bank account is changed.
-- Privacy policy and personal data protection according to the country of operation (Indonesia: the Personal Data Protection Law, UU PDP). Separate terms and conditions for buyers and sellers.
+- Privacy policy and personal data protection according to the country of operation (Indonesia: the Personal Data Protection Law, UU PDP, and its implementing regulation from 16 January 2027), with `docs/privacy.md` written from `${CLAUDE_PLUGIN_ROOT}/references/privacy.md`. Separate terms and conditions for buyers and sellers.
 - Ask the user about invoice and tax needs; never assume them.
 
 ## SEO and performance

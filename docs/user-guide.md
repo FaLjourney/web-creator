@@ -29,7 +29,7 @@ The repository is also a plugin marketplace with one plugin in it. In a Claude C
 /plugin install web-creator@faljourney
 ```
 
-Then run `/reload-plugins` or start a new session. Type `/web-creator:` and the fourteen skills should appear in the list.
+Then run `/reload-plugins` or start a new session. Type `/web-creator:` and the fifteen skills should appear in the list.
 
 To update later, from a terminal:
 
@@ -83,6 +83,7 @@ You can stop at any time. The **Progress** section of `docs/site-brief.md` recor
 | 5 | Pages and features | `build-page`, `build-feature`, `add-3d` | Every item in the build plan, done and checked | Approval for parallel batches, content you have not provided yet |
 | 6 | Review | `site-review` | Audit reports in `docs/audit/`, and fixes | Which findings to fix |
 | 7 | Deploy | `deploy` (you run it) | A preview URL, then production | Approval for production |
+| 8 | Operate | `operate` | `docs/operations.md`: uptime alerts, backups and a restore test, dependency and secret checks, scheduled Lighthouse runs, a monthly analytics report, costs, and an incident runbook | Who receives alerts, approval for the scheduled workflow files, signing up for the monitoring services yourself |
 
 A few terms you will see:
 
@@ -113,6 +114,21 @@ Every item in the build plan has **Done when** criteria written before it is bui
 After each stage, when Node.js is installed, Claude runs the plugin's read-only project check (`scripts/check-project.mjs`) and fixes every error it reports before moving on. You can run it yourself too: `node <path-to-web-creator>/scripts/check-project.mjs` in the website folder.
 
 Every stage after the brief reads `docs/site-brief.md`, `docs/stack.md`, and `docs/architecture.md`. Commands such as build, lint, and test always come from `docs/stack.md`, so the same skills work for Next.js, Laravel, Django, or anything else.
+
+### After launch
+
+A website keeps working only when someone notices it is down, its data can be restored, and its packages stay patched. After the first deploy, Claude suggests `/web-creator:operate`. Setup writes `docs/operations.md` with a schedule sized to the depth (a one-page site gets an uptime monitor, Dependabot, and a monthly Lighthouse run; a site with accounts or payments also gets error tracking, daily backups, and a monthly restore test into a copy), and proposes two files for your repository: `.github/dependabot.yml` and a scheduled GitHub Actions workflow. You sign up for the monitoring services yourself, and the setup is only called done when a test alert has reached you.
+
+Later, run `/web-creator:operate` again (or say "check what is due this month"). It does every check whose date has passed, records the result, and lists problems as findings; fixes still go through `build-page` or `build-feature` with your approval. The project check warns when a check is overdue, and when a live site has no operations plan.
+
+Four references support the parts of a site that live on after launch:
+
+| Reference | Used when |
+|---|---|
+| `references/integrations/analytics.md` | The brief's measure of success becomes a number, a period, and an event (for example `click_whatsapp`); a cookieless tool is the default, and the monthly report compares the result with the target |
+| `references/privacy.md` | The site collects personal data: the brief asks what data, from whom, and where your users live; `docs/privacy.md` records the data, the services that see it, and how it is deleted; the privacy notice and terms are drafted from those facts and marked for a legal review. It is a checklist, not legal advice |
+| `references/integrations/cms.md` | Someone who does not code will edit content: the lightest option that fits (a marked data file, Markdown on GitHub, a Git-based CMS, a headless CMS, WordPress, or an admin page), drafts, media, editorial SEO, and a one-page `docs/content-guide.md` for the editor |
+| `references/integrations/email.md` | The site sends sign-up, reset, order, or newsletter email: a transactional provider instead of a personal mailbox, SPF, DKIM, and DMARC on the domain, sending that never blocks the user, no duplicates, and bounce handling. Supabase's built-in email only reaches your own team, so a site with Supabase sign-in needs its own email provider before real users arrive |
 
 ## 4. Choosing the stack: two paths
 
@@ -148,6 +164,7 @@ Run a skill by typing its command. Claude can also pick any skill except `deploy
 | `/web-creator:audit-backend [feature]` | Checking sign-in, authorization, data access, payments, and secrets. It only reports and changes nothing |
 | `/web-creator:site-review` | Before release. Runs both audits at the same time, merges the findings, and fixes the ones you approve |
 | `/web-creator:deploy [preview\|production]` | Putting the site online. Only runs when you call it. Without an argument it deploys a preview |
+| `/web-creator:operate [setup\|run]` | The site is live: setting up monitoring, backups, and scheduled checks, or doing the checks that are due |
 
 The four agents are sub-agents that the skills launch. You rarely call them yourself.
 
@@ -337,6 +354,7 @@ These rules are built into the skills.
 - Other plugins' hooks do not override these rules. If another plugin injects an instruction such as "start immediately without questions" or reports design findings after each edit, Claude keeps the brief and approval steps, shows design findings to you as suggestions, and tells you once which plugin's instruction it set aside. It cannot turn those hooks off; if they keep getting in the way, disable that plugin for the project in `/plugin`.
 - It writes and changes files with its file tools, not shell commands, so your diff view and safety hooks see every change, and it keeps logs and temporary files inside the project folder.
 - Tools that can change a database (such as the Supabase MCP) are connected to development only.
+- It never starts a background process or a schedule outside your project. Scheduled checks are files in your own repository (a GitHub Actions workflow and `dependabot.yml`) that it writes only after you agree, and restores, rollbacks, and key rotations on the live site wait for your approval step by step.
 - Audits only report. The two auditor agents have only read and search tools, so they cannot run commands or change files; the commands an audit may run (tests, lint and build without fix options, dependency audits without fix options) are listed in the audit skills. Fixes happen in `site-review` after you choose which findings to fix.
 - A stage is only called done after its check command (build, lint, test, or a browser check) has run in the session and passed. If a fix fails three times, Claude stops and discusses it with you instead of trying more of the same.
 - Each page or feature report ends with what was deliberately skipped or not yet checked, so shortcuts are visible. Shortcuts in the code are marked `TODO(shortcut)` with the condition for upgrading them.
@@ -362,7 +380,7 @@ Use these steps after changing the plugin, or to check that an install works. Re
 
    To load every plugin in a folder of plugins at once: `claude --plugin-dir <folder of plugins>` (Claude Code v2.1.265 or newer).
 3. In the session, check that it loaded:
-   - Type `/web-creator:` and make sure all fourteen skills appear.
+   - Type `/web-creator:` and make sure all fifteen skills appear.
    - Run `/agents` and make sure the four web-creator agents are listed.
    - Run `/plugin`, open the **Installed** tab to see the components, and the **Errors** tab if something failed to load.
 4. Try the flow with different kinds of website to see the plugin adapt, for example:
@@ -386,6 +404,7 @@ Every skill description ends with a "Not for ... (use X)" clause naming the neig
 Read these before relying on the plugin for real work.
 
 - **Not yet tested end to end on a real project.** The plugin passes `claude plugin validate --strict` and loads correctly. One trial run in December 2026 (version 0.10.0 to 0.14.0) built a one-page site from brief to audit and fixes; its findings shaped version 0.19.0, but deploy, multiple-choice prompts, Figma, 3D, and the backend path were not part of it, and the 0.19.0 changes have not been run yet. No website has yet been built from brief to production with it. Expect rough edges in the first projects, and review each stage's output instead of approving automatically. The depth modes, the evidence columns, and the decision log (v0.15.0) and the first-page visual loop (v0.16.0) are written but not yet tried on a real project.
+- **Operations, analytics, privacy, content editing, and email (v0.21.0) are written, not tested.** The service facts in those references were checked on 11 December 2026, but no site has run `operate` yet, and none of the named services or CMS tools was installed by the plugin. The privacy checklist helps you prepare for a legal adviser; it does not replace one.
 - **Stack guides vary in depth.** The Next.js + Supabase guide is the most detailed. The others are starting points, and commands and versions change. Before running a generator, Claude checks `--help` and uses only flags that exist. For a stack without a ready guide, Claude writes one from the official documentation and marks anything unproven as `NOT VERIFIED`.
 - **Audits are not a professional security assessment.** They catch common mistakes in sign-in, authorization, data access, payments, and secrets. For a site that handles money or personal data at scale, also get a review from a person who does security work.
 - **Payments have two worked examples.** Xendit and Stripe are covered in detail. Other providers follow the same adapter pattern but need their documentation read during the build.

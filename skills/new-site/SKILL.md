@@ -1,6 +1,6 @@
 ---
 name: new-site
-description: Full workflow for building a website from scratch to live, for any kind of site (landing page, company profile, portfolio, blog, online store, marketplace, web app) and any stack, defaulting to the lightest stack that fits (Next.js plus Supabase only when the site needs a backend). Use when the user asks for a new website from the start, or wants to continue a website project that has docs/site-brief.md. Not for a single page, feature, 3D element, or audit in a project that is already under way (use build-page, build-feature, add-3d, audit-frontend, or audit-backend) a codebase that already exists without docs/site-brief.md (use existing-site), or going live (use deploy).
+description: Full workflow for building a website from scratch to live, for any kind of site (landing page, company profile, portfolio, blog, online store, marketplace, web app) and any stack, defaulting to the lightest stack that fits (Next.js plus Supabase only when the site needs a backend). Use when the user asks for a new website from the start, or wants to continue a website project that has docs/site-brief.md. Not for a single page, feature, 3D element, or audit in a project that is already under way (use build-page, build-feature, add-3d, audit-frontend, or audit-backend) a codebase that already exists without docs/site-brief.md (use existing-site), going live (use deploy), or looking after a site that is already live (use operate).
 argument-hint: "[short description of the website]"
 ---
 
@@ -19,6 +19,7 @@ Run the stages below in order. Each stage has its own skill in this plugin; invo
 | 5 | Pages and features | `web-creator:build-page`, `web-creator:build-feature`, and `web-creator:add-3d` when there are 3D elements. The first page goes through the first-page visual loop in `build-page` before anything else is built. When the brief's Energy line is `lively` or `cinematic`, or it names scroll effects or a moving background, run `web-creator:scroll-motion` for its motion inventory after the design system and before mass building; each effect is then added and checked page by page. After that, items that do not depend on each other may be built at the same time (see Parallel work) | Every item in the build plan (or the sitemap for static sites) and every 3D element in the brief is done |
 | 6 | Review | `web-creator:site-review` (runs `audit-frontend` and `audit-backend` at the same time) | Reports in `docs/audit/` and no Critical findings |
 | 7 | Deploy | `/web-creator:deploy` (run by the user) | Live URL |
+| 8 | Operate | `web-creator:operate` (setup), after the first production deploy | `docs/operations.md` with monitoring whose test alert reached the owner, backups, scheduled checks, and the incident runbook |
 
 ## Depth
 
@@ -66,6 +67,8 @@ If the folder has website code but no `docs/site-brief.md`, run `web-creator:exi
 ## Deploy stage
 
 The deploy skill can only be run by the user on purpose, because it affects the outside world. When stage 6 is done, tell the user the site is ready and ask them to run `/web-creator:deploy` (preview first) or `/web-creator:deploy production`.
+
+After the first production deploy, run stage 8: `web-creator:operate` in setup mode. A live site without monitoring and a tested way back is not finished. The project check warns when Deploy is ticked and `docs/operations.md` is missing.
 
 ## General rules
 

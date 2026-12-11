@@ -73,6 +73,11 @@
     { "skill": "deploy", "kind": "should", "prompt": "Online-kan website ini, preview dulu.", "expect": ["site-review"], "allow_none": true },
     { "skill": "deploy", "kind": "near_miss", "prompt": "Sebelum online, cek dulu semuanya dari sisi tampilan dan server.", "expect": ["site-review"] },
 
+    { "skill": "operate", "kind": "should", "prompt": "Website saya sudah online, tolong siapkan pemantauan dan backup supaya saya tahu kalau ada masalah.", "expect": ["operate"] },
+    { "skill": "operate", "kind": "should", "prompt": "Set up uptime alerts, database backups, and monthly checks for my live store.", "expect": ["operate"] },
+    { "skill": "operate", "kind": "should", "prompt": "Sudah sebulan sejak website live. Cek apa saja yang jatuh tempo bulan ini dan catat hasilnya.", "expect": ["operate"] },
+    { "skill": "operate", "kind": "near_miss", "prompt": "Tombol checkout di website yang sudah live error setelah update kemarin, tolong perbaiki.", "expect": ["build-feature"] },
+
     { "skill": null, "kind": "none", "prompt": "Apa bedanya HTTP dan HTTPS?", "expect": [] },
     { "skill": null, "kind": "none", "prompt": "Write a Python script that renames all .jpg files in a folder by date.", "expect": [] },
     { "skill": null, "kind": "none", "prompt": "Ringkas artikel ini dalam tiga kalimat: hujan turun sejak pagi dan jalanan macet.", "expect": [] },

@@ -45,6 +45,8 @@ Pages with 3D elements are built with a poster box; their 3D elements are built 
 - Pages that need sign-in check the session and role on the server, not only by hiding links.
 - Dynamic data is fetched on the server when the page needs SEO (catalog, product detail, articles).
 - External links that open a new tab get `rel="noopener noreferrer"`.
+- The main CTA fires the analytics event named in the brief's measure of success, once per action, through one small helper that does nothing when the analytics script is blocked, following `${CLAUDE_PLUGIN_ROOT}/references/integrations/analytics.md`. No tracker that sets cookies loads before consent where `docs/privacy.md` says consent is needed.
+- Forms that collect personal data ask only for the fields the next step needs and say in one sentence what happens with the data; marketing consent is a separate unticked checkbox (`${CLAUDE_PLUGIN_ROOT}/references/privacy.md`). The privacy notice and terms pages are drafted from `docs/privacy.md` and marked `TODO(content): review by a legal adviser`.
 - SEO per page the way `docs/stack.md` describes: a unique title (at most about 60 characters), a meta description (at most about 160 characters), canonical, Open Graph, and structured data when the profile asks for it. Pages behind sign-in get `noindex`.
 
 ## After the page is done

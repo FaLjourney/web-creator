@@ -19,6 +19,7 @@ Read `docs/stack.md` (the Deploy section), `docs/site-brief.md` (deploy target a
 - Build once with the production site URL set (for example `NEXT_PUBLIC_SITE_URL` or the stack's equivalent from `docs/stack.md`), then search the output for `localhost` in `robots.txt`, `sitemap.xml`, canonical links, and Open Graph URLs. Pass: no match. A fallback to `http://localhost` when the variable is empty is a bug on every host that does not set its own URL.
 - When deploying through Git, make sure there are no uncommitted changes.
 - When there is a backend: plan the database migrations (order, and how to roll back if one fails), prepare a backup of the production database before migrating, and make sure queue workers and scheduled jobs run too.
+- When the site sends email: the provider from `docs/architecture.md` is set up, and for Supabase Auth, custom SMTP is configured; the built-in email service only reaches the project's team members, 2 messages an hour (`${CLAUDE_PLUGIN_ROOT}/references/integrations/email.md`).
 
 ## 2. Deploy
 
@@ -43,6 +44,8 @@ Examples for common hosts:
 
 If the brief lists a domain, add it on the host, then show the DNS records the user must set at their registrar. Make sure HTTPS is on and HTTP redirects to HTTPS. Never buy a domain without explicit approval.
 
+When the site sends email from its domain, show the email provider's SPF, DKIM, and DMARC records in the same list, so the user sets them once (`${CLAUDE_PLUGIN_ROOT}/references/integrations/email.md`).
+
 ## 4. Verify after deploy
 
 - Open the deployed URL. Check the home page, the 404 page, `robots.txt`, the sitemap, and forms.
@@ -50,7 +53,9 @@ If the brief lists a domain, add it on the host, then show the DNS records the u
 - Make sure preview URLs are not indexed by search engines and the production URL is.
 - Make sure error monitoring and database backups are on when there is a backend.
 - Check from the terminal: `curl -sI <url>` returns `200` for the home page, `curl -sI <url>/a-page-that-does-not-exist` returns `404`, and `curl -sI http://<domain>` redirects to `https://`. Pass: all three hold.
+- When the site sends email: a sign-up or password reset reaches a real Gmail address, and "Show original" shows SPF, DKIM, and DMARC as PASS.
 - Record the production URL in `docs/site-brief.md`, tick **Deploy** in the Progress section, and explain to the user how to ship the next update.
+- After the first production deploy, tell the user the next step is `/web-creator:operate`: monitoring with a test alert, backups, and scheduled checks. The project check warns until `docs/operations.md` exists.
 
 ## Gotchas
 
