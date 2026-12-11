@@ -1,13 +1,15 @@
 # Stack: Next.js
 
 ## Identity
+
 - Language: TypeScript (JavaScript also works)
 - Framework: Next.js with the App Router, React
 - Package manager: npm (pnpm, yarn, or bun also work; stick to one)
-- Official documentation: https://nextjs.org/docs
+- Official documentation: <https://nextjs.org/docs>
 - Recent Next.js versions ship version-matched documentation in `node_modules/next/dist/docs/`, and `next dev` can create an `AGENTS.md` that points there. Read the relevant parts before writing framework code, because the caching, routing, and configuration APIs often change between versions.
 
 ## Prerequisites
+
 | Tool | Check command | Minimum version |
 |---|---|---|
 | Node.js | `node -v` | The LTS version named in the installed Next.js documentation |
@@ -15,11 +17,12 @@
 | Git | `git --version` | Any |
 
 ## Commands
+
 | Purpose | Command |
 |---|---|
 | Create project | `npx create-next-app@latest <name> --help` first, then create with TypeScript, Tailwind, a linter, App Router, a `src/` folder, alias `@/*` |
 | Install dependencies | `npm install` |
-| Dev server | `npm run dev`, usually at http://localhost:3000 |
+| Dev server | `npm run dev`, usually at <http://localhost:3000> |
 | Production build | `npm run build` |
 | Run the build | `npm run start` |
 | Lint | `npm run lint` (the script create-next-app creates) |
@@ -31,6 +34,7 @@
 | Queue worker | Depends on the chosen queue service |
 
 ## Folder structure
+
 | Content | Location |
 |---|---|
 | Pages and routes | `src/app/**/page.tsx` |
@@ -44,12 +48,14 @@
 | Env | `.env.local` (not committed), `.env.example` |
 
 ## UI and styling
+
 - React components. Server Components by default; add `"use client"` only to components that need state, events, or browser APIs.
 - Tailwind CSS. Check its version in `package.json` for how to configure tokens.
 - Images: `next/image` with `width`/`height` or `fill` plus `sizes`; `priority` or the equivalent option for the LCP image, according to the installed version's documentation.
 - Fonts: `next/font`.
 
 ## SEO
+
 - Title and meta: export `metadata` or `generateMetadata` from `page.tsx` and `layout.tsx`.
 - Canonical and Open Graph: the `alternates.canonical` and `openGraph` fields in metadata; OG images can come from an `opengraph-image` file.
 - `src/app/sitemap.ts` and `src/app/robots.ts`.
@@ -57,6 +63,7 @@
 - Structured data: a `<script type="application/ld+json">` element on the page.
 
 ## Data and backend
+
 - Database: PostgreSQL with Drizzle ORM or Prisma.
 - Authentication: Auth.js, Better Auth, or a managed auth service. Choose together with the user.
 - Authorization: check the session and ownership in every Server Action, route handler, and server-side data fetch. Server Actions are public endpoints.
@@ -67,16 +74,19 @@
 - Payments: the gateway's SDK or HTTP API from the server; webhooks at `src/app/api/webhooks/<gateway>/route.ts`.
 
 ## Testing
+
 - Unit and component: Vitest with Testing Library.
 - End-to-end: Playwright for important flows (sign-up, checkout).
 
 ## Deploy
+
 - Default: Vercel. Connect the repo or use the Vercel CLI.
 - Alternatives: your own Node server (`npm run build` then `npm run start`), Docker with `output: 'standalone'`, or a static export (`output: 'export'`) for sites without server features.
 - Database migrations run as a separate step before the new version receives traffic.
 - Required env: database URL, auth secret, gateway keys, email keys, site URL.
 
 ## Stack-specific security notes
+
 - Variables with the `NEXT_PUBLIC_` prefix are sent to the browser. Never put secrets there.
 - Never import server modules (database access, secrets) into client components; mark them with the `server-only` package when needed.
 - Server Actions and route handlers must check authentication and authorization themselves.

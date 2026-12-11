@@ -36,6 +36,7 @@ Both flows meet in the same **order** after payment.
 ## Pages
 
 ### Public
+
 - Home: how it works, categories, featured providers
 - Listing list with filters (category, location, price, rating, availability) and listing detail
 - Public request list (without personal data) and request detail
@@ -44,11 +45,13 @@ Both flows meet in the same **order** after payment.
 - Sign in, sign up, forgot password
 
 ### Seeker area
+
 - My requests and incoming offers
 - My orders: status, delivered work, approving price or scope changes, confirming receipt, complaints
 - Chat, notifications, reviews
 
 ### Provider area
+
 - Verification
 - My listings or availability
 - Find requests and send offers
@@ -56,6 +59,7 @@ Both flows meet in the same **order** after payment.
 - Balance, history, withdraw funds
 
 ### Admin
+
 - Verification queue, moderation of listings and requests, user reports
 - Categories and the list of prohibited services
 - Disputes, refunds, fund disbursement, platform fees, reports
@@ -90,6 +94,7 @@ erDiagram
 ```
 
 Data model rules:
+
 - The order stores a copy of the price, scope, and platform fee at the time of agreement. Later changes are recorded in `ORDER_CHANGE` (old value, new value, evidence, approval status) and never overwrite the original data.
 - `REVIEW` is two-way, each side once per order.
 - Verification documents are stored in private storage, accessible only to admins, and deleted according to the retention policy.

@@ -55,6 +55,7 @@ Do not ask about frontend, backend, frameworks, databases, or programming langua
 Then propose **one** complete stack in a table: every relevant layer (website interface, server logic, database, sign-in, file storage, payments, hosting) with the choice and a one-sentence reason tied to the user's answers. Example reason: "Supabase for the database and sign-in, because you need user accounts without running your own server." Say in general terms which layers have a free tier and which will cost money later, and suggest the user check current prices. Ask for confirmation. If the user wants to change one layer, change only that layer.
 
 Basis for choosing:
+
 - No special reason: Next.js + Supabase (`nextjs-supabase.md`) for profiles that need a backend, Next.js alone (`nextjs.md`) for sites without a backend.
 - The user already knows a language: prefer a stack in that language when it suits the profile (for example PHP leads to Laravel, Python to Django).
 - Content will be edited by people who do not code: include a way to manage content (an admin panel or a CMS).
