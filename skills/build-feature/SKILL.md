@@ -1,6 +1,6 @@
 ---
 name: build-feature
-description: Builds one web application feature end to end (model and migration, server logic, validation, authorization, UI, and tests) following docs/architecture.md, in any stack. Examples are sign-in and roles, product management, catalog, cart, checkout, payments, orders, seller dashboard, payouts, or bookings. Can also build several truly separate features at the same time with sub-agents. Use for features that involve data, accounts, or integrations, not static pages. Not for content-only pages (use build-page), the overall data model (use architecture), or a security review (use audit-backend).
+description: Builds one web application feature end to end (migration, server logic, validation, authorization, UI, and tests) following docs/architecture.md. Use when the user asks for a feature with data, accounts, or integrations, such as sign-in and roles, product management, cart, checkout, payments, orders, payouts, or bookings. Not for content-only pages (use build-page), the overall data model (use architecture), or a security review (use audit-backend).
 argument-hint: "[feature name]"
 ---
 

@@ -1,5 +1,7 @@
 # Operations after release
 
+In this file, `<plugin>` is the web-creator plugin folder, the one that holds `references/`, `skills/`, and `scripts/`. Put that folder's full path in its place before reading a file or running a command.
+
 Used by the `operate` skill. A website keeps working after deploy only when someone notices it is down, its data can be restored, its dependencies stay patched, and its results are measured. This file holds the defaults per depth, the `docs/operations.md` template, the tools per job, the scheduled checks, and the incident runbook.
 
 Tools named here are examples. Check each service's current plan limits and terms before the user signs up, because free plans and their commercial-use rules change.
@@ -142,7 +144,7 @@ Each update pull request is merged only after the build and test commands from `
 
 ### Secret check
 
-GitHub secret scanning and push protection are free for public repositories. Private repositories need GitHub Secret Protection, which is sold for GitHub Team and Enterprise Cloud accounts. Every `operate run` also runs `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-project.mjs"`, which searches the project files for common key patterns. A found key is rotated at the provider first, then removed from the code; removing it from Git history alone does not make it safe.
+GitHub secret scanning and push protection are free for public repositories. Private repositories need GitHub Secret Protection, which is sold for GitHub Team and Enterprise Cloud accounts. Every `operate run` also runs `node "<plugin>/scripts/check-project.mjs"`, which searches the project files for common key patterns. A found key is rotated at the provider first, then removed from the code; removing it from Git history alone does not make it safe.
 
 ### Scheduled checks in GitHub Actions
 
@@ -202,7 +204,7 @@ Without GitHub, the same checks run in each `operate run`, and the dates in the 
 
 ### Analytics report
 
-Follows `${CLAUDE_PLUGIN_ROOT}/references/integrations/analytics.md`: one row per month in the Reports table, compared with the measure of success in the brief.
+Follows `<plugin>/references/integrations/analytics.md`: one row per month in the Reports table, compared with the measure of success in the brief.
 
 ### Cost review
 
@@ -222,7 +224,7 @@ Write it in `docs/operations.md` in the user's language, filled for this site:
 4. **Fix.** Find the root cause, then fix through `build-feature` or `build-page` with tests, and deploy through `/web-creator:deploy`.
 5. **Record.** One row in Findings: what happened, the cause, the fix, and what prevents it next time.
 
-A leak of personal data has legal deadlines (for example 3 × 24 hours in Indonesia and 72 hours to the authority under the GDPR). Follow "Data breach" in `${CLAUDE_PLUGIN_ROOT}/references/privacy.md` and involve a legal adviser.
+A leak of personal data has legal deadlines (for example 3 × 24 hours in Indonesia and 72 hours to the authority under the GDPR). Follow "Data breach" in `<plugin>/references/privacy.md` and involve a legal adviser.
 
 ## Version notes
 

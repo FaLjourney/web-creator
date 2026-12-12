@@ -84,6 +84,28 @@ test('the production gate refuses pending, missing, and placeholder material', (
   });
 });
 
+test('a placeholder the user decided to publish is a warning in production, by its ID only', () => {
+  const approved = APPROVED_VIDEO;
+  const decisions = '# Decisions\n\n## 2026-12-12: Go live before the cake photos\n- Why: the opening is this week\n- Accepted placeholders: photo-cakes-missing, claim-customer-quote-01\n';
+  const page = '<!-- TODO(content): claim-customer-quote-01 waiting for the real quote -->\n';
+  withProject(approved, { 'index.html': page }, (dir) => {
+    assert.equal(run(dir, '--production').code, 1);
+  });
+  withProject(approved, { 'index.html': page, 'docs/decisions.md': decisions }, (dir) => {
+    const { code, out } = run(dir, '--production');
+    assert.equal(code, 0, out);
+    assert.match(out, /WARN docs\/content-assets\.md:\d+: asset "photo-cakes-missing" is missing.*\(accepted placeholder\)/);
+    assert.match(out, /WARN index\.html:1: TODO\(content\): claim-customer-quote-01.*\(accepted placeholder\)/);
+  });
+  // Lorem ipsum, a marker without an accepted ID, and a draft claim stay errors.
+  withProject(approved, { 'index.html': `${page}<p>Lorem ipsum</p>\n<!-- TODO(content): prices -->\n`, 'docs/decisions.md': decisions }, (dir) => {
+    const { code, out } = run(dir, '--production');
+    assert.equal(code, 1, out);
+    assert.match(out, /ERROR index\.html:2: lorem ipsum/);
+    assert.match(out, /ERROR index\.html:3: TODO\(content\): prices/);
+  });
+});
+
 test('nothing to check exits with 2; --production still checks a quick project', () => {
   withProject(null, {}, (dir) => {
     assert.equal(run(dir).code, 2);

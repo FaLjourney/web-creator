@@ -1,8 +1,10 @@
 # Experiments template
 
+In this file, `<plugin>` is the web-creator plugin folder, the one that holds `references/`, `skills/`, and `scripts/`. Put that folder's full path in its place before reading a file or running a command.
+
 Copy the document below into `docs/experiments.md` of the project and replace every value: the invoicing tool is only an example of the level of detail. The headings and the field names stay in English so the skills and `scripts/validate-experiments.mjs` can find them; the free text is written in the user's language. The field rules are in `experiment-design.md`, the analysis in `experiment-analysis.md`, and the workflow in `growth-experiments.md`, all in this folder.
 
-Check it with `node ${CLAUDE_PLUGIN_ROOT}/scripts/validate-experiments.mjs`.
+Check it with `node "<plugin>/scripts/validate-experiments.mjs"`.
 
 ~~~markdown
 # Growth experiments

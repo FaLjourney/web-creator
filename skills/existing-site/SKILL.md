@@ -1,6 +1,6 @@
 ---
 name: existing-site
-description: Brings an existing website codebase that has no web-creator documents into the workflow. Surveys the code read-only (stack, routes, data model, sign-in, payments, tests, deploy setup), runs only the existing check commands, writes docs/site-brief.md, docs/stack.md, and docs/architecture.md from what is really there, then offers one recommended path (fix, redesign, extend, or migrate) and records the choice. Use when the user opens a project that already has code but no docs/site-brief.md, or asks Claude to take over or understand an existing site. Not for a new site from scratch or a project that already has docs/site-brief.md (use new-site), moving data, users, orders, or old URLs to a new system (use data-migration), a security or quality check only (use audit-backend or audit-frontend), or one new page or feature (use build-page or build-feature).
+description: Brings an existing website codebase that has no web-creator documents into the workflow. Use when the user opens a project that already has code but no docs/site-brief.md, or asks Claude to take over, study, or continue an existing site. Not for a new site or a project that already has docs/site-brief.md (use new-site), moving data or old URLs to a new system (use data-migration), an audit only (use audit-backend or audit-frontend), or one new page or feature (use build-page or build-feature).
 argument-hint: "[what the user wants to do with the existing site, optional]"
 ---
 
@@ -36,14 +36,15 @@ At most 4 questions in the user's language, multiple choice where possible: the 
 ## 4. Write the documents
 
 1. **`docs/stack.md`** from the closest guide in `${CLAUDE_PLUGIN_ROOT}/references/stacks/` or the template, filled with the versions and commands found. Commands that ran and passed are written as they are; the rest are marked `NOT VERIFIED` with the reason.
-2. **`docs/site-brief.md`** with the template from the `site-brief` skill. Choose the profile from what the site does. The sitemap lists the routes found, with Status `existing` (or `done` with Evidence only for pages a check in step 2 covered). Set the Depth from the risk the code shows: sign-in, payments, or stored personal data mean `full`. Progress ticks only what is true: **Brief** now, **Scaffold** when the build passed in step 2, and **Architecture: not needed** for a site without a backend. The `## Execution` section says `- Mode: guided` until the user chooses an autonomous run with its contract (step 5 of `site-brief`). Answers the code could not give go under Assumptions.
+2. **`docs/site-brief.md`** with the template from the `site-brief` skill. Choose the profile from what the site does. The sitemap lists the routes found, with Status `existing` (or `done` with Evidence only for pages a check in step 2 covered). Set the Depth from the risk the code shows: sign-in, payments, or stored personal data mean `full`. Progress ticks only what is true: **Scaffold** when the build passed in step 2, and **Architecture: not needed** for a site without a backend. **Brief** stays unticked until the user confirms it in step 5: the survey shows what the code does, not the goal, audience, claims, or scope the user wants. The `## Execution` section says `- Mode: guided` until the user chooses an autonomous run with its contract (step 5 of `site-brief`). Answers the code could not give go under Assumptions.
 3. **`docs/architecture.md`** when there is a backend: roles and ownership as the code enforces them, the data model from the migrations, status flows found in the code, routes and endpoints, integrations with their environment variable names, and a build plan for the remaining work with Done when criteria.
 4. **`docs/decisions.md`**: one entry recording that the project was taken over, the date, and the commit it was taken over at.
-5. **`docs/content-assets.md`** at depth `standard` or `full`, with the template in `${CLAUDE_PLUGIN_ROOT}/references/content-assets-template.md`: the claims found in step 1 as `draft` (or `missing` when the page shows a gap) until the user gives a source, and the assets found as `pending` with the license and permission left empty when unknown. Under "Production readiness", list the claims and assets that block release. At depth `quick`, put the same list under "Content and assets" in the brief.
+5. **`CLAUDE.md`** at the project root: add the short rules section from step 12 of the `scaffold` skill at the end of the file (create the file when it is missing), without changing what is already there. It tells every later session where the documents are and that deploys go through `/web-creator:deploy`.
+6. **`docs/content-assets.md`** at depth `standard` or `full`, with the template in `${CLAUDE_PLUGIN_ROOT}/references/content-assets-template.md`: the claims found in step 1 as `draft` (or `missing` when the page shows a gap) until the user gives a source, and the assets found as `pending` with the license and permission left empty when unknown. Under "Production readiness", list the claims and assets that block release. At depth `quick`, put the same list under "Content and assets" in the brief.
 
 ## 5. Offer one path
 
-Summarize the state in plain language: what works, what is risky, and what is missing, each with its evidence. Then recommend one path, with one sentence on why, and name the alternatives:
+Summarize the state in plain language: what works, what is risky, and what is missing, each with its evidence. Show the brief's Goal, Audience, Scope, and Assumptions as what the survey guessed, and ask the user to confirm or correct them; tick **Brief** only after that. Then recommend one path, with one sentence on why, and name the alternatives:
 
 | Path | When | Next skills |
 |---|---|---|
@@ -57,7 +58,7 @@ Record the chosen path in `docs/decisions.md`. From here, `new-site` continues t
 ## 6. Check
 
 1. When Node.js is available, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-project.mjs"`. Pass: no ERROR.
-2. `git status` shows that only files under `docs/` changed, plus dependency folders if the user agreed to an install. Pass: no source file changed.
+2. `git status` shows that only files under `docs/` and `CLAUDE.md` changed, plus dependency folders if the user agreed to an install. Pass: no source file changed.
 3. Every command in `docs/stack.md` is either verified in step 2 or marked `NOT VERIFIED`.
 
 ## Gotchas

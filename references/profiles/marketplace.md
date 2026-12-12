@@ -1,5 +1,7 @@
 # Profile: Marketplace (multi-vendor)
 
+In this file, `<plugin>` is the web-creator plugin folder, the one that holds `references/`, `skills/`, and `scripts/`. Put that folder's full path in its place before reading a file or running a command.
+
 A platform where many sellers sell to many buyers, and the platform owner earns a commission or fee.
 
 ## Variants
@@ -178,7 +180,7 @@ Store them in S3-compatible object storage (for example AWS S3 or Cloudflare R2)
 
 ## Notifications
 
-Minimum transactional email: account verification, order created, payment received, new order for the seller, order shipped, complaint, and payout. Send through a queue, following `${CLAUDE_PLUGIN_ROOT}/references/integrations/email.md`.
+Minimum transactional email: account verification, order created, payment received, new order for the seller, order shipped, complaint, and payout. Send through a queue, following `<plugin>/references/integrations/email.md`.
 
 ## Characteristic UI components
 
@@ -190,7 +192,7 @@ ProductCard, Price (with a struck-through price), Rating, QuantityStepper, Varia
 - Rate limits for sign-in, sign-up, forgot password, checkout, and search.
 - Sanitize product descriptions when rich text is allowed.
 - An audit log for admin actions and changes to seller bank accounts. Ask for re-confirmation (password or OTP) when a bank account is changed.
-- Privacy policy and personal data protection according to the country of operation (Indonesia: the Personal Data Protection Law, UU PDP, and its implementing regulation from 16 January 2027), with `docs/privacy.md` written from `${CLAUDE_PLUGIN_ROOT}/references/privacy.md`. Separate terms and conditions for buyers and sellers.
+- Privacy policy and personal data protection according to the country of operation (Indonesia: the Personal Data Protection Law, UU PDP, and its implementing regulation from 16 January 2027), with `docs/privacy.md` written from `<plugin>/references/privacy.md`. Separate terms and conditions for buyers and sellers.
 - Ask the user about invoice and tax needs; never assume them.
 
 ## SEO and performance
@@ -208,8 +210,8 @@ ProductCard, Price (with a struck-through price), Rating, QuantityStepper, Varia
 - [ ] Stock does not go negative when two buyers buy the last item at the same time.
 - [ ] Expired orders release their stock.
 - [ ] The seller balance equals completed orders minus commission and payouts.
-- [ ] A scheduled reconciliation compares the provider's transactions, payments, and the ledger (`${CLAUDE_PLUGIN_ROOT}/references/integrations/reconciliation.md`), and its last report was looked at.
-- [ ] The `## Threats and abuse` table covers card testing, refund abuse, payout detail changes, fake orders between a buyer and a seller, and new-seller payout holds (`${CLAUDE_PLUGIN_ROOT}/references/threat-model.md`), each with a passing test.
+- [ ] A scheduled reconciliation compares the provider's transactions, payments, and the ledger (`<plugin>/references/integrations/reconciliation.md`), and its last report was looked at.
+- [ ] The `## Threats and abuse` table covers card testing, refund abuse, payout detail changes, fake orders between a buyer and a seller, and new-seller payout holds (`<plugin>/references/threat-model.md`), each with a passing test.
 - [ ] Transactional emails are sent through a queue.
 - [ ] Product page structured data is valid.
 - [ ] The seeder provides at least 2 sellers, 20 products, and orders in various statuses.

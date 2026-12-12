@@ -90,7 +90,23 @@ export function checkContentAssets(root, { production = false, gateLevel, today 
   const relp = (p) => relative(root, p).split('\\').join('/') || '.';
   const add = (level, file, line, message, fix) => findings.push({ level, file: relp(file), line, message, fix });
   const NO_EXCEPTION = 'production uses approved assets and confirmed claims only; there is no exception for this';
-  const PLACEHOLDER = 'provide it or take it off the page; a visible placeholder goes live only by the user\'s explicit decision, recorded in docs/decisions.md';
+  const PLACEHOLDER = 'provide it or take it off the page; a visible placeholder goes live only by the user\'s explicit decision, recorded in docs/decisions.md as "- Accepted placeholders: <its ID>"';
+
+  // Placeholders the user decided to publish: "- Accepted placeholders: <IDs>" lines in docs/decisions.md.
+  // Only "missing" and placeholder items can be accepted this way; drafts, unclear licenses, and lorem ipsum cannot.
+  const accepted = new Set();
+  const decisionsPath = join(root, 'docs', 'decisions.md');
+  if (existsSync(decisionsPath)) {
+    for (const l of readFileSync(decisionsPath, 'utf8').split(/\r?\n/)) {
+      const m = l.match(/^\s*[-*]\s*\**Accepted placeholders?\**\s*:\s*(.+)$/i);
+      if (m) for (const id of m[1].replace(/[*`"']/g, '').split(/[,;\s]+/)) if (/^[A-Za-z0-9][\w-]{3,}$/.test(id)) accepted.add(id);
+    }
+  }
+  const ACCEPTED = 'the user decided to publish this placeholder (docs/decisions.md); replace it when the real content arrives';
+  const placeholder = (id, file, line, message) => {
+    if (production && accepted.has(String(id ?? ''))) add('WARN', file, line, `${message} (accepted placeholder)`, ACCEPTED);
+    else add(gate, file, line, message, PLACEHOLDER);
+  };
 
   const mdPath = join(root, 'docs', 'content-assets.md');
   const yamlPath = join(root, 'docs', 'content-assets.yaml');
@@ -175,7 +191,7 @@ export function checkContentAssets(root, { production = false, gateLevel, today 
     const soon = approved ? 'ERROR' : 'WARN';
     if (filled(e.review_by) && DATE.test(String(e.review_by)) && String(e.review_by) < day) add('WARN', file, at('review_by'), `${name} was due for review on ${e.review_by}`, 'check its license and whether it is still right, then move the date');
     if (status === 'rejected') { if (!filled(e.notes)) add('WARN', file, line, `${name} is rejected without a reason`, 'write the reason in notes'); continue; }
-    if (status === 'missing') { add(gate, file, line, `${name} is missing${filled(e.notes) ? `: ${String(e.notes).slice(0, 80)}` : ''}`, PLACEHOLDER); continue; }
+    if (status === 'missing') { placeholder(e.id, file, line, `${name} is missing${filled(e.notes) ? `: ${String(e.notes).slice(0, 80)}` : ''}`); continue; }
 
     if (!filled(e.file)) add('ERROR', file, line, `${name} has no file`, 'give the path from the project root or an https URL, or set status: missing');
     else pathCheck(file, at('file'), `${name}: file`, e.file, soon);
@@ -183,7 +199,7 @@ export function checkContentAssets(root, { production = false, gateLevel, today 
     const restrictions = Array.isArray(e.restrictions) ? e.restrictions.join(' ') : String(e.restrictions ?? '');
     if (e.source === 'placeholder') {
       if (approved) add('ERROR', file, at('status'), `${name} is a placeholder and cannot be approved`, 'replace it with the real asset, or set status: pending');
-      add(gate, file, line, `${name} is a placeholder`, PLACEHOLDER);
+      placeholder(e.id, file, line, `${name} is a placeholder`);
     } else {
       const unclear = !filled(e.license) || UNCLEAR.test(String(e.license).trim());
       if (unclear && approved) add('ERROR', file, at('license'), `${name} is approved but has no clear license`, 'record the license, or set status: pending and use a fallback with a clear license');
@@ -275,7 +291,7 @@ export function checkContentAssets(root, { production = false, gateLevel, today 
       if (depth === 'full' && RISKY.includes(e.kind) && !filled(e.approved_by)) add(gate, file, line, `${name} (${e.kind}) has no approved_by at depth full`, `ask the user to approve publishing it and write who and when; ${NO_EXCEPTION}`);
     }
     if (e.status === 'draft') add(gate, file, line, `${name} is a draft`, `confirm it with the user or a source, narrow it, or take it off the page; ${NO_EXCEPTION}`);
-    if (e.status === 'missing') add(gate, file, line, `${name} is missing`, PLACEHOLDER);
+    if (e.status === 'missing') placeholder(e.id, file, line, `${name} is missing`);
   }
 
   // Asset IDs used by other documents
@@ -334,7 +350,12 @@ export function checkContentAssets(root, { production = false, gateLevel, today 
       const buf = readFileSync(f);
       if (buf.subarray(0, 8000).includes(0)) continue;
       buf.toString('utf8').split(/\r?\n/).forEach((t, i) => {
-        if (t.includes('TODO(content)')) add('ERROR', f, i + 1, `TODO(content)${t.split('TODO(content)')[1]?.slice(0, 80) ?? ''}`.trim(), PLACEHOLDER);
+        if (t.includes('TODO(content)')) {
+          // A marker that names an accepted ID belongs to a placeholder the user decided to publish.
+          const marker = `TODO(content)${t.split('TODO(content)')[1]?.slice(0, 80) ?? ''}`.trim();
+          if ([...accepted].some((id) => t.includes(id))) add('WARN', f, i + 1, `${marker} (accepted placeholder)`, ACCEPTED);
+          else add('ERROR', f, i + 1, marker, PLACEHOLDER);
+        }
         if (/\blorem ipsum\b/i.test(t)) add('ERROR', f, i + 1, 'lorem ipsum', 'replace it with real content; lorem ipsum never goes to production');
       });
     }

@@ -1,6 +1,6 @@
 ---
 name: architecture
-description: Designs the architecture of a website that needs a backend, covering roles and permissions, data model, status flows, routes and API, third-party integrations, non-functional needs, and build order, then saves it to docs/architecture.md. Use after the brief for an online store, marketplace, web app, or any site with sign-in, payments, or a database. Not for choosing the stack, pages, or look (use site-brief) or for writing feature code (use build-feature).
+description: Designs the back end of a website and saves it to docs/architecture.md. Use after the brief for an online store, marketplace, web app, or any site with sign-in, payments, or a database, or when the user asks for the data model, roles and permissions, status flows, API routes, or the build order. Not for choosing the stack, pages, or look (use site-brief) or for writing feature code (use build-feature).
 ---
 
 # Architecture
@@ -34,7 +34,7 @@ Example start of a build plan for a marketplace: authentication and roles, store
 
 ## After writing
 
-1. Show the user a summary (roles, main entities, status flows, and the build plan) in simple language, and explain terms like table, relation, or webhook the first time they appear. Ask for approval; anything involving money or personal data must be approved explicitly.
+1. Show the user a summary (roles, main entities, status flows, and the build plan) in simple language, and explain terms like table, relation, or webhook the first time they appear. Ask for approval; anything involving money or personal data must be approved explicitly. In an autonomous run (`autonomous-preview` or `autonomous-production`), write the summary and the decisions in `docs/run-log.md` instead of asking, but only when every decision about money, personal data, sign-in, and security that the architecture relies on (provider, roles, ownership, retention, refunds) is already settled in the approved brief. One that is not is an `undecided` stop (`${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`): ask that one question, then continue.
 2. Add every environment variable name to the list that `scaffold` will later use for `.env.example`.
 3. Check the document yourself: every page in the sitemap of the brief appears in the Routes table; every build plan item has a tag (`page`, `feature`, or `3d`), a Depends on value, Done when criteria, and a Status; every role in the brief appears in the permissions matrix; every integration has its environment variable names; when personal data is stored, `docs/privacy.md` exists and every data row has a deletion path; at depth `full`, the threats table exists and every High impact row has a control and a test in the build plan. Pass: nothing is missing.
 4. Tick **Architecture** in the Progress section of the brief. If the architecture changes the approved brief (for example a page or a feature moves to "Later"), update the brief and add an entry to `docs/decisions.md` as described in the `new-site` skill.

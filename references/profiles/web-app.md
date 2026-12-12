@@ -1,5 +1,7 @@
 # Profile: Web app or SaaS
 
+In this file, `<plugin>` is the web-creator plugin folder, the one that holds `references/`, `skills/`, and `scripts/`. Put that folder's full path in its place before reading a file or running a command.
+
 An account-based application where users manage their own data through a dashboard, for example a booking system, a small CRM, an internal tool, or a subscription service.
 
 ## Additional brief questions
@@ -44,7 +46,7 @@ Define them for the domain's core objects (for example a booking: `requested` â†
 | Need | Example services | Notes |
 |---|---|---|
 | Subscriptions | Xendit (recurring), Stripe Billing, or others | Follow `../integrations/payments.md`; subscription status comes from webhooks |
-| Email | A transactional email service | Through a queue (`${CLAUDE_PLUGIN_ROOT}/references/integrations/email.md`) |
+| Email | A transactional email service | Through a queue (`<plugin>/references/integrations/email.md`) |
 | Files | Object storage | Signed URLs for private files |
 | Error monitoring | An error tracking service | On from the first production release |
 
@@ -68,7 +70,7 @@ Only public pages need SEO. Application pages get `noindex`. Performance focuses
 - [ ] Users of tenant A cannot access tenant B's data through the URL or the API.
 - [ ] Every application page has loading, empty, and error states.
 - [ ] Destructive actions ask for confirmation.
-- [ ] The `## Threats and abuse` table covers account takeover, trial and sign-up abuse, mass export, and expensive endpoints (`${CLAUDE_PLUGIN_ROOT}/references/threat-model.md`), each with a passing test.
+- [ ] The `## Threats and abuse` table covers account takeover, trial and sign-up abuse, mass export, and expensive endpoints (`<plugin>/references/threat-model.md`), each with a passing test.
 
 ## Common mistakes
 

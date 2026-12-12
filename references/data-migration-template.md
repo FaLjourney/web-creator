@@ -1,8 +1,10 @@
 # Data migration template
 
+In this file, `<plugin>` is the web-creator plugin folder, the one that holds `references/`, `skills/`, and `scripts/`. Put that folder's full path in its place before reading a file or running a command.
+
 Copy the document below into `docs/data-migration.md` of the project and replace every value: the fabric store is only an example of the level of detail. The headings and the field names stay in English so the skills and `scripts/validate-data-migration.mjs` can find them; the free text is written in the user's language. The manifest rules are in `migration-mapping.md`, the dry run, cutover, verification, and rollback in `migration-cutover.md`, and the workflow in `data-migration.md`, all in this folder.
 
-Check it with `node ${CLAUDE_PLUGIN_ROOT}/scripts/validate-data-migration.mjs`. A long redirect map can move to `docs/migration/redirects.csv` with the header `old,new,code`; the manifest then says `redirects: docs/migration/redirects.csv`.
+Check it with `node "<plugin>/scripts/validate-data-migration.mjs"`. A long redirect map can move to `docs/migration/redirects.csv` with the header `old,new,code`; the manifest then says `redirects: docs/migration/redirects.csv`.
 
 ~~~markdown
 # Data migration

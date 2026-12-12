@@ -1,5 +1,7 @@
 # Profile: Blog or content site
 
+In this file, `<plugin>` is the web-creator plugin folder, the one that holds `references/`, `skills/`, and `scripts/`. Put that folder's full path in its place before reading a file or running a command.
+
 A site that lives on articles or content published regularly: blogs, media, documentation, or learning centers.
 
 ## Additional brief questions
@@ -33,9 +35,9 @@ Home (latest and featured articles), article list with pagination, article detai
 
 | Need | Example services | Notes |
 |---|---|---|
-| CMS | Markdown in the repo, or a headless CMS | Choose what suits the writers (`${CLAUDE_PLUGIN_ROOT}/references/integrations/cms.md`) |
-| Newsletter | An email marketing service | Form with consent, unsubscribe in every message (`${CLAUDE_PLUGIN_ROOT}/references/integrations/email.md`) |
-| Analytics | A web analytics service | Respect cookie and privacy rules (`${CLAUDE_PLUGIN_ROOT}/references/integrations/analytics.md`) |
+| CMS | Markdown in the repo, or a headless CMS | Choose what suits the writers (`<plugin>/references/integrations/cms.md`) |
+| Newsletter | An email marketing service | Form with consent, unsubscribe in every message (`<plugin>/references/integrations/email.md`) |
+| Analytics | A web analytics service | Respect cookie and privacy rules (`<plugin>/references/integrations/analytics.md`) |
 
 ## Characteristic UI components
 

@@ -1,5 +1,7 @@
 # Profile: Online store (single seller)
 
+In this file, `<plugin>` is the web-creator plugin folder, the one that holds `references/`, `skills/`, and `scripts/`. Put that folder's full path in its place before reading a file or running a command.
+
 A store owned by one business that sells its own products. For many sellers, use `marketplace.md`.
 
 ## Additional brief questions
@@ -46,7 +48,7 @@ A store owned by one business that sells its own products. For many sellers, use
 |---|---|---|
 | Payments | Xendit (local), Stripe (international), or others | Follow `../integrations/payments.md`; the paid status comes only from webhooks |
 | Shipping cost | RajaOngkir, Biteship, or flat rate | Calculated on the server |
-| Email | A transactional email service | Sent through a queue (`${CLAUDE_PLUGIN_ROOT}/references/integrations/email.md`) |
+| Email | A transactional email service | Sent through a queue (`<plugin>/references/integrations/email.md`) |
 | Images | Object storage | Not on the server's disk |
 
 Alternative without building your own backend: a headless or hosted e-commerce platform (for example Shopify). Mention this option to the user when the team does not want to manage servers and payments.
@@ -72,8 +74,8 @@ ProductCard, Price, VariantPicker, QuantityStepper, CartDrawer, AddressForm, Ord
 - [ ] The total cannot be manipulated from the client.
 - [ ] Stock cannot go negative.
 - [ ] The order confirmation email is sent.
-- [ ] A scheduled reconciliation with the payment provider exists (`${CLAUDE_PLUGIN_ROOT}/references/integrations/reconciliation.md`).
-- [ ] The `## Threats and abuse` table covers card testing, price tampering, promo abuse, and refunds (`${CLAUDE_PLUGIN_ROOT}/references/threat-model.md`).
+- [ ] A scheduled reconciliation with the payment provider exists (`<plugin>/references/integrations/reconciliation.md`).
+- [ ] The `## Threats and abuse` table covers card testing, price tampering, promo abuse, and refunds (`<plugin>/references/threat-model.md`).
 
 ## Common mistakes
 

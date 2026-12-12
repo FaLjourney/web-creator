@@ -109,7 +109,16 @@ for (const name of skills) {
   if (fm.data.name !== name) add(file, 2, `name "${fm.data.name}" does not match folder "${name}"`, 'make the name equal the folder name');
   const d = fm.data.description ?? '';
   if (!d) add(file, 3, 'missing description', 'describe what the skill does and when to use it');
-  if (d.length > 1024) add(file, 3, `description is ${d.length} characters (limit 1024)`, 'shorten the description');
+  // Claude Code lists every skill's description inside a small budget and cuts from the end,
+  // so the description stays short and says when to use the skill near its start.
+  if (d.length > 600) add(file, 3, `description is ${d.length} characters (keep it at 600 or fewer)`, 'say what the skill does in one sentence, then when to use it, then the "Not for" clause');
+  const useAt = d.search(/\bUse (?:when|after|before|at)\b/);
+  if (d && fm.data['disable-model-invocation'] !== 'true' && (useAt < 0 || useAt > 200)) {
+    add(file, 3, 'description does not say "Use when ..." within its first 200 characters', 'put the trigger right after the first sentence');
+  }
+  if (/^description: (?!["'>|]).*: /m.test(text.slice(0, text.indexOf('\n---', 4)))) {
+    add(file, 3, 'description has a colon followed by a space but is not quoted', 'reword it without ": ", or put the description in double quotes');
+  }
   if (d && !/Not for /.test(d)) add(file, 3, 'description has no "Not for ... (use X)" clause', 'name the neighboring skill that owns nearby work');
   if (!/^## Gotchas\s*$/m.test(text)) add(file, 1, 'no "## Gotchas" section', 'add one Gotchas section written as symptom, cause, fix');
   const lines = text.split('\n').length;
@@ -136,11 +145,37 @@ for (const name of agents) {
 const mdFiles = walk(root).filter((p) => p.endsWith('.md'));
 const anchorCache = new Map();
 const anchorsFor = (p) => { if (!anchorCache.has(p)) anchorCache.set(p, anchorsOf(read(p))); return anchorCache.get(p); };
+// ${CLAUDE_PLUGIN_ROOT} is replaced only in the body of a skill or an agent. A file Claude
+// reads from disk keeps the literal text, so those files write <plugin>/ and say what it means.
+const PLUGIN_NOTE = /`<plugin>` is the web-creator plugin folder/;
+const SINGLE_MODE_SKILLS = ['new-site', 'site-brief', 'deploy'];
 for (const file of mdFiles) {
-  const lines = read(file).split(/\r?\n/);
+  const rel = relative(root, file).split('\\').join('/');
+  const text = read(file);
+  const lines = text.split(/\r?\n/);
+  const isBody = /^(skills\/[^/]+\/SKILL\.md|agents\/[^/]+\.md)$/.test(rel);
+  const readFromDisk = !isBody && /^(references|skills|agents)\//.test(rel);
+  const skill = rel.match(/^skills\/([^/]+)\/SKILL\.md$/)?.[1];
+  if (readFromDisk && /<plugin>\//.test(text) && !PLUGIN_NOTE.test(text)) {
+    add(file, 1, 'uses <plugin>/ without saying what it means', 'add under the title: In this file, `<plugin>` is the web-creator plugin folder, ...');
+  }
   const inFence = fenceTracker();
   lines.forEach((line, i) => {
-    if (inFence(line)) return;
+    const fenced = inFence(line);
+    for (const m of line.matchAll(/(\$\{CLAUDE_PLUGIN_ROOT\}|<plugin>)\/([\w./-]+)/g)) {
+      const path = m[2].replace(/[.,;:]+$/, '');
+      if (!existsSync(join(root, path))) add(file, i + 1, `missing plugin file: ${m[1]}/${path}`, 'fix the path');
+    }
+    if (readFromDisk && line.includes('${CLAUDE_PLUGIN_ROOT}')) {
+      add(file, i + 1, '${CLAUDE_PLUGIN_ROOT} in a file that is read from disk, where it is not replaced', 'write <plugin>/ and say what it means under the title');
+    }
+    if ((isBody || readFromDisk) && /\bnode\s+(?:\$\{CLAUDE_PLUGIN_ROOT\}|<plugin>)\//.test(line)) {
+      add(file, i + 1, 'plugin script path without quotes', 'write node "<path>": a plugin folder with a space in its path breaks the command');
+    }
+    if (skill && !SINGLE_MODE_SKILLS.includes(skill) && line.includes('autonomous-preview') && !line.includes('autonomous-production')) {
+      add(file, i + 1, 'names autonomous-preview without autonomous-production', 'a rule for an autonomous run names both modes');
+    }
+    if (fenced) return;
     const prose = line.replace(/`[^`]*`/g, '');
     for (const m of prose.matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)) {
       const target = m[1];
@@ -155,10 +190,6 @@ for (const file of mdFiles) {
       if (anchor && dest.endsWith('.md') && !anchorsFor(dest).has(anchor)) {
         add(file, i + 1, `missing anchor: ${target}`, 'link to an existing heading');
       }
-    }
-    for (const m of line.matchAll(/\$\{CLAUDE_PLUGIN_ROOT\}\/([\w./-]+)/g)) {
-      const rel = m[1].replace(/[.,;:]+$/, '');
-      if (!existsSync(join(root, rel))) add(file, i + 1, `missing plugin file: \${CLAUDE_PLUGIN_ROOT}/${rel}`, 'fix the path');
     }
   });
 }

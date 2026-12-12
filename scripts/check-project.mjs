@@ -119,7 +119,16 @@ const archNotNeeded = ticked('Architecture') && /not needed/i.test(stages.Archit
 ORDER.forEach((k, i) => {
   if (!ticked(k)) return;
   const gap = ORDER.slice(0, i).find((e) => !ticked(e));
-  if (gap) add('WARN', briefPath, stages[k].n, `"${k}" is ticked but the earlier stage "${gap}" is not`, 'tick stages in order, or write why one was skipped');
+  if (!gap) return;
+  // Going live without a finished review is the one skipped stage that must be a recorded decision of the user.
+  if (k === 'Deploy' && gap === 'Review') {
+    const decisions = join(root, 'docs', 'decisions.md');
+    const accepted = existsSync(decisions) && /^\s*[-*]\s*\**Accepted risk\**\s*:\s*\S/im.test(read(decisions));
+    if (!accepted) add('ERROR', briefPath, stages[k].n, 'Deploy is ticked but Review is not, and no accepted risk is recorded', 'run the site-review skill; if the user chose to release anyway, add a docs/decisions.md entry with a "- Accepted risk:" line');
+    else add('WARN', briefPath, stages[k].n, 'Deploy is ticked but Review is not: the user accepted the risk in docs/decisions.md', 'finish the review and tick Review when no Critical finding is left');
+    return;
+  }
+  add('WARN', briefPath, stages[k].n, `"${k}" is ticked but the earlier stage "${gap}" is not`, 'tick stages in order, or write why one was skipped');
 });
 if (ticked('Brief') && !existsSync(stackPath)) add('ERROR', briefPath, stages.Brief.n, 'Brief is ticked but docs/stack.md is missing', 'write docs/stack.md (site-brief skill, step 4d)');
 if (ticked('Architecture') && !archNotNeeded && !existsSync(archPath)) add('ERROR', briefPath, stages.Architecture.n, 'Architecture is ticked but docs/architecture.md is missing', 'write it, or tick "Architecture: not needed" for a site without a backend');
@@ -133,7 +142,18 @@ if (ticked('Design system') && !existsSync(join(root, 'docs', 'design-system.md'
 if (ticked('Review')) {
   const audits = existsSync(join(root, 'docs', 'audit')) ? readdirSync(join(root, 'docs', 'audit')) : [];
   for (const side of ['frontend', 'backend']) {
-    if (!audits.some((f) => f.startsWith(`${side}-`) && f.endsWith('.md'))) add('ERROR', briefPath, stages.Review.n, `Review is ticked but there is no docs/audit/${side}-<date>.md`, `run the audit-${side} skill`);
+    const reports = audits.filter((f) => f.startsWith(`${side}-`) && f.endsWith('.md')).sort();
+    if (!reports.length) { add('ERROR', briefPath, stages.Review.n, `Review is ticked but there is no docs/audit/${side}-<date>.md`, `run the audit-${side} skill`); continue; }
+    // The newest report says how many Critical findings are still open; site-review updates the line after its fixes.
+    const reportPath = join(root, 'docs', 'audit', reports[reports.length - 1]);
+    const lines = read(reportPath).split(/\r?\n/);
+    const i = lines.findIndex((l) => /^\s*(?:[-*]\s*)?\**Open Critical findings\**\s*:/i.test(l));
+    if (i < 0) add('WARN', reportPath, 1, 'the report has no "Open Critical findings: <number>" line, so the review gate cannot be confirmed', 'add the line to the summary (audit skills, step 5) and keep it current after fixes');
+    else {
+      const n = Number(lines[i].split(':').slice(1).join(':').replace(/[*`]/g, '').trim().match(/^\d+/)?.[0] ?? NaN);
+      if (Number.isNaN(n)) add('WARN', reportPath, i + 1, 'the "Open Critical findings" line has no number', 'write the number of Critical findings that are still open, for example 0');
+      else if (n > 0) add('ERROR', reportPath, i + 1, `Review is ticked but the report still has ${n} open Critical finding(s)`, 'fix them and update the line, or untick Review and record the accepted risk in docs/decisions.md');
+    }
   }
 }
 

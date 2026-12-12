@@ -1,5 +1,7 @@
 # Profile: Company profile
 
+In this file, `<plugin>` is the web-creator plugin folder, the one that holds `references/`, `skills/`, and `scripts/`. Put that folder's full path in its place before reading a file or running a command.
+
 An information site for a business or organization to build trust and bring in contacts.
 
 ## Additional brief questions
@@ -42,4 +44,4 @@ Hero, ServiceCard, LogoCloud (clients), Testimonial, StatStrip (achievement numb
 
 ## Suitable stacks
 
-Static HTML for small sites; Astro for more pages or news, with a CMS when non-coders edit often (options in `${CLAUDE_PLUGIN_ROOT}/references/integrations/cms.md`); Next.js + Supabase only when the site must store form submissions or have sign-in. Laravel or Django when a custom CMS is needed. The rule is in "Sites without a backend" in `../stacks/README.md`.
+Static HTML for small sites; Astro for more pages or news, with a CMS when non-coders edit often (options in `<plugin>/references/integrations/cms.md`); Next.js + Supabase only when the site must store form submissions or have sign-in. Laravel or Django when a custom CMS is needed. The rule is in "Sites without a backend" in `../stacks/README.md`.

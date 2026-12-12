@@ -1,5 +1,7 @@
 # Experiment monitoring, analysis, and decisions
 
+In this file, `<plugin>` is the web-creator plugin folder, the one that holds `references/`, `skills/`, and `scripts/`. Put that folder's full path in its place before reading a file or running a command.
+
 Reference for steps 6 to 8 of the `growth-experiments` skill. The design rules and the document format are in `experiment-design.md`, the workflow in `growth-experiments.md`.
 
 ## While it runs
@@ -41,7 +43,7 @@ interval = difference ± 1.96 × se
 Compute it with the validator's function:
 
 ```bash
-node --input-type=module -e "import { differenceInterval } from '${CLAUDE_PLUGIN_ROOT}/scripts/validate-experiments.mjs'; console.log(differenceInterval(719, 17120, 830, 17085))"
+node --input-type=module -e "import { pathToFileURL } from 'node:url'; const { differenceInterval } = await import(pathToFileURL('<plugin>/scripts/validate-experiments.mjs').href); console.log(differenceInterval(719, 17120, 830, 17085))"
 ```
 
 For 719 of 17,120 against 830 of 17,085, the difference is +0.66 points (4.20 % to 4.86 %, +15.7 % relative), with an interval from +0.22 to +1.10 points: a win, because the whole interval is above zero. For revenue per visitor, use the analytics tool's or the data team's method (a t-test on revenue per user, or a bootstrap); record the method in `notes`.

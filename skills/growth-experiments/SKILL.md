@@ -1,6 +1,6 @@
 ---
 name: growth-experiments
-description: Plans, runs, and analyzes honest growth experiments for a live website, with funnel and instrumentation checks, hypotheses, primary and guardrail metrics, sample size and duration, variants, randomization, launch monitoring, analysis, and ship, iterate, kill, or inconclusive decisions. Use when the user asks to A/B test a headline, call to action, price, onboarding, form, checkout, or booking flow, improve conversion, or analyze experiment results. Not for building a new website (use new-site), routine analytics reports (use operate), writing claims or assets (use content-and-assets), or fixing clear bugs and accessibility problems (use build-page or audit-frontend).
+description: Plans, runs, and analyzes honest A/B tests and growth experiments on a live website. Use when the user asks to A/B test a headline, call to action, price, onboarding, form, checkout, or booking flow, to improve conversion or find why visitors drop off, or to analyze experiment results. Not for routine analytics reports (use operate), writing claims or assets (use content-and-assets), or fixing clear bugs (use build-page or audit-frontend).
 argument-hint: "[page, funnel, or experiment]"
 ---
 
@@ -54,7 +54,7 @@ Make the winner the default and remove the loser, the flag, and the experiment c
 Then run, when Node.js is available:
 
 ```bash
-node ${CLAUDE_PLUGIN_ROOT}/scripts/validate-experiments.mjs
+node "${CLAUDE_PLUGIN_ROOT}/scripts/validate-experiments.mjs"
 ```
 
 Pass: exit code 0 after every step that changes the document. Fix every ERROR; a WARN is fixed or answered in the document. Then `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-project.mjs"`; pass: no ERROR. Without Node.js, check the document against "Experiments format" by hand and say that the validator was not run. The validator checks that the recorded numbers agree with each other; whether the data is right comes from the event checks in steps 2 and 5.

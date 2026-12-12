@@ -1,6 +1,6 @@
 ---
 name: content-and-assets
-description: Prepares and checks a website's real content and assets before pages are built: facts and claims, message hierarchy and voice, page copy and metadata, photos, illustrations, icons, video, fonts, motion and 3D assets, licenses and provenance, alt text, captions, content models, placeholders, and production readiness. Use after the brief and before visual direction, design system, or page building, when the user provides copy or assets, asks to write or fix website content, asks whether testimonials, logos, photos, or fonts may be used, or before release. Not for choosing the visual moment (use visual-director), layout and components (use design-system or build-page), CMS tooling alone (use the CMS reference through architecture), testing which copy converts better (use growth-experiments), or reporting a finished site's quality (use audit-frontend).
+description: Prepares and checks a website's real content and assets (claims, page copy, photos, video, fonts, licenses, placeholders). Use after the brief and before pages are built, when the user provides copy or assets, asks to write or fix website content, or asks whether testimonials, logos, photos, or fonts may be used. Not for choosing the visual moment (use visual-director), layout and components (use design-system or build-page), or testing which copy converts better (use growth-experiments).
 argument-hint: "[page, content, or assets to prepare]"
 ---
 
@@ -52,7 +52,7 @@ Fill `## Visual readiness`: one row per capability the visual director might cho
 - `build-page` builds from the content pack and the asset IDs; `motion-graphics`, `scroll-motion`, and `add-3d` use only approved claims and registered assets, and refer to them by ID in `docs/motion.md` and `docs/3d.md`.
 - A skill that needs a claim or an asset that is not here adds it here first.
 
-When this stage waits for approval (see the depth in the `new-site` skill), show the main promise, the voice, the claims that will be shown and their proof, the asset direction, and what is still missing, together with the experience plan and the design system plan. When the user has said to keep going, or the brief's execution contract is `autonomous-preview`, record it (in `docs/run-log.md` during an autonomous run) and continue inside the brief, but stop on the conditions in "Guided and keep-going" in the reference: they are the `unverified`, `license`, `cost`, and `promise` stops of the unified list in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`, plus this skill's stricter ones. Assets are chosen only from the sources the contract's `Assets` line allows, and nothing is bought unless it says `buying: allowed within the cost budget`. This skill never allows a production deploy.
+When this stage waits for approval (see the depth in the `new-site` skill), show the main promise, the voice, the claims that will be shown and their proof, the asset direction, and what is still missing, together with the experience plan and the design system plan. When the user has said to keep going, or the brief's execution contract is autonomous (`autonomous-preview` or `autonomous-production`), record it (in `docs/run-log.md` during an autonomous run) and continue inside the brief, but stop on the conditions in "Guided and keep-going" in the reference: they are the `unverified`, `license`, `cost`, and `promise` stops of the unified list in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`, plus this skill's stricter ones. Assets are chosen only from the sources the contract's `Assets` line allows, and nothing is bought unless it says `buying: allowed within the cost budget`. This skill never allows a production deploy.
 
 ## 8. Check in the real layout and before production
 
@@ -61,7 +61,7 @@ After the first page is built, compare its rendered screenshots at 360 and 1280 
 Then run, when Node.js is available:
 
 ```bash
-node ${CLAUDE_PLUGIN_ROOT}/scripts/validate-content-assets.mjs
+node "${CLAUDE_PLUGIN_ROOT}/scripts/validate-content-assets.mjs"
 ```
 
 Pass: exit code 0. Fix every ERROR; a WARN is fixed or answered in the document. Before production (the review stage and `deploy production`), run it again with `--production`. Pass: exit code 0; the only exception is a visible placeholder or `missing` item the user has decided, explicitly and recorded in `docs/decisions.md`, to release. Invented claims, missing licenses or permissions, and stock used as proof have no exception. In `quick` depth, check by hand that the brief's Content and assets section lists the claims and external assets, and that `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-project.mjs"` reports no ERROR. Without Node.js, check the document against the rules in the references by hand and say that the validator was not run.

@@ -1,5 +1,7 @@
 # Content and assets
 
+In this file, `<plugin>` is the web-creator plugin folder, the one that holds `references/`, `skills/`, and `scripts/`. Put that folder's full path in its place before reading a file or running a command.
+
 Reference for the `content-and-assets` skill. It is the layer of truth and readiness under the visual work: the visual director, the design system, motion graphics, 3D, `build-page`, the audits, and `deploy` all take their copy, facts, and assets from what this skill prepared. The claim rules are in `content-claims.md`, the registry in `asset-registry.md`, the media rules in `media-readiness.md`, and the project document template in `content-assets-template.md`.
 
 ## Roles and boundaries
@@ -124,9 +126,9 @@ A development placeholder:
 - looks like a placeholder, never like a fact;
 - carries `TODO(content)` in the code, or `status: missing` in the document;
 - says which fact or asset is needed and who provides it;
-- does not go to production without the user's explicit decision, recorded in `docs/decisions.md`.
+- does not go to production without the user's explicit decision, recorded in `docs/decisions.md` as a line `- Accepted placeholders: <IDs>`. The validator reads that line: with `--production`, an accepted `missing` or placeholder item, and a `TODO(content)` marker that names its ID, become warnings. Drafts, unclear licenses, and lorem ipsum cannot be accepted this way.
 
-Before production (the review stage and `deploy production`), check:
+The review stage runs the validator without `--production` (pass: exit code 0) and lists what `--production` adds as "still blocks production"; placeholders never block a preview. Before production (`deploy production`), check:
 
 - no lorem ipsum;
 - no invented testimonial, number, logo, or guarantee;
@@ -138,7 +140,7 @@ Before production (the review stage and `deploy production`), check:
 - linked documents are the latest version;
 - the experience plan, motion storyboards, and 3D elements use approved assets.
 
-`node ${CLAUDE_PLUGIN_ROOT}/scripts/validate-content-assets.mjs --production` checks the structure and patterns of this list. Whether a claim is true is still judged from its source by Claude and the user.
+`node "<plugin>/scripts/validate-content-assets.mjs" --production` checks the structure and patterns of this list. Whether a claim is true is still judged from its source by Claude and the user.
 
 There is no override for invented claims, missing licenses, missing permission, or stock used as proof. Only a visible placeholder or a `missing` item may go live, and only after the user decides it explicitly.
 
