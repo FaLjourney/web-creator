@@ -29,7 +29,7 @@ The repository is also a plugin marketplace with one plugin in it. In a Claude C
 /plugin install web-creator@faljourney
 ```
 
-Then run `/reload-plugins` or start a new session. Type `/web-creator:` and the sixteen skills should appear in the list.
+Then run `/reload-plugins` or start a new session. Type `/web-creator:` and the seventeen skills should appear in the list.
 
 To update later, from a terminal:
 
@@ -117,7 +117,7 @@ You can ask for a deeper mode at any time. You cannot get a lighter one than the
 
 Every item in the build plan has **Done when** criteria written before it is built, and an **Evidence** line written when it is done: the check command and its result, or the screenshots taken. An item without evidence stays "in progress". When a decision changes something you already approved (the scope, the stack, the depth), or you accept a known risk, Claude adds a short entry to `docs/decisions.md` with the date, the reason, and the alternative, so you can find out later why something is the way it is.
 
-After each stage, when Node.js is installed, Claude runs the plugin's read-only project check (`scripts/check-project.mjs`) and fixes every error it reports before moving on. You can run it yourself too: `node <path-to-web-creator>/scripts/check-project.mjs` in the website folder.
+After each stage, when Node.js is installed, Claude runs the plugin's read-only project check (`scripts/check-project.mjs`) and fixes every error it reports before moving on. You can run it yourself too: `node <path-to-web-creator>/scripts/check-project.mjs` in the website folder. When the site has an experience plan, `node <path-to-web-creator>/scripts/validate-experience-plan.mjs` checks it the same way.
 
 Every stage after the brief reads `docs/site-brief.md`, `docs/stack.md`, and `docs/architecture.md`. Commands such as build, lint, and test always come from `docs/stack.md`, so the same skills work for Next.js, Laravel, Django, or anything else.
 
@@ -161,6 +161,7 @@ Run a skill by typing its command. Claude can also pick any skill except `deploy
 | `/web-creator:site-brief` | You only want to plan: the brief and stack choice, without building yet. Also when the needs of the site have changed |
 | `/web-creator:architecture` | The brief is approved and the site needs a backend (accounts, orders, payments, an admin panel) |
 | `/web-creator:scaffold [folder]` | Brief and stack are settled and there is no project folder yet |
+| `/web-creator:visual-director [page] [change]` | Deciding which visual effects a page gets before it is designed, for example "3D or animation for the hero?", or when a page feels too busy and has no focus. Runs on its own in the design system stage of a lively or cinematic site |
 | `/web-creator:design-system` | Setting or revising the look, including the background plan. Also for feedback like "make it calmer", "the background is too plain", or "the colors feel cheap", which becomes token or background plan changes |
 | `/web-creator:build-page [page]` | Building or rebuilding one page, or several independent pages at once |
 | `/web-creator:build-feature [feature]` | Building one feature end to end (database, server, UI, tests), or several independent features at once |
@@ -210,13 +211,21 @@ Claude picks the lightest technology that works. CSS (sticky positioning, scroll
 
 For a quiet page, say so in the brief ("calm, no scroll effects"), or ask later: "make this page calm, remove the scroll effects". For GSAP work, the official gsap-skills plugin helps; install it yourself if you want it: `/plugin marketplace add greensock/gsap-skills`, then `/plugin install gsap-skills@gsap-skills`.
 
+### Visual director
+
+A site can use many visual tools: motion graphics, scroll effects, moving backgrounds, 3D, an Anatomy figure, video. Used together without a plan, they crowd the page. On a `lively` or `cinematic` site, or one with 3D, a motion goal, or an explanatory figure, Claude first runs `visual-director`, before the design system. For each page it picks one main moment (or none), at most two supporting moments of different kinds, and writes down what it rejected and why, how busy each section may be, the time and performance budget, and what the visitor sees on a phone, with reduced motion, and without JavaScript or WebGL. That is `docs/experience-plan.md`; the template and four examples are in `references/experience-plans/`.
+
+The other skills build only what the plan lists. A new large effect needs a change to the plan first, and something the plan rejected does not come back by accident. After the first page is built, Claude looks at the phone and desktop screenshots and turns effects down in a fixed order when the page is too busy: the least important supporting moment first, then the background, then the motion, and 3D or WebGL becomes a still poster before the main idea is touched.
+
+A small check, `scripts/validate-experience-plan.mjs`, reads the plan and refuses plans that break the rules, for example two main moments, three supporting moments, a 3D element without a poster, or an Anatomy Epic you did not choose. Saying "keep going" lets Claude choose and build without stopping at each stage, but it still stops for anything that costs money or needs a license, for very heavy work, for missing assets, and for changes to what your product claims. No plan ever allows a deploy: that stays with you.
+
 ### Motion graphics
 
 A motion graphic is animation that tells the visitor something: who the brand is, how the product works, or what changed. Claude picks it from a catalog of 24 types (`references/motion-graphics.md`), for example a logo reveal, a step-by-step process, a before-and-after, the interface in action, a configurator, or a short video. When your energy level is `lively` or `cinematic`, the brief also asks what the motion should do and which animation files you already have (a logo SVG, Lottie or Rive files, video, product screenshots).
 
 Before any code, Claude writes a storyboard in `docs/motion.md`: the start state, the change, the end state, the trigger, the duration, the format, the mobile version, and what happens with reduced motion. The page is built in its finished, still state first, so nothing depends on the animation. The format is the lightest that works: CSS and SVG first, then GSAP, Lottie, Rive, canvas, or video. 3D goes through `add-3d`, and scroll-driven parts through `scroll-motion`.
 
-One budget covers the whole page: one main moment (a main motion graphic or a main scroll effect, not both) and at most two supporting moments (one smaller motion graphic and one moving background). Dashboards, checkout, and forms get only small feedback such as an icon that confirms an action. Each motion graphic is checked from frames at the start, middle, and end at phone and desktop width, with reduced motion and without JavaScript.
+One budget covers the whole page: one main moment (or none) and at most two supporting moments of different kinds, for example one smaller motion graphic and one moving background. Dashboards, checkout, and forms get only small feedback such as an icon that confirms an action. Each motion graphic is checked from frames at the start, middle, and end at phone and desktop width, with reduced motion and without JavaScript.
 
 For a technical product, Claude may offer one detailed isometric figure that explains how it works as a physical machine, made with the third-party Anatomy skill (`references/anatomy.md`). It is offered only when a machine can really map the idea and real numbers exist to drive it, never for logos, backgrounds, dashboards, or a local service whose proof is photos. Anatomy sizes the work first: a Figure is built right away, a Hero takes a few hours and Claude tells you first, and an Epic is never started without your choice. Anatomy is not installed by this plugin; without it, Claude uses a simple SVG diagram or another motion graphic instead. Nothing is published to Anatomy's community gallery unless you ask.
 
@@ -399,7 +408,7 @@ Use these steps after changing the plugin, or to check that an install works. Re
 
    To load every plugin in a folder of plugins at once: `claude --plugin-dir <folder of plugins>` (Claude Code v2.1.265 or newer).
 3. In the session, check that it loaded:
-   - Type `/web-creator:` and make sure all sixteen skills appear.
+   - Type `/web-creator:` and make sure all seventeen skills appear.
    - Run `/agents` and make sure the four web-creator agents are listed.
    - Run `/plugin`, open the **Installed** tab to see the components, and the **Errors** tab if something failed to load.
 4. Try the flow with different kinds of website to see the plugin adapt, for example:

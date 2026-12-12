@@ -12,7 +12,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/integrations/3d.md` before starting. That
 
 ## 1. Make sure 3D is really needed
 
-Ask, or take from the brief: which page, what for, and what visitors do with the element. If it is only decoration, explain the cost once (bigger download, phones heat up, battery) and offer a lighter alternative. Follow the user's decision.
+When `docs/experience-plan.md` exists, the element must be in it as `add-3d` with its section, limits, poster, and `no_webgl` fallback; if it is not, ask for a plan revision with the `visual-director` skill before building. Otherwise ask, or take from the brief: which page, what for, and what visitors do with the element. If it is only decoration, explain the cost once (bigger download, phones heat up, battery) and offer a lighter alternative. Follow the user's decision.
 
 Decide the level (A single model, B custom scene, C full experience) and how it is displayed for the stack in `docs/stack.md`. Explain the choice to the user in one or two simple sentences.
 

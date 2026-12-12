@@ -53,6 +53,11 @@
     { "skill": "scroll-motion", "kind": "should", "prompt": "Make the hero background move slowly like an aurora, but stop it when the visitor prefers reduced motion.", "expect": ["scroll-motion"] },
     { "skill": "scroll-motion", "kind": "near_miss", "prompt": "Tambahkan animasi hover yang halus pada kartu harga.", "expect": ["build-page", "design-system"] },
 
+    { "skill": "visual-director", "kind": "should", "prompt": "Untuk hero produk kami lebih baik pakai 3D, animasi, atau efek scroll? Tentukan dulu sebelum mulai desain.", "expect": ["visual-director"] },
+    { "skill": "visual-director", "kind": "should", "prompt": "The home page feels too busy, there are too many effects fighting for attention. Decide what stays and what goes.", "expect": ["visual-director"] },
+    { "skill": "visual-director", "kind": "should", "prompt": "Rencanakan pengalaman visual tiap halaman: momen utama, efek pendukung, dan apa yang tidak dipakai.", "expect": ["visual-director"] },
+    { "skill": "visual-director", "kind": "near_miss", "prompt": "Ganti warna utama dan font judul supaya terasa lebih premium.", "expect": ["design-system"] },
+
     { "skill": "motion-graphics", "kind": "should", "prompt": "Buat animasi logo yang tenang di hero, garis logonya tergambar lalu nama brand muncul.", "expect": ["motion-graphics"] },
     { "skill": "motion-graphics", "kind": "should", "prompt": "I want an animated explainer on the home page: three steps showing how our app turns raw data into a report.", "expect": ["motion-graphics"] },
     { "skill": "motion-graphics", "kind": "should", "prompt": "Tambahkan maskot yang melambai dan bereaksi saat tombol daftar ditekan, saya punya file Rive-nya.", "expect": ["motion-graphics"] },

@@ -8,7 +8,7 @@ argument-hint: "[page or section] [motion goal, optional]"
 
 Request: $ARGUMENTS
 
-A motion graphic earns its place by making something clearer: who the brand is, how the product works, or what changed. This skill picks the type from the catalog, writes a storyboard, chooses the lightest format, builds the still end state first, adds the motion toward it, and checks the frames. Read `${CLAUDE_PLUGIN_ROOT}/references/motion-graphics.md` (budget, catalog, storyboard) before step 2, `${CLAUDE_PLUGIN_ROOT}/references/motion-formats.md` before step 4, and `${CLAUDE_PLUGIN_ROOT}/references/motion-qa.md` before step 6.
+A motion graphic earns its place by making something clearer: who the brand is, how the product works, or what changed. This skill picks the type from the catalog, writes a storyboard, chooses the lightest format, builds the still end state first, adds the motion toward it, and checks the frames. Read `${CLAUDE_PLUGIN_ROOT}/references/motion-graphics.md` (catalog, storyboard) and the page motion budget in `${CLAUDE_PLUGIN_ROOT}/references/visual-director.md` before step 2, `${CLAUDE_PLUGIN_ROOT}/references/motion-formats.md` before step 4, and `${CLAUDE_PLUGIN_ROOT}/references/motion-qa.md` before step 6.
 
 ## Boundaries
 
@@ -23,7 +23,7 @@ A motion graphic earns its place by making something clearer: who the brand is, 
 | A detailed isometric explanatory figure | The Anatomy companion, through `${CLAUDE_PLUGIN_ROOT}/references/anatomy.md` |
 | Final review | `audit-frontend` |
 
-When a motion graphic is driven by scroll (MG-21, MG-22, or any scrubbed MG), this skill writes its content and storyboard, and `scroll-motion` builds the trigger and scroll behavior. Both use the one page motion budget in `motion-graphics.md`.
+When a motion graphic is driven by scroll (MG-21, MG-22, or any scrubbed MG), this skill writes its content and storyboard, and `scroll-motion` builds the trigger and scroll behavior. Both follow the one page motion budget, which belongs to `visual-director`.
 
 ## 1. Read the brief, assets, and tokens
 
@@ -36,7 +36,7 @@ When the page is a dashboard, admin panel, checkout, long form, or data table, o
 ## 2. Goal, budget, and type
 
 1. Name the goal in one phrase: identity, explanation, product proof, interaction, atmosphere, or campaign.
-2. Apply the page motion budget and the Energy ceiling from the reference. Count what the page already has in `docs/motion.md`, including scroll moments and a moving background. One main moment per page, at most two supporting moments.
+2. When `docs/experience-plan.md` exists, take this page's motion graphics, sections, and limits from it; a motion graphic that is not in the plan is added only after `visual-director` updates the plan. Without a plan, apply the page motion budget and the Energy ceiling in `${CLAUDE_PLUGIN_ROOT}/references/visual-director.md` and count what the page already has in `docs/motion.md`, including scroll moments, 3D, and a moving background: one main moment per page, at most two supporting moments from different capabilities.
 3. Choose the type from the catalog with "Choosing by need", and write one sentence that ties it to the product or message. If nothing in the catalog makes the end state clearer than the start, recommend no motion graphic and record that decision.
 
 ## 3. Storyboard

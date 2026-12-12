@@ -45,7 +45,7 @@ Never offer it for: ambient backgrounds; logo reveals, kinetic type, or page tra
 | MG-03 Living brand motif | Weak: only when the brand motif is itself a technical object |
 | MG-23 Ambient background | Not used |
 
-In the storyboard, the Format line is `anatomy-figure`, so the page motion budget still counts it. A figure is the page's main moment or its supporting motion graphic, never an extra one.
+In the storyboard, the Format line is `anatomy-figure`, and in the experience plan the capability is `anatomy`, so the page motion budget still counts it. A figure is the page's main moment or its supporting motion graphic, never an extra one.
 
 ## Questions
 
@@ -123,7 +123,7 @@ One home page has one main Anatomy figure. A second figure only when documentati
 
 ## Workflow
 
-1. Check the offer gate, and the page motion budget in `motion-graphics.md`.
+1. Check the offer gate, and the experience plan or the page motion budget in `visual-director.md`.
 2. Pick the tier and the object concept; write the contract.
 3. Check that the Anatomy skill is in this session's skill list. If it is not, follow "When Anatomy is not available".
 4. Build the page's structure and copy first, with a placeholder of the same aspect ratio (a still state or a sized box, never a gap that shifts the layout).

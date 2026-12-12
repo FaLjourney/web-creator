@@ -1,6 +1,6 @@
 # Motion formats
 
-Reference for the `motion-graphics` skill: which format to use for a motion graphic, lightest first, how to prepare its assets, and which optional companions help. The catalog and the page motion budget are in `motion-graphics.md`.
+Reference for the `motion-graphics` skill: which format to use for a motion graphic, lightest first, how to prepare its assets, and which optional companions help. The catalog is in `motion-graphics.md`; the page motion budget is in `visual-director.md`.
 
 ## Lightest format first
 
