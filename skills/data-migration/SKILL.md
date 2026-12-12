@@ -40,7 +40,7 @@ Back up the source and the target, restore the backup into a safe copy and compa
 
 ## 6. Migrate and cut over
 
-Only with the user's explicit yes for this run: production data, user and password moves, deleting or merging records, money differences, important URL changes, cutover, DNS, and rollback each need it, also when the user said to keep going (see "Guided and keep-going" in the reference). Set `phase: cutover`, run the initial migration, freeze the source, run the delta, verify (step 7), and let the user decide go. The host and DNS switch goes through `/web-creator:deploy production`, which the user calls. Keep the old host until the rollback deadline has passed.
+Only with the user's explicit yes for this run: production data, user and password moves, deleting or merging records, money differences, important URL changes, cutover, DNS, and rollback each need it, also when the user said to keep going or the brief's execution contract is `autonomous-preview` (see "Guided and keep-going" in the reference and "Conditional skills" in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`). In an autonomous run, the inventory, mapping, scripts, dry run, and sandbox runs go ahead on their own and are recorded in `docs/run-log.md`; this skill never adds a stage to a new site that has no data to move. Set `phase: cutover`, run the initial migration, freeze the source, run the delta, verify (step 7), and let the user decide go. The host and DNS switch goes through `/web-creator:deploy production`, which the user calls. Keep the old host until the rollback deadline has passed.
 
 ## 7. Verify and reconcile
 

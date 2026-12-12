@@ -1,6 +1,6 @@
 ---
 name: deploy
-description: Deploys the website to hosting that fits the stack in docs/stack.md (for example Vercel and Supabase for Next.js, Laravel Cloud or a VPS for Laravel, a PaaS or VPS for Django, static hosting for Astro and HTML), with pre-deploy checks, a preview, then production after the user approves. Run manually by the user with /web-creator:deploy. Not for pre-release checks (use site-review) or for changing the code of the site (use build-page or build-feature).
+description: Deploys the website to hosting that fits the stack in docs/stack.md (for example Vercel and Supabase for Next.js, Laravel Cloud or a VPS for Laravel, a PaaS or VPS for Django, static hosting for Astro and HTML), with pre-deploy checks, a preview, then production after the user approves. Run manually by the user with /web-creator:deploy; in an approved autonomous-preview run, new-site follows only its preview steps itself, and production still runs only from this command. Not for pre-release checks (use site-review) or for changing the code of the site (use build-page or build-feature).
 disable-model-invocation: true
 argument-hint: "[preview|production]"
 ---
@@ -10,6 +10,10 @@ argument-hint: "[preview|production]"
 Mode: $ARGUMENTS (empty = preview or staging).
 
 Read `docs/stack.md` (the Deploy section), `docs/site-brief.md` (deploy target and domain), and `docs/architecture.md` when it exists.
+
+## Previews in an autonomous run
+
+This skill stays a command the user runs. When the brief's `## Execution` contract is `autonomous-preview`, approved, and its `Preview deploy` line is `allowed: <host and project>`, `new-site` deploys the preview itself by reading this file and following "Preview deploy by Claude" in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`: the checks of section 1 that apply to a preview, the preview form of the host's command in section 2 (never `--prod` or a production flag), and the checks of section 4 that apply to a preview, recorded in `docs/run-log.md`. Every production step waits for the user to run `/web-creator:deploy production`: the production content gate, production migrations and keys, the domain and DNS, the production deploy, and ticking **Deploy**. When it is not clear that a host command makes a preview and not a production deploy, the run stops and asks.
 
 ## 1. Pre-deploy
 

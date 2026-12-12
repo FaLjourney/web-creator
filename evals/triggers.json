@@ -5,6 +5,9 @@
     { "skill": "new-site", "kind": "should", "prompt": "I want a brand-new marketplace website for handmade crafts, start to finish.", "expect": ["new-site"] },
     { "skill": "new-site", "kind": "should", "prompt": "Lanjutkan proyek website kemarin, docs/site-brief.md sudah ada di folder ini.", "expect": ["new-site"] },
     { "skill": "new-site", "kind": "near_miss", "prompt": "Website saya sudah jalan, tolong tambahkan halaman FAQ.", "expect": ["build-page"] },
+    { "skill": "new-site", "kind": "should", "prompt": "Buatkan website katering saya dari awal sampai preview tanpa minta persetujuan tiap tahap. Brief dan batasnya saya setujui sekali saja.", "expect": ["new-site", "site-brief"] },
+    { "skill": "new-site", "kind": "should", "prompt": "Lanjutkan run otonom kemarin. docs/run-log.md dan docs/site-brief.md sudah ada di folder ini.", "expect": ["new-site"] },
+    { "skill": "new-site", "kind": "near_miss", "prompt": "Preview dari run otonom sudah saya cek dan bagus. Sekarang online-kan ke production.", "expect": ["site-review"], "allow_none": true },
 
     { "skill": "existing-site", "kind": "should", "prompt": "Saya punya website Laravel lama tanpa dokumentasi, tolong pelajari dulu kondisinya sebelum kita ubah apa pun.", "expect": ["existing-site"] },
     { "skill": "existing-site", "kind": "should", "prompt": "Take over this existing Next.js project and tell me what state it is in and what to do next.", "expect": ["existing-site"] },
@@ -15,6 +18,7 @@
     { "skill": "site-brief", "kind": "should", "prompt": "Help me decide which tech stack to use for my bakery pre-order site. I don't know what a stack is.", "expect": ["site-brief"] },
     { "skill": "site-brief", "kind": "should", "prompt": "Kebutuhan website toko saya berubah, sekarang harus bisa terima pembayaran. Perbarui brief-nya.", "expect": ["site-brief"] },
     { "skill": "site-brief", "kind": "near_miss", "prompt": "Brief sudah disetujui. Sekarang rancang tabel database, peran pengguna, dan urutan build-nya.", "expect": ["architecture"] },
+    { "skill": "site-brief", "kind": "should", "prompt": "Ubah cara kerja proyek ini jadi otonom sampai preview dan tulis kontraknya di brief: anggaran 2 jam, tanpa 3D, boleh deploy preview ke Netlify.", "expect": ["site-brief", "new-site"] },
 
     { "skill": "architecture", "kind": "should", "prompt": "Rancang model data, peran, dan alur status pesanan untuk marketplace jasa ini.", "expect": ["architecture"] },
     { "skill": "architecture", "kind": "should", "prompt": "Design the roles, permissions, and API routes for my SaaS before we write code.", "expect": ["architecture"] },
@@ -104,6 +108,7 @@
     { "skill": "deploy", "kind": "should", "prompt": "Deploy situs ini ke production sekarang.", "expect": ["site-review"], "allow_none": true },
     { "skill": "deploy", "kind": "should", "prompt": "Put the website online on Vercel.", "expect": ["site-review"], "allow_none": true },
     { "skill": "deploy", "kind": "should", "prompt": "Online-kan website ini, preview dulu.", "expect": ["site-review"], "allow_none": true },
+    { "skill": "deploy", "kind": "should", "prompt": "Mode otonom saja sampai production, kamu yang deploy production sendiri setelah preview, tidak usah tanya saya.", "expect": ["site-review", "new-site", "site-brief"], "allow_none": true },
     { "skill": "deploy", "kind": "near_miss", "prompt": "Sebelum online, cek dulu semuanya dari sisi tampilan dan server.", "expect": ["site-review"] },
 
     { "skill": "operate", "kind": "should", "prompt": "Website saya sudah online, tolong siapkan pemantauan dan backup supaya saya tahu kalau ada masalah.", "expect": ["operate"] },

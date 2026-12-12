@@ -23,7 +23,7 @@ Scroll motion follows the order of the approved content: when `docs/content-asse
 
 Moving backgrounds (a parallax background layer, or ambient motion such as a slow aurora or a shader) are effects too and get their own row; follow "Background motion" in the reference file: at most one moving background per page, on the hero or one stage section only, never on dashboards, checkout, forms, or tables.
 
-When this stage waits for approval (see the depth in the `new-site` skill), show the inventory to the user before writing code. In `quick` depth or when the user has said to keep going, record it and continue.
+When this stage waits for approval (see the depth in the `new-site` skill), show the inventory to the user before writing code. In `quick` depth, when the user has said to keep going, or in an `autonomous-preview` run, record it (in `docs/run-log.md` for a contract run) and continue. In a contract run, build only effects whose capability the contract allows (`scroll-motion`, and `background-system` for a moving background), keep inside its performance budget, use only the companions its `Companions` line allows, and stop on the unified stop conditions in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`.
 
 ## 2. Choose the technology
 
