@@ -174,6 +174,7 @@ Extra fields on a main or supporting entry:
 - `tier`: required for `anatomy` (`Figure`, `Hero`, or `Epic`).
 - `effort`: optional, `light`, `medium`, `heavy`, or `very-heavy`.
 - `approved_by_user`: `true` only after the user chose it; required for an Anatomy Epic and for `very-heavy` effort.
+- `asset_ids` (a list) or `asset_id` (one): the IDs of the assets the moment uses, from the asset registry in `docs/content-assets.md` (`asset-registry.md`). Recommended whenever the project has a registry; `scripts/validate-content-assets.mjs` checks that each ID exists and is not rejected, so the source and license are written once.
 
 The YAML is kept simple so a small validator can read it without libraries: two-space indentation, block style, `key: value` pairs, list items that start with a dash and a space, strings in double quotes when they contain a colon followed by a space or a `#`, and `[]` or `{}` only for empty lists and maps. No anchors, no multi-line strings, no tabs.
 

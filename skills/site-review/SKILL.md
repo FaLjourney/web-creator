@@ -40,6 +40,7 @@ Make one combined list from both reports: remove duplicate findings, then order 
 ## 4. Close
 
 - Tick **Review** in the Progress section of the brief only when no Critical findings remain.
+- Content gate: when `docs/content-assets.md` exists, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/validate-content-assets.mjs" --production`. Pass: no ERROR, except a visible placeholder or a `missing` item that the user decided to publish, with that decision recorded in `docs/decisions.md`. A claim without a source, an asset without a license or permission, and stock material used as proof have no such exception: the fix is to remove or replace them, and they are not a risk the user can accept in the Assumptions section. See "Placeholders and the production gate" in `${CLAUDE_PLUGIN_ROOT}/references/content-and-assets.md`.
 - If the user decides to release with Critical findings anyway, do not tick Review. Record those findings in the Assumptions section of the brief as a risk the user accepted, with the date, and add an entry to `docs/decisions.md`.
 - When Node.js is available, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-project.mjs"` after ticking Review. Pass: no ERROR. Leftover `TODO(content)` markers show as warnings; list them for the user.
 - Report to the user what was fixed, the remaining Suggestion findings and their impact, the `TODO(shortcut)` items still present with the condition under which each should be upgraded, and where both reports are.
@@ -51,4 +52,5 @@ Each item is symptom, then cause, then fix.
 - **The two auditors ran one after the other** → they were launched in separate messages. → Launch both agents in one message.
 - **The same problem appears twice in the merged list** → both audits found it from different sides. → Merge findings with the same location or cause into one.
 - **A fix breaks something else** → checks were not re-run after the fix. → Run build, lint, and test after each fix, plus the audit part related to it.
+- **Review is ticked while a testimonial has no permission** → the content gate was read as a warning. → Run the validator with `--production` before ticking; remove the testimonial or get the permission recorded.
 - **The fix list never ends** → Suggestion findings were mixed in. → Fix the Critical and Important findings the user approved, and list the rest.

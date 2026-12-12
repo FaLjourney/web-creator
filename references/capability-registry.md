@@ -1,6 +1,6 @@
 # Capability registry
 
-Reference for the `visual-director` skill and for `scripts/validate-experience-plan.mjs`. It lists every visual capability a page can use, with the same contract for each, so the director never plans something whose skill, companion, asset, or runtime is missing. The capability names here are the only ones the experience plan accepts; the validator checks that its own list matches the headings below.
+Reference for the `visual-director` skill and for `scripts/validate-experience-plan.mjs`. It lists every visual capability a page can use, with the same contract for each, so the director never plans something whose skill, companion, asset, or runtime is missing. "Material readiness" at the end says what content and assets each capability needs, as prepared by the `content-and-assets` skill. The capability names here are the only ones the experience plan accepts; the validator checks that its own list matches the headings below.
 
 ## Contract
 
@@ -118,5 +118,21 @@ Each capability has:
 
 1. Skills of this plugin are always available.
 2. Companions (Anatomy, gsap-skills, Rive, Remotion skills, motion-background, shader-glsl) count as available only when they appear in this session's skill list. Never install one for the user; see `companions.md`.
-3. Assets count only when they exist in the project or the user has named them: a model file, real before and after photos, product screenshots, a video file. Never plan around an asset the user does not have.
+3. Assets count only when they exist in the project or the user has named them: a model file, real before and after photos, product screenshots, a video file. When the project has an asset registry (`docs/content-assets.md`, see `asset-registry.md`), an asset counts only when it is registered and not `rejected`, and a main moment needs its assets `approved` or with a clear path to approval. Never plan around an asset the user does not have.
 4. When something is missing, the capability fails the hard gate in `visual-director.md`, is written under `rejected` with the reason, and its fallback or a lighter capability is considered instead.
+
+## Material readiness
+
+The `content-and-assets` skill fills the Visual readiness section of `docs/content-assets.md` from this table before the director chooses. A capability whose material is not ready fails its hard gate; the director records it under `rejected` with the reason.
+
+| Capability or material | Ready when |
+|---|---|
+| Real photos of the product or place | The user's own or permitted photos exist, with crops, focal points, and alt text |
+| `motion-graphics` | The claim or process it explains is `verified` or `user-approved`, and its assets and storyboard are ready |
+| `anatomy` | The technical concept fits, real numbers exist, and the figure contract and its fallback are ready |
+| `add-3d` | A model with a clear license that represents the real product, a poster, a fallback, and a size budget |
+| `video-motion` | A license for the footage and music, a poster, captions, and a transcript |
+| `background-system`, `shader-background` | The background implies no false proof and does not compete with the copy |
+| `scroll-motion` | The content really unfolds in steps, and its assets are ready |
+
+The content skill vetoes a capability, with the reason, when its asset does not exist, its license is unclear, the asset implies a false claim, the copy it needs is not verified, or there is no accessible and lightweight fallback. The moment that uses the material cites its `asset_ids`.

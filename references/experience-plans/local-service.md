@@ -19,6 +19,9 @@ primary_moment:
   score: 88
   effort: light
   static_state: "The before and after photos side by side."
+  asset_ids:
+    - before-kitchen-01
+    - after-kitchen-01
 
 supporting: []
 

@@ -30,6 +30,8 @@ primary_moment:
   reason: "Why this beats the other candidates."
   score: 80
   static_state: "What is visible without motion (explanatory motion graphics)."
+  asset_ids:                    # IDs from the asset registry in docs/content-assets.md
+    - hero-product-01
 
 supporting:
   - capability: background-system

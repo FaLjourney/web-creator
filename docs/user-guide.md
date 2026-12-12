@@ -29,7 +29,7 @@ The repository is also a plugin marketplace with one plugin in it. In a Claude C
 /plugin install web-creator@faljourney
 ```
 
-Then run `/reload-plugins` or start a new session. Type `/web-creator:` and the seventeen skills should appear in the list.
+Then run `/reload-plugins` or start a new session. Type `/web-creator:` and the eighteen skills should appear in the list.
 
 To update later, from a terminal:
 
@@ -79,7 +79,7 @@ You can stop at any time. The **Progress** section of `docs/site-brief.md` recor
 | 1 | Brief | `site-brief` | `docs/site-brief.md` and `docs/stack.md` | Goal, audience, pages, content, look, design source, 3D, stack |
 | 2 | Architecture | `architecture` | `docs/architecture.md`: roles, data model, status flows, API, integrations, build plan | Gaps in the brief, such as who can see what |
 | 3 | Scaffold | `scaffold` | A new project made with the stack's official generator, a project `CLAUDE.md`, passing build and tests | How to install missing tools, approval for the first git commit |
-| 4 | Design system | `design-system` | Design tokens, base components, `docs/design-system.md` | Approval of the visual plan before any code |
+| 4 | Design system | `content-and-assets`, `visual-director` when needed, `design-system` | `docs/content-assets.md` with facts, copy, and the asset registry (depth `standard` and `full`), the experience plan when the site needs one, design tokens, base components, `docs/design-system.md` | Sources for prices and numbers, permission for testimonials, client logos, and photos of people, licenses for paid fonts or images, and approval of the visual plan before any code |
 | 5 | Pages and features | `build-page`, `build-feature`, `add-3d` | Every item in the build plan, done and checked | Approval for parallel batches, content you have not provided yet |
 | 6 | Review | `site-review` | Audit reports in `docs/audit/`, and fixes | Which findings to fix |
 | 7 | Deploy | `deploy` (you run it) | A preview URL, then production | Approval for production |
@@ -117,7 +117,7 @@ You can ask for a deeper mode at any time. You cannot get a lighter one than the
 
 Every item in the build plan has **Done when** criteria written before it is built, and an **Evidence** line written when it is done: the check command and its result, or the screenshots taken. An item without evidence stays "in progress". When a decision changes something you already approved (the scope, the stack, the depth), or you accept a known risk, Claude adds a short entry to `docs/decisions.md` with the date, the reason, and the alternative, so you can find out later why something is the way it is.
 
-After each stage, when Node.js is installed, Claude runs the plugin's read-only project check (`scripts/check-project.mjs`) and fixes every error it reports before moving on. You can run it yourself too: `node <path-to-web-creator>/scripts/check-project.mjs` in the website folder. When the site has an experience plan, `node <path-to-web-creator>/scripts/validate-experience-plan.mjs` checks it the same way.
+After each stage, when Node.js is installed, Claude runs the plugin's read-only project check (`scripts/check-project.mjs`) and fixes every error it reports before moving on. You can run it yourself too: `node <path-to-web-creator>/scripts/check-project.mjs` in the website folder. When the site has an experience plan, `node <path-to-web-creator>/scripts/validate-experience-plan.mjs` checks it the same way, and `node <path-to-web-creator>/scripts/validate-content-assets.mjs` checks `docs/content-assets.md` (add `--production` to see what would block a release).
 
 Every stage after the brief reads `docs/site-brief.md`, `docs/stack.md`, and `docs/architecture.md`. Commands such as build, lint, and test always come from `docs/stack.md`, so the same skills work for Next.js, Laravel, Django, or anything else.
 
@@ -161,6 +161,7 @@ Run a skill by typing its command. Claude can also pick any skill except `deploy
 | `/web-creator:site-brief` | You only want to plan: the brief and stack choice, without building yet. Also when the needs of the site have changed |
 | `/web-creator:architecture` | The brief is approved and the site needs a backend (accounts, orders, payments, an admin panel) |
 | `/web-creator:scaffold [folder]` | Brief and stack are settled and there is no project folder yet |
+| `/web-creator:content-and-assets [page, content, or assets]` | Writing or checking the copy, the facts, and the files a page shows: whether a testimonial, client logo, photo, or font may be used, what is still missing, and what must not go live yet. Runs on its own at the start of the design system stage |
 | `/web-creator:visual-director [page] [change]` | Deciding which visual effects a page gets before it is designed, for example "3D or animation for the hero?", or when a page feels too busy and has no focus. Runs on its own in the design system stage of a lively or cinematic site |
 | `/web-creator:design-system` | Setting or revising the look, including the background plan. Also for feedback like "make it calmer", "the background is too plain", or "the colors feel cheap", which becomes token or background plan changes |
 | `/web-creator:build-page [page]` | Building or rebuilding one page, or several independent pages at once |
@@ -210,6 +211,17 @@ In the brief, Claude asks one energy level for motion and backgrounds together: 
 Claude picks the lightest technology that works. CSS (sticky positioning, scroll snap, scroll-driven animations) and IntersectionObserver cover reveals, light parallax, reading progress, and sideways galleries, with no extra library. GSAP ScrollTrigger is added only for scrubbed timelines, pinned sections, or horizontal scroll driven by vertical scroll, and the reason and added size are recorded. Content always stays readable with reduced motion, without JavaScript, and in browsers without scroll timelines. Each effect is checked before, during, and after it at several widths, not only from a screenshot of the top of the page.
 
 For a quiet page, say so in the brief ("calm, no scroll effects"), or ask later: "make this page calm, remove the scroll effects". For GSAP work, the official gsap-skills plugin helps; install it yourself if you want it: `/plugin marketplace add greensock/gsap-skills`, then `/plugin install gsap-skills@gsap-skills`.
+
+### Facts and assets
+
+Before anything is designed, Claude runs `content-and-assets` to settle what the site may say and show. At depth `standard` and `full` the result is `docs/content-assets.md`; at depth `quick` the same lists stay in the brief.
+
+- **Facts and claims.** Every price, number, opening time, term, testimonial, client logo, award, or "best" and "fastest" gets a status: `verified` (it has a source), `user-approved` (you confirmed it), `draft`, `missing`, or `rejected`. Only the first two go on the live site. Give the source when you know it, for example the price list or the review link; when you do not, Claude writes a visible `TODO(content)` rather than a guess.
+- **Assets.** Each photo, screenshot, illustration, icon, logo, video, font, model, and document gets an ID in one registry, with its file, where it came from, its license, whether it shows people (and their permission), alt text, and a size budget. The experience plan, `docs/motion.md`, and `docs/3d.md` refer to these IDs, so the license is written once. Your own photos come first; stock photos may set a mood but never stand in as proof of your work, your team, or your product.
+- **Visual readiness.** The visual director may plan an effect only on material that is ready. A before-and-after needs real before and after photos of the same job; 3D needs a model of the real product with a license.
+- **Before release.** `site-review` and `deploy` run `validate-content-assets.mjs --production`. A visible placeholder can go live only if you decide so, and the decision is written in `docs/decisions.md`. A claim without a source, an asset without a license or permission, and stock material used as proof never go live.
+
+What helps most: your real photos (even phone photos), the price list and opening hours you use today, links to reviews you can quote, and written permission from anyone whose words, face, or logo you want to show. The rules are in `references/content-and-assets.md`, `content-claims.md`, `asset-registry.md`, and `media-readiness.md`, and `references/content-assets-template.md` has a filled example.
 
 ### Visual director
 
@@ -385,6 +397,7 @@ These rules are built into the skills.
 - It never starts a background process or a schedule outside your project. Scheduled checks are files in your own repository (a GitHub Actions workflow and `dependabot.yml`) that it writes only after you agree, and restores, rollbacks, and key rotations on the live site wait for your approval step by step.
 - Audits only report. The two auditor agents have only read and search tools, so they cannot run commands or change files; the commands an audit may run (tests, lint and build without fix options, dependency audits without fix options) are listed in the audit skills. Fixes happen in `site-review` after you choose which findings to fix.
 - A stage is only called done after its check command (build, lint, test, or a browser check) has run in the session and passed. If a fix fails three times, Claude stops and discusses it with you instead of trying more of the same.
+- It does not invent prices, numbers, testimonials, client logos, or reviews, and it does not publish a photo, video, font, or file without a recorded source and license. Missing content stays a visible `TODO(content)`, which the production check refuses unless you decided to publish it.
 - Each page or feature report ends with what was deliberately skipped or not yet checked, so shortcuts are visible. Shortcuts in the code are marked `TODO(shortcut)` with the condition for upgrading them.
 
 ## 10. Testing the plugin
@@ -408,7 +421,7 @@ Use these steps after changing the plugin, or to check that an install works. Re
 
    To load every plugin in a folder of plugins at once: `claude --plugin-dir <folder of plugins>` (Claude Code v2.1.265 or newer).
 3. In the session, check that it loaded:
-   - Type `/web-creator:` and make sure all seventeen skills appear.
+   - Type `/web-creator:` and make sure all eighteen skills appear.
    - Run `/agents` and make sure the four web-creator agents are listed.
    - Run `/plugin`, open the **Installed** tab to see the components, and the **Errors** tab if something failed to load.
 4. Try the flow with different kinds of website to see the plugin adapt, for example:
@@ -436,6 +449,7 @@ Read these before relying on the plugin for real work.
 - **Stack guides vary in depth.** The Next.js + Supabase guide is the most detailed. The others are starting points, and commands and versions change. Before running a generator, Claude checks `--help` and uses only flags that exist. For a stack without a ready guide, Claude writes one from the official documentation and marks anything unproven as `NOT VERIFIED`. The SvelteKit and Nuxt guides (v0.22.0) are the only ones written from a real scaffold run (create, build, type check, lint, and one test on 11 December 2026); pages, databases, and deploy were not part of that run. There is no WordPress or Shopify guide: neither could be set up in the test environment, so the plugin claims no commands for them.
 - **New profiles and modules are written, not tested.** Booking, courses, and events profiles, the four modules, and the shipping, maps, file storage, and multilingual references (v0.22.0) have not been used on a real project. Two database rules in them (the booking overlap constraint and the search queries) were run in an in-memory PostgreSQL and on a local PostgreSQL 16, not on a hosted database.
 - **Release and risk checks (v0.23.0) are partly proven.** The visual regression setup, the weak-phone slowing, the migration rollback and restore drills, the light load test commands, and the reconciliation query were each run on 11 December 2026 on small test projects and a local PostgreSQL 16 (details in each reference's Version notes). They have not been used on a real site, Firefox and WebKit were not available for the checks, and no payment provider's API or hosted database was called. The threat model is a review method and catalog; it is checked per project by tests, not by the plugin.
+- **Content and assets (v0.27.0) are written, not tested.** The `content-and-assets` skill, the asset registry, and `validate-content-assets.mjs` pass their own tests on sample documents, but scenario 16 and the trigger tests for the skill have not been run, and no real site has used them yet. The validator checks structure and recorded statuses: it cannot tell whether a license or a permission you recorded is real, so keep the documents that prove them.
 - **Audits are not a professional security assessment.** They catch common mistakes in sign-in, authorization, data access, payments, and secrets. For a site that handles money or personal data at scale, also get a review from a person who does security work.
 - **Payments have two worked examples.** Xendit and Stripe are covered in detail. Other providers follow the same adapter pattern but need their documentation read during the build.
 - **Parallel mode costs more.** It uses more quota than sequential work, and a wrong file boundary in a batch can cause conflicting edits. The main session checks every batch, but a small site rarely benefits.

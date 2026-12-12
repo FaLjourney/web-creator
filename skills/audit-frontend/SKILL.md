@@ -12,7 +12,7 @@ This audit only reads and reports. Do not change code, install packages into the
 
 ## 1. Read the context
 
-Read `docs/site-brief.md` (profile, design source, 3D elements table), `docs/stack.md`, `docs/design-system.md`, `docs/architecture.md` when it exists, `docs/3d.md` when it exists, and the profile file in `${CLAUDE_PLUGIN_ROOT}/references/profiles/` (or `docs/profile.md`). Every command comes from `docs/stack.md`.
+Read `docs/site-brief.md` (profile, design source, 3D elements table), `docs/stack.md`, `docs/design-system.md`, `docs/architecture.md` when it exists, `docs/3d.md` when it exists, `docs/content-assets.md` when it exists, and the profile file in `${CLAUDE_PLUGIN_ROOT}/references/profiles/` (or `docs/profile.md`). Every command comes from `docs/stack.md`.
 
 ## 2. Automated checks
 
@@ -24,6 +24,7 @@ Run what is available and record the results as they are, including checks that 
   Test the home page, at least one other important page, and every page with a 3D element. Do not commit the report file. If Chrome is not available, write in the report that scores were not measured.
 - JavaScript size per page from the build output, when the stack shows it.
 - Grep for `TODO(content)`, lorem ipsum, and placeholder text.
+- When `docs/content-assets.md` exists, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/validate-content-assets.mjs" --production` and record its findings; before release, its ERRORs are findings. Without the document at depth `standard` or `full`, that missing document is itself a finding.
 - When a browser tool is available (for example the Playwright MCP), these are required, not optional: open pages at 360, 768, and 1280 px wide and save screenshots; open the mobile menu at 360 px; go through the main flow using only the keyboard (Tab, Shift+Tab, Enter, Esc) and make sure focus is always visible; trigger every state that can be triggered (loading, empty, error, no permission, very long text, very large amounts of data); record console errors and failed requests. Beyond the three widths, follow the matrix for the site's depth in `${CLAUDE_PLUGIN_ROOT}/references/device-matrix.md`: a slowed 360 px phone for the main flow, WebKit and Firefox when installed, and 200% zoom. Every device claim names the browser, size, and slowing it came from; engines or real devices that were not checked are listed as not checked.
 - If the `ui-review` skill from the ui-design-review plugin is available, use it to judge the rendered look. Its findings go into this report, merged with the auditor's (one finding per problem), not into a second list. See `${CLAUDE_PLUGIN_ROOT}/references/companions.md`.
 - File sizes of 3D models and other large assets in the public folder (for example `ls -l`), because the auditor agent cannot run commands.
@@ -44,7 +45,7 @@ Delegate the code review to the `web-creator:frontend-auditor` agent so the judg
 - **Performance**: Core Web Vitals at the "good" level: LCP under 2.5 seconds and CLS under 0.1 from Lighthouse, and Total Blocking Time (TBT) under 200 ms as the lab stand-in for INP, because Lighthouse cannot measure INP in a page load. Report INP (under 200 ms) only from field data after the site is live, for example Search Console or the host's analytics. Also: the LCP image prioritized, fonts that do not block rendering, images optimized and sized, no unnecessary client JavaScript, as few third-party scripts as possible.
 - **SEO**: unique title and description, canonical, Open Graph, sitemap, robots.txt, favicon, a 404 page, the structured data the profile asks for, `noindex` on signed-in areas, important content as HTML text.
 - **Responsive**: no horizontal scroll at 360, 768, and 1280 px; tables and media have clear mobile behavior.
-- **Content**: no leftover `TODO(content)`, lorem ipsum, placeholders, or dead links; CTAs match the brief.
+- **Content**: no leftover `TODO(content)`, lorem ipsum, placeholders, or dead links; CTAs match the brief. Every published claim matches a `verified` or `user-approved` entry in `docs/content-assets.md` (prices, numbers, hours, terms, testimonials, client logos, awards); every image, video, font, and document on the page is in its asset registry with a license and, for people, testimonials, and client work, permission; informative images have alt text, videos have captions and a transcript, and decorative images have empty alt. Rules: `${CLAUDE_PLUGIN_ROOT}/references/content-claims.md` and `asset-registry.md` in the same folder.
 - **Lean code**: the signs of excess code in `${CLAUDE_PLUGIN_ROOT}/references/lean-code.md`, especially large browser libraries that platform built-ins could replace. Collect every `TODO(shortcut)` in the front end; list it as Important when its upgrade condition is already met, otherwise as Suggestion.
 - **Design and UX**: the purpose and main action of each page are clear, the hierarchy reads well, no competing actions, every state exists with no dead ends, real conditions are handled (double submit, images that fail to load, long text, number and date formats, longer translations), clear copy (buttons say what happens, errors explain how to fix them), and no signs of the generic look from the "Avoid" list in the `design-system` skill.
 - **Design system**: colors, sizes, and spacing use tokens, not raw values; components are reused, not copied. When the design source is Figma or FigCraft, every item in the "Review checklist" of `${CLAUDE_PLUGIN_ROOT}/references/integrations/figma.md` or `${CLAUDE_PLUGIN_ROOT}/references/integrations/figcraft.md`.
@@ -62,7 +63,7 @@ Write the report to `docs/audit/frontend-<YYYY-MM-DD>.md`, in the user's languag
 
 1. Summary: scope, Lighthouse scores per page, number of findings per category, and checks that could not be run. Then the visual part: which pages were seen rendered, with their screenshot paths and widths, and which were only read as code; whether `ui-review` was used; and for each item of the "Avoid" list in the `design-system` skill, found (with where) or not found. When the site has a background system, list each home page section with its planned and observed intensity and the screenshot path.
 2. Findings, grouped and ordered from most to least severe:
-   - **Critical**: makes a feature unusable, leaks data, or blocks users with disabilities from the main flow.
+   - **Critical**: makes a feature unusable, leaks data, blocks users with disabilities from the main flow, or publishes a claim with no source (a price, a number, a testimonial, a client logo) or an asset with no license or permission.
    - **Important**: noticeably lowers quality (poor performance, broken SEO, layout breaking on phones).
    - **Suggestion**: small improvements.
 3. Every finding has: location (`path:line` or URL), the problem, its impact on visitors in everyday words, how to fix it, and estimated effort (small, medium, large).
@@ -81,3 +82,4 @@ Each item is symptom, then cause, then fix.
 - **Lighthouse does not start** → Chrome is not installed in this environment. → Write that scores were not measured; do not estimate them.
 - **Accessibility scores 100 but the keyboard gets stuck** → automated tools catch only part of the problems. → Do the keyboard pass by hand or with the browser tool.
 - **The report says the look was checked, but only code was read** → missing browser tool. → Name which pages were seen and which were only read.
+- **A made-up testimonial or an unlicensed photo is reported as a suggestion** → content was judged as wording only. → An invented claim or an asset without license or permission is Critical; check it against `docs/content-assets.md`, or ask the user when there is no document.

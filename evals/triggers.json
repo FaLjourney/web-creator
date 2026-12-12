@@ -58,6 +58,14 @@
     { "skill": "visual-director", "kind": "should", "prompt": "Rencanakan pengalaman visual tiap halaman: momen utama, efek pendukung, dan apa yang tidak dipakai.", "expect": ["visual-director"] },
     { "skill": "visual-director", "kind": "near_miss", "prompt": "Ganti warna utama dan font judul supaya terasa lebih premium.", "expect": ["design-system"] },
 
+    { "skill": "content-and-assets", "kind": "should", "prompt": "Tulis copy halaman utama dan periksa foto yang saya unggah.", "expect": ["content-and-assets"] },
+    { "skill": "content-and-assets", "kind": "should", "prompt": "Cek apakah testimoni dan logo klien ini boleh ditampilkan.", "expect": ["content-and-assets"] },
+    { "skill": "content-and-assets", "kind": "should", "prompt": "Siapkan aset hero sebelum desain dibuat.", "expect": ["content-and-assets"] },
+    { "skill": "content-and-assets", "kind": "near_miss", "prompt": "Pilih momen visual utama halaman ini.", "expect": ["visual-director"] },
+    { "skill": "content-and-assets", "kind": "near_miss", "prompt": "Bangun halaman layanan.", "expect": ["build-page"] },
+    { "skill": "content-and-assets", "kind": "near_miss", "prompt": "Audit aksesibilitas dan performa situs.", "expect": ["audit-frontend"] },
+    { "skill": "design-system", "kind": "near_miss", "prompt": "Is the font I bought allowed on a commercial website, and is it registered with its license?", "expect": ["content-and-assets"] },
+
     { "skill": "motion-graphics", "kind": "should", "prompt": "Buat animasi logo yang tenang di hero, garis logonya tergambar lalu nama brand muncul.", "expect": ["motion-graphics"] },
     { "skill": "motion-graphics", "kind": "should", "prompt": "I want an animated explainer on the home page: three steps showing how our app turns raw data into a report.", "expect": ["motion-graphics"] },
     { "skill": "motion-graphics", "kind": "should", "prompt": "Tambahkan maskot yang melambai dan bereaksi saat tombol daftar ditekan, saya punya file Rive-nya.", "expect": ["motion-graphics"] },

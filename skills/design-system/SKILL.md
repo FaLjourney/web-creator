@@ -5,7 +5,7 @@ description: Sets up the site's design system, meaning color, typography, spacin
 
 # Design system
 
-The goal is a consistent look with its own character, not a generic template. Read `docs/site-brief.md`, `docs/stack.md` (the UI and styling section), and the website profile file named in the brief (in `${CLAUDE_PLUGIN_ROOT}/references/profiles/`, or `docs/profile.md`).
+The goal is a consistent look with its own character, not a generic template. Read `docs/site-brief.md`, `docs/stack.md` (the UI and styling section), the website profile file named in the brief (in `${CLAUDE_PLUGIN_ROOT}/references/profiles/`, or `docs/profile.md`), and `docs/content-assets.md` when it exists: its Voice (formality, length limits for headlines and buttons, languages), its registered fonts, and the style of the real photos and illustrations shape the type scale, the palette, and the components. Size headings and buttons for the real headline and button lengths in the content pack, not for short sample words.
 
 ## When the design source is Figma, FigCraft, or images
 
@@ -25,7 +25,7 @@ Tell the user in one sentence which companions shaped the plan (for example `fro
 Define every token in one place with the mechanism from `docs/stack.md`: the Tailwind configuration for the installed version when the stack uses Tailwind, or CSS custom properties on `:root` when it does not.
 
 - **Color**: background, foreground, muted, border, primary and its text pair, accent, and statuses (success, warning, danger, info). Every text and background pair needs a contrast of at least 4.5:1, or 3:1 for large text. Calculate the ratio; do not guess.
-- **Typography**: at most 2 font families, loaded the way `docs/stack.md` describes so there is no layout shift. A size scale of 6 to 8 steps, body line-height 1.5 to 1.7, line length 60 to 75 characters.
+- **Typography**: at most 2 font families, loaded the way `docs/stack.md` describes so there is no layout shift. Each font has a web license and the subsets for the content languages; when the project has an asset registry, the font is registered there with `web_license: true` before it is used, and a paid font waits for the user's yes (`${CLAUDE_PLUGIN_ROOT}/references/media-readiness.md`, Fonts). A size scale of 6 to 8 steps, body line-height 1.5 to 1.7, line length 60 to 75 characters.
 - **Spacing and radius**: one consistent scale (for example multiples of 4px) and one main radius value.
 - **Motion**: durations `--motion-duration-micro`, `--motion-duration-reveal`, `--motion-duration-story`, and `--motion-duration-ambient`; easing `--motion-ease-standard`, `--motion-ease-enter`, and `--motion-ease-exit`, one easing family that fits the brand's character (calm, firm, playful, or cinematic); distances `--motion-distance-small` and `--motion-distance-large`; and the rule that `prefers-reduced-motion: reduce` turns off non-essential motion. A `calm` brief may leave out the story and ambient durations. Components never invent their own duration or easing without a recorded reason. Scroll effects are planned by the `scroll-motion` skill and motion graphics by the `motion-graphics` skill, both with these tokens. When `docs/motion.md` has an Anatomy figure contract, fill its Brand adaptation line from these tokens (paper, ink, one accent, type, card, theme) following "Brand adaptation" in `${CLAUDE_PLUGIN_ROOT}/references/anatomy.md`.
 - **Dark mode**: only if the brief asks for it.

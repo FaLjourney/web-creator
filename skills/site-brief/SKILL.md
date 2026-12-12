@@ -23,6 +23,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/profiles/README.md`, choose the best-fitt
 Ask only what is still unknown, at most 4 questions per message, ordered from the most decisive. Every sub-question counts as a question: "What is the goal, who is it for, and what language?" is three. Use multiple choice when the answers can be predicted (the multiple-choice question tool when available), because it is easier for beginners. Combine:
 
 - General questions: the main goal and the action you most want from visitors, the audience and content language, existing material (logo, colors, fonts, photos, text, domain).
+- Facts and proof, because the pages are later built from them: the facts that must be exactly right (prices, hours, service area, terms), the proof the user can show (real photos of the product, place, team, or work; testimonials with the person's permission; client logos the client allows; numbers with a source), and where existing photos, fonts, and videos came from (their own, bought, a free download, made by someone else). What is not known yet is written as still needed, never invented; the `content-and-assets` skill checks the details later (`${CLAUDE_PLUGIN_ROOT}/references/content-claims.md`).
 - Visual questions, because references decide the look far better than words like "modern" or "premium". Ask each of these once; the answers feed the visual direction, the background system, scroll motion, and motion graphics together:
   1. Three words for the feel the site should have.
   2. Sites, images, or backgrounds the user likes and dislikes, each with the reason.
@@ -138,6 +139,9 @@ Choose the **Depth** from the answers: `full` when there is any sign-in, payment
 ## Content and assets
 - Already available:
 - Still needed (drafts marked TODO(content) for now):
+- Claims to publish (claim, source, date):
+- Proof and permissions (real photos, testimonials, logos, and who allowed them):
+- External assets (asset, source, license, where used):
 
 ## Visual direction
 - Intended feel (3 words):

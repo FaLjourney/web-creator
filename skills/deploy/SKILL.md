@@ -18,6 +18,7 @@ Read `docs/stack.md` (the Deploy section), `docs/site-brief.md` (deploy target a
 - List every environment variable the code uses and make sure `.env.example` is complete, without secret values.
 - Build once with the production site URL set (for example `NEXT_PUBLIC_SITE_URL` or the stack's equivalent from `docs/stack.md`), then search the output for `localhost` in `robots.txt`, `sitemap.xml`, canonical links, and Open Graph URLs. Pass: no match. A fallback to `http://localhost` when the variable is empty is a bug on every host that does not set its own URL.
 - When deploying through Git, make sure there are no uncommitted changes.
+- Content gate, before production: run `node "${CLAUDE_PLUGIN_ROOT}/scripts/validate-content-assets.mjs" --production`. Pass: no ERROR. It finds `TODO(content)` and lorem ipsum in the project at every depth, and at depth `standard` or `full` it also checks the claims and assets in `docs/content-assets.md`. A visible placeholder or a `missing` item goes live only when the user decided so, with the decision recorded in `docs/decisions.md`. A claim without a source, an asset without a license or permission, and stock material used as proof are never published: stop production and tell the user what to remove or replace. Preview deploys are not blocked by this gate.
 - When there is a backend: plan the database migrations (order, and how to roll back if one fails), prepare a backup of the production database before migrating, and make sure queue workers and scheduled jobs run too. A risky migration (drop, type change, new constraint on existing rows) goes to production only after its way back was tried on a copy, as in drill 1 of `${CLAUDE_PLUGIN_ROOT}/references/recovery.md`; without that, say so to the user and ask before continuing.
 - When the site sends email: the provider from `docs/architecture.md` is set up, and for Supabase Auth, custom SMTP is configured; the built-in email service only reaches the project's team members, 2 messages an hour (`${CLAUDE_PLUGIN_ROOT}/references/integrations/email.md`).
 
@@ -64,6 +65,7 @@ Each item is symptom, then cause, then fix.
 - **Sign-in sends users back to localhost** → the site URL and redirect URLs in the auth provider still point to development. → Set the production URLs in the provider's dashboard.
 - **The build passes locally but fails on the host** → an environment variable is missing on the host, or the runtime version differs. → Compare the host's variables with `.env.example` and set the runtime version the stack uses.
 - **Payments work in preview but webhooks never arrive in production** → the webhook URL or secret in the gateway dashboard still belongs to another environment. → Register the production webhook URL and its own secret.
+- **The live site shows "Lorem ipsum" or a sample testimonial** → the content gate was skipped because the preview looked fine. → Run the validator with `--production` before every production deploy, not only before the first.
 - **Images or models are 404 only after deploy** → the host's file system is case-sensitive. → Match the letter case of file names and paths.
 
 ## Version notes

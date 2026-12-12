@@ -80,10 +80,11 @@ Before any geometry, write this in `docs/motion.md` (or `docs/figures.md` when t
 - Static fallback:
 - Reduced motion:
 - Performance budget:
+- Asset IDs:
 - Verification evidence:
 ```
 
-The contract keeps the figure from becoming a random machine illustration that explains nothing about the product.
+The contract keeps the figure from becoming a random machine illustration that explains nothing about the product. `Asset IDs` names the figure's entries in the asset registry of `docs/content-assets.md` in backticks (`kind: anatomy`, with `figure_contract`, `fallback`, and `tier`); leave it empty at depth `quick`. The real numbers in "Model and real numbers" are claims: take them from the claims list, `verified` or `user-approved` only.
 
 ## Tiers and approval
 
@@ -140,7 +141,7 @@ One home page has one main Anatomy figure. A second figure only when documentati
 
 ## Sources and assets
 
-The user's project keeps the figure's pure model, the build script or source components, the built SVG or HTML, a PNG poster for the fallback, the contract with its verification notes, and the license notice when the kit was copied in. A raster image alone is not enough when the interactive figure is an important part of the page.
+The user's project keeps the figure's pure model, the build script or source components, the built SVG or HTML, a PNG poster for the fallback, the contract with its verification notes, and the license notice when the kit was copied in. A raster image alone is not enough when the interactive figure is an important part of the page. The registry entry for the figure points to the built file and its poster, and records the kit's MIT license when it was copied in.
 
 ## Accessibility
 

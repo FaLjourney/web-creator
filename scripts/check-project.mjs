@@ -4,10 +4,12 @@
 // Exit codes: 0 = no errors, 1 = errors found, 2 = not a web-creator project (no docs/site-brief.md).
 // Uses only the Node.js standard library (Node 18 or newer). Writes nothing and changes nothing;
 // in a Git repository it runs `git ls-files`, which only reads.
+// When docs/content-assets.md (or .yaml) exists, it also runs the checks of validate-content-assets.mjs.
 
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, relative, dirname, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { checkContentAssets } from './validate-content-assets.mjs';
 
 const args = process.argv.slice(2);
 const asJson = args.includes('--json');
@@ -248,6 +250,9 @@ const SECRETS = [
   [/gh[pousr]_[A-Za-z0-9]{36,}/, 'GitHub token'],
 ];
 const todo = { content: 0, shortcut: 0 };
+// Media and fonts loaded from another host: each host should be mentioned in a project document.
+const REMOTE_MEDIA = /https?:\/\/([a-z0-9.-]+\.[a-z]{2,})\/[^\s"'()<>]*?\.(?:png|jpe?g|gif|webp|avif|svg|mp4|webm|mov|mp3|wav|ogg|woff2?|ttf|otf|glb|gltf|riv|lottie)\b|https?:\/\/(fonts\.googleapis\.com|fonts\.bunny\.net|use\.typekit\.net|api\.fontshare\.com)\b/gi;
+const remote = new Map();
 for (const f of files) {
   if (BINARY.test(f)) continue;
   const st = statSync(f);
@@ -263,6 +268,13 @@ for (const f of files) {
       todo[kind]++;
       const live = kind === 'content' && ticked('Review');
       add(live ? 'WARN' : 'INFO', f, i + 1, `TODO(${kind})${t.split(`TODO(${kind})`)[1]?.slice(0, 80) ?? ''}`.trim(), live ? 'replace the draft before release' : 'listed for the report');
+    }
+    if (!inDocs) {
+      if (/\blorem ipsum\b/i.test(t)) add('WARN', f, i + 1, 'lorem ipsum', 'write a realistic draft marked TODO(content) instead; lorem ipsum never goes live');
+      for (const m of t.matchAll(REMOTE_MEDIA)) {
+        const host = (m[1] ?? m[2]).toLowerCase();
+        if (!remote.has(host)) remote.set(host, { f, n: i + 1 });
+      }
     }
     for (const [re, label] of SECRETS) {
       const m = t.match(re);
@@ -280,7 +292,26 @@ for (const f of files) {
   });
 }
 
-// 9. Links in project documents
+// 9. Content and assets (content-and-assets skill)
+const contentMd = join(root, 'docs', 'content-assets.md');
+const contentYaml = join(root, 'docs', 'content-assets.yaml');
+const notes = [briefPath, stackPath, contentMd, contentYaml].filter((p) => existsSync(p)).map(read).join('\n').toLowerCase();
+const SECOND_LEVEL = new Set(['co', 'com', 'net', 'org', 'ac', 'or', 'go', 'gov', 'edu', 'web', 'my', 'biz', 'sch']);
+const ALIASES = { googleapis: 'google fonts', gstatic: 'google fonts', typekit: 'adobe fonts', bunny: 'bunny fonts' };
+for (const [host, loc] of remote) {
+  const parts = host.split('.').slice(0, -1);
+  if (parts.length > 1 && SECOND_LEVEL.has(parts[parts.length - 1])) parts.pop();
+  const label = parts[parts.length - 1] ?? host;
+  const noted = notes.includes(host) || new RegExp(`\\b${label}\\b`).test(notes) || (ALIASES[label] && notes.includes(ALIASES[label]));
+  if (!noted) add('WARN', loc.f, loc.n, `media or fonts loaded from ${host}, which no project document mentions`, 'record the source and license in the brief\'s Content and assets section (quick) or the asset registry in docs/content-assets.md');
+}
+if (existsSync(contentMd) || existsSync(contentYaml)) {
+  findings.push(...checkContentAssets(root, { gateLevel: ticked('Review') ? 'WARN' : 'INFO' }).findings);
+} else if ((depth === 'standard' || depth === 'full') && ticked('Design system')) {
+  add('WARN', briefPath, stages['Design system'].n, `depth is ${depth} but docs/content-assets.md is missing`, 'run the content-and-assets skill: the content pack and the asset registry come before the first page');
+}
+
+// 10. Links in project documents
 const docFiles = [join(root, 'README.md'), ...(existsSync(join(root, 'docs')) ? walk(join(root, 'docs')) : [])].filter((p) => p.endsWith('.md') && existsSync(p));
 for (const f of docFiles) {
   const inFence = fenceTracker();

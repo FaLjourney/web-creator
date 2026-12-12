@@ -8,6 +8,7 @@ The plugin is not tied to one kind of website or one stack:
 - **Stack** is asked layer by layer (web framework, server logic, database, sign-in, file storage, payments, hosting). When you have no preference, Claude recommends the lightest stack that fits: static HTML or Astro for a site without a backend, Next.js + Supabase for one with sign-in, payments, or stored data. For business sites it points out which free hosting plans do not allow commercial use.
 - **Payments** go through one interface with one adapter per provider, so providers can be swapped or used side by side.
 - **Design** is done directly in code by default. If you already have a design in Figma or FigCraft, the plugin reads it through that tool's MCP server (optional).
+- **Content and assets** are prepared before design: claims such as prices, numbers, and testimonials need a source, every image, video, font, and document is registered with its license and permission, and placeholders cannot reach production.
 - **3D elements** are optional, with models from your own files (including `.blend` files through headless Blender), Blender or Sculta through MCP (optional), or asset libraries.
 
 The instructions are written in English, but Claude replies in the language you write in. Website content uses the content language set in the brief.
@@ -44,6 +45,7 @@ Claude interviews you, writes the brief and the stack choice, and then works thr
 | Skill `site-brief` | `/web-creator:site-brief` | Picks the profile, interviews you, asks about the stack, writes `docs/site-brief.md` and `docs/stack.md` |
 | Skill `architecture` | `/web-creator:architecture` | Roles, data model, status flows, API, integrations, and the build plan in `docs/architecture.md` |
 | Skill `scaffold` | `/web-creator:scaffold [folder]` | Creates the project with the official generator of the chosen stack and makes sure build and tests pass |
+| Skill `content-and-assets` | `/web-creator:content-and-assets [page, content, or assets]` | Prepares the truth of the site before design: facts and claims with sources, voice and copy, the content pack per page, and one asset registry with licenses, permissions, alt text, and budgets in `docs/content-assets.md`, checked by a validator; placeholders and unproven material are kept out of production |
 | Skill `visual-director` | `/web-creator:visual-director [page] [change]` | Decides each page's visual experience before design and build: one main moment, at most two supporting moments, rejected capabilities with reasons, section rhythm, budgets, and fallbacks in `docs/experience-plan.md`, checked by a validator; then critiques the first page and downgrades effects that fail |
 | Skill `design-system` | `/web-creator:design-system` | Tokens, the background system (recipes, intensity per home page section, background tokens), base components, and components specific to the kind of website |
 | Skill `build-page` | `/web-creator:build-page [page]` | Builds one page, or several pages at the same time through sub-agents |
@@ -80,6 +82,7 @@ Some work can be done by sub-agents at the same time: the two audits in `site-re
 | `references/motion-graphics.md`, `motion-formats.md`, `motion-qa.md` | Motion graphics: 24 types (MG-01 to MG-24), the storyboard, formats lightest first with their packages and licenses, and frame checks |
 | `references/visual-director.md`, `capability-registry.md` | Visual director: hard gates, scoring, the conflict matrix, the one page motion budget, time and performance budgets, critique and downgrade, the experience plan format, and the registry of visual capabilities |
 | `references/experience-plans/` | The experience plan template and four filled examples (generator tool, SaaS with an Anatomy figure, physical product with 3D, local service) |
+| `references/content-and-assets.md`, `content-claims.md`, `asset-registry.md`, `media-readiness.md`, `content-assets-template.md` | Content and assets: roles, depth, the content pack, voice, visual readiness, the production gate, claim statuses and sources, the asset registry with licenses and provenance, media budgets and rules, and the `docs/content-assets.md` template with a filled example |
 | `references/anatomy.md` | Optional Anatomy companion for one detailed isometric explanatory figure: when to offer it, the figure contract, tiers and approval, stack adapters, brand adaptation, fallbacks, and verification |
 | `references/operations.md` | Operations after release: defaults per depth, the `docs/operations.md` template, tools per job, backups and restore tests, Dependabot and a scheduled GitHub Actions workflow, and the incident runbook |
 | `references/privacy.md` | Privacy and legal basics (not legal advice): brief questions, `docs/privacy.md`, a checklist per feature, the privacy notice and terms, data breach deadlines, and laws by region |
@@ -105,7 +108,9 @@ Some work can be done by sub-agents at the same time: the two audits in `site-re
 
 `scripts/validate-experience-plan.mjs` is a read-only check of a project's `docs/experience-plan.md` (one main moment, at most two supporting moments, nothing both chosen and rejected, registry names, section rhythm, fallbacks, poster for 3D, approval for an Anatomy Epic, static states, stop conditions, and budgets), run by `visual-director` and the front-end audit.
 
-`scripts/check-project.mjs` is a read-only check of a website project's documents, run by the skills after each stage when Node.js is available: brief headings and depth, Progress against the documents that exist, acceptance criteria and evidence for done items, the stack contract, `TODO(content)` and `TODO(shortcut)` locations, key patterns, and document links. Exit code 0 means no errors, 1 means errors, 2 means the folder is not a web-creator project. Run it yourself with `node <path-to-web-creator>/scripts/check-project.mjs <project-folder>`.
+`scripts/validate-content-assets.mjs` is a read-only check of a project's `docs/content-assets.md` (and `docs/content-assets.yaml` when the registry is large): headings, asset IDs, sources and licenses, permissions, alt text, captions, transcripts, font web licenses, budgets, claims and their sources, review dates, and the asset IDs named by the experience plan, `docs/motion.md`, and `docs/3d.md`. With `--production` it also finds `TODO(content)` and lorem ipsum in the project and turns open placeholders into errors; `content-and-assets`, `build-page`, the audit, `site-review`, `deploy`, and `operate` run it.
+
+`scripts/check-project.mjs` is a read-only check of a website project's documents, run by the skills after each stage when Node.js is available: brief headings and depth, Progress against the documents that exist, acceptance criteria and evidence for done items, the stack contract, `TODO(content)` and `TODO(shortcut)` locations, lorem ipsum, media and fonts loaded from hosts no document mentions, the content and asset checks when `docs/content-assets.md` exists, key patterns, and document links. Exit code 0 means no errors, 1 means errors, 2 means the folder is not a web-creator project. Run it yourself with `node <path-to-web-creator>/scripts/check-project.mjs <project-folder>`.
 
 To add a kind of website or a stack, copy the `_template.md` in the matching folder, fill it in, and add it to the table in that folder's `README.md`.
 
@@ -116,6 +121,7 @@ To add a kind of website or a stack, copy the `_template.md` in the matching fol
 | `docs/site-brief.md` | Profile, goals, sitemap, stack choice per layer, assumptions, and Progress |
 | `docs/stack.md` | The stack contract: commands, file locations, SEO approach, backend, deploy |
 | `docs/architecture.md` | Roles, data model, status flows, API, integrations, build plan with acceptance criteria and evidence per item |
+| `docs/content-assets.md` | Facts and claims with their sources, voice, the content plan per page, the asset registry with licenses and permissions, visual readiness, missing content, and production readiness (depth `standard` and `full`; at depth `quick` this stays in the brief) |
 | `docs/design-system.md` | Visual direction, tokens, the background system and home page background plan, and components |
 | `docs/decisions.md` | Short log of decisions that changed the approved brief, architecture, stack, or depth, and risks you accepted (created on first use) |
 | `docs/motion.md` | Scroll effects and moving backgrounds with their purpose, technology, mobile and reduced-motion behavior, and the scroll checks done (when the site has any) |
