@@ -35,6 +35,7 @@ Recommend one option with a one-sentence reason tied to the answers, and name th
 - **Editorial SEO.** Every content type has title, description, slug, and an Open Graph image field with sensible fallbacks. When a published slug changes, add a redirect from the old URL.
 - **Sign-in to the admin page** follows the CMS's documentation; secrets for it are environment variables on the host, never in the repository. The admin path is `noindex`.
 - **Roles.** When several editors exist, record who may publish and who may only draft.
+- **Editorial rules from the content pack.** When `docs/content-assets.md` exists, the content model takes its field limits from it: the headline and button lengths that fit the layout, required alt text and captions, and which fields hold claims. A field that holds a price, a number, hours, terms, or a testimonial gets a note for the editor that it must match a source and be checked by its review date (see `../content-claims.md`). Media uploaded through the CMS follows the budgets in `../media-readiness.md`, and an image or font from outside the project is added to the asset registry with its license before it is published.
 
 ## Handover
 

@@ -229,6 +229,8 @@ export function checkPlan(plan, lines, add) {
       if (!['Figure', 'Hero', 'Epic'].includes(e.tier)) add('ERROR', at(path), 'an Anatomy moment needs tier: Figure, Hero, or Epic', 'add the tier from references/anatomy.md');
       if (e.tier === 'Epic' && e.approved_by_user !== true) add('ERROR', at(path), 'an Anatomy Epic needs the user\'s explicit choice', 'ask the user; add approved_by_user: true only after they chose it, or plan a Hero version');
     }
+    if (Object.hasOwn(e, 'asset_id') && !(typeof e.asset_id === 'string' && e.asset_id.trim())) add('ERROR', at(`${path}.asset_id`), 'asset_id must be one asset ID', 'write an ID from the asset registry in docs/content-assets.md, or use asset_ids for several');
+    if (Object.hasOwn(e, 'asset_ids') && !(Array.isArray(e.asset_ids) && e.asset_ids.length && e.asset_ids.every((x) => typeof x === 'string' && x.trim()))) add('ERROR', at(`${path}.asset_ids`), 'asset_ids must be a list of asset IDs', 'write one "- <id>" line per asset, from the asset registry in docs/content-assets.md');
     if (filled(e.effort) && !EFFORTS.includes(e.effort)) add('ERROR', at(`${path}.effort`), `effort "${e.effort}" is not known`, `use one of ${EFFORTS.join(', ')}`);
     if (e.effort === 'very-heavy' && e.approved_by_user !== true) add('ERROR', at(path), 'very-heavy work needs the user\'s explicit choice', 'ask the user; add approved_by_user: true only after they chose it');
   }

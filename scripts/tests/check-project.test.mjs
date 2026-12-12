@@ -337,3 +337,94 @@ test('a site that takes payments needs a reconciliation row in the schedule', ()
     assert.doesNotMatch(run(dir).out, /Payment reconciliation/);
   });
 });
+
+test('media from a host no document mentions is a warning, and lorem ipsum is reported', () => {
+  const html = '<img src="https://images.unsplash.com/photo-123.jpg" alt="">\n<link href="https://fonts.googleapis.com/css2?family=Inter" rel="stylesheet">\n<p>Lorem ipsum dolor sit amet</p>\n';
+  withProject({ 'index.html': html }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 0, out);
+    assert.match(out, /WARN index\.html:1: media or fonts loaded from images\.unsplash\.com, which no project document mentions/);
+    assert.match(out, /WARN index\.html:2: media or fonts loaded from fonts\.googleapis\.com/);
+    assert.match(out, /WARN index\.html:3: lorem ipsum/);
+  });
+  const brief = BRIEF.replace('- Already available: schedule', '- Already available: schedule\n- External assets (asset, source, license, where used): hero photo (Unsplash, Unsplash License, home); heading font (Google Fonts, SIL Open Font License, all pages)');
+  withProject({ 'docs/site-brief.md': brief, 'index.html': html }, (dir) => {
+    assert.doesNotMatch(run(dir).out, /media or fonts loaded from/);
+  });
+});
+
+const CONTENT = `# Content and assets
+
+## Facts and claims
+
+\`\`\`yaml
+claims:
+  - id: claim-trial-free
+    kind: price
+    text: "The first class is free."
+    status: user-approved
+    source: "The owner, brief interview"
+    date: "2026-12-12"
+    pages:
+      - home
+\`\`\`
+
+## Voice
+Calm.
+
+## Page content plan
+Home.
+
+## Asset registry
+
+\`\`\`yaml
+version: 1
+commercial_site: true
+assets:
+  - id: studio-photo-01
+    kind: photo
+    file: public/studio.webp
+    purpose: evidence
+    source: user
+    license: user-owned
+    alt: "The studio at sunrise"
+    status: pending
+\`\`\`
+
+## Visual readiness
+Photos only.
+
+## Missing content
+None.
+
+## Production readiness
+- [ ] Checked.
+`;
+
+test('a standard-depth project without docs/content-assets.md is a warning after the design system stage', () => {
+  const brief = BRIEF.replace('- Depth: quick (no accounts, no payments, no stored personal data)', '- Depth: standard (a blog with a CMS)');
+  withProject({ 'docs/site-brief.md': brief }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 0, out);
+    assert.match(out, /WARN docs\/site-brief\.md:\d+: depth is standard but docs\/content-assets\.md is missing/);
+  });
+  withProject({ 'docs/site-brief.md': brief, 'docs/content-assets.md': CONTENT, 'public/studio.webp': 'x' }, (dir) => {
+    assert.doesNotMatch(run(dir).out, /content-assets\.md is missing/);
+  });
+});
+
+test('the content and assets checks run inside the project check', () => {
+  withProject({ 'docs/content-assets.md': CONTENT, 'public/studio.webp': 'x' }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 0, out);
+    assert.match(out, /INFO docs\/content-assets\.md:\d+: asset "studio-photo-01" is still pending/);
+  });
+  withProject({ 'docs/site-brief.md': LIVE, ...AUDITS, 'docs/operations.md': OPS, 'docs/content-assets.md': CONTENT, 'public/studio.webp': 'x' }, (dir) => {
+    assert.match(run(dir).out, /WARN docs\/content-assets\.md:\d+: asset "studio-photo-01" is still pending/);
+  });
+  withProject({ 'docs/content-assets.md': CONTENT.replace('    source: user\n', '    source: licensed\n'), 'public/studio.webp': 'x' }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /ERROR docs\/content-assets\.md:\d+: asset "studio-photo-01" is licensed but used as evidence/);
+  });
+});

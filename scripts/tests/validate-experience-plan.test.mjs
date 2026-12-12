@@ -147,6 +147,10 @@ test('reveals are not moments and MG-23 belongs to the background system', () =>
   breaks('saas-anatomy', 'recipe: "MG-11 Interface in action"', 'recipe: "MG-23 Ambient background"', /MG-23 is a moving background/);
 });
 
+test('asset_ids must be a list of IDs', () => {
+  breaks('local-service', '  asset_ids:\n    - before-kitchen-01\n    - after-kitchen-01\n', '  asset_ids: before-kitchen-01\n', /asset_ids must be a list of asset IDs/);
+});
+
 test('the YAML subset reports tabs, flow lists, and unquoted ": "', () => {
   const r = parseYaml('page: home\n\tenergy: calm\nlist: [a, b]\nnote: one: two\n');
   const messages = r.errors.map((e) => e.message).join('\n');

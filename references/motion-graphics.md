@@ -282,7 +282,7 @@ No main or supporting motion graphic is coded before its storyboard is in `docs/
 - Duration: (a motion token from docs/design-system.md)
 - Repetition: once | limited | slow loop
 - Format:
-- Assets: (source files and who owns them)
+- Assets: (registry IDs in backticks from docs/content-assets.md; at depth quick, the source files and who owns them)
 - Static fallback:
 - Reduced motion:
 - Mobile:

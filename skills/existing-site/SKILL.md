@@ -21,6 +21,7 @@ Do not change, format, upgrade, or install anything in this step, and never open
 5. **Data and backend**: migrations or schema files, models, row-level access rules, the sign-in method, payment SDKs and webhook routes, queues, scheduled jobs, email, and file storage.
 6. **Quality signals**: tests and how many there are, lint and type-check configuration, CI, `TODO` and `FIXME` counts, and the last 20 commit subjects (`git log --oneline -20`) when it is a Git repository.
 7. **Deploy**: host configuration files (`vercel.json`, `netlify.toml`, `Dockerfile`, `fly.toml`, `Procfile`, server configs) and environment variable names.
+8. **Content and assets**: the claims the pages make (prices, numbers, hours, terms, testimonials, client logos, awards, "best" or "fastest"), the images, videos, fonts, and documents in the project with any source or license notes found beside them, media and fonts loaded from other hosts, and placeholders (`lorem ipsum`, `TODO(content)`, sample names). A license or permission the code does not show is recorded as unknown, never assumed.
 
 For a large codebase, the read-only research may be split across sub-agents by area, following "Read-only work" in `${CLAUDE_PLUGIN_ROOT}/references/parallel.md`.
 
@@ -38,6 +39,7 @@ At most 4 questions in the user's language, multiple choice where possible: the 
 2. **`docs/site-brief.md`** with the template from the `site-brief` skill. Choose the profile from what the site does. The sitemap lists the routes found, with Status `existing` (or `done` with Evidence only for pages a check in step 2 covered). Set the Depth from the risk the code shows: sign-in, payments, or stored personal data mean `full`. Progress ticks only what is true: **Brief** now, **Scaffold** when the build passed in step 2, and **Architecture: not needed** for a site without a backend. Answers the code could not give go under Assumptions.
 3. **`docs/architecture.md`** when there is a backend: roles and ownership as the code enforces them, the data model from the migrations, status flows found in the code, routes and endpoints, integrations with their environment variable names, and a build plan for the remaining work with Done when criteria.
 4. **`docs/decisions.md`**: one entry recording that the project was taken over, the date, and the commit it was taken over at.
+5. **`docs/content-assets.md`** at depth `standard` or `full`, with the template in `${CLAUDE_PLUGIN_ROOT}/references/content-assets-template.md`: the claims found in step 1 as `draft` (or `missing` when the page shows a gap) until the user gives a source, and the assets found as `pending` with the license and permission left empty when unknown. Under "Production readiness", list the claims and assets that block release. At depth `quick`, put the same list under "Content and assets" in the brief.
 
 ## 5. Offer one path
 
@@ -66,4 +68,5 @@ Each item is symptom, then cause, then fix.
 - **Commands in docs/stack.md fail later** → they were copied from a stack guide instead of the project's own scripts. → Use the project's scripts and mark anything not run as `NOT VERIFIED`.
 - **The survey changed files** → a formatter, a fix option, or an install ran without asking. → Keep step 1 read-only and ask before installs; check with `git status`.
 - **A secret ended up in a document or the chat** → a `.env` file or a config with values was read. → Take only variable names, from `.env.example` or the code.
+- **Old testimonials, logos, and stock photos are treated as approved** → they were live already, so they looked safe. → Record them as found, with the license or permission unknown, and ask; being on the old site is not proof of a license or of consent.
 - **A migration plan breaks the live site** → the old code was removed before the new site was ready. → Build the new site alongside, switch only after review, and record the switch in `docs/decisions.md`.

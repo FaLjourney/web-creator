@@ -27,7 +27,7 @@ When a motion graphic is driven by scroll (MG-21, MG-22, or any scrubbed MG), th
 
 ## 1. Read the brief, assets, and tokens
 
-Read `docs/site-brief.md` (the **Energy**, **Motion goal**, **Motion assets**, and **Scroll effects** lines under Visual direction, the depth under Profile), `docs/design-system.md` (motion tokens and the Background system block), `docs/stack.md`, the page in question, and `docs/motion.md` if it exists. List the assets that really exist: logo SVG, illustrations, photos, product screenshots, Lottie or Rive files, video, 3D models.
+Read `docs/site-brief.md` (the **Energy**, **Motion goal**, **Motion assets**, and **Scroll effects** lines under Visual direction, the depth under Profile), `docs/design-system.md` (motion tokens and the Background system block), `docs/stack.md`, the page in question, and `docs/motion.md` if it exists. List the assets that really exist: logo SVG, illustrations, photos, product screenshots, Lottie or Rive files, video, 3D models. When `docs/content-assets.md` exists, take them from its asset registry by ID, and take every claim the motion shows (a feature, a number, a before and after) from its claims, `verified` or `user-approved` only.
 
 When assets are missing, propose motion that can be built from what the project already has: the logo, the type, simple shapes, real screenshots, or product data. Never invent product screenshots or features.
 
@@ -41,7 +41,7 @@ When the page is a dashboard, admin panel, checkout, long form, or data table, o
 
 ## 3. Storyboard
 
-Write the storyboard from the reference into `docs/motion.md` for every main and supporting motion graphic, with its row in the motion inventory table. Nothing is coded before the storyboard exists. Micro-interactions that follow the component tokens need only an inventory row.
+Write the storyboard from the reference into `docs/motion.md` for every main and supporting motion graphic, with its row in the motion inventory table. Its `- Assets:` line names the registry IDs in backticks when the project has a registry, so the source and license live in one place. Nothing is coded before the storyboard exists. Micro-interactions that follow the component tokens need only an inventory row.
 
 When this stage waits for approval (see the depth in the `new-site` skill), show the type, the storyboard, the format, and the budget before building; the user approves the direction, not every keyframe. In `quick` depth or when the user has said to keep going, record it and continue, but stop and ask when:
 
@@ -72,7 +72,7 @@ Never skipped:
 - Hover-only motion gets a tap, state, or end-state version on touch screens, and the mobile storyboard has fewer moving parts.
 - Explanatory motion can be replayed or stepped through; anything that moves for more than 5 seconds next to content can be paused.
 - Timelines, observers, canvas loops, players, and listeners are cleaned up on unmount, and pause when off screen or when the tab is hidden, following the lifecycle rules in `docs/stack.md`.
-- Assets below the first screen load lazily; record each asset's source and license in the storyboard.
+- Assets below the first screen load lazily; record each asset's source and license in the asset registry of `docs/content-assets.md` (in the storyboard only at depth `quick`, where there is no registry).
 
 ## 6. Check the frames
 
@@ -94,6 +94,7 @@ Each item is symptom, then cause, then fix.
 - **Lines break oddly after fonts load** → text was split by lines before the web font arrived. → Split after `document.fonts.ready`, or use GSAP SplitText `autoSplit` with the animation created in `onSplit()`.
 - **The page feels slower after the motion graphic was added** → a heavy player or file loads on the first screen, or a canvas keeps running off screen. → Load below-the-fold assets lazily, pause loops when hidden, and compare LCP and INP before and after.
 - **The app demo shows buttons the product does not have** → the interface was drawn from imagination. → Use real screenshots, or label it an illustration and mark it `TODO(content)`.
+- **The storyboard promises more than the product does** (a faster result, a feature that is planned) → the motion was written for effect, not from the claims. → Use only claims that are `verified` or `user-approved` in `docs/content-assets.md`; the motion never changes the product's promise.
 
 ## Version notes
 

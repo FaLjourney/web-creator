@@ -18,6 +18,9 @@ primary_moment:
   reason: "Shape and material in space are the core of the buying decision."
   score: 96
   effort: heavy
+  asset_ids:
+    - lamp-model-01
+    - lamp-poster-01
 
 supporting:
   - capability: scroll-motion
@@ -31,6 +34,9 @@ supporting:
     purpose: "The lamp off and on in a real room."
     limits: "Real photos; no large autoplay video."
     static_state: "The two photos side by side."
+    asset_ids:
+      - room-lamp-off-01
+      - room-lamp-on-01
 
 rejected:
   - capability: anatomy

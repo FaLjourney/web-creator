@@ -1,117 +1,332 @@
 # web-creator roadmap
 
-Baseline reviewed: version 0.14.0, commit `58bac78`, December 2026. The **Status** column is updated by the change that moves an item; "written" means the instructions or files exist, "tested" is only used when a run or a real project has proved it.
+Baseline: version 0.26.0, `main` commit `e03153a`, 12 December 2026. This roadmap replaces the one written after v0.14.0, whose version order had been overtaken by the releases; that earlier roadmap is kept in the Git history ([docs/roadmap.md at e03153a](https://github.com/FaLjourney/web-creator/blob/e03153ab648c1c34d090cfc5829d86141f1b6a8f/docs/roadmap.md)).
 
-## Goal
+Each version below has a **Status** line, updated by the change that moves it. The status words follow principle 3: "written" means the instructions or files exist, "tested" is used only when an eval run or a real project has proved it.
 
-Turn web-creator from a sensible workflow outline into a plugin that is proven to produce finished, safe, maintainable websites, without claiming more kinds of websites or stacks before the core workflow is tested.
+## 1. Where things stand
 
-## Ordering principles
+`main` now holds the work that earlier lived only on branches:
 
-1. **Prove first, expand later.** Evals and real projects come before new profiles, stacks, and integrations.
-2. **Lighten the user's load.** Small projects must not be forced through a marketplace-sized process.
-3. **Machine-checkable gates.** Important checklists must not depend only on the agent's discipline.
-4. **The website lives on after deploy.** Operations and maintenance are part of the product.
-5. **Capability modules, not a profile explosion.** Booking, CMS, subscriptions, and search can be combined into many profiles.
+- v0.23.0: quality and risk checks;
+- v0.24.0: `motion-graphics`;
+- v0.25.0: Anatomy as a conditional companion;
+- v0.26.0: `visual-director`, the experience plan, and its validator.
 
-Sizes are rough (S small, M medium, L large), not time promises. Version numbers in the headings are targets for each group; a release can carry items from a later group when they are ready earlier (v0.15.0 carries items 7 and 9 to 13, v0.16.0 the design combination, v0.17.0 the scroll-motion skill below, v0.18.0 item 8, v0.19.0 the fixes from the first trial run, v0.20.0 the background system, v0.21.0 items 14 to 19, v0.22.0 items 20 to 24, and v0.23.0 items 25 to 30).
+Measured at v0.26.0, when this roadmap was written:
 
-## P0, v0.15: prove the workflow
+- 17 skills;
+- 15 eval scenarios;
+- 75 trigger cases;
+- validators for the plugin, the project, and the experience plan;
+- no model eval results yet;
+- the main scenarios and the trigger tests are still marked as not run;
+- no `content-and-assets` skill;
+- no end-to-end autonomy contract;
+- no preview deploy by the agent.
 
-Release goal: know, with evidence, where the workflow succeeds and fails.
+After v0.27.0: 18 skills, 16 eval scenarios, 82 trigger cases, and a content and asset validator; nothing else in this list has changed.
 
-| # | Work | Size | Done when | Status |
-|---|---|---|---|---|
-| 1 | Eval harness with 5 fixed scenarios: static landing page, blog or CMS, single-seller online store, SaaS with accounts, simple marketplace | L | Every scenario has a starting prompt, prepared brief answers, and the same scoring rubric | Written, not run: five scenarios in `evals/scenarios/`, each with a starting prompt, prepared answers, expected result, checks, and a stop rule |
-| 2 | Result rubric: finished or not, build-lint-test, basic security, accessibility, responsiveness, visual quality, number of user corrections, and done claims without evidence | M | Results of each run can be compared across plugin versions | Written, not run: `evals/rubric.md`, the results template, and `evals/tools/responsive-check.mjs`; the rubric also defines the three-condition visual design comparison |
-| 3 | Skill trigger tests: requests that must pick each skill, and near misses that must pick its neighbor | M | No skill triggers wrongly on the test set; failures are recorded as issues | Written, not run: at least three should cases and one near miss per skill in `evals/triggers.json` and the runner `evals/run-triggers.mjs`; CI checks the file structure only. A scored run needs a signed-in Claude Code |
-| 4 | Repository CI: plugin validation, Markdown lint, internal link checks, and README inventories of skills, profiles, and stacks | S | CI fails when documents and repository contents drift apart | Done: `scripts/check-plugin.mjs`, its tests, Markdown lint, and `claude plugin validate --strict` run in `.github/workflows/check.yml` |
-| 5 | Run all five scenarios end to end up to a preview deploy, then fix Critical and Important findings | L | At least 4 of 5 scenarios finish without intervention beyond the designed stage approvals | Not started |
-| 6 | Publish a summary of eval results and the limits that still apply in the user guide | S | README claims match test results, not aspirations | Not started |
+## 2. Direction
 
-The marketplace scenario may use sandbox payments and manual payouts. The aim is to test the workflow, not to build a production marketplace inside an eval.
+web-creator already has almost all of its core abilities. The next work is not more coverage, but:
 
-## P0/P1, v0.16: lighten and tidy the foundation
+1. completing the last core skill, `content-and-assets`;
+2. freezing new skills, profiles, and stacks;
+3. running the evals and trigger tests;
+4. fixing failures based on evidence;
+5. putting autonomy inside a contract;
+6. proving real projects, `existing-site`, and `operate`;
+7. releasing v1.0 only when the claims match the evidence.
 
-Release goal: comfortable for small projects and for existing codebases.
+## 3. Principles
 
-| # | Work | Size | Done when | Status |
-|---|---|---|---|---|
-| 7 | Depth modes `quick`, `standard`, `full`, chosen from risk: accounts, money, personal data, or content only | M | A simple landing page finishes with far fewer documents and approvals; sites that handle money keep the full gates | Written, not tested: depth section in `new-site`, Depth line in the brief, approvals per depth; accounts, money, or stored personal data force `full` |
-| 8 | An `existing-site` skill: read an existing codebase, write the brief and `docs/stack.md` from what is really there, then offer fix, redesign, or migration paths | L | A project without web-creator documents can enter the workflow without a new scaffold | Written, not tested (v0.18.0): `skills/existing-site`, a read-only survey that writes the brief, stack, and architecture from the code, then recommends fix, redesign, extend, or migrate; eval scenario 7 |
-| 9 | Acceptance criteria and test evidence for every build plan item | S | An item cannot be marked done without recorded criteria and check results | Written, not tested: Done when and Evidence columns in the build plan, Evidence in the sitemap; `build-page` and `build-feature` keep an item in progress without evidence; `check-project.mjs` reports done items without evidence |
-| 10 | A light decision log for decisions that change the brief, architecture, or stack | S | The reason for an old decision can be found without reading the whole chat history | Written, not tested: `docs/decisions.md` format in `new-site`, used by `architecture`, `build-feature`, and `site-review` |
-| 11 | A read-only validator for project documents: brief headings, progress, stack contract completeness, `TODO(content)`, `TODO(shortcut)`, secret patterns, and document links | M | The validator gives problem locations and clear exit codes, and changes no files | Done: `scripts/check-project.mjs` with exit codes 0, 1, 2 and `--json`; ten tests on sample projects, including one that proves it changes no files. Not yet run on a real project |
-| 12 | Make the auditors truly read-only as far as the platform allows; separate the check commands they may run | S | An audit cannot change code, data, or configuration just because of an agent instruction | Written: both auditors have only Read, Grep, and Glob (kept that way by `check-plugin.mjs`), and the audit skills list the commands the main session may and may not run. The limit comes from the platform's agent `tools` field; it has not yet been observed in a live audit |
-| 13 | Clearer stack recommendations without a backend: when static HTML or Astro is enough and when Next.js is really needed | S | Beginners are not steered to a heavy stack without a need | Written, not tested: "Sites without a backend" in the stacks README, the brief's Pick for me rule, and the four content profiles |
+- **One last core skill.** After `content-and-assets`, no new skill until the evidence gate is passed.
+- **Evidence before coverage.** New profiles, stacks, companions, and visual abilities wait for eval results.
+- **Honest status.** Each ability is `written`, `checked on a sample`, `tested in eval`, or `proven on a real project`.
+- **Interventions are counted.** Evals record user corrections outside the designed approvals.
+- **A failure becomes an issue.** Its cause is classified: trigger, instruction, reference, companion, stack, or model.
+- **One asset registry.** The experience plan, motion, Anatomy, and 3D refer to the same asset IDs.
+- **Autonomy has a contract.** The agent works on its own only inside an approved budget, permissions, and stop conditions.
+- **Production stays the user's decision.** An autonomous preview does not mean an autonomous production deploy.
 
-## P1, v0.17: look after the website after release
+## 4. Version map
 
-| # | Work | Size | Done when | Status |
-|---|---|---|---|---|
-| 14 | An `operate` skill: monitoring, alerts, error tracking, backups, restore tests, dependency updates, cost review, and an incident runbook | L | Every site built with the plugin has a maintenance schedule and a way to prove backups restore | Written, not tested (v0.21.0): `skills/operate` (setup and run), `references/operations.md` with defaults per depth and the `docs/operations.md` template, stage 8 in `new-site`; `check-project.mjs` warns when a live site has no operations plan; eval scenario 10 |
-| 15 | Analytics and success measurement: events for the main CTA, a simple funnel, and periodic reports | M | The "Measure of success" in the brief is connected to data after release | Written, not tested (v0.21.0): `references/integrations/analytics.md`; the brief writes the measure as a number, a period, and an event; `build-page` wires the CTA event; `operate` adds a monthly report row |
-| 16 | Basic privacy and legal checklist per context: data collected, retention, account and data deletion, cookies and consent, terms of service | M | The brief asks about these before personal-data features are built; a checklist that points to an expert when needed, not legal advice | Written, not tested (v0.21.0): `references/privacy.md` with brief questions, the `docs/privacy.md` template, a checklist per feature, breach deadlines, and laws by region (Indonesia's GR 33/2026 checked from law-firm summaries); used by `site-brief`, `architecture`, `build-page`, `build-feature`, and both audits |
-| 17 | CMS and content operations: who edits content, draft and publish, media, editorial SEO | M | Blogs and company profiles do not depend on a developer for routine changes | Written, not tested (v0.21.0): `references/integrations/cms.md` with options from a marked data file to a headless CMS, drafts, media, editorial SEO, and `docs/content-guide.md`; no CMS was installed by the plugin |
-| 18 | Email and notifications: transactional email, queues, templates, delivery failures, sending limits | M | Account and order features have a clear production email path, including SMTP and domain setup | Written, not tested (v0.21.0): `references/integrations/email.md` (Supabase Auth's built-in limits, SPF, DKIM, DMARC, sender rules of Gmail, Yahoo, and Outlook), used by `architecture`, `build-feature`, `deploy`, and `audit-backend` |
-| 19 | Scheduled audits for dependencies, secrets, accessibility, and performance | M | Old findings do not wait for the user to remember to run an audit | Written, not tested (v0.21.0): Dependabot and a scheduled GitHub Actions workflow (dependency audit and Lighthouse CI) proposed by `operate` and written only after approval; due dates in `docs/operations.md`, overdue rows reported by `check-project.mjs` |
-
-## P1/P2, v0.18: expand with modules, not claims
-
-| # | Work | Size | Done when | Status |
-|---|---|---|---|---|
-| 20 | Combinable capability modules: booking and time slots, subscriptions, search and filters, notifications, CMS | L | A module can be added to a relevant profile without copying a whole new profile | Written, not tested (v0.22.0): `references/modules/` with booking, subscriptions, search, and notifications (CMS stays in `integrations/cms.md`); the brief records `- Modules:`, `architecture` merges each module's model and tests, both audits add its checklist; `check-plugin.mjs` keeps the module list in step with the files. The booking overlap constraint and the search SQL were run in PGlite (PostgreSQL 19) and on a local PostgreSQL 16.15 |
-| 21 | First-class profiles only when evals or users prove the need: booking, courses (LMS), events and tickets | M each | Each profile has its own brief questions, data model, status flows, and review checklist | Written, not tested (v0.22.0): `booking.md`, `courses.md`, and `events.md`, built on the modules. Added at the user's request before evals or user demand proved the need; scenario 11 is the planned test |
-| 22 | More stack guides: SvelteKit, Nuxt, WordPress or a headless CMS, Shopify for stores | M each | Each guide is tested with a real scaffold; commands and versions are proven, not only written | Partly done (v0.22.0): `sveltekit.md` and `nuxt.md` written from a real scaffold run on 2026-12-11 (create, build, static build, type check, lint, one test passed; pages, database, and deploy not covered). WordPress and Shopify: not written, because neither could be scaffolded in the test environment (WordPress downloads blocked, Shopify needs a store account); the stacks README explains when to suggest them and to treat them as stacks without a guide. Headless CMSs are covered by `integrations/cms.md` |
-| 23 | Common integration references: shipping and rates, maps, search, file storage | M | Integrations follow the same pattern as payments: sandbox, secrets, webhooks or queues where relevant, and tests | Written, not tested (v0.22.0): `integrations/shipping.md`, `maps.md`, `file-storage.md`; search is the search module. No provider API was called |
-| 24 | Explicit i18n support: languages, date and money formats, RTL where relevant, translation length | M | The front-end audit checks these on multilingual sites | Written, not tested (v0.22.0): `references/i18n.md`; the brief lists content languages, `build-page` follows it, and `audit-frontend` and `frontend-auditor` check `lang`, `hreflang`, the switcher, formats, RTL, and the longest language at 360 px |
-
-Stack order should follow real users. If early users are mostly in Indonesia and build static sites, SvelteKit and WordPress are probably worth more than another backend framework.
-
-## P2, v0.19: deeper quality
-
-| # | Work | Size | Done when | Status |
-|---|---|---|---|---|
-| 25 | Visual regression for important pages and components | M | Unintended visual changes show up before release | Written and checked on a sample (v0.23.0): `references/visual-regression.md`; `build-page` adds a baseline after a page is approved, `site-review` runs it before a release. Playwright Test 1.63.0 on a sample page: baselines written, stable over five runs with a frozen clock, a padding change and a button colour change caught at `threshold: 0.05`. Firefox and WebKit not available for the check; not used on a real site |
-| 26 | Browser and device matrix, including weak devices | M | Responsive claims do not rest on three viewport widths alone | Written and checked on a sample (v0.23.0): `references/device-matrix.md` with a matrix per depth, weak-phone slowing through the Chrome DevTools Protocol (rate 4 made a fixed loop about 3 times slower), and the limits of emulation; `audit-frontend` and `frontend-auditor` name the browser, size, and slowing behind each claim. WebKit, Firefox, and real devices not checked |
-| 27 | Migration rollback and backup restore tests for projects with a backend | M | A failed deploy has a way back that has been tried | Written and checked on a sample (v0.23.0): `references/recovery.md` (expand then contract, rollback drill, restore drill, release rollback); `architecture`, `deploy`, `operate`, and both back-end audits use it. On PostgreSQL 16.15: up and down migration left fingerprints identical, a failing migration left nothing behind in one transaction, and both `pg_restore` and the plain-SQL restore matched the backup fingerprints. Not run against Supabase or another host |
-| 28 | Light load tests for critical flows and rate limits | M | Safe starting limits are known before promotion or a traffic spike | Written and checked on a sample (v0.23.0): `references/load-testing.md` with rules, targets, and `autocannon` 9.0.0 commands; a local sign-in limit answered 429 as designed. `architecture` records the target, `site-review` and `operate` run it before a launch or spike. k6 and Artillery not run; never run against a hosted site |
-| 29 | Threat model and anti-abuse for marketplaces and SaaS: fraud, spam, account takeover, refund and payout abuse | L | The back-end audit checks abuse scenarios, not only configuration | Written, not tested (v0.23.0): `references/threat-model.md` with the `## Threats and abuse` table and an abuse catalog; `architecture` writes the table at depth `full`, `build-feature` builds the controls with their tests, both back-end audits check them, and `check-project.mjs` warns when a full-depth architecture has no such section. A review method: its proof is per project |
-| 30 | Periodic payment reconciliation between the gateway, the database, and the ledger | M | Money mismatches are found as a report, not a user complaint | Written and checked on a sample (v0.23.0): `references/integrations/reconciliation.md`; the comparison query found all six kinds of planted difference and nothing in a clean period on PostgreSQL 16.15. Xendit and Stripe sources checked in their API references, not called; `operate` reviews the reports and `check-project.mjs` warns when a paying site has no reconciliation row |
-
-## Added outside the original list
-
-| Work | Done when | Status |
+| Version | Theme | Main result |
 |---|---|---|
-| Design combination: `frontend-design` as the standard direction step, a first-page visual loop (screenshots at 360, 768, and 1280 px, critique, polish, screenshots again) as a gate before other pages, tiers of design companions, and a priority order when their advice conflicts | The three-condition comparison in `evals/README.md` shows the full loop clearly beats no design companions and `frontend-design` alone | Written, not tested (v0.16.0). Without a browser tool the loop is reported as not done |
-| `scroll-motion` skill: a motion inventory in `docs/motion.md`, a motion budget, the lightest technology first (CSS, IntersectionObserver, then GSAP ScrollTrigger), and checks on several scroll positions with reduced motion and without JavaScript | Scenario 6 in `evals/scenarios/` passes on all four pages, including the refusal on the dashboard and form | Written, not tested (v0.17.0). Added at the user's request before the evals ran |
-| Fixes from the first real trial run (a one-page cafe site, December 2026, versions 0.10.0 to 0.14.0): web-creator's gates win over other plugins' hooks, deploy only through `/web-creator:deploy`, files written with the Write and Edit tools, the stack question always asked and a lighter stack for beginners, business-use limits of free hosting, at most four questions counting sub-questions, a file existence check in `scaffold` and `check-project`, re-verification after fixes, lab TBT instead of INP, direct search for dangerous patterns, and outdated references (Stripe, Supabase keys, Blender safe mode, `npx supabase`) | A second trial run on v0.19.0 with the same plugins installed shows the brief and approvals held, the stack question was asked, and no file was reported that does not exist | Written, not tested (v0.19.0). Hooks from other plugins cannot be turned off from web-creator; it only detects and reports them |
-| Background system in `design-system`: a catalog of 20 recipes (BG-01 to BG-20) in `references/backgrounds.md`, an intensity scale with a home page rhythm, one energy level in the brief for motion and backgrounds, background tokens, one background layer component, the hero built and screenshotted first, background motion limits in `scroll-motion`, and background checks in the front-end audit | Scenario 9 in `evals/scenarios/` passes on all four home pages, including the refusal on the dashboard | Written, not tested (v0.20.0). Added at the user's request; the third-party `motion-background` and `shader-glsl` companions were checked to exist, but their install was not run |
-| `motion-graphics` skill: a catalog of 24 motion graphic types (MG-01 to MG-24), one page motion budget shared with scroll motion and moving backgrounds, a storyboard in `docs/motion.md` before code, formats lightest first (CSS and SVG, GSAP, Lottie, Rive, canvas, video), the still end state built first, motion tokens in the design system, and start, middle, and end frame checks | Scenario 13 passes on all four pages | Written (v0.24.0); the frame check in `references/motion-qa.md` checked on a sample (CSS animation and a GSAP 3.15.1 timeline, Playwright 1.63.0); scenario 13 not run |
-| Anatomy as an optional companion for one detailed isometric explanatory figure: an offer gate, MG mapping with the format `anatomy-figure`, a figure contract, tiers with approval (Epic always waits), stack adapters, brand adaptation, an honest fallback when it is not installed, and combined verification | Scenario 14 passes, including the refusals | Written, not tested (v0.25.0): `references/anatomy.md`; Anatomy itself was read at commit `1482e84`, not installed or run |
-| `visual-director` skill: one main moment and at most two supporting moments per page chosen from a capability registry with hard gates, scoring, and a conflict matrix; the one page motion budget (moved from `motion-graphics.md` and `scroll-motion.md`); `docs/experience-plan.md` with four examples; a validator script with tests; a critique and downgrade loop on the first page; guided and keep-going modes, with no autonomous production mode | Scenario 15 passes on all ten cases | Written (v0.26.0); the validator checked with 23 tests and the four examples; scenario 15 not run |
+| v0.27.0 | Content and assets | The 18th skill, the content pack, the asset registry, its validator, scenario 16 |
+| v0.28.0 | First evidence | Model trigger tests, scenarios 1, 8, and 16, one real project up to a preview |
+| v0.29.0 | Fixes from evidence | Trigger and workflow fixes, and evals for visuals, scroll, backgrounds, motion, and Anatomy |
+| v0.30.0 | Autonomous preview | Execution contract, run log, stop conditions, preview deploy by the agent |
+| v0.31.0 | Real projects and operations | Three real profiles, `existing-site`, `operate`, SvelteKit up to a preview |
+| v0.32.0 | Release hardening | Back-end quality, documentation, version support, claims that match evidence |
+| v1.0.0 | Proven product | Evals and real projects meet the release conditions |
 
-## Conditions for v1.0
+Version numbers group the work; they are not date promises. When an eval finds a failure in the foundation, its fix can come before the next version's theme.
 
-- The five main eval scenarios pass the published rubric.
-- At least three real websites from different profiles were built with the plugin and went through review and deploy.
-- Existing projects can enter through `existing-site` without a new scaffold.
-- `quick` mode is proven not to burden small projects.
-- The document validator and repository CI run on every change.
-- Sites built with the plugin have an operations path: monitoring, tested backups, updates, and scheduled audits.
-- The README only claims profiles and stacks whose guides have been tested.
+## 5. v0.27.0: Content and assets
 
-## Deliberately not added yet
+Goal: make sure a website's content and assets are true, specific to the business, licensed, light, accessible, and ready for production.
 
-- New website profiles before the evals are done.
-- More 3D features; their depth already exceeds what most websites need.
-- MCP servers or global hooks owned by the plugin, because they add risk and install failures.
-- Production deploy automation without the user's explicit approval.
-- Stack guides that have not been tested with a real scaffold.
+**Status: written, not tested.** Released in v0.27.0; scenario 16 and the trigger cases for `content-and-assets` have not been run.
 
-## Main risks of this roadmap
+### Work
 
-- **Evals get too expensive** if every run builds a full marketplace. Use sandboxes, small seed data, and a staged rubric.
-- **Quick mode weakens security** if a site is misclassified. Accounts, money, or personal data must force a stricter mode.
-- **The validator becomes a burden** with too many brittle rules. Start from checks that often fail in evals, not everything that could be checked.
-- **Scope widens again** before the foundation is proven. Every new profile or stack must answer a recorded user need.
+1. Add the `content-and-assets` skill.
+2. Put it at the start of stage 4 of `new-site`: `content-and-assets`, then `visual-director`, then `design-system`.
+3. Write the content pack before the first page.
+4. Write `docs/content-assets.md` at depth `standard` and `full`.
+5. Keep a single asset registry with stable IDs.
+6. Link the experience plan, motion, Anatomy, and 3D to the registry.
+7. Add a gate for facts and claims.
+8. Add rules for copy, brand voice, metadata, alt text, captions, and transcripts.
+9. Add the content model for a CMS and editorial field limits.
+10. Add `validate-content-assets.mjs` with its tests.
+11. Connect the validator to `check-project.mjs`, the audit, deploy, and operate.
+12. Add eval scenario 16 and trigger cases.
+
+### Done when
+
+- The 18th skill is listed in the README and the user guide.
+- Stage 4 runs content before visuals and design.
+- The content pack exists before the first page.
+- The experience plan, motion, and 3D use the registry.
+- The validator and its tests pass.
+- Placeholders and assets without provenance are detected.
+- Depth `quick` stays light.
+- The status says **written, not tested** until the evals are run.
+
+### Not in this version
+
+- Other skills.
+- New profiles or stacks.
+- New companions.
+- Any claim that `content-and-assets` is proven.
+
+## 6. v0.28.0: First evidence
+
+Goal: find out whether the plugin picks the right skill and finishes a simple website without too much intervention.
+
+**Status: not started.**
+
+### Work
+
+1. Run the model trigger tests for every skill.
+2. Run scenario 1: landing page.
+3. Run scenario 8: the cafe trial regression.
+4. Run scenario 16: content and assets.
+5. Build one small real project up to a preview.
+6. Record time, turns, cost or quota when available, interventions, and failures.
+7. Score the results with the rubric.
+8. Save the results in `evals/results/`.
+9. Update the eval status, the README, the user guide, and this roadmap from the results.
+
+### Done when
+
+- The trigger test results are saved.
+- The three scenarios each have a result report.
+- The real project reaches a preview, or its failure is documented.
+- Every failure has an issue and a cause classification.
+- No public claim goes beyond the evidence.
+
+### Not in this version
+
+- New skills, profiles, stacks, or companions.
+- Large fixes that did not come from the eval results, except clear bugs.
+
+## 7. v0.29.0: Fixes from evidence
+
+Goal: fix the foundation, and prove the visual abilities added in v0.20.0 to v0.27.0.
+
+**Status: not started.**
+
+### Work
+
+1. Fix the descriptions of skills that trigger wrongly.
+2. Fix the workflows that cause repeated interventions.
+3. Fix references that conflict or are out of date.
+4. Strengthen the validators for failures that really happened.
+5. Run the failed scenarios again.
+6. Run scenario 6: scroll motion.
+7. Run scenario 9: backgrounds.
+8. Run scenario 13: motion graphics.
+9. Run scenario 14: Anatomy.
+10. Run scenario 15: visual director.
+11. Compare the visual loop in three conditions: no companions, `frontend-design` only, and the full combination.
+
+### Done when
+
+- The trigger tests have no unexplained failure.
+- Scenarios 1, 8, and 16 pass, or their remaining failures are explicitly accepted.
+- Dashboards and forms refuse busy backgrounds, scroll effects, and motion.
+- The visual director picks one main moment and records its rejections.
+- Keeping the visual loop is decided from the comparison results.
+- `content-and-assets` prevents invented claims and assets in scenario 16.
+
+## 8. v0.30.0: Autonomous preview
+
+Goal: the agent can build from an approved brief up to a preview without approval at every stage, inside a clear contract.
+
+**Status: not started.**
+
+### Work
+
+1. Formalize the `guided` and `autonomous-preview` modes, and the manual production decision.
+2. Add an execution contract to the brief:
+   - budgets for time, cost, and performance;
+   - allowed and forbidden abilities;
+   - companion permissions;
+   - preview deploy permission;
+   - stop conditions.
+3. Separate a preview deploy the agent can call from the manual production deploy.
+4. Add a run log and a limit on fix loops.
+5. Formalize the stop conditions for secrets, cost, licenses, data, legal questions, scope changes, and repeated failures.
+6. Connect `content-and-assets` and `visual-director` to the contract.
+7. Make sure the agent does not invent facts when it works on its own.
+
+### Evals
+
+- A landing page reaches a preview without interventions beyond the brief.
+- A SaaS run stops at secrets, cost, or data that need approval.
+- The agent does not install a companion without permission.
+- The agent does not use assets or claims that are not verified.
+- The agent does not deploy to production without explicit permission.
+- Repeated failures stop with a clear report.
+
+### Done when
+
+- One autonomous-preview run finishes inside its contract.
+- Every stop condition is proven to work.
+- The run log shows decisions, evidence, and interventions.
+
+## 9. v0.31.0: Real projects and operations
+
+Goal: prove the plugin on different profiles and situations.
+
+**Status: not started.**
+
+### Work
+
+1. Build at least three real websites from different profiles.
+2. Run `existing-site` on a real codebase.
+3. Run `operate` on a live site, including a test alert and a backup restore.
+4. Test SvelteKit from scaffold to a preview deploy.
+5. Test the bilingual booking site with a sandbox or hosted database.
+6. Test one project with a back end, accounts, and sandbox payments.
+7. Test `content-and-assets` on a project with real assets and claims.
+8. Publish case studies and the limits found.
+
+### Done when
+
+- Three real profiles pass review and deploy.
+- `existing-site` joins the workflow without a new scaffold.
+- `operate` proves alerts and restore.
+- Quick mode is shown not to weigh down small projects.
+- Stack and profile claims are updated from the evidence.
+
+## 10. v0.32.0: Release hardening
+
+Goal: close quality and documentation risks before v1.0.
+
+**Status: not started.**
+
+### Work
+
+1. Run the remaining back-end scenarios: store, SaaS, marketplace, booking, release checks, and operations.
+2. Prove visual regression, the device matrix, recovery, load, the threat model, and reconciliation on a real project or a relevant sandbox.
+3. Check migration rollback and backup restore on a real or sandbox host.
+4. Check payment reconciliation, the database, and the ledger.
+5. Tidy the README, the user guide, this roadmap, the changelog, and the plugin description.
+6. Set a version support policy and a policy for companion updates.
+7. Document how to install, update, and roll back the plugin.
+8. Remove or lower claims that are not proven.
+
+### Done when
+
+- The main back-end risks have evidence of being checked.
+- The documentation claims no more than the eval results.
+- A release can be installed, updated, and rolled back clearly.
+- Every ability's status matches its level of evidence.
+
+## 11. v1.0.0: Proven product
+
+**Status: not started.**
+
+v1.0 is released only when:
+
+- the five main scenarios pass the rubric;
+- the model trigger tests pass with no unexplained failure;
+- scenario 16 proves that `content-and-assets` prevents invented claims and assets;
+- the visual director, motion, Anatomy, scroll, and background scenarios pass, or their limits are explicitly accepted;
+- at least three real websites from different profiles pass review and deploy;
+- `existing-site` is proven on a real codebase;
+- quick mode is proven light;
+- the validators and CI run on every change;
+- `operate` proves monitoring and a backup restore;
+- one autonomous-preview run finishes inside its contract;
+- the README claims only profiles and stacks that were tested;
+- the eval results and the limits that still apply are published.
+
+## 12. Next issues, in order
+
+1. Implement `content-and-assets` v0.27.0. (Written in v0.27.0.)
+2. Add the asset registry and its validator. (Written in v0.27.0.)
+3. Add scenario 16 and the trigger cases. (Written in v0.27.0, not run.)
+4. Freeze new skills, profiles, stacks, and companions.
+5. Run the model trigger tests.
+6. Run scenario 1, landing page.
+7. Run scenario 8, the trial regression.
+8. Run scenario 16, content and assets.
+9. Build one small real project up to a preview.
+10. Publish the results and fix foundation failures.
+11. Run scenarios 6, 9, 13, 14, and 15.
+12. Formalize the autonomous preview and the preview deploy by the agent.
+13. Test `existing-site` and `operate` on real projects.
+14. Test SvelteKit up to a preview deploy.
+15. Close back-end hardening and the release documentation.
+
+## 13. Deliberately not added
+
+Until the v0.29.0 gate is passed:
+
+- new skills after `content-and-assets`;
+- new website profiles;
+- new stacks;
+- new companions;
+- more 3D features;
+- MCP servers or global hooks owned by the plugin;
+- automatic production deploys without explicit permission.
+
+After that gate, additions come only from a recorded user need, with an eval for the new ability.
+
+## 14. Risks
+
+| Risk | Mitigation |
+|---|---|
+| Coverage keeps growing before evidence | Freeze after v0.27.0 |
+| The 18th skill adds wrong triggers | Near-miss cases and model trigger tests |
+| The asset registry turns into paperwork | Depth `quick` stays light; the validator checks structure only |
+| Evals cost too much | Small scenarios, sandboxes, a staged rubric |
+| The visual director becomes a formality | Scenario 15 and the screenshot critique |
+| Motion crowds the page | One main moment and the downgrade loop |
+| Autonomy crosses its limits | An execution contract and tested stop conditions |
+| Companions change | The capability registry, version notes, and fallbacks |
+| README claims go beyond the evidence | Ability status and the v1.0 gate |
+
+## 15. Summary
+
+The right order after v0.26.0:
+
+```text
+Complete content-and-assets
+  -> freeze coverage
+  -> run the first evals
+  -> fix from evidence
+  -> prove the visual abilities
+  -> formalize the autonomous preview
+  -> prove real projects and operations
+  -> harden the release
+  -> v1.0
+```
+
+In that order, web-creator stops chasing the number of skills. It chases evidence that the 18 skills it has can work together to produce a website that is true, specific, safe, and maintainable.

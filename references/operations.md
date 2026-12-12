@@ -33,6 +33,7 @@ Dates in `docs/operations.md` are `YYYY-MM-DD` so the project check can read the
 | Incident runbook | Three lines: who to call, how to roll back, where the backup is | Short runbook | Full runbook with roles |
 | Payment reconciliation (sites that take payments) | None | Weekly, by hand from the provider's transaction report | Daily job against the provider (`integrations/reconciliation.md`), report reviewed weekly |
 | Light load test | None | None | Before a launch, a campaign, or an expected spike (`load-testing.md`), against a preview |
+| Content and license review | Prices, hours, and contact details checked twice a year | Every quarter: claims and assets whose `review_by` date has passed, licenses that end, and permissions that were withdrawn (`content-claims.md`, `asset-registry.md`) | Monthly, and before a campaign that repeats claims |
 
 A user may choose a lighter schedule; record it in `docs/decisions.md` with the reason, the same as any accepted risk.
 
@@ -62,6 +63,7 @@ Headings stay in English so the project check and the skills can find them; the 
 | Cost review | quarter | usage pages of every paid service | | | |
 | Domain renewal | year | <registrar>, auto-renew <on/off> | | YYYY-MM-DD | |
 | Payment reconciliation | week | daily job report, or the provider's transaction report by hand | | | |
+| Content and license review | quarter | validate-content-assets.mjs, and the review_by dates in docs/content-assets.md | | | |
 
 ## Backups and restore
 - What is backed up, where, how often, and for how long:

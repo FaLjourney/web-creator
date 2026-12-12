@@ -12,13 +12,13 @@ Without a director, every visual skill proposes its own capability and the page 
 
 ## When it runs
 
-- In stage 4 of `new-site`, before `design-system`, when the brief's Energy is `lively` or `cinematic`, or the brief has 3D elements, a Motion goal, or an explanatory figure. A `calm` site without those skips this skill; the page motion budget in the reference still applies.
+- In stage 4 of `new-site`, after `content-and-assets` and before `design-system`, when the brief's Energy is `lively` or `cinematic`, or the brief has 3D elements, a Motion goal, or an explanatory figure. A `calm` site without those skips this skill; the page motion budget in the reference still applies.
 - When the user asks for a big visual change, a new capability is added to the project, or an audit finds a page too busy or without focus.
 - Not again for small copy fixes, approved token changes, local layout bugs, micro-interactions that follow existing patterns, or dashboard and form pages the plan already keeps still.
 
 ## 1. Read
 
-Read `docs/site-brief.md` (profile, depth, goal, audience, brand assets, Visual direction with Energy, Motion goal, Motion assets, Do not want, and 3D elements), `docs/stack.md` (rendering, JavaScript and WebGL limits, performance targets), `docs/design-system.md` and `docs/motion.md` if they exist, and the existing `docs/experience-plan.md` when revising. List the assets that really exist. When the brief names no assets or budgets, use the lightest defaults and record them as assumptions; never plan around premium assets the user does not have.
+Read `docs/site-brief.md` (profile, depth, goal, audience, brand assets, Visual direction with Energy, Motion goal, Motion assets, Do not want, and 3D elements), `docs/content-assets.md` (the claims, the asset registry, and Visual readiness; at depth `quick`, the brief's Content and assets section), `docs/stack.md` (rendering, JavaScript and WebGL limits, performance targets), `docs/design-system.md` and `docs/motion.md` if they exist, and the existing `docs/experience-plan.md` when revising. List the assets that really exist, by their registry ID when there is a registry. When the brief names no assets or budgets, use the lightest defaults and record them as assumptions; never plan around premium assets the user does not have.
 
 ## 2. Decide each page
 
@@ -26,7 +26,7 @@ For the home page (and, in `standard` and `full` depth, every page with more tha
 
 1. Write the page's communication goal in one sentence.
 2. Mark each capability available or not, following "Detecting availability" in the registry.
-3. Apply the hard gates; a failed gate goes under `rejected` with its reason.
+3. Apply the hard gates; a failed gate goes under `rejected` with its reason. A capability that `content-and-assets` marked not ready or vetoed in Visual readiness (no asset, an unclear license, a false implication, unverified copy, no fallback) fails its gate; "Material readiness" in `capability-registry.md` lists what each capability needs.
 4. Score what is left with the scoring table and choose the main moment, or `none` when stillness is best.
 5. Choose at most two supporting moments from different capabilities that do a different job.
 6. Check the conflict matrix and the page motion budget with its Energy ceiling; write the limits of any combination that stays.
@@ -35,7 +35,7 @@ For the home page (and, in `standard` and `full` depth, every page with more tha
 
 ## 3. Write and validate the plan
 
-Write `docs/experience-plan.md` from `${CLAUDE_PLUGIN_ROOT}/references/experience-plans/template.md`, one `yaml` block per page; the four filled examples next to the template show the level of detail. Field names and the listed values stay in English; free text may be in the user's language. Set `execution_mode` to `guided`, or `autonomous-preview` when the user has said to keep going. There is no autonomous production mode: the plan never authorizes a deploy, and `deploy` runs only when the user calls it.
+Write `docs/experience-plan.md` from `${CLAUDE_PLUGIN_ROOT}/references/experience-plans/template.md`, one `yaml` block per page; the four filled examples next to the template show the level of detail. Field names and the listed values stay in English; free text may be in the user's language. Each moment names its assets with `asset_ids` from the registry, so their source and license are written only once. Set `execution_mode` to `guided`, or `autonomous-preview` when the user has said to keep going. There is no autonomous production mode: the plan never authorizes a deploy, and `deploy` runs only when the user calls it.
 
 Then run, when Node.js is available:
 
@@ -43,7 +43,7 @@ Then run, when Node.js is available:
 node ${CLAUDE_PLUGIN_ROOT}/scripts/validate-experience-plan.mjs
 ```
 
-Pass: exit code 0 (no errors). Fix every ERROR; a WARN is fixed or answered in the plan. Without Node.js, check the plan against the rules in "Experience plan format" by hand and say that the validator was not run.
+Pass: exit code 0 (no errors). Fix every ERROR; a WARN is fixed or answered in the plan. When `docs/content-assets.md` exists, also run `node ${CLAUDE_PLUGIN_ROOT}/scripts/validate-content-assets.mjs`, which checks that every `asset_ids` entry is in the registry and not rejected; pass: exit code 0. Without Node.js, check the plan against the rules in "Experience plan format" by hand and say that the validator was not run.
 
 When this stage waits for approval (see the depth in the `new-site` skill), show the goal, the main moment, the supporting moments, what was rejected and why, the effort and risks, and one lighter alternative, together with the design system plan so it adds no extra stop. The user approves the direction, not every keyframe. When the user has said to keep going, record it and continue, but stop and ask on any stop condition in the reference: cost or a license, a missing companion, `very-heavy` effort (an Anatomy Epic, a large 3D scene), a missing required asset, a change to the product's message, or a performance budget that cannot be met.
 
@@ -68,6 +68,7 @@ Each item is symptom, then cause, then fix.
 - **Every skill adds its own effect and the hero is crowded** → the skills built from the brief instead of from the plan. → Build only what `docs/experience-plan.md` lists, and revise the plan before adding a moment.
 - **A rejected capability comes back a few sessions later** → the rejection was not written down. → Record every rejection with its reason in `rejected`; the validator refuses a capability that is both chosen and rejected.
 - **The plan chooses 3D or Anatomy but there is no model, no companion, or no real numbers** → availability was assumed. → Apply the hard gates with the registry's "available when" before scoring.
+- **The plan picks a moment whose asset is pending or has no license** → the plan was written from the brief instead of the registry. → Read Visual readiness first; run `validate-content-assets.mjs`, which refuses unknown or rejected asset IDs in the plan.
 - **The validator reports "put the value in double quotes"** → a free-text value contains a colon followed by a space. → Quote free text, as in the examples.
 - **The plan looks right but the page is still busy** → the plan was never checked against the rendered page. → Run the critique on screenshots and downgrade in order.
 

@@ -25,6 +25,8 @@ Follow the order of sources in the reference file:
 3. Sculta through MCP for simple geometric objects (packaging, simple furniture, 3D logos or text), when its tools are in the session. Follow "Models from code with Sculta", including the rule against installing its package in the website.
 4. Asset libraries or model generation services, with the source and license recorded.
 
+When `docs/content-assets.md` exists, the model and its poster are entries in its asset registry (`kind: model-3d`, with source, license, `poster`, and `fallback`); the model must represent the real product being sold, never a look-alike. A model whose license is unclear stays `pending` and is not shown in production.
+
 Every model you did not make yourself goes through "Checking a model you did not make" in the reference file, including `inspect`, `validate`, scale, pivot, license, and recording the tool and prompt for generated models. Give the user the "Export checklist (Blender to glTF)" when they will export the model themselves.
 
 Result of this stage: one GLB file that passes `validate`, and one poster image.
@@ -56,7 +58,7 @@ Then run the check yourself instead of assuming it works:
 
 ## 6. Record and report
 
-1. Fill in or update `docs/3d.md` with the table from the reference file.
+1. Fill in or update `docs/3d.md` with the table from the reference file; its Asset ID column names the registry entry, and the source and license are kept there, not repeated. Update `final_kb` in the registry entry.
 2. Set the 3D item's status in the brief or build plan to done.
 3. Report to the user in simple language: size before and after, how the fallback works, and the effect on the performance score.
 
