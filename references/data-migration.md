@@ -128,7 +128,7 @@ The user approves:
 
 ### Keep-going
 
-When the user said to keep going, or the brief's execution contract is `autonomous-preview` (`autonomous-execution.md`), Claude prepares the inventory, the mapping, the import scripts, the dry run, and sandbox runs on its own, and stops for the following, whatever the contract says:
+When the user said to keep going, or the brief's execution contract is autonomous (`autonomous-preview` or `autonomous-production`, see `autonomous-execution.md`), Claude prepares the inventory, the mapping, the import scripts, the dry run, and sandbox runs on its own, and stops for the following, whatever the contract says:
 
 - any access to production data;
 - deleting or merging records;

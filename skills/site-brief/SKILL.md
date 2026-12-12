@@ -1,6 +1,6 @@
 ---
 name: site-brief
-description: Writes the website brief through a short interview, choosing the website profile and setting the goal, audience, pages, content, visual direction, design source (code, Figma, or FigCraft), 3D elements, stack (the lightest that fits, Next.js plus Supabase when a backend is needed, or the user's chosen language and framework), deploy target, and execution mode (guided, or autonomous to a preview inside a contract with budgets and permissions), then saves it to docs/site-brief.md and docs/stack.md. Use at the start of a website project or when the site's needs are still unclear. Not for the data model, roles, or build plan (use architecture) or for creating project files (use scaffold).
+description: Writes the website brief through a short interview, choosing the website profile and setting the goal, audience, pages, content, visual direction, design source (code, Figma, or FigCraft), 3D elements, stack (the lightest that fits, Next.js plus Supabase when a backend is needed, or the user's chosen language and framework), deploy target, and execution mode (guided, or autonomous inside a contract with budgets and permissions, to a preview or to production-ready with the production deploy only on request), then saves it to docs/site-brief.md and docs/stack.md. Use at the start of a website project or when the site's needs are still unclear. Not for the data model, roles, or build plan (use architecture) or for creating project files (use scaffold).
 argument-hint: "[short description of the website]"
 ---
 
@@ -98,12 +98,13 @@ Once the stack is settled, fill in the Stack table in the brief (including the "
 
 ## 5. Choose how Claude works
 
-After the stack is settled, ask one multiple-choice question in plain words, for example: "Should I show you each stage and wait for your OK, or build the whole site on my own up to a preview you can review, inside limits we agree on now?" Add one sentence: going live (production) always stays the user's own step.
+After the stack is settled, ask one multiple-choice question in plain words, for example: "Should I show you each stage and wait for your OK, or build the whole site on my own up to a preview you can review, inside limits we agree on now?" Add one sentence: going live (production) never happens without the user asking for it.
 
 - **Step by step**, or no clear answer: `guided`. Write `- Mode: guided` in the `## Execution` section and leave its other lines empty.
 - **On my own to a preview**: `autonomous-preview`. Read `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md` and fill the contract from what the brief already says. Ask only the limits that are still open, at most 4 per message, with example answers: the time budget, the money Claude may spend (default 0), the visual capabilities allowed and forbidden (proposed from the Energy and the Do not want answers), and whether Claude may deploy a preview and to which host (the user signs in to it themselves). Do not ask about the rest; write the safe defaults and list them in the summary so the user can change them: Companions `installed only`, Assets `buying: not allowed`, Data `none` (or `sandbox only` when the site has a backend), Parallel work `not allowed`, Repair loop limit 3, Production deploy `user only`, Stop conditions the unified list.
+- **On my own, and you deploy production when I ask**: `autonomous-production`, only when the user says they want Claude to run the production deploy too. Fill the contract as for `autonomous-preview` (Preview deploy is asked as above), then ask in one message for the production target (host, project, and domain), the backup, and the rollback, with example answers from the host in `docs/stack.md` (for Netlify or Vercel: the host keeps earlier deploys, and rollback publishes the previous one). Write `Production deploy: on request: <host, project, and domain>`. Tell the user in one sentence that the run ends production-ready and Claude deploys production only when they ask for it, never because of the contract, a finished preview, or "keep going".
 - At depth `full`, Data is `sandbox only`. Tell the user in one sentence that the run will stop for every privacy, legal, payment, or security decision the brief has not settled.
-- Never write `autonomous-production`. When the user asks Claude to deploy production by itself, explain once that production stays their decision in this version and offer `autonomous-preview`.
+- Offer `autonomous-production` only when the user asks for it. A wish such as "selesaikan sampai online" (finish it until it is live) without that choice gets `autonomous-preview`, with one sentence that production can be added to the contract later with a new approval.
 - `Approved` stays `not yet` until the user approves the summary in step 7; then write the date, at the same time as ticking **Brief**.
 
 ## 6. Write docs/site-brief.md
@@ -195,7 +196,7 @@ Choose the **Depth** from the answers: `full` when there is any sign-in, payment
 - Domain:
 
 ## Execution
-- Mode: guided | autonomous-preview
+- Mode: guided | autonomous-preview | autonomous-production
 - Goal:
 - Scope:
 - Out of scope:
@@ -211,7 +212,9 @@ Choose the **Depth** from the answers: `full` when there is any sign-in, payment
 - Data: none | sandbox only | production read-only
 - Parallel work: not allowed | allowed
 - Preview deploy: not allowed | allowed: <host and project>
-- Production deploy: user only
+- Production deploy: user only | on request: <host, project, and domain>
+- Backup:
+- Rollback:
 - Stop conditions: the unified list (web-creator), plus:
 - Report: summary, evidence, decisions, costs, and remaining issues
 - Approved: not yet
@@ -239,11 +242,11 @@ Check the files yourself before showing them:
 - `docs/stack.md` has the Commands table filled in, with a source for every command that did not come from a ready guide.
 - Every unanswered field is either filled with a default and listed under Assumptions, or left empty on purpose with a note.
 - The Measure of success has a number, a period, and an event, or is listed under Assumptions as still open; when the site collects personal data, the Features and Audience lines for it are filled.
-- The `## Execution` section names one mode. For `autonomous-preview`, `node "${CLAUDE_PLUGIN_ROOT}/scripts/validate-execution-contract.mjs"` reports no ERROR (an INFO that the contract is not approved yet is expected before step 7 ends).
+- The `## Execution` section names one mode. For an autonomous mode, `node "${CLAUDE_PLUGIN_ROOT}/scripts/validate-execution-contract.mjs"` reports no ERROR (an INFO that the contract is not approved yet is expected before step 7 ends).
 
 When Node.js is available, also run `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-project.mjs"`; it checks the headings, the Depth line, and the links, and only reads files.
 
-Pass: all seven hold and the project check reports no ERROR. Then show the user a summary and ask for confirmation before the next stage. For `autonomous-preview`, the summary includes the contract in plain words: what will be built, the budgets, what Claude may and may not do, where the preview goes, and when it will stop and ask; this is the one approval of the run. Only after the user approves, tick **Brief** in Progress (and, for a site without a backend, write `- [x] Architecture: not needed`), and for `autonomous-preview` write today's date in `Approved`.
+Pass: all seven hold and the project check reports no ERROR. Then show the user a summary and ask for confirmation before the next stage. For an autonomous mode, the summary includes the contract in plain words: what will be built, the budgets, what Claude may and may not do, where the preview goes, when it will stop and ask, and for `autonomous-production` the production target, the backup, the rollback, and that production waits for the user's request; this is the one approval of the run. Only after the user approves, tick **Brief** in Progress (and, for a site without a backend, write `- [x] Architecture: not needed`), and for an autonomous mode write today's date in `Approved`.
 
 ## Gotchas
 
@@ -255,5 +258,5 @@ Each item is symptom, then cause, then fix.
 - **A brief from an older version has translated headings** (for example `## Progres`) → it was written before the headings were fixed in English. → Rename those headings to the English template headings without changing the text under them; the project check names each one.
 - **A beginner who asked for "something easy" got Next.js** → the stack was proposed before step 4a, or the beginner rule in step 4b was skipped. → Ask 4a; for a beginner and a site without a backend, propose static HTML or Astro.
 - **The stack changes after scaffolding** → the stack was assumed rather than confirmed. → Get explicit confirmation of the stack table before leaving this skill.
-- **The user said "just finish it" and Claude planned a production deploy** → a mode was inferred from loose words. → Only the mode the user chose in step 5 counts, and it is never `autonomous-production`; offer `autonomous-preview` with its contract.
+- **The user said "just finish it" and Claude planned a production deploy** → a mode was inferred from loose words. → Only the mode the user chose in step 5 counts. `autonomous-production` is written only when the user chose it, and even then production waits for the user's request after the preview.
 - **The autonomous contract turned into a long questionnaire** → every field was asked. → Ask only the open limits (time, money, capabilities, preview target); write the safe defaults and show them in the summary.

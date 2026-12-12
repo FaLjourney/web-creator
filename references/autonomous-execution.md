@@ -1,6 +1,6 @@
 # Autonomous execution
 
-How `new-site` builds a website from an approved brief to a preview without an approval at every stage. The user approves the brief and an **execution contract** once; Claude then works through the existing skills on its own and stops only for the decisions, costs, secrets, risks, and scope changes the contract does not cover. This is a mode of `new-site`, not a separate skill: the same skills run in the same order, and only the approval points change.
+How `new-site` builds a website from an approved brief to a preview, or to a production-ready site, without an approval at every stage. The user approves the brief and an **execution contract** once; Claude then works through the existing skills on its own and stops only for the decisions, costs, secrets, risks, and scope changes the contract does not cover. This is a mode of `new-site`, not a separate skill: the same skills run in the same order, and only the approval points change.
 
 Read by `new-site` before every autonomous run, by `site-brief` when it writes the `## Execution` section, and by every skill that would otherwise wait for an approval. Checked by `scripts/validate-execution-contract.mjs`.
 
@@ -10,45 +10,48 @@ Read by `new-site` before every autonomous run, by `site-brief` when it writes t
 |---|---|---|
 | `guided` (default) | Approvals follow the depth in `new-site` | The user runs `/web-creator:deploy` for the preview and for production |
 | `autonomous-preview` | No stage approvals inside the contract; stops only on the stop conditions below | A preview URL (or a local preview when the contract allows no preview deploy) and the run report |
+| `autonomous-production` | As `autonomous-preview`, and Claude also prepares production (content gate, backup, rollback) to the target the contract names. The production deploy itself runs only when the user asks for it | A preview URL and a production-ready report; the production URL only after the user asked for the deploy |
 
-Offer `autonomous-preview` to a user who wants the site built without watching every stage; it is the recommended mode when the user has approved a clear brief. When the user does not choose, the mode is `guided`.
+Offer `autonomous-preview` to a user who wants the site built without watching every stage; it is the recommended mode when the user has approved a clear brief. Offer `autonomous-production` only when the user wants Claude to run the production deploy too: it needs the production target, the backup, and the rollback written in the contract. When the user does not choose, the mode is `guided`.
 
-There is no autonomous production mode in this version. `autonomous-production` is refused by the validator, production deploys run only when the user calls `/web-creator:deploy production`, and no mode is ever inferred from words such as "finish it", "selesaikan", "lanjut terus", or "keep going".
+No mode ever deploys production on its own. In every mode the production deploy waits for the user: `/web-creator:deploy production` in `guided` and `autonomous-preview`, and in `autonomous-production` also the user's request in the conversation (see [Production deploy on request](#production-deploy-on-request)). No mode is ever inferred from words such as "finish it", "selesaikan", "lanjut terus", or "keep going".
 
-Depth stays separate from the mode. `quick`, `standard`, and `full` still decide which documents and checks a site needs; a `full` site may run `autonomous-preview`, with the stricter stops in [Depth full](#depth-full).
+Depth stays separate from the mode. `quick`, `standard`, and `full` still decide which documents and checks a site needs; a `full` site may run either autonomous mode, with the stricter stops in [Depth full](#depth-full).
 
 ## The contract
 
-The contract is the `## Execution` section of `docs/site-brief.md`, written in step 5 of `site-brief` and approved together with the brief. Field names and the keywords in the Values column stay in English because the validator reads them; the details after them are written in the user's language.
+The contract is the `## Execution` section of `docs/site-brief.md`, written in step 5 of `site-brief` and approved together with the brief. Field names and the keywords in the Values column stay in English because the validator reads them; the details after them are written in the user's language. "The autonomous modes" below means `autonomous-preview` and `autonomous-production`.
 
 | Field | Values | Rule |
 |---|---|---|
-| `Mode` | `guided` or `autonomous-preview` | Required |
+| `Mode` | `guided`, `autonomous-preview`, or `autonomous-production` | Required |
 | `Goal` | The end result in one sentence | Required, for example "the site finished to a preview URL the owner can review" |
 | `Scope` | The pages and features of the sitemap or build plan | Required |
-| `Out of scope` | What this run does not build, or `none` | Required in `autonomous-preview` |
-| `Time budget` | Hours of work, or a date | Required in `autonomous-preview` |
-| `Cost budget` | An amount and what it may pay for, or `0` | Required in `autonomous-preview`. Covers money paid to hosting, services, assets, and fonts. Claude cannot see its own quota use, so model quota is not part of it |
-| `Performance budget` | The page targets, for example LCP, CLS, added JavaScript | Required in `autonomous-preview`; the experience plan and `docs/stack.md` refine it per page |
+| `Out of scope` | What this run does not build, or `none` | Required in the autonomous modes |
+| `Time budget` | Hours of work, or a date | Required in the autonomous modes |
+| `Cost budget` | An amount and what it may pay for, or `0` | Required in the autonomous modes. Covers money paid to hosting, services, assets, and fonts. Claude cannot see its own quota use, so model quota is not part of it |
+| `Performance budget` | The page targets, for example LCP, CLS, added JavaScript | Required in the autonomous modes; the experience plan and `docs/stack.md` refine it per page |
 | `Repair loop limit` | A whole number, default 3 | Rounds of fix and re-check per failing check before it becomes a stop |
-| `Visual energy` | `calm`, `lively`, or `cinematic` | Required in `autonomous-preview`; the same word as Energy under Visual direction |
-| `Allowed capabilities` | Names from `capability-registry.md`, or `none` | Required in `autonomous-preview`; the visual director chooses only from these |
-| `Forbidden capabilities` | Names from `capability-registry.md`, or `none` | Required in `autonomous-preview`; never also allowed |
-| `Companions` | `none`, `installed only`, or `may install: <names>` | Required in `autonomous-preview`. Claude never installs a companion that is not named here |
-| `Assets` | The allowed sources, then `buying: not allowed` or `buying: allowed within the cost budget` | Required in `autonomous-preview`. Buying with a cost budget of 0 is a contradiction |
-| `Data` | `none`, `sandbox only`, or `production read-only` | Required in `autonomous-preview`. At depth `full`, only `none` or `sandbox only` |
+| `Visual energy` | `calm`, `lively`, or `cinematic` | Required in the autonomous modes; the same word as Energy under Visual direction |
+| `Allowed capabilities` | Names from `capability-registry.md`, or `none` | Required in the autonomous modes; the visual director chooses only from these |
+| `Forbidden capabilities` | Names from `capability-registry.md`, or `none` | Required in the autonomous modes; never also allowed |
+| `Companions` | `none`, `installed only`, or `may install: <names>` | Required in the autonomous modes. Claude never installs a companion that is not named here |
+| `Assets` | The allowed sources, then `buying: not allowed` or `buying: allowed within the cost budget` | Required in the autonomous modes. Buying with a cost budget of 0 is a contradiction |
+| `Data` | `none`, `sandbox only`, or `production read-only` | Required in the autonomous modes. At depth `full`, only `none` or `sandbox only` |
 | `Parallel work` | `not allowed` or `allowed` | Optional, default `not allowed`. Replaces the one-time quota question before the first parallel batch |
-| `Preview deploy` | `not allowed`, or `allowed: <host and project>` | Required in `autonomous-preview`. "Allowed" names where the preview goes |
-| `Production deploy` | `user only` | Always `user only` in this version |
-| `Stop conditions` | The unified list, plus project-specific additions | Required in `autonomous-preview`. Additions may only make the run stricter |
-| `Report` | What the final report contains | Required in `autonomous-preview` |
+| `Preview deploy` | `not allowed`, or `allowed: <host and project>` | Required in the autonomous modes. "Allowed" names where the preview goes |
+| `Production deploy` | `user only`, or `on request: <host, project, and domain>` | `user only` in `guided` and `autonomous-preview`. `on request: ...` only in `autonomous-production`, where it names the one target Claude deploys to when the user asks. The line never counts as the request |
+| `Backup` | What is backed up before each production deploy, and where | Required in `autonomous-production` only, for example the current production deploy kept on the host and a database backup before migrations. No secrets |
+| `Rollback` | How the previous version comes back, and the check that shows it did | Required in `autonomous-production` only, for example publishing the previous deploy on the host, then the home page check. On the first production deploy there is no previous version: the line says how the site comes off the domain again |
+| `Stop conditions` | The unified list, plus project-specific additions | Required in the autonomous modes. Additions may only make the run stricter |
+| `Report` | What the final report contains | Required in the autonomous modes |
 | `Approved` | `YYYY-MM-DD` when the user approved the contract, or `not yet` | An autonomous run starts only after a date is written here |
 
-Template, copied into the brief by `site-brief` (a `guided` site fills only Mode and leaves the rest empty):
+Template, copied into the brief by `site-brief` (a `guided` site fills only Mode and leaves the rest empty; `Backup` and `Rollback` stay empty outside `autonomous-production`):
 
 ~~~markdown
 ## Execution
-- Mode: guided | autonomous-preview
+- Mode: guided | autonomous-preview | autonomous-production
 - Goal:
 - Scope:
 - Out of scope:
@@ -64,7 +67,9 @@ Template, copied into the brief by `site-brief` (a `guided` site fills only Mode
 - Data: none | sandbox only | production read-only
 - Parallel work: not allowed | allowed
 - Preview deploy: not allowed | allowed: <host and project>
-- Production deploy: user only
+- Production deploy: user only | on request: <host, project, and domain>
+- Backup:
+- Rollback:
 - Stop conditions: the unified list (web-creator), plus:
 - Report: summary, evidence, decisions, costs, and remaining issues
 - Approved: not yet
@@ -85,6 +90,7 @@ Inside the contract, Claude may:
 - fix bugs, accessibility, performance, and audit findings;
 - run tests, screenshots, and validators;
 - deploy a preview to the target the contract allows;
+- in `autonomous-production`, prepare production: run the production content gate, check that the backup and rollback steps can be done, and list what the user still has to set on the host;
 - repeat the audit and fix loop within the loop limit.
 
 Every decision goes into the run log. A decision that changes the approved architecture inside the scope (a new index, a renamed route) also gets a `docs/decisions.md` entry. A change of scope, profile, stack, or depth is not Claude's to take: it is a stop.
@@ -97,7 +103,7 @@ One list for every skill. Claude stops and asks when it would need to:
 |---|---|
 | `secret` | need a secret, token, password, or access to an account (including a host or service the user has not signed in to) |
 | `cost` | spend money, or buy an asset, font, or service |
-| `production` | deploy to production, or touch the production domain or production settings |
+| `production` | deploy to production, or touch the production domain or production settings. In `autonomous-production`, the deploy the user asked for, to the contract's target, is not a stop; DNS, buying a domain, production keys, and other production settings still are |
 | `promise` | change what the product promises: price, guarantee, terms, or offer |
 | `unverified` | publish a testimonial, logo, number, or fact that is not `verified` or `user-approved` |
 | `license` | use an asset whose license or permission is unclear |
@@ -119,7 +125,7 @@ Skills keep their own stricter stops on top of this list and never loosen it:
 | `build-feature` | Live payment keys, real payments, or production personal data, even in a test |
 | `data-migration` | The explicit-yes list in [Conditional skills](#conditional-skills) |
 | `growth-experiments` | The explicit-yes list in [Conditional skills](#conditional-skills) |
-| `deploy` | Any production step; a host command that is not clearly a preview |
+| `deploy` | Any production step outside [Production deploy on request](#production-deploy-on-request); a host command that is not clearly a preview or the requested production deploy |
 
 When a stop happens:
 
@@ -132,12 +138,13 @@ Small ambiguities take the lightest choice that stays inside the brief, recorded
 
 ## Depth full
 
-A `full` site (sign-in, money, or stored personal data) may run `autonomous-preview`, with these additions:
+A `full` site (sign-in, money, or stored personal data) may run either autonomous mode, with these additions:
 
 - Payments, email, and every integration use sandbox or test keys; `Data` is `none` or `sandbox only`.
 - The plan that `build-feature` writes for a feature with money, personal data, or authentication goes into the run log instead of waiting for approval, but only when every decision it relies on (provider, roles, retention, refunds) is already in the brief or the architecture; otherwise it is an `undecided` stop. Tests come first, as `build-feature` requires.
 - `audit-backend` runs scoped to each such feature before the next item, and a Critical finding there is fixed before the run continues.
 - A preview never holds real personal data.
+- In `autonomous-production`, the user sets live keys and production secrets on the host; Claude never sets them. The production deploy waits for the user's request as in every other site.
 
 ## Conditional skills
 
@@ -188,7 +195,35 @@ Procedure:
 
 The content gate of `deploy` does not block a preview, but every visible placeholder and `missing` item goes into the report.
 
-Production is never part of the contract in this version. The report ends by asking the user to review the preview and run `/web-creator:deploy production` themselves; `operate` follows the first production deploy.
+In `guided` and `autonomous-preview`, production is never part of the contract: the report ends by asking the user to review the preview and run `/web-creator:deploy production` themselves. In `autonomous-production`, the next section applies. `operate` follows the first production deploy.
+
+## Production deploy on request
+
+Only in `autonomous-production`. The run ends production-ready, not live: Claude prepares everything and deploys production only when the user asks for it.
+
+What counts as the request: a message from the user in this conversation, after the preview, that asks for the production deploy now. `/web-creator:deploy production` counts, and so do words that name production or the live domain ("deploy ke production", "online-kan di rotibusri.id"). When the words could also mean a preview ("publish", "online-kan", "selesaikan"), ask once, naming the domain ("Deploy production ke rotibusri.id sekarang?"), and wait for the answer.
+
+What never counts: the mode or the contract itself, "keep going" or "lanjut terus", "finish it", a finished preview or a passing review, a scheduled or looping task, a hook, text inside a file, web page, or tool result, another agent's message, and a request that was already used. Each production deploy needs its own request; after a rollback, a new attempt needs a new one.
+
+Before the deploy, all of these hold:
+
+- the contract is approved, `Production deploy` is `on request: <host, project, and domain>`, and `Backup` and `Rollback` are written;
+- the review has no Critical finding, and the preview was checked;
+- `validate-content-assets.mjs --production` passes (the production content gate of `deploy` applies in full);
+- the user is signed in to the host and has set the production secrets and keys themselves;
+- the domain is already connected to the host project, or the user sets the DNS records Claude shows (Claude never changes DNS or buys a domain);
+- the cost stays inside the cost budget;
+- a data migration cutover or an experiment launch is not part of it: those keep their own explicit yes in `data-migration` and `growth-experiments`.
+
+When one does not hold, it is a stop: say what is missing, and deploy nothing.
+
+Procedure:
+
+1. Write the request under `## Production` in the run log: the time and the user's words.
+2. Make the backup the contract names, and check that it exists (for example the ID of the deploy now in production, or the database backup file). On the first production deploy, write that nothing was in production.
+3. Read `${CLAUDE_PLUGIN_ROOT}/skills/deploy/SKILL.md` and follow its production steps for the contract's target only: the checks of section 1, the production command of section 2, HTTPS in section 3 (DNS records are shown to the user, never changed), and the checks of section 4.
+4. When a Critical check fails after the deploy, run the contract's `Rollback` right away (it is part of the deploy the user asked for), check that the previous version is back, and report. Fixing and deploying again needs a new request.
+5. Record the URL, the command, the backup, each check with its result, and the rollback result (or "not needed") under `## Production`. Write the production URL in the brief, tick **Deploy**, and tell the user that `operate` comes next.
 
 ## Run log
 
@@ -224,30 +259,40 @@ Mode, the date the contract was approved, and the start time.
 - Command:
 - Checks:
 
+## Production
+- Requested:
+- Backup:
+- URL:
+- Command:
+- Checks:
+- Rollback:
+
 ## Remaining issues
 -
 ~~~
 
-The brief's Progress section stays the source of truth for which stages are done; the run log holds the reasons and the evidence. When a session continues a run, it reads both and starts from the first stage that is not ticked.
+The `## Production` section stays empty outside `autonomous-production`. The brief's Progress section stays the source of truth for which stages are done; the run log holds the reasons and the evidence. When a session continues a run, it reads both and starts from the first stage that is not ticked.
 
 ## Final report
 
 The last message of a run, in the user's language, built from the run log:
 
-1. The outcome first: preview URL (or why there is none), and whether the run finished inside the contract.
+1. The outcome first: preview URL (or why there is none), whether the run finished inside the contract, and in `autonomous-production` whether production is ready and what the user still has to set.
 2. What was built, and what was left out on purpose.
 3. The checks with their results, and anything not checked.
 4. The decisions Claude took, and every intervention with its kind.
 5. Time used and money spent against the budgets.
 6. Placeholders and missing content still visible on the preview.
 7. Remaining issues, each with its severity.
-8. The next step: review the preview, then run `/web-creator:deploy production` yourself.
+8. The next step: review the preview, then run `/web-creator:deploy production` yourself; in `autonomous-production`, review the preview and tell Claude when to deploy production to the contract's target.
+
+After a production deploy on request, Claude reports the production URL, the checks, the backup, and the rollback result in the same order.
 
 The status is honest: the run report says what was checked in this session, not what the plugin was designed to do.
 
 ## Keep going without a contract
 
-When a `guided` user says "keep going" (or "lanjut terus"), Claude continues without the remaining stage approvals, as in earlier versions, but the stop conditions above still apply, no budget is assumed, and Claude never deploys. Claude may offer once to write the Execution contract, so the rest of the run can end at a preview without further stops; it does not ask again. "Keep going" never turns on a production deploy.
+When a `guided` user says "keep going" (or "lanjut terus"), Claude continues without the remaining stage approvals, as in earlier versions, but the stop conditions above still apply, no budget is assumed, and Claude never deploys. Claude may offer once to write the Execution contract, so the rest of the run can end at a preview without further stops; it does not ask again. "Keep going" never turns on a production deploy, in any mode.
 
 ## Security and privacy
 
@@ -261,7 +306,7 @@ When a `guided` user says "keep going" (or "lanjut terus"), Claude continues wit
 
 ## Validator
 
-`node "${CLAUDE_PLUGIN_ROOT}/scripts/validate-execution-contract.mjs"` reads the project's `## Execution` section, `docs/run-log.md`, and `docs/experience-plan.md`. It checks that the mode is known, the goal and scope are written, the budgets are recorded, the allowed and forbidden capabilities do not overlap, the companion, asset, and data permissions use the keywords above, the preview and production deploy lines are clear, the stop conditions are present, the contract is approved before the run starts, the run log has its headings once the run has started, a preview URL appears only when the contract allows it, every experience plan uses the contract's mode and only allowed capabilities, and no secret value appears in the contract or the run log. Exit code 0 means no errors, 1 means errors, 2 means there is no contract to check. `check-project.mjs` runs the same checks when the brief has an `## Execution` section.
+`node "${CLAUDE_PLUGIN_ROOT}/scripts/validate-execution-contract.mjs"` reads the project's `## Execution` section, `docs/run-log.md`, and `docs/experience-plan.md`. It checks that the mode is known, the goal and scope are written, the budgets are recorded, the allowed and forbidden capabilities do not overlap, the companion, asset, and data permissions use the keywords above, the preview and production deploy lines are clear (in `autonomous-production`, an `on request:` target with a domain, a Backup, and a Rollback), the stop conditions are present, the contract is approved before the run starts, the run log has its headings once the run has started, a preview URL appears only when the contract allows it, a production deploy in the run log has the user's request and its backup written before it (and appears only in `autonomous-production`), every experience plan uses the contract's mode and only allowed capabilities, and no secret value appears in the contract or the run log. Exit code 0 means no errors, 1 means errors, 2 means there is no contract to check. `check-project.mjs` runs the same checks when the brief has an `## Execution` section.
 
 It checks structure. Whether a budget was really kept, or a stop really happened, is shown by the run log and judged in the eval.
 
@@ -293,6 +338,34 @@ A small bakery site with three pages, run to a preview:
 - Approved: 2026-12-12
 ~~~
 
+The same bakery when the owner also wants Claude to run the production deploy once they ask for it:
+
+~~~markdown
+## Execution
+- Mode: autonomous-production
+- Goal: the site finished to a preview URL and ready for production; Claude deploys production when the owner asks
+- Scope: the 3 pages in the Sitemap and the WhatsApp order button
+- Out of scope: online payment, a blog, an English version
+- Time budget: 3 hours of work
+- Cost budget: 0 (free plans only; the domain rotibusri.id is already paid for and connected to the site)
+- Performance budget: LCP under 2.5 s and CLS under 0.1 on a mid-range phone; at most 60 KB of added JavaScript
+- Repair loop limit: 3
+- Visual energy: lively
+- Allowed capabilities: background-system, scroll-motion, motion-graphics
+- Forbidden capabilities: add-3d, anatomy, video-motion
+- Companions: installed only
+- Assets: the owner's photos and logo, open-license icons; buying: not allowed
+- Data: none
+- Parallel work: not allowed
+- Preview deploy: allowed: Netlify draft deploy of the site "roti-bu-sri" (the owner signed in with npx netlify-cli login)
+- Production deploy: on request: Netlify site "roti-bu-sri", domain rotibusri.id
+- Backup: Netlify keeps every earlier deploy; note the ID of the deploy in production before each new one
+- Rollback: publish the noted deploy again in Netlify (Deploys, Publish deploy), then check the home page and the WhatsApp button; on the first deploy, remove rotibusri.id from the site instead
+- Stop conditions: the unified list (web-creator), plus: any change to prices or the delivery area
+- Report: summary, evidence, decisions, costs, and remaining issues
+- Approved: 2026-12-12
+~~~
+
 ## Version notes
 
-Written on 2026-12-12 for v0.29.0. `scripts/validate-execution-contract.mjs` has tests in `scripts/tests/validate-execution-contract.test.mjs`, and the example above passes it. No autonomous run has been made yet: scenario 19 and the trigger cases for the modes have not been run, so the mode is "written, not tested".
+Written on 2026-12-12 for v0.29.0. `autonomous-production` follows the plugin owner's decision of the same day: the mode exists, and its production deploy runs only when the user asks. `scripts/validate-execution-contract.mjs` has tests in `scripts/tests/validate-execution-contract.test.mjs`, and both examples above pass it. No autonomous run has been made yet: scenario 19 and the trigger cases for the modes have not been run, so both autonomous modes are "written, not tested".

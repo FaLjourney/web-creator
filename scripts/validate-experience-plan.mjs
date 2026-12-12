@@ -27,6 +27,8 @@ const SCROLL_NOT_MOMENTS = ['reveal', 'progress'];
 const EXPLANATORY_MG = ['05', '06', '07', '08', '09', '11', '12'];
 const STOP_KINDS = ['cost', 'license', 'publication', 'scope', 'assets', 'performance', 'message'];
 const EFFORTS = ['light', 'medium', 'heavy', 'very-heavy'];
+// The modes of the brief's execution contract (references/autonomous-execution.md). A plan never authorizes a deploy.
+export const EXECUTION_MODES = ['guided', 'autonomous-preview', 'autonomous-production'];
 const TOP_KEYS = ['version', 'page', 'profile', 'execution_mode', 'energy', 'primary_goal', 'primary_moment', 'supporting', 'rejected', 'section_plan', 'budgets', 'fallbacks', 'verification', 'downgrade_rules', 'stop_conditions'];
 const OPTIONAL_TOP = ['downgrade_rules'];
 const STILL_PAGE = /\b(dashboard|admin|checkout|cart|form|table|account|settings)\b/i;
@@ -174,10 +176,8 @@ export function checkPlan(plan, lines, add) {
   if (Object.hasOwn(plan, 'version') && plan.version !== 1) add('ERROR', at('version'), 'version must be 1', 'write "version: 1"');
   for (const k of ['page', 'profile', 'primary_goal']) if (Object.hasOwn(plan, k) && !filled(plan[k])) add('ERROR', at(k), `"${k}" is empty`, 'fill it in');
 
-  if (plan.execution_mode === 'autonomous-production') {
-    add('ERROR', at('execution_mode'), 'there is no autonomous production mode: deploy runs only when the user calls it', 'use guided or autonomous-preview');
-  } else if (Object.hasOwn(plan, 'execution_mode') && !['guided', 'autonomous-preview'].includes(plan.execution_mode)) {
-    add('ERROR', at('execution_mode'), `execution_mode "${plan.execution_mode}" is not known`, 'use guided or autonomous-preview');
+  if (Object.hasOwn(plan, 'execution_mode') && !EXECUTION_MODES.includes(plan.execution_mode)) {
+    add('ERROR', at('execution_mode'), `execution_mode "${plan.execution_mode}" is not known`, 'use guided, autonomous-preview, or autonomous-production, the same as the brief\'s Execution mode');
   }
   const energy = plan.energy;
   if (Object.hasOwn(plan, 'energy') && !['calm', 'lively', 'cinematic'].includes(energy)) add('ERROR', at('energy'), `energy "${energy}" is not known`, 'use calm, lively, or cinematic, the same word as the brief');

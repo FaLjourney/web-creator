@@ -74,7 +74,7 @@ Risky kinds, which need an explicit `approved_by` at depth `full`: `number`, `pr
 ## Who decides
 
 - In guided mode the user approves the main promise, the claims shown, and every `missing` item that will stay a placeholder.
-- When the user has said to keep going, or the brief's execution contract is `autonomous-preview`, Claude may write copy inside the approved brief, but it stops and asks before a claim that needs a new fact, a testimonial, logo, price, or guarantee that is not verified, a change to what the product promises, and the publication of legal content.
+- When the user has said to keep going, or the brief's execution contract is autonomous (`autonomous-preview` or `autonomous-production`), Claude may write copy inside the approved brief, but it stops and asks before a claim that needs a new fact, a testimonial, logo, price, or guarantee that is not verified, a change to what the product promises, and the publication of legal content.
 - Claude never upgrades a claim's status on its own: `draft` becomes `user-approved` only after the user says so, and `verified` only with a recorded source.
 
 ## Checks

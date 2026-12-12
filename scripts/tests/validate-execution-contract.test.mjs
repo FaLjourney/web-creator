@@ -1,5 +1,5 @@
 // Tests for scripts/validate-execution-contract.mjs. Run: node --test scripts/tests/*.test.mjs
-// The example contract in references/autonomous-execution.md must pass inside a small brief. Each other
+// The example contracts in references/autonomous-execution.md must pass inside a small brief. Each other
 // test writes that project into a temporary folder, breaks one rule, and checks that the validator reports it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,16 +8,18 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { checkExecution, capabilityList, MODES, FIELDS, RUN_LOG_HEADINGS, PRODUCTION_MODE_ENABLED } from '../validate-execution-contract.mjs';
+import { capabilityList, MODES, FIELDS, RUN_LOG_HEADINGS, PRODUCTION_LOG_LINES } from '../validate-execution-contract.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const script = join(here, '..', 'validate-execution-contract.mjs');
 const checkProject = join(here, '..', 'check-project.mjs');
 const REF = readFileSync(join(here, '..', '..', 'references', 'autonomous-execution.md'), 'utf8');
 const blocks = [...REF.matchAll(/~~~markdown\n([\s\S]*?)\n~~~/g)].map((m) => m[1]);
-const TEMPLATE = blocks.find((b) => b.startsWith('## Execution\n- Mode: guided | autonomous-preview'));
+const TEMPLATE_MODE = '- Mode: guided | autonomous-preview | autonomous-production';
+const TEMPLATE = blocks.find((b) => b.startsWith(`## Execution\n${TEMPLATE_MODE}`));
 const RUN_LOG_TEMPLATE = blocks.find((b) => b.startsWith('# Run log'));
 const EXAMPLE = blocks.find((b) => b.startsWith('## Execution\n- Mode: autonomous-preview'));
+const PRODUCTION = blocks.find((b) => b.startsWith('## Execution\n- Mode: autonomous-production'));
 const PLAN_TEMPLATE = readFileSync(join(here, '..', '..', 'references', 'experience-plans', 'local-service.md'), 'utf8');
 
 function brief(execution, { depth = 'quick (no accounts, no payments, no stored personal data)', energy = 'lively', ticked = [] } = {}) {
@@ -109,21 +111,23 @@ function breaks(files, expected, level = 'ERROR') {
   });
 }
 
-test('the reference has the template, the run log, and the example', () => {
-  assert.ok(TEMPLATE && RUN_LOG_TEMPLATE && EXAMPLE);
-  for (const f of FIELDS) assert.match(TEMPLATE, new RegExp(`^- ${f}:`, 'm'), `template has no ${f} line`);
-  for (const h of RUN_LOG_HEADINGS) assert.match(RUN_LOG_TEMPLATE, new RegExp(`^## ${h}$`, 'm'), `run log template has no ${h}`);
+test('the reference has the template, the run log, and both examples', () => {
+  assert.ok(TEMPLATE && RUN_LOG_TEMPLATE && EXAMPLE && PRODUCTION);
+  for (const f of [...FIELDS, 'Backup', 'Rollback']) assert.match(TEMPLATE, new RegExp(`^- ${f}:`, 'm'), `template has no ${f} line`);
+  for (const h of [...RUN_LOG_HEADINGS, 'Production']) assert.match(RUN_LOG_TEMPLATE, new RegExp(`^## ${h}$`, 'm'), `run log template has no ${h}`);
+  for (const l of PRODUCTION_LOG_LINES) assert.match(RUN_LOG_TEMPLATE, new RegExp(`^- ${l}:$`, 'm'), `run log template has no ${l} line`);
   assert.deepEqual(MODES, ['guided', 'autonomous-preview', 'autonomous-production']);
-  assert.equal(PRODUCTION_MODE_ENABLED, false);
 });
 
-test('the example contract passes before and during a run', () => {
-  project({ 'docs/site-brief.md': brief(EXAMPLE) }, (dir) => { const r = run(dir); assert.equal(r.code, 0, r.out); assert.match(r.out, /0 error\(s\), 0 warning\(s\)/); });
-  project(started(EXAMPLE), (dir) => { const r = run(dir); assert.equal(r.code, 0, r.out); assert.match(r.out, /run started/); });
+test('both example contracts pass before and during a run', () => {
+  for (const contract of [EXAMPLE, PRODUCTION]) {
+    project({ 'docs/site-brief.md': brief(contract) }, (dir) => { const r = run(dir); assert.equal(r.code, 0, r.out); assert.match(r.out, /0 error\(s\), 0 warning\(s\)/); });
+    project(started(contract), (dir) => { const r = run(dir); assert.equal(r.code, 0, r.out); assert.match(r.out, /run started/); });
+  }
 });
 
 test('a guided brief with the untouched template passes', () => {
-  project({ 'docs/site-brief.md': brief(TEMPLATE.replace('- Mode: guided | autonomous-preview', '- Mode: guided')) }, (dir) => {
+  project({ 'docs/site-brief.md': brief(TEMPLATE.replace(TEMPLATE_MODE, '- Mode: guided')) }, (dir) => {
     const r = run(dir);
     assert.equal(r.code, 0, r.out);
   });
@@ -139,23 +143,28 @@ test('the mode must be chosen and known', () => {
   breaks({ 'docs/site-brief.md': brief(edit('- Mode: autonomous-preview', '- Mode: turbo')) }, /mode "turbo" is not known/);
 });
 
-test('autonomous-production is refused while it is switched off', () => {
-  breaks({ 'docs/site-brief.md': brief(edit('- Mode: autonomous-preview', '- Mode: autonomous-production')) }, /autonomous-production is not available/);
+test('autonomous production deploys only on request, to a named domain, with a backup and a rollback', () => {
+  const target = /- Production deploy: .*/.exec(PRODUCTION)[0];
+  breaks({ 'docs/site-brief.md': brief(edit(target, '- Production deploy: user only', PRODUCTION)) }, /with no production target is an autonomous-preview contract/);
+  breaks({ 'docs/site-brief.md': brief(edit(target, '- Production deploy: allowed: rotibusri.id', PRODUCTION)) }, /production runs only when the user asks for it/);
+  breaks({ 'docs/site-brief.md': brief(edit(target, '- Production deploy: automatic after the preview', PRODUCTION)) }, /production runs only when the user asks for it/);
+  breaks({ 'docs/site-brief.md': brief(edit(target, '- Production deploy: on request: the Netlify site', PRODUCTION)) }, /names no domain/);
+  breaks({ 'docs/site-brief.md': brief(edit(target, '- Production deploy: on request: <host, project, and domain>', PRODUCTION)) }, /"Production deploy" is not filled in/);
+  breaks({ 'docs/site-brief.md': brief(edit(/- Backup: .*\n/.exec(PRODUCTION)[0], '', PRODUCTION)) }, /no "Backup" line/);
+  breaks({ 'docs/site-brief.md': brief(edit(/- Rollback: .*/.exec(PRODUCTION)[0], '- Rollback:', PRODUCTION)) }, /"Rollback" is not filled in/);
+  breaks({ 'docs/site-brief.md': brief(edit('- Production deploy: user only', '- Production deploy: user only\n- Backup: the host keeps old deploys')) }, /"Backup" is used only by autonomous-production/, 'WARN');
 });
 
-test('when switched on, autonomous production needs a domain, backup, and rollback', () => {
-  const contract = edit('- Mode: autonomous-preview', '- Mode: autonomous-production');
-  project({ 'docs/site-brief.md': brief(contract) }, (dir) => {
-    const msgs = checkExecution(dir, { productionEnabled: true }).findings.filter((f) => f.level === 'ERROR').map((f) => f.message).join('\n');
-    assert.match(msgs, /explicit permission and the domain/);
-    assert.match(msgs, /needs a "Backup" line/);
-    assert.match(msgs, /needs a "Rollback" line/);
-  });
-  const full = edit('- Production deploy: user only', '- Production deploy: allowed: rotibusri.id\n- Backup: Netlify keeps every deploy; the owner keeps the photos\n- Rollback: publish the previous deploy in the Netlify dashboard', contract);
-  project({ 'docs/site-brief.md': brief(full) }, (dir) => {
-    const errors = checkExecution(dir, { productionEnabled: true }).findings.filter((f) => f.level === 'ERROR');
-    assert.deepEqual(errors, []);
-  });
+test('the run log records a production deploy only after the request and the backup', () => {
+  const log = (fill) => ({ 'docs/run-log.md': RUN_LOG_TEMPLATE.replace(/## Production\n[\s\S]*?\n\n/, `## Production\n${fill}\n\n`) });
+  const lines = (o) => PRODUCTION_LOG_LINES.map((l) => `- ${l}: ${o[l] ?? ''}`.trimEnd()).join('\n');
+  const done = { Requested: '2026-12-12 15:10, "deploy ke production sekarang"', Backup: 'deploy 6758ab noted', URL: 'https://rotibusri.id', Command: 'npx netlify-cli deploy --prod', Checks: 'home 200, 404 page 404, https redirect', Rollback: 'not needed' };
+  project(started(PRODUCTION, log(lines(done))), (dir) => { const r = run(dir); assert.equal(r.code, 0, r.out); });
+  breaks(started(PRODUCTION, log(lines({ ...done, Requested: '' }))), /production deploy is recorded without the user's request/);
+  breaks(started(PRODUCTION, log(lines({ ...done, Backup: '' }))), /production deploy is recorded without its backup/);
+  breaks(started(PRODUCTION, { 'docs/run-log.md': RUN_LOG_TEMPLATE.replace(/## Production\n[\s\S]*?\n\n/, '') }), /no "## Production" section/);
+  breaks(started(PRODUCTION, log(lines(done).replace('- Rollback: not needed', ''))), /no "- Rollback:" line/);
+  breaks(started(EXAMPLE, log(lines(done))), /records a production deploy but the contract is autonomous-preview/);
 });
 
 test('an autonomous contract needs every limit written down', () => {
@@ -190,7 +199,8 @@ test('preview and production deploy lines must be clear', () => {
   breaks({ 'docs/site-brief.md': brief(edit(/- Preview deploy: .*/.exec(EXAMPLE)[0], '- Preview deploy: allowed: npx vercel --prod')) }, /uses a production flag/);
   breaks({ 'docs/site-brief.md': brief(edit(/- Preview deploy: .*/.exec(EXAMPLE)[0], '- Preview deploy: maybe later')) }, /preview deploy "maybe later" is not clear/);
   breaks({ 'docs/site-brief.md': brief(edit('- Production deploy: user only', '- Production deploy: allowed: rotibusri.id')) }, /never allows a production deploy/);
-  breaks({ 'docs/site-brief.md': brief(TEMPLATE.replace('- Mode: guided | autonomous-preview', '- Mode: guided').replace('- Production deploy: user only', '- Production deploy: automatic')) }, /production deploys are the user's/);
+  breaks({ 'docs/site-brief.md': brief(TEMPLATE.replace(TEMPLATE_MODE, '- Mode: guided').replace('- Production deploy: user only | on request: <host, project, and domain>', '- Production deploy: automatic')) }, /in guided mode the user runs the production deploy/);
+  breaks({ 'docs/site-brief.md': brief(edit('- Production deploy: user only', '- Production deploy: on request: Netlify site roti-bu-sri, rotibusri.id')) }, /never allows a production deploy/);
 });
 
 test('the visual energy must match the brief', () => {
@@ -211,9 +221,10 @@ test('a run needs an approved contract and a run log', () => {
   breaks({ 'docs/site-brief.md': brief(EXAMPLE, { ticked: ['Brief', 'Architecture', 'Scaffold'] }) }, /docs\/run-log.md is missing/);
 });
 
-test('the run log keeps its headings and never records a production deploy', () => {
+test('the run log keeps its headings and its Preview section never holds a production deploy', () => {
   breaks(started(EXAMPLE, { 'docs/run-log.md': RUN_LOG_TEMPLATE.replace('## Interventions\n', '') }), /no "## Interventions" section/);
-  breaks(started(EXAMPLE, { 'docs/run-log.md': RUN_LOG_TEMPLATE.replace('- Command:', '- Command: npx netlify-cli deploy --prod') }), /records a production deploy command/);
+  breaks(started(EXAMPLE, { 'docs/run-log.md': RUN_LOG_TEMPLATE.replace('- Command:', '- Command: npx netlify-cli deploy --prod') }), /Preview section records a production deploy command/);
+  breaks(started(PRODUCTION, { 'docs/run-log.md': RUN_LOG_TEMPLATE.replace('- Command:', '- Command: npx netlify-cli deploy --prod') }), /Preview section records a production deploy command/);
   const noPreview = edit(/- Preview deploy: .*/.exec(EXAMPLE)[0], '- Preview deploy: not allowed');
   breaks(started(noPreview, { 'docs/run-log.md': RUN_LOG_TEMPLATE.replace('- URL:', '- URL: https://abc--roti.netlify.app') }), /preview URL is recorded but the contract does not allow/, 'WARN');
 });
@@ -234,15 +245,18 @@ test('every experience plan follows the contract mode and its capabilities', () 
   breaks({ 'docs/site-brief.md': brief(forbid), 'docs/experience-plan.md': plan }, new RegExp(`uses ${caps[0]}, which the contract forbids`));
   const notAllowed = edit('- Allowed capabilities: background-system, scroll-motion, motion-graphics', '- Allowed capabilities: none');
   breaks({ 'docs/site-brief.md': brief(notAllowed), 'docs/experience-plan.md': plan }, /which the contract does not allow/);
-  const guided = TEMPLATE.replace('- Mode: guided | autonomous-preview', '- Mode: guided');
+  const guided = TEMPLATE.replace(TEMPLATE_MODE, '- Mode: guided');
   breaks({ 'docs/site-brief.md': brief(guided), 'docs/experience-plan.md': plan }, /is autonomous-preview but the contract is guided/, 'WARN');
+  breaks({ 'docs/site-brief.md': brief(guided), 'docs/experience-plan.md': plan.replace('execution_mode: autonomous-preview', 'execution_mode: autonomous-production') }, /is autonomous-production but the contract is guided/);
+  breaks({ 'docs/site-brief.md': brief(PRODUCTION), 'docs/experience-plan.md': plan }, /says execution_mode autonomous-preview but the contract is autonomous-production/);
+  project({ 'docs/site-brief.md': brief(PRODUCTION), 'docs/experience-plan.md': plan.replace('execution_mode: autonomous-preview', 'execution_mode: autonomous-production') }, (dir) => { const r = run(dir); assert.equal(r.code, 0, r.out); });
 });
 
 test('check-project runs the contract checks and accepts the Execution heading', () => {
   project({ 'docs/site-brief.md': brief(edit('- Mode: autonomous-preview', '- Mode: autonomous-production')) }, (dir) => {
     const r = run(dir, checkProject);
     assert.equal(r.code, 1, r.out);
-    assert.match(r.out, /ERROR [^\n]*autonomous-production is not available/);
+    assert.match(r.out, /ERROR [^\n]*with no production target is an autonomous-preview contract/);
     assert.doesNotMatch(r.out, /unknown heading "## Execution"/);
   });
   project({ 'docs/site-brief.md': brief(EXAMPLE) }, (dir) => {

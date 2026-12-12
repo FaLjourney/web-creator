@@ -1,6 +1,6 @@
 ---
 name: site-review
-description: Pre-release check that runs audit-frontend and audit-backend at the same time, merges their findings into one list from most to least severe, then fixes Critical and Important findings after the user agrees, or inside an approved autonomous-preview contract with a bounded repair loop. Use before deploy, after big changes, or when the user asks to check the quality of the whole site. Not for checking only one side (use audit-frontend or audit-backend) or for going live (use deploy).
+description: Pre-release check that runs audit-frontend and audit-backend at the same time, merges their findings into one list from most to least severe, then fixes Critical and Important findings after the user agrees, or inside an approved autonomous contract with a bounded repair loop. Use before deploy, after big changes, or when the user asks to check the quality of the whole site. Not for checking only one side (use audit-frontend or audit-backend) or for going live (use deploy).
 ---
 
 # Pre-release review
@@ -30,7 +30,7 @@ Make one combined list from both reports: remove duplicate findings, then order 
 
 ## 3. Fix
 
-1. Ask the user for approval to fix every Critical and Important finding, unless the user has already said to keep going. The user may exclude specific findings. In an `autonomous-preview` run, the approved contract is that approval: write the merged list in `docs/run-log.md` and fix inside the contract with the repair loop in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`.
+1. Ask the user for approval to fix every Critical and Important finding, unless the user has already said to keep going. The user may exclude specific findings. In an autonomous run, the approved contract is that approval: write the merged list in `docs/run-log.md` and fix inside the contract with the repair loop in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`.
 2. Fix them one at a time. For back-end findings, add a test that proves the hole is closed (for example an access-denied test).
 3. Re-run the checks that failed and the parts of the audits related to the fix. After fixes that change the look or accessibility, run Lighthouse again and take new screenshots at 360, 768, and 1280 px, and test the keyboard path and mobile menu with the browser tool when one is available; scores and screenshots from before the fixes are not evidence for the fixed site.
 4. In the report, separate fixes that were proven (with the command, score, test, or screenshot) from fixes that were only made in code and still need a check. A fix that only holds on one host (for example a site URL that falls back correctly only on Vercel) is reported with that limit.

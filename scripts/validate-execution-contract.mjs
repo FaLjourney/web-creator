@@ -11,10 +11,9 @@ import { join, resolve, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { CAPABILITIES, parseYaml, yamlBlocks } from './validate-experience-plan.mjs';
 
-// autonomous-production is designed but switched off: production deploys run only when the user calls
-// /web-creator:deploy production. Turning it on is the plugin owner's decision; it then needs this flag,
-// references/autonomous-execution.md, new-site, deploy, and the experience plan validator to change together.
-export const PRODUCTION_MODE_ENABLED = false;
+// In autonomous-production the run ends production-ready and the production deploy itself runs only when the
+// user asks for it in the conversation ("Production deploy on request" in references/autonomous-execution.md).
+// The contract names the target, the backup, and the rollback; it never counts as the request.
 
 export const MODES = ['guided', 'autonomous-preview', 'autonomous-production'];
 export const FIELDS = ['Mode', 'Goal', 'Scope', 'Out of scope', 'Time budget', 'Cost budget', 'Performance budget',
@@ -23,6 +22,7 @@ export const FIELDS = ['Mode', 'Goal', 'Scope', 'Out of scope', 'Time budget', '
 const PRODUCTION_FIELDS = ['Backup', 'Rollback'];
 const OPTIONAL_AUTONOMOUS = ['Repair loop limit', 'Parallel work'];
 export const RUN_LOG_HEADINGS = ['Contract', 'Progress', 'Decisions', 'Checks and evidence', 'Interventions', 'Costs', 'Preview', 'Remaining issues'];
+export const PRODUCTION_LOG_LINES = ['Requested', 'Backup', 'URL', 'Command', 'Checks', 'Rollback'];
 const STAGES = ['Brief', 'Architecture', 'Scaffold', 'Design system', 'Pages and features', 'Review', 'Deploy'];
 const ENERGIES = ['calm', 'lively', 'cinematic'];
 
@@ -110,7 +110,7 @@ export function capabilityList(value) {
 
 // ---------- Checks ----------
 
-export function checkExecution(root, { productionEnabled = PRODUCTION_MODE_ENABLED, scanSecrets = true } = {}) {
+export function checkExecution(root, { scanSecrets = true } = {}) {
   const findings = [];
   const relp = (p) => relative(root, p).split('\\').join('/') || '.';
   const add = (level, file, line, message, fix) => findings.push({ level, file: relp(file), line, message, fix });
@@ -145,21 +145,18 @@ export function checkExecution(root, { productionEnabled = PRODUCTION_MODE_ENABL
   const modeRaw = val('Mode');
   let mode = null;
   if (!fields.has('Mode') || isEmpty(modeRaw) || isPlaceholder(modeRaw)) {
-    add('ERROR', briefPath, at('Mode'), 'the contract has no chosen Mode', 'write "- Mode: guided" or "- Mode: autonomous-preview"');
+    add('ERROR', briefPath, at('Mode'), 'the contract has no chosen Mode', 'write "- Mode: guided", "- Mode: autonomous-preview", or "- Mode: autonomous-production"');
   } else {
     const m = modeRaw.toLowerCase().match(/^[a-z-]+/)?.[0];
-    if (m === 'autonomous-production' && !productionEnabled) {
-      add('ERROR', briefPath, at('Mode'), 'autonomous-production is not available in this version: production deploys run only when the user calls /web-creator:deploy production', 'use autonomous-preview; the user deploys production after reviewing the preview');
-    } else if (!MODES.includes(m)) {
-      add('ERROR', briefPath, at('Mode'), `mode "${modeRaw}" is not known`, 'use guided or autonomous-preview');
-    } else mode = m;
+    if (!MODES.includes(m)) add('ERROR', briefPath, at('Mode'), `mode "${modeRaw}" is not known`, 'use guided, autonomous-preview, or autonomous-production');
+    else mode = m;
   }
   const autonomous = mode === 'autonomous-preview' || mode === 'autonomous-production';
   const runStarted = runLogExists || STAGES.slice(1).some((s) => ticked.has(s));
 
   if (mode === 'guided') {
     const prod = val('Production deploy');
-    if (!isEmpty(prod) && !isPlaceholder(prod) && !/^(user only|not allowed)\b/i.test(prod)) add('ERROR', briefPath, at('Production deploy'), 'in guided mode production deploys are the user\'s', 'write "- Production deploy: user only"');
+    if (!isEmpty(prod) && !isPlaceholder(prod) && !/^(user only|not allowed)\b/i.test(prod)) add('ERROR', briefPath, at('Production deploy'), 'in guided mode the user runs the production deploy', 'write "- Production deploy: user only"');
     const prev = val('Preview deploy');
     if (/^allowed\b/i.test(prev)) add('WARN', briefPath, at('Preview deploy'), 'in guided mode the user runs /web-creator:deploy, so this line has no effect', 'leave it empty, or switch to autonomous-preview with the user\'s approval');
     if (runLogExists) add('WARN', runLogPath, 1, 'docs/run-log.md exists but the contract mode is guided', 'set the mode the user approved, or keep the run log as notes only');
@@ -167,7 +164,7 @@ export function checkExecution(root, { productionEnabled = PRODUCTION_MODE_ENABL
 
   // Autonomous contract fields
   if (autonomous) {
-    const required = FIELDS.filter((f) => f !== 'Mode' && !OPTIONAL_AUTONOMOUS.includes(f));
+    const required = [...FIELDS.filter((f) => f !== 'Mode' && !OPTIONAL_AUTONOMOUS.includes(f)), ...(mode === 'autonomous-production' ? PRODUCTION_FIELDS : [])];
     for (const f of required) {
       if (!fields.has(f)) add('ERROR', briefPath, sec.line, `the contract has no "${f}" line`, `add "- ${f}:" (references/autonomous-execution.md, The contract)`);
       else if (isEmpty(val(f)) || isPlaceholder(val(f))) add('ERROR', briefPath, at(f), `"${f}" is not filled in`, 'write the value the user approves; an autonomous run needs every limit written down');
@@ -228,11 +225,16 @@ export function checkExecution(root, { productionEnabled = PRODUCTION_MODE_ENABL
     }
     const prod = val('Production deploy');
     if (!isEmpty(prod) && !isPlaceholder(prod)) {
-      if (mode === 'autonomous-preview' && !/^(user only|not allowed)\b/i.test(prod)) add('ERROR', briefPath, at('Production deploy'), 'an autonomous-preview contract never allows a production deploy', 'write "- Production deploy: user only"');
+      if (mode === 'autonomous-preview' && !/^(user only|not allowed)\b/i.test(prod)) add('ERROR', briefPath, at('Production deploy'), 'an autonomous-preview contract never allows a production deploy', 'write "- Production deploy: user only", or switch to autonomous-production with the user\'s approval');
       if (mode === 'autonomous-production') {
-        if (!/^allowed\s*:\s*\S*\.\S+/i.test(prod)) add('ERROR', briefPath, at('Production deploy'), 'autonomous production needs the explicit permission and the domain', 'write "allowed: <domain>"');
-        for (const f of PRODUCTION_FIELDS) if (isEmpty(val(f))) add('ERROR', briefPath, at(f), `autonomous production needs a "${f}" line`, `write the ${f.toLowerCase()} plan the user approved`);
+        if (/^(user only|not allowed)\b/i.test(prod)) add('ERROR', briefPath, at('Production deploy'), 'an autonomous-production contract with no production target is an autonomous-preview contract', 'write "on request: <host, project, and domain>", or use autonomous-preview');
+        else if (!/^on request\s*:/i.test(prod)) add('ERROR', briefPath, at('Production deploy'), `production deploy "${prod}" is not clear: production runs only when the user asks for it`, 'write "on request: <host, project, and domain>"');
+        else if (!/\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b/i.test(prod.replace(/^on request\s*:/i, ''))) add('ERROR', briefPath, at('Production deploy'), 'the production target names no domain', 'write the host, the project, and the production domain, for example "on request: Netlify site roti-bu-sri, rotibusri.id"');
+        else if (/--prod\b|--production\b/i.test(prod)) add('WARN', briefPath, at('Production deploy'), 'the production line holds a command', 'name the target only; the command comes from the deploy skill when the user asks');
       }
+    }
+    if (mode !== 'autonomous-production') {
+      for (const f of PRODUCTION_FIELDS) if (fields.has(f) && !isEmpty(val(f))) add('WARN', briefPath, at(f), `"${f}" is used only by autonomous-production`, 'remove the line, or switch the mode with the user\'s approval');
     }
 
     // Approval and the run log
@@ -248,8 +250,22 @@ export function checkExecution(root, { productionEnabled = PRODUCTION_MODE_ENABL
       for (const h of RUN_LOG_HEADINGS) if (!findSection(logSecs, h)) add('ERROR', runLogPath, 1, `the run log has no "## ${h}" section`, 'restore the heading from the template in references/autonomous-execution.md');
       const preview = findSection(logSecs, 'Preview');
       for (const l of preview?.lines ?? []) {
-        if (/--prod\b|--production\b/i.test(l.text)) add('ERROR', runLogPath, l.n, 'the run log records a production deploy command', 'production deploys run only when the user calls /web-creator:deploy production');
+        if (/--prod\b|--production\b/i.test(l.text)) add('ERROR', runLogPath, l.n, 'the Preview section records a production deploy command', 'a preview never uses --prod; a production deploy is recorded under ## Production, after the user asked for it');
         else if (/https?:\/\/\S+/.test(l.text) && !previewAllowed) add('WARN', runLogPath, l.n, 'a preview URL is recorded but the contract does not allow Claude to deploy a preview', 'check that the user deployed it, or ask for the contract to allow it');
+      }
+      const production = findSection(logSecs, 'Production');
+      const logLine = (name) => production?.lines.find((l) => new RegExp(`^\\s*-\\s*${name}\\s*:`, 'i').test(l.text));
+      const logValue = (name) => clean(logLine(name)?.text.split(':').slice(1).join(':'));
+      const deployed = (production?.lines ?? []).some((l) => /--prod\b|--production\b/i.test(l.text)) || !isEmpty(logValue('URL')) || !isEmpty(logValue('Command'));
+      if (mode === 'autonomous-production') {
+        if (!production) add('ERROR', runLogPath, 1, 'the run log has no "## Production" section', 'restore it from the template in references/autonomous-execution.md');
+        else {
+          for (const name of PRODUCTION_LOG_LINES) if (!logLine(name)) add('ERROR', runLogPath, production.line, `the Production section has no "- ${name}:" line`, 'restore the line from the template');
+          if (deployed && isEmpty(logValue('Requested'))) add('ERROR', runLogPath, logLine('Requested')?.n ?? production.line, 'a production deploy is recorded without the user\'s request', 'production runs only after the user asks in the conversation; write when and in which words they asked, or roll back and ask');
+          if (deployed && isEmpty(logValue('Backup'))) add('ERROR', runLogPath, logLine('Backup')?.n ?? production.line, 'a production deploy is recorded without its backup', 'make and check the backup the contract names before every production deploy');
+        }
+      } else if (production && deployed) {
+        add('ERROR', runLogPath, production.line, `the run log records a production deploy but the contract is ${mode}`, 'production deploys in this mode run only from /web-creator:deploy production; keep the run log to the preview');
       }
     }
   }
@@ -266,8 +282,9 @@ export function checkExecution(root, { productionEnabled = PRODUCTION_MODE_ENABL
       const page = plan.page ?? `block at line ${blk.firstLine}`;
       const ln = (k) => lines.get(k) ?? blk.firstLine;
       const pm = plan.execution_mode;
-      if (autonomous && pm !== 'autonomous-preview') add('ERROR', planPath, ln('execution_mode'), `the plan for "${page}" says execution_mode ${pm ?? '(missing)'} but the contract is ${mode}`, 'set execution_mode: autonomous-preview');
+      if (autonomous && pm !== mode) add('ERROR', planPath, ln('execution_mode'), `the plan for "${page}" says execution_mode ${pm ?? '(missing)'} but the contract is ${mode}`, `set execution_mode: ${mode}`);
       if (mode === 'guided' && pm === 'autonomous-preview') add('WARN', planPath, ln('execution_mode'), `the plan for "${page}" is autonomous-preview but the contract is guided`, 'right only after the user said to keep going; otherwise set execution_mode: guided');
+      if (mode === 'guided' && pm === 'autonomous-production') add('ERROR', planPath, ln('execution_mode'), `the plan for "${page}" is autonomous-production but the contract is guided`, 'set execution_mode: guided; only an approved contract makes a run autonomous');
       if (!autonomous) continue;
       const moments = [['primary_moment', plan.primary_moment], ...(Array.isArray(plan.supporting) ? plan.supporting.map((e, i) => [`supporting.${i}`, e]) : [])];
       for (const [path, e] of moments) {
