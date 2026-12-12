@@ -23,13 +23,14 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/profiles/README.md`, choose the best-fitt
 Ask only what is still unknown, at most 4 questions per message, ordered from the most decisive. Every sub-question counts as a question: "What is the goal, who is it for, and what language?" is three. Use multiple choice when the answers can be predicted (the multiple-choice question tool when available), because it is easier for beginners. Combine:
 
 - General questions: the main goal and the action you most want from visitors, the audience and content language, existing material (logo, colors, fonts, photos, text, domain).
-- Visual questions, because references decide the look far better than words like "modern" or "premium". Ask each of these once; the answers feed the visual direction, the background system, and scroll motion together:
+- Visual questions, because references decide the look far better than words like "modern" or "premium". Ask each of these once; the answers feed the visual direction, the background system, scroll motion, and motion graphics together:
   1. Three words for the feel the site should have.
   2. Sites, images, or backgrounds the user likes and dislikes, each with the reason.
   3. The one thing visitors should remember.
   4. What from the product, the subject, or the brand could become a visual motif (for example a pattern the product makes, real photos of the place or team, a material, a map), with example answers.
   5. Anything the user explicitly does not want (for example gradients, stock photos of models, pop-ups, loud colors, animation).
   6. One energy level for motion and backgrounds together: calm, lively, or cinematic, plus any scroll effects wanted or not wanted (for example parallax, pinned sections, horizontal galleries).
+     Only when the user picks lively or cinematic and the site is not in `quick` depth, follow up once, in the next message, with: what motion should do (show the brand, explain how it works, prove the product, or set a mood), and which animation assets already exist (logo SVG, illustrations, Lottie or Rive files, video, product screenshots). Things not wanted, such as video, particles, or text animation, belong in question 5.
   7. Whether the site needs a dark mode.
 
   For a small content-only site (likely `quick` depth, step 5), ask only 1, 2, and 5. Derive the motif from the subject, the energy from the feel words, and dark mode as not needed, and list them under Assumptions so the user can correct them in the summary. If the user has no references, propose a direction from the subject of the site, not from a template for the industry, and record it as an assumption.
@@ -147,6 +148,8 @@ Choose the **Depth** from the answers: `full` when there is any sign-in, payment
 - Motif source (from the product, subject, or brand):
 - Do not want:
 - Energy (motion and backgrounds): calm | lively | cinematic
+- Motion goal (lively or cinematic only): brand | explain | product proof | mood
+- Motion assets available:
 - Scroll effects wanted; not wanted:
 - Dark mode: not needed | yes | follows the device setting
 

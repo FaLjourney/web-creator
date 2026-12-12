@@ -4,9 +4,8 @@ Reference for the `scroll-motion` skill and for the front-end audit. The rule be
 
 ## Motion budget
 
-The starting budget for one page. The brief may change it; record any deviation and its reason in `docs/motion.md`.
+The page motion budget is in `motion-graphics.md` in this folder: one main moment per page (a main motion graphic or a main scroll moment, never both) and at most two supporting moments. It counts scroll effects, motion graphics, and moving backgrounds together. The limits below apply to scroll effects within that budget; record any deviation the brief asks for, with its reason, in `docs/motion.md`.
 
-- **One main scroll moment per page**, for example a light hero parallax or one pinned story.
 - Light reveals may repeat, with one pattern, and not on every small element.
 - Parallax only on backgrounds, images, or decoration; never on body text, buttons, prices, forms, or navigation.
 - At most one pinned section per page, and only for a sequence that must be read step by step.
@@ -14,7 +13,7 @@ The starting budget for one page. The brief may change it; record any deviation 
 - Smooth scrolling is not a default. Use it only when the brief asks for a cinematic feel and every anchor, modal, nested scroll area, and keyboard path has been tested.
 - Dashboards, data pages, checkout, and long forms stay still.
 
-The brief's **Energy** line sets the level for motion and backgrounds together: `calm` (no scroll effects, or light reveals only), `lively` (reveals plus one light main moment), or `cinematic` (one scrubbed or pinned main moment, still within the budget). The **Scroll effects** line lists effects the user wants or does not want.
+The brief's **Energy** line sets the ceiling (table in `motion-graphics.md`): `calm` means no scroll effects or light reveals only, `lively` reveals plus one light main moment, and `cinematic` one scrubbed or pinned main moment. The **Scroll effects** line lists effects the user wants or does not want.
 
 ## Effect catalog
 

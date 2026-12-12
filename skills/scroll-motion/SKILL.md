@@ -8,7 +8,7 @@ argument-hint: "[page or section] [effect, optional]"
 
 Request: $ARGUMENTS
 
-Scroll is how visitors read and control a page, not a stage that must always move. This skill decides whether a page needs scroll motion at all, which effect fits, the lightest technology for it, and proves the result does not get in the visitor's way. The catalog, budget, and detailed rules are in `${CLAUDE_PLUGIN_ROOT}/references/scroll-motion.md`; read it before step 2.
+Scroll is how visitors read and control a page, not a stage that must always move. Motion graphics (logo reveals, explainers, product or interface in action) belong to the `motion-graphics` skill; when one is driven by scroll, that skill writes its storyboard and this skill builds the trigger and scroll behavior. This skill decides whether a page needs scroll motion at all, which effect fits, the lightest technology for it, and proves the result does not get in the visitor's way. The catalog, budget, and detailed rules are in `${CLAUDE_PLUGIN_ROOT}/references/scroll-motion.md`; read it before step 2.
 
 ## 1. Motion inventory
 
@@ -17,7 +17,7 @@ Read `docs/site-brief.md` (the **Energy** and **Scroll effects** lines under Vis
 | Section | Purpose of the motion | Effect | Technology | Mobile | Reduced motion |
 |---|---|---|---|---|---|
 
-Each effect must answer three questions in the Purpose column: what information or feeling does it help, what is lost if it is removed, and can the visitor still read and act without it. If the first answer is unclear, the effect is not built. Apply the motion budget from the reference file: one main scroll moment per page, parallax only on backgrounds and decoration, at most one pinned section, and none on dashboards, data pages, checkout, or long forms. A deviation the brief asks for is recorded with its reason.
+Each effect must answer three questions in the Purpose column: what information or feeling does it help, what is lost if it is removed, and can the visitor still read and act without it. If the first answer is unclear, the effect is not built. Apply the page motion budget in `${CLAUDE_PLUGIN_ROOT}/references/motion-graphics.md`, which counts motion graphics and moving backgrounds too: one main moment per page, so a pinned or scrubbed moment cannot sit next to a main motion graphic. Then the scroll limits in the reference file: parallax only on backgrounds and decoration, at most one pinned section, and none on dashboards, data pages, checkout, or long forms. A deviation the brief asks for is recorded with its reason.
 
 Moving backgrounds (a parallax background layer, or ambient motion such as a slow aurora or a shader) are effects too and get their own row; follow "Background motion" in the reference file: at most one moving background per page, on the hero or one stage section only, never on dashboards, checkout, forms, or tables.
 

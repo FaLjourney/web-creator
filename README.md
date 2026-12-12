@@ -49,6 +49,7 @@ Claude interviews you, writes the brief and the stack choice, and then works thr
 | Skill `build-feature` | `/web-creator:build-feature [feature]` | Builds one feature from database to UI and tests, or several independent features at the same time through sub-agents |
 | Skill `add-3d` | `/web-creator:add-3d [element]` | Adds a 3D element: the model, GLB optimization, display in the project's stack, and a fallback |
 | Skill `scroll-motion` | `/web-creator:scroll-motion [page] [effect]` | Scroll effects with a purpose: a motion inventory, the lightest technology (CSS, IntersectionObserver, or GSAP), and checks on several scroll positions with reduced motion and without JavaScript |
+| Skill `motion-graphics` | `/web-creator:motion-graphics [page] [goal]` | Motion graphics with a purpose from a catalog of 24 types: a storyboard, the lightest format (CSS and SVG, GSAP, Lottie, Rive, canvas, video), the still end state first, and start, middle, and end frames checked |
 | Skill `audit-frontend` | `/web-creator:audit-frontend [page]` | Front-end audit: accessibility, performance, SEO, responsiveness, design system and backgrounds, browser security, 3D. Reports only |
 | Skill `audit-backend` | `/web-creator:audit-backend [feature]` | Back-end audit: sign-in, authorization, database access rules, validation, secrets, payments, data, logs, rate limits. Reports only |
 | Skill `site-review` | `/web-creator:site-review` | Runs both audits at the same time before release, merges the findings, then fixes Critical and Important ones after you agree |
@@ -74,7 +75,8 @@ Some work can be done by sub-agents at the same time: the two audits in `site-re
 | `references/modules/` | Capability modules for any profile: booking and time slots, subscriptions and access, search and filters, notifications |
 | `references/i18n.md` | Multilingual sites: URLs per language, `hreflang`, translation files, formats, right-to-left layouts, and checks |
 | `references/backgrounds.md` | Background system: 20 background recipes (BG-01 to BG-20), the intensity scale and home page rhythm, layers, tokens, the background layer component, mobile, dark mode, performance, and anti-patterns |
-| `references/scroll-motion.md` | Scroll motion: the motion budget, effect catalog, implementation rules per stack, accessibility, and performance |
+| `references/scroll-motion.md` | Scroll motion: scroll limits within the page motion budget, effect catalog, implementation rules per stack, accessibility, and performance |
+| `references/motion-graphics.md`, `motion-formats.md`, `motion-qa.md` | Motion graphics: the page motion budget, 24 types (MG-01 to MG-24), the storyboard, formats lightest first with their packages and licenses, and frame checks |
 | `references/operations.md` | Operations after release: defaults per depth, the `docs/operations.md` template, tools per job, backups and restore tests, Dependabot and a scheduled GitHub Actions workflow, and the incident runbook |
 | `references/privacy.md` | Privacy and legal basics (not legal advice): brief questions, `docs/privacy.md`, a checklist per feature, the privacy notice and terms, data breach deadlines, and laws by region |
 | `references/visual-regression.md` | Screenshot tests that catch unintended visual changes: what to cover, Playwright Test setup, frozen time, tolerances, baselines per operating system, and CI |
