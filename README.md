@@ -77,10 +77,16 @@ Some work can be done by sub-agents at the same time: the two audits in `site-re
 | `references/scroll-motion.md` | Scroll motion: the motion budget, effect catalog, implementation rules per stack, accessibility, and performance |
 | `references/operations.md` | Operations after release: defaults per depth, the `docs/operations.md` template, tools per job, backups and restore tests, Dependabot and a scheduled GitHub Actions workflow, and the incident runbook |
 | `references/privacy.md` | Privacy and legal basics (not legal advice): brief questions, `docs/privacy.md`, a checklist per feature, the privacy notice and terms, data breach deadlines, and laws by region |
+| `references/visual-regression.md` | Screenshot tests that catch unintended visual changes: what to cover, Playwright Test setup, frozen time, tolerances, baselines per operating system, and CI |
+| `references/device-matrix.md` | Which browsers and devices to check per depth, how to imitate a weak phone with CPU and network slowing, and what emulation cannot prove |
+| `references/recovery.md` | Migrations that can go back (expand then contract), a rollback drill on a copy, restoring a backup into a copy, and rolling back a release |
+| `references/load-testing.md` | Light load tests before a launch or spike: rules, targets, `autocannon` commands, and how to read the results |
+| `references/threat-model.md` | The `## Threats and abuse` table and a catalog of abuse (account takeover, card testing, refund and payout abuse, inventory holds, spam, SMS pumping, insiders) with controls and tests |
 | `references/lean-code.md` | Just enough code: the smallest complete change, what must never be cut, and how shortcuts are recorded |
 | `references/companions.md` | Other plugins that are used when installed, and the rules for them |
 | `references/parallel.md` | When work may be done at the same time by sub-agents, how batches are built, file boundaries, and the checks afterwards |
 | `references/integrations/payments.md` | A swappable payment layer, with Xendit and Stripe as examples |
+| `references/integrations/reconciliation.md` | A scheduled comparison of the provider's transactions, the site's payments, and the ledger, with a tested SQL query and what each difference means |
 | `references/integrations/analytics.md` | From the brief's measure of success to events, a funnel, and a monthly report; cookieless tools first |
 | `references/integrations/cms.md` | Content editing for people who do not code: options from a marked data file to a headless CMS, drafts, media, editorial SEO, and the editor's guide |
 | `references/integrations/email.md` | Transactional and marketing email: provider choice, SPF, DKIM, and DMARC, sending without blocking, no duplicates, bounces, and Supabase Auth's SMTP limits |

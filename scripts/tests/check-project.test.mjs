@@ -298,3 +298,42 @@ test('a backup file that Git does not ignore is an error', () => {
     assert.doesNotMatch(after.out, /backup file/);
   });
 });
+
+const FULL = BRIEF.replace('- Depth: quick (no accounts, no payments, no stored personal data)', '- Depth: full (accounts and payments)')
+  .replace('| Payments | none |', '| Payments | Xendit |')
+  .replace('- [x] Architecture: not needed', '- [x] Architecture');
+const ARCH = `# Architecture: Studio Napas
+
+## Build plan
+| # | Item | Tag | Depends on | Done when | Status | Evidence |
+|---|---|---|---|---|---|---|
+| 1 | Home | page | - | builds | done | build passed |
+`;
+
+test('a full-depth architecture without a threats section is a warning', () => {
+  withProject({ 'docs/site-brief.md': FULL, 'docs/architecture.md': ARCH }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 0, out);
+    assert.match(out, /WARN docs\/architecture\.md:1: depth is full but there is no "## Threats and abuse" section/);
+  });
+  const withThreats = ARCH + '\n## Threats and abuse\n| Flow | Abuse | Likelihood | Impact | Control | Test |\n|---|---|---|---|---|---|\n| Sign-in | Credential stuffing | High | High | limits | 429 test |\n';
+  withProject({ 'docs/site-brief.md': FULL, 'docs/architecture.md': withThreats }, (dir) => {
+    assert.doesNotMatch(run(dir).out, /Threats and abuse/);
+  });
+});
+
+test('a site that takes payments needs a reconciliation row in the schedule', () => {
+  const brief = LIVE.replace('| Payments | none |', '| Payments | Xendit |');
+  withProject({ 'docs/site-brief.md': brief, ...AUDITS, 'docs/operations.md': OPS }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 0, out);
+    assert.match(out, /WARN docs\/operations\.md:\d+: the site takes payments but the Schedule has no "Payment reconciliation" row/);
+  });
+  const ops = OPS.replace('| Lighthouse |', '| Payment reconciliation | week | daily job report | 2026-12-11 | 2999-01-01 | 0 differences |\n| Lighthouse |');
+  withProject({ 'docs/site-brief.md': brief, ...AUDITS, 'docs/operations.md': ops }, (dir) => {
+    assert.doesNotMatch(run(dir).out, /Payment reconciliation/);
+  });
+  withProject({ 'docs/site-brief.md': LIVE, ...AUDITS, 'docs/operations.md': OPS }, (dir) => {
+    assert.doesNotMatch(run(dir).out, /Payment reconciliation/);
+  });
+});

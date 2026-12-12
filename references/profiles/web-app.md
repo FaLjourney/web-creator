@@ -68,6 +68,7 @@ Only public pages need SEO. Application pages get `noindex`. Performance focuses
 - [ ] Users of tenant A cannot access tenant B's data through the URL or the API.
 - [ ] Every application page has loading, empty, and error states.
 - [ ] Destructive actions ask for confirmation.
+- [ ] The `## Threats and abuse` table covers account takeover, trial and sign-up abuse, mass export, and expensive endpoints (`${CLAUDE_PLUGIN_ROOT}/references/threat-model.md`), each with a passing test.
 
 ## Common mistakes
 

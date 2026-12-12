@@ -31,6 +31,8 @@ Dates in `docs/operations.md` are `YYYY-MM-DD` so the project check can read the
 | Domain and certificate | Renewal date recorded, reminder 30 days before | Same | Same |
 | Privacy review | When the site starts collecting new data | Yearly | Yearly, and when data, processors, or laws change |
 | Incident runbook | Three lines: who to call, how to roll back, where the backup is | Short runbook | Full runbook with roles |
+| Payment reconciliation (sites that take payments) | None | Weekly, by hand from the provider's transaction report | Daily job against the provider (`integrations/reconciliation.md`), report reviewed weekly |
+| Light load test | None | None | Before a launch, a campaign, or an expected spike (`load-testing.md`), against a preview |
 
 A user may choose a lighter schedule; record it in `docs/decisions.md` with the reason, the same as any accepted risk.
 
@@ -59,6 +61,7 @@ Headings stay in English so the project check and the skills can find them; the 
 | Analytics report | month | <analytics tool>, see Reports | | | |
 | Cost review | quarter | usage pages of every paid service | | | |
 | Domain renewal | year | <registrar>, auto-renew <on/off> | | YYYY-MM-DD | |
+| Payment reconciliation | week | daily job report, or the provider's transaction report by hand | | | |
 
 ## Backups and restore
 - What is backed up, where, how often, and for how long:
@@ -115,7 +118,7 @@ Examples: Sentry (has a free developer plan), the host's runtime logs (Vercel, N
 
 Backup files hold personal data. They go to a folder listed in `.gitignore` (for example `backups/`), are never committed, and are kept encrypted or in an access-controlled place the user owns.
 
-**Restore test:** restore the latest backup into a separate project or database, never production. Compare row counts of the key tables with production (or with the counts recorded at backup time), open the app against the copy and run one core flow, and record the date, the time the restore took, and what was compared. Remove the copy afterwards only with the user's approval.
+**Restore test:** restore the latest backup into a separate project or database, never production. Compare row counts of the key tables with production (or with the counts recorded at backup time), open the app against the copy and run one core flow, and record the date, the time the restore took, and what was compared. Remove the copy afterwards only with the user's approval. The commands and the fingerprint query are in drill 2 of `recovery.md`.
 
 ### Dependency updates
 

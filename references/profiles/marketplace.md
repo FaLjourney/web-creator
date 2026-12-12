@@ -208,6 +208,8 @@ ProductCard, Price (with a struck-through price), Rating, QuantityStepper, Varia
 - [ ] Stock does not go negative when two buyers buy the last item at the same time.
 - [ ] Expired orders release their stock.
 - [ ] The seller balance equals completed orders minus commission and payouts.
+- [ ] A scheduled reconciliation compares the provider's transactions, payments, and the ledger (`${CLAUDE_PLUGIN_ROOT}/references/integrations/reconciliation.md`), and its last report was looked at.
+- [ ] The `## Threats and abuse` table covers card testing, refund abuse, payout detail changes, fake orders between a buyer and a seller, and new-seller payout holds (`${CLAUDE_PLUGIN_ROOT}/references/threat-model.md`), each with a passing test.
 - [ ] Transactional emails are sent through a queue.
 - [ ] Product page structured data is valid.
 - [ ] The seeder provides at least 2 sellers, 20 products, and orders in various statuses.

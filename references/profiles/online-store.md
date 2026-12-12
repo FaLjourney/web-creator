@@ -72,6 +72,8 @@ ProductCard, Price, VariantPicker, QuantityStepper, CartDrawer, AddressForm, Ord
 - [ ] The total cannot be manipulated from the client.
 - [ ] Stock cannot go negative.
 - [ ] The order confirmation email is sent.
+- [ ] A scheduled reconciliation with the payment provider exists (`${CLAUDE_PLUGIN_ROOT}/references/integrations/reconciliation.md`).
+- [ ] The `## Threats and abuse` table covers card testing, price tampering, promo abuse, and refunds (`${CLAUDE_PLUGIN_ROOT}/references/threat-model.md`).
 
 ## Common mistakes
 

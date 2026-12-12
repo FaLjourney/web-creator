@@ -43,7 +43,8 @@ Required rules:
 - Changes that touch several rows or tables (checkout, stock, balances) run in one database transaction.
 - Money is stored as an integer in the smallest unit or as a decimal, never as a float. Prices and totals are recalculated on the server.
 - Third-party integrations use the official SDK or API in sandbox mode, with keys from environment variables. Check the service's latest documentation before writing code.
-- Payment, refund, and payout features follow `${CLAUDE_PLUGIN_ROOT}/references/integrations/payments.md`: one provider interface, one adapter per provider chosen in the brief, and standard events. Order logic never calls a provider SDK directly.
+- Payment, refund, and payout features follow `${CLAUDE_PLUGIN_ROOT}/references/integrations/payments.md`: one provider interface, one adapter per provider chosen in the brief, and standard events. Order logic never calls a provider SDK directly. The payment slice includes the reconciliation import and comparison from `${CLAUDE_PLUGIN_ROOT}/references/integrations/reconciliation.md`, tested with planted differences and a clean period.
+- Controls from the `## Threats and abuse` table of `docs/architecture.md` that belong to this feature are built with it, each with the test named in the table.
 - Webhooks: verify the signature, process idempotently, record received events, and respond quickly, then do heavy work in a queue.
 - Slow work (email, image processing, syncing) runs in a queue.
 - Email follows `${CLAUDE_PLUGIN_ROOT}/references/integrations/email.md`: sent after the action is saved, never blocking the user, at most once per message (a unique key such as order and kind), through the provider chosen in `docs/architecture.md`, and caught locally in development (for Supabase, Mailpit).

@@ -70,4 +70,4 @@ Search result pages with free text are `noindex` and not in the sitemap; categor
 
 ## Version notes
 
-Last checked: 2026-12-11. The SQL above ran in PGlite 0.6.3 (PostgreSQL 19.0) with `pg_trgm`: `websearch_to_tsquery('simple', 'kopi sangrai')` found "Kopi Arabika Gayo", and `name % 'kopi arabica'` matched it with similarity 0.48. That PostgreSQL lists an `indonesian` text search configuration; older versions may not, so check with the query above.
+Last checked: 2026-12-11. The SQL above ran in PGlite 0.6.3 (PostgreSQL 19.0) with `pg_trgm`: `websearch_to_tsquery('simple', 'kopi sangrai')` found "Kopi Arabika Gayo", and `name % 'kopi arabica'` matched it with similarity 0.48. The same queries gave the same results on a local PostgreSQL 16.15 server, which also lists `indonesian`; older versions may not, so check with the query above.
