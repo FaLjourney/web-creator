@@ -4,12 +4,16 @@
 // Exit codes: 0 = no errors, 1 = errors found, 2 = not a web-creator project (no docs/site-brief.md).
 // Uses only the Node.js standard library (Node 18 or newer). Writes nothing and changes nothing;
 // in a Git repository it runs `git ls-files`, which only reads.
-// When docs/content-assets.md (or .yaml) exists, it also runs the checks of validate-content-assets.mjs.
+// When docs/content-assets.md (or .yaml) exists, it also runs the checks of validate-content-assets.mjs;
+// when docs/data-migration.md (or .yaml) exists, those of validate-data-migration.mjs; and when
+// docs/experiments.md exists, those of validate-experiments.mjs.
 
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, relative, dirname, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { checkContentAssets } from './validate-content-assets.mjs';
+import { checkDataMigration } from './validate-data-migration.mjs';
+import { checkExperiments } from './validate-experiments.mjs';
 
 const args = process.argv.slice(2);
 const asJson = args.includes('--json');
@@ -309,6 +313,14 @@ if (existsSync(contentMd) || existsSync(contentYaml)) {
   findings.push(...checkContentAssets(root, { gateLevel: ticked('Review') ? 'WARN' : 'INFO' }).findings);
 } else if ((depth === 'standard' || depth === 'full') && ticked('Design system')) {
   add('WARN', briefPath, stages['Design system'].n, `depth is ${depth} but docs/content-assets.md is missing`, 'run the content-and-assets skill: the content pack and the asset registry come before the first page');
+}
+
+// 9b. Data migration and growth experiments (conditional skills; only when their documents exist)
+if (existsSync(join(root, 'docs', 'data-migration.md')) || existsSync(join(root, 'docs', 'data-migration.yaml'))) {
+  findings.push(...checkDataMigration(root).findings);
+}
+if (existsSync(join(root, 'docs', 'experiments.md'))) {
+  findings.push(...checkExperiments(root).findings);
 }
 
 // 10. Links in project documents

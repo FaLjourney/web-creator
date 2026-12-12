@@ -1,6 +1,6 @@
 ---
 name: content-and-assets
-description: Prepares and checks a website's real content and assets before pages are built: facts and claims, message hierarchy and voice, page copy and metadata, photos, illustrations, icons, video, fonts, motion and 3D assets, licenses and provenance, alt text, captions, content models, placeholders, and production readiness. Use after the brief and before visual direction, design system, or page building, when the user provides copy or assets, asks to write or fix website content, asks whether testimonials, logos, photos, or fonts may be used, or before release. Not for choosing the visual moment (use visual-director), layout and components (use design-system or build-page), CMS tooling alone (use the CMS reference through architecture), or reporting a finished site's quality (use audit-frontend).
+description: Prepares and checks a website's real content and assets before pages are built: facts and claims, message hierarchy and voice, page copy and metadata, photos, illustrations, icons, video, fonts, motion and 3D assets, licenses and provenance, alt text, captions, content models, placeholders, and production readiness. Use after the brief and before visual direction, design system, or page building, when the user provides copy or assets, asks to write or fix website content, asks whether testimonials, logos, photos, or fonts may be used, or before release. Not for choosing the visual moment (use visual-director), layout and components (use design-system or build-page), CMS tooling alone (use the CMS reference through architecture), testing which copy converts better (use growth-experiments), or reporting a finished site's quality (use audit-frontend).
 argument-hint: "[page, content, or assets to prepare]"
 ---
 
@@ -15,6 +15,8 @@ A page built from random copy and stock photos cannot be judged, and a page buil
 - In stage 4 of `new-site`, first, before `visual-director` and `design-system`. It adds no approval of its own: the content pack is shown together with the experience plan and the design system plan.
 - On its own when the user provides copy or assets, asks for website copy, asks whether a testimonial, logo, photo, video, or font may be used, or when content changes on a site that is already built.
 - Before release, as the content gate that `site-review` and `deploy` rely on.
+- When `data-migration` brings content and media from an old site: migrated claims enter as `draft` until the user or a source confirms them, important migrated media enter the registry as `pending` until their license and permission are known, and content that is no longer true is listed for the user.
+- When `growth-experiments` needs a variant headline, claim, or asset: it is written here first like any other claim or asset, with the experiment ID in `notes`, and it meets the same rules as the control.
 - Depth decides the documents (see "Depth" in the reference): `quick` keeps everything in the brief's `## Content and assets` section; `standard` and `full` write `docs/content-assets.md` from `${CLAUDE_PLUGIN_ROOT}/references/content-assets-template.md`.
 
 ## 1. Read the brief and inventory

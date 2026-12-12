@@ -29,7 +29,7 @@ The repository is also a plugin marketplace with one plugin in it. In a Claude C
 /plugin install web-creator@faljourney
 ```
 
-Then run `/reload-plugins` or start a new session. Type `/web-creator:` and the eighteen skills should appear in the list.
+Then run `/reload-plugins` or start a new session. Type `/web-creator:` and the twenty skills should appear in the list.
 
 To update later, from a terminal:
 
@@ -127,6 +127,8 @@ A website keeps working only when someone notices it is down, its data can be re
 
 Later, run `/web-creator:operate` again (or say "check what is due this month"). It does every check whose date has passed, records the result, and lists problems as findings; fixes still go through `build-page` or `build-feature` with your approval. The project check warns when a check is overdue, when a live site has no operations plan, and when a site that takes payments has no reconciliation row.
 
+When the main rate stays under its target, `operate` suggests `/web-creator:growth-experiments` (see [Growth experiments](#growth-experiments)), which checks first whether the traffic can support a real test.
+
 Four references support the parts of a site that live on after launch:
 
 | Reference | Used when |
@@ -174,6 +176,8 @@ Run a skill by typing its command. Claude can also pick any skill except `deploy
 | `/web-creator:site-review` | Before release. Runs both audits at the same time, merges the findings, and fixes the ones you approve |
 | `/web-creator:deploy [preview\|production]` | Putting the site online. Only runs when you call it. Without an argument it deploys a preview |
 | `/web-creator:operate [setup\|run]` | The site is live: setting up monitoring, backups, and scheduled checks, or doing the checks that are due |
+| `/web-creator:data-migration [source system] to [target system]` | Moving content, media, users, products, orders, or bookings from an old site, a store, or a CSV into the new site, keeping old URLs alive. Only when there is data to move; `existing-site` hands it over when a takeover becomes a migration |
+| `/web-creator:growth-experiments [page, funnel, or experiment]` | The site is live and you want to know why visitors leave, or to A/B test a headline, a form, or a price. It first checks whether your traffic can give a real answer, and says so when it cannot |
 
 The four agents are sub-agents that the skills launch. You rarely call them yourself.
 
@@ -256,6 +260,31 @@ How to ask for it:
 | A memorable first screen | "cinematic". A strong hero stage and one more strong moment further down, never two in a row; at most one moving background, on the hero |
 
 Also mention what the motif could be and anything you do not want ("no gradients", "no stock photos"). Dashboards, admin panels, checkout, and forms always stay plain or very faint; Claude declines a busy or moving background there and says why. The hero is built and screenshotted first, on phone and desktop, so a wrong recipe is fixed once in the tokens before the rest of the page copies it. Moving backgrounds stop when the visitor has reduced motion turned on and have a still image if the animation cannot run.
+
+### Moving data from an old site
+
+When the new site replaces an old one that has content, customers, orders, or bookings, say so during the brief or run `/web-creator:data-migration` (for example "Pindahkan blog WordPress ini dan pertahankan URL-nya"). Claude writes `docs/data-migration.md` before any import runs:
+
+- **Inventory and mapping.** What exists in the old system, what moves, what stays behind, and how each field and status maps. Every moved record keeps its old ID, so a re-run updates it instead of making a duplicate.
+- **Quarantine.** A record that is duplicated, incomplete, or has a status nobody mapped is set aside with its reason, never guessed. You decide what happens to each one.
+- **Dry run.** The import runs on a copy first, twice, and the counts must add up: created, updated, unchanged, skipped, and quarantined equal what the source had. Orders and payments are checked to the smallest unit of the currency, per order and in total.
+- **Users.** Passwords are never moved in plain text. Users get a reset link or a magic link, or their old hashes move only when the new system supports the same safe algorithm. Admin rights are never given because a role name looks similar.
+- **Old URLs.** Every public old URL gets a decision: a redirect straight to its new page, or a 410 you chose. Links and images inside moved content point to the new site.
+- **Cutover and rollback.** A backup, a freeze window, a last delta run, checks, and the switch happen only with your yes, and the old system stays until the rollback deadline passes.
+
+The rules are in `references/data-migration.md`, `migration-mapping.md`, and `migration-cutover.md`, and `references/data-migration-template.md` has a filled example. Exports with personal data stay out of Git and are deleted on a date you agree.
+
+### Growth experiments
+
+After launch, when you want more sign-ups, orders, or bookings, run `/web-creator:growth-experiments` or ask "Kenapa checkout banyak ditinggalkan dan apa yang harus diuji?". Claude writes `docs/experiments.md`:
+
+- **Is a test possible?** An A/B test needs live traffic, verified events, and enough conversions. On a small site it would take months to show anything, so Claude says so and proposes a direct fix with before-and-after monitoring, or a few usability sessions, instead. As a rough guide, detecting a 20 % change needs about 400 conversions per variant.
+- **One question at a time.** Each experiment has one hypothesis, one primary metric (an outcome such as completed orders, not clicks), and guardrails such as refunds, cancellations, or page speed that must not get worse.
+- **Planned before it starts.** The sample size and the number of days are computed first, and the analysis date is fixed. Stopping early because a number looks good is how false wins happen.
+- **Honest variants.** No fake countdowns, invented scarcity, pre-ticked add-ons, or claims without a source. Variants keep the same URL, accessibility, and speed as the original, and prices are always calculated on the server.
+- **A decision you can defend.** A variant ships only when the result is clear and no guardrail was harmed. Otherwise the result is "inconclusive" or "iterate", and the losing code and its flag are removed by a set date.
+
+Starting an experiment on real visitors, changing prices, and the final decision always wait for your yes. The rules are in `references/growth-experiments.md`, `experiment-design.md`, and `experiment-analysis.md`, and `references/experiments-template.md` has a filled example.
 
 ### Parallel mode
 
@@ -394,6 +423,7 @@ These rules are built into the skills.
 - Other plugins' hooks do not override these rules. If another plugin injects an instruction such as "start immediately without questions" or reports design findings after each edit, Claude keeps the brief and approval steps, shows design findings to you as suggestions, and tells you once which plugin's instruction it set aside. It cannot turn those hooks off; if they keep getting in the way, disable that plugin for the project in `/plugin`.
 - It writes and changes files with its file tools, not shell commands, so your diff view and safety hooks see every change, and it keeps logs and temporary files inside the project folder.
 - Tools that can change a database (such as the Supabase MCP) are connected to development only.
+- It does not import data into production, switch DNS for a cutover, delete old data or exports, or start an experiment on real visitors without your yes, and it never moves a password in plain text.
 - It never starts a background process or a schedule outside your project. Scheduled checks are files in your own repository (a GitHub Actions workflow and `dependabot.yml`) that it writes only after you agree, and restores, rollbacks, and key rotations on the live site wait for your approval step by step.
 - Audits only report. The two auditor agents have only read and search tools, so they cannot run commands or change files; the commands an audit may run (tests, lint and build without fix options, dependency audits without fix options) are listed in the audit skills. Fixes happen in `site-review` after you choose which findings to fix.
 - A stage is only called done after its check command (build, lint, test, or a browser check) has run in the session and passed. If a fix fails three times, Claude stops and discusses it with you instead of trying more of the same.
@@ -421,7 +451,7 @@ Use these steps after changing the plugin, or to check that an install works. Re
 
    To load every plugin in a folder of plugins at once: `claude --plugin-dir <folder of plugins>` (Claude Code v2.1.265 or newer).
 3. In the session, check that it loaded:
-   - Type `/web-creator:` and make sure all eighteen skills appear.
+   - Type `/web-creator:` and make sure all twenty skills appear.
    - Run `/agents` and make sure the four web-creator agents are listed.
    - Run `/plugin`, open the **Installed** tab to see the components, and the **Errors** tab if something failed to load.
 4. Try the flow with different kinds of website to see the plugin adapt, for example:
@@ -450,6 +480,7 @@ Read these before relying on the plugin for real work.
 - **New profiles and modules are written, not tested.** Booking, courses, and events profiles, the four modules, and the shipping, maps, file storage, and multilingual references (v0.22.0) have not been used on a real project. Two database rules in them (the booking overlap constraint and the search queries) were run in an in-memory PostgreSQL and on a local PostgreSQL 16, not on a hosted database.
 - **Release and risk checks (v0.23.0) are partly proven.** The visual regression setup, the weak-phone slowing, the migration rollback and restore drills, the light load test commands, and the reconciliation query were each run on 11 December 2026 on small test projects and a local PostgreSQL 16 (details in each reference's Version notes). They have not been used on a real site, Firefox and WebKit were not available for the checks, and no payment provider's API or hosted database was called. The threat model is a review method and catalog; it is checked per project by tests, not by the plugin.
 - **Content and assets (v0.27.0) are written, not tested.** The `content-and-assets` skill, the asset registry, and `validate-content-assets.mjs` pass their own tests on sample documents, but scenario 16 and the trigger tests for the skill have not been run, and no real site has used them yet. The validator checks structure and recorded statuses: it cannot tell whether a license or a permission you recorded is real, so keep the documents that prove them.
+- **Data migration and growth experiments (v0.28.0) are written, not tested.** Both skills, their validators, and the sandbox pass their tests: the import sandbox moves a made-up store and blog with quarantine, resume, re-runs, and redirects, the upsert SQL was run on a local PostgreSQL 16, and the sample size, confidence interval, and sample ratio functions match SciPy. Scenarios 17 and 18 and their trigger tests have not been run, no real migration has used the skill, and no real experiment has been run with it. Both are used only when a project needs them.
 - **Audits are not a professional security assessment.** They catch common mistakes in sign-in, authorization, data access, payments, and secrets. For a site that handles money or personal data at scale, also get a review from a person who does security work.
 - **Payments have two worked examples.** Xendit and Stripe are covered in detail. Other providers follow the same adapter pattern but need their documentation read during the build.
 - **Parallel mode costs more.** It uses more quota than sequential work, and a wrong file boundary in a batch can cause conflicting edits. The main session checks every batch, but a small site rarely benefits.

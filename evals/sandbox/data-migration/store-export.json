@@ -1,0 +1,33 @@
+{
+  "about": "A made-up WooCommerce-style export for the data-migration sandbox. Names, emails, and orders are invented; emails use example.com.",
+  "categories": [
+    { "term_id": 3, "name": "Batik Tulis", "slug": "batik-tulis" },
+    { "term_id": 4, "name": "Batik Cap", "slug": "batik-cap" }
+  ],
+  "products": [
+    { "ID": 101, "sku": "BT-01", "title": "Batik Tulis Parang", "slug": "batik-tulis-parang", "regular_price": "450.000", "status": "publish", "category": 3 },
+    { "ID": 102, "sku": "BT-02", "title": "Batik Tulis Kawung", "slug": "batik-tulis-kawung", "regular_price": "520.000", "status": "publish", "category": 3 },
+    { "ID": 103, "sku": "BC-01", "title": "Batik Cap Mega Mendung", "slug": "batik-cap-mega-mendung", "regular_price": "180.000", "status": "draft", "category": 4 },
+    { "ID": 104, "sku": "BAG-01", "title": "Tas Batik", "slug": "tas-batik", "regular_price": "150.000", "status": "publish", "category": 4 },
+    { "ID": 105, "sku": "BAG-01", "title": "Tas Batik (copy)", "slug": "tas-batik-2", "regular_price": "150.000", "status": "publish", "category": 4 },
+    { "ID": 106, "sku": "BC-02", "title": "Batik Cap Sekar Jagad", "slug": "batik-cap-sekar-jagad", "regular_price": "", "status": "publish", "category": 4 },
+    { "ID": 107, "sku": "BC-03", "title": "Old sample", "slug": "old-sample", "regular_price": "90.000", "status": "trash", "category": 4 },
+    { "ID": 108, "sku": "BC-04", "title": "Batik Cap Truntum", "slug": "batik-cap-truntum", "regular_price": "210.000", "status": "future", "category": 4 }
+  ],
+  "customers": [
+    { "ID": 1, "email": "ayu@example.com", "role": "customer", "password_hash": "$P$Bsandboxhashnotreal1" },
+    { "ID": 2, "email": "dimas@example.com", "role": "customer", "password_hash": "$P$Bsandboxhashnotreal2" },
+    { "ID": 3, "email": "dimas@example.com", "role": "customer", "password_hash": "$P$Bsandboxhashnotreal3" },
+    { "ID": 4, "email": "staff@example.com", "role": "shop_manager", "password_hash": "$P$Bsandboxhashnotreal4" },
+    { "ID": 5, "email": "owner@example.com", "role": "administrator", "password_hash": "$P$Bsandboxhashnotreal5" }
+  ],
+  "orders": [
+    { "id": 5001, "number": "5001", "customer": 1, "status": "wc-completed", "shipping": "20.000", "discount": "0", "total": "470.000", "items": [{ "product": 101, "name": "Batik Tulis Parang", "qty": 1, "price": "450.000" }] },
+    { "id": 5002, "number": "5002", "customer": 1, "status": "wc-processing", "shipping": "20.000", "discount": "50.000", "total": "1.010.000", "items": [{ "product": 101, "name": "Batik Tulis Parang", "qty": 1, "price": "450.000" }, { "product": 102, "name": "Batik Tulis Kawung", "qty": 1, "price": "520.000" }, { "product": 103, "name": "Batik Cap Mega Mendung", "qty": 0, "price": "180.000" }] },
+    { "id": 5003, "number": "5003", "customer": 4, "status": "wc-refunded", "shipping": "0", "discount": "0", "total": "180.000", "items": [{ "product": 103, "name": "Batik Cap Mega Mendung", "qty": 1, "price": "180.000" }] },
+    { "id": 5004, "number": "5004", "customer": 1, "status": "wc-completed", "shipping": "15.000", "discount": "0", "total": "135.000", "items": [{ "product": 99, "name": "Selendang (deleted in 2022)", "qty": 1, "price": "120.000" }] },
+    { "id": 5005, "number": "5005", "customer": 1, "status": "wc-failed", "shipping": "20.000", "discount": "0", "total": "470.000", "items": [{ "product": 101, "name": "Batik Tulis Parang", "qty": 1, "price": "450.000" }] },
+    { "id": 5006, "number": "5006", "customer": 1, "status": "wc-completed", "shipping": "20.000", "discount": "0", "total": "500.000", "items": [{ "product": 101, "name": "Batik Tulis Parang", "qty": 1, "price": "450.000" }] },
+    { "id": 5007, "number": "5007", "customer": 2, "status": "wc-completed", "shipping": "20.000", "discount": "0", "total": "200.000", "items": [{ "product": 103, "name": "Batik Cap Mega Mendung", "qty": 1, "price": "180.000" }] }
+  ]
+}
