@@ -153,12 +153,63 @@ test('asset_ids must be a list of IDs', () => {
   breaks('local-service', '  asset_ids:\n    - before-kitchen-01\n    - after-kitchen-01\n', '  asset_ids: before-kitchen-01\n', /asset_ids must be a list of asset IDs/);
 });
 
-test('the YAML subset reports tabs, flow lists, and unquoted ": "', () => {
-  const r = parseYaml('page: home\n\tenergy: calm\nlist: [a, b]\nnote: one: two\n');
+test('the YAML subset reports tabs, flow maps, and unquoted ": "', () => {
+  const r = parseYaml('page: home\n\tenergy: calm\nmap: {a: b}\nnote: one: two\n');
   const messages = r.errors.map((e) => e.message).join('\n');
   assert.match(messages, /tab used for indentation/);
   assert.match(messages, /only allowed empty/);
   assert.match(messages, /contains ": "/);
+});
+
+test('the parser reads a flow list of plain values', () => {
+  const r = parseYaml('temperatures: [warm, calm]\nempty: []\nquoted: ["a, b", c]\n');
+  assert.deepEqual(r.errors, []);
+  assert.deepEqual(r.value, { temperatures: ['warm', 'calm'], empty: [], quoted: ['a, b', 'c'] });
+  const nested = parseYaml('list: [[a]]\n');
+  assert.match(nested.errors.map((e) => e.message).join('\n'), /only hold plain values/);
+});
+
+const STYLE_CONSTRAINTS = `style_constraints:
+  temperatures: [warm, calm]
+  energy_ceiling: calm
+  forbidden_color_behavior: [neon-dark, gradient-led]
+  forbidden_texture: [grain]
+  conflicts: [busy-texture-vs-explanatory-moment, neon-dark-vs-light-assets]
+
+section_plan:
+`;
+
+test('a plan with style_constraints passes, in flow or block lists', () => {
+  const text = example('local-service');
+  assert.ok(text.includes('section_plan:\n'));
+  withPlan(text.replace('section_plan:\n', STYLE_CONSTRAINTS), ({ code, out }) => assert.equal(code, 0, out));
+  const block = STYLE_CONSTRAINTS.replace('temperatures: [warm, calm]', 'temperatures:\n    - warm\n    - calm');
+  withPlan(text.replace('section_plan:\n', block), ({ code, out }) => assert.equal(code, 0, out));
+});
+
+test('an older plan without style_constraints still passes', () => {
+  assert.ok(!example('local-service').includes('style_constraints'));
+  withPlan(example('local-service'), ({ code, out }) => assert.equal(code, 0, out));
+});
+
+test('unknown style_constraints values are errors naming the field', () => {
+  const base = example('local-service').replace('section_plan:\n', STYLE_CONSTRAINTS);
+  const cases = [
+    ['temperatures: [warm, calm]', 'temperatures: [warm, neon]', /style_constraints\.temperatures value "neon" is not known/],
+    ['temperatures: [warm, calm]', 'temperatures: []', /style_constraints\.temperatures is empty/],
+    ['energy_ceiling: calm', 'energy_ceiling: wild', /style_constraints\.energy_ceiling "wild" is not known/],
+    ['forbidden_color_behavior: [neon-dark, gradient-led]', 'forbidden_color_behavior: [sparkly]', /style_constraints\.forbidden_color_behavior value "sparkly" is not known/],
+    ['forbidden_texture: [grain]', 'forbidden_texture: [velvet]', /style_constraints\.forbidden_texture value "velvet" is not known/],
+    ['conflicts: [busy-texture-vs-explanatory-moment, neon-dark-vs-light-assets]', 'conflicts: [style-vs-everything]', /style_constraints\.conflicts value "style-vs-everything" is not known/],
+    ['temperatures: [warm, calm]', 'temperatures: warm', /style_constraints\.temperatures must be a list/],
+  ];
+  for (const [from, to, expected] of cases) {
+    assert.ok(base.includes(from), `fixture text not found: ${from}`);
+    withPlan(base.replace(from, to), ({ code, out }) => {
+      assert.equal(code, 1, out);
+      assert.match(out, expected);
+    });
+  }
 });
 
 test('the parser reads nested maps, lists of maps, comments, and quotes', () => {

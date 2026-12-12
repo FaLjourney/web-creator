@@ -3,7 +3,7 @@
 // checks that the script reports it. The real repository is never changed.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, readFileSync, writeFileSync, renameSync, rmSync, readdirSync, existsSync } from 'node:fs';
+import { cpSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, renameSync, rmSync, readdirSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -167,3 +167,129 @@ test('a description that is long, hides its trigger, or holds an unquoted colon 
   assert.match(r.out, /skills\/operate\/SKILL\.md:3: description has a colon followed by a space but is not quoted/);
   assert.doesNotMatch(r.out, /skills\/deploy\/SKILL\.md:3: description does not say/);
 }));
+// StyleKit data tests use a minimal plugin fixture instead of a repository copy, so they test the
+// data checks alone, with small index and annotation files whose every line is known.
+const STYLEKIT_INDEX = `# StyleKit style index (vendored)
+
+## Provenance
+
+- Source: StyleKit, by AnxForever.
+- Snapshot date: 2026-12-12.
+- License: MIT, with attribution to StyleKit / AnxForever.
+
+## Styles
+
+| Slug | Style | Category | Definition | Page |
+| --- | --- | --- | --- | --- |
+| editorial | Editorial | minimal | Magazine typography. | https://example.com/editorial |
+| memphis | Memphis | retro | Bold geometric shapes. | https://example.com/memphis |
+| stripe-style | Stripe Style | modern | Fintech gradients. | https://example.com/stripe-style |
+`;
+const annotation = (slug, kind, category, temperature, primary, texture) => `- slug: ${slug}
+  kind: ${kind}
+  category: ${category}
+  family: ${slug}
+  temperature: [${temperature}]
+  primary_temperature: ${primary}
+  energy: calm
+  density: low
+  typography: serif-display
+  color_behavior: muted-paper
+  shape: sharp
+  texture: ${texture}
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: low
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: low
+  costume_risk: low
+  notes: "Right when the subject earns it; a costume otherwise."
+`;
+const STYLEKIT_ANNOTATIONS = `# StyleKit style annotations for web-creator (schema v2)
+#
+# Coverage: 3 of 3 annotated (2 visual, 0 layout, 1 brand-inspired).
+# Catalog snapshot: 2026-12-12. The catalog is MIT-licensed;
+# attribution: StyleKit by AnxForever.
+
+${annotation('editorial', 'visual', 'minimal', 'calm, premium', 'calm', 'paper')}${annotation('memphis', 'visual', 'retro', 'playful, nostalgic', 'playful', 'none')}${annotation('stripe-style', 'brand-inspired', 'modern', 'precise, premium', 'precise', 'none')}`;
+
+function withStylekitPlugin(changes, fn) {
+  const dir = mkdtempSync(join(tmpdir(), 'wc-stylekit-'));
+  try {
+    const files = {
+      '.claude-plugin/plugin.json': JSON.stringify({ name: 'web-creator', version: '0.1.0' }),
+      'README.md': '# web-creator\n\n## What is in the plugin\n\n| Component | What it does |\n|---|---|\n',
+      'references/stylekit/index.md': STYLEKIT_INDEX,
+      'references/stylekit/annotations.yaml': STYLEKIT_ANNOTATIONS,
+      ...changes,
+    };
+    for (const [name, text] of Object.entries(files)) {
+      if (text === null) continue;
+      mkdirSync(dirname(join(dir, name)), { recursive: true });
+      writeFileSync(join(dir, name), text);
+    }
+    fn(dir);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+test('sound StyleKit data adds no error, and absent data is not checked', () => {
+  withStylekitPlugin({}, (dir) => {
+    const r = run(dir);
+    assert.equal(r.code, 0, r.out);
+    assert.doesNotMatch(r.out, /stylekit/i);
+  });
+  withStylekitPlugin({ 'references/stylekit/index.md': null, 'references/stylekit/annotations.yaml': null }, (dir) => {
+    const r = run(dir);
+    assert.equal(r.code, 0, r.out);
+  });
+});
+
+test('an annotation slug outside the index is an error', () => {
+  const annotations = STYLEKIT_ANNOTATIONS.replace('- slug: memphis', '- slug: memphis-lookalike');
+  withStylekitPlugin({ 'references/stylekit/annotations.yaml': annotations }, (dir) => {
+    const r = run(dir);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /ERROR references\/stylekit\/annotations\.yaml:\d+: annotation slug "memphis-lookalike" is not in the StyleKit index/);
+  });
+});
+
+test('an unknown annotation enum value is an error naming the field', () => {
+  const annotations = STYLEKIT_ANNOTATIONS.replace('texture: paper', 'texture: velvet');
+  withStylekitPlugin({ 'references/stylekit/annotations.yaml': annotations }, (dir) => {
+    const r = run(dir);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /ERROR references\/stylekit\/annotations\.yaml:\d+: annotation "editorial" texture value "velvet" is not known/);
+  });
+  const primary = STYLEKIT_ANNOTATIONS.replace('primary_temperature: calm', 'primary_temperature: warm');
+  withStylekitPlugin({ 'references/stylekit/annotations.yaml': primary }, (dir) => {
+    const r = run(dir);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /primary_temperature "warm" is not in its temperature list/);
+  });
+});
+
+test('coverage that disagrees with the entries or the index is an error', () => {
+  const fewer = STYLEKIT_ANNOTATIONS.replace('3 of 3 annotated', '2 of 3 annotated');
+  withStylekitPlugin({ 'references/stylekit/annotations.yaml': fewer }, (dir) => {
+    const r = run(dir);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /the header says 2 of 3 annotated but there are 3 annotation entries/);
+  });
+  const bigger = STYLEKIT_ANNOTATIONS.replace('3 of 3 annotated', '3 of 4 annotated');
+  withStylekitPlugin({ 'references/stylekit/annotations.yaml': bigger }, (dir) => {
+    const r = run(dir);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /the header says 3 of 4 annotated but the index has 3 style rows/);
+  });
+});
+
+test('an index without provenance or attribution is an error', () => {
+  const index = STYLEKIT_INDEX.replace('- License: MIT, with attribution to StyleKit / AnxForever.\n', '');
+  withStylekitPlugin({ 'references/stylekit/index.md': index }, (dir) => {
+    const r = run(dir);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /ERROR references\/stylekit\/index\.md:1: the StyleKit index header does not record the MIT license/);
+  });
+});

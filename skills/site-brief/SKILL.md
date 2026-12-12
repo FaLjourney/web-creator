@@ -109,7 +109,7 @@ After the stack is settled, ask one multiple-choice question in plain words, for
 
 ## 6. Write docs/site-brief.md
 
-Use the template below. Leave **Brief** unticked until the user approves the summary in step 7. Fill the initial sitemap from the profile's "Pages" section, then remove or add pages according to the user's answers. Write Status values as `not started`, `in progress`, or `done` (or `existing` for pages found by the `existing-site` skill) in English, because the project check reads them; the Evidence column is filled when a page is done.
+Use the template below. In Visual direction, Recently used styles is the ledger that keeps a catalog style from repeating across the user's projects, and Catalog styles allowed / forbidden bounds that choice; fill both from what the user says and leave them empty rather than guessing. Brand-inspired styles stays `not allowed` unless the user explicitly names brands whose look may be referenced. Leave **Brief** unticked until the user approves the summary in step 7. Fill the initial sitemap from the profile's "Pages" section, then remove or add pages according to the user's answers. Write Status values as `not started`, `in progress`, or `done` (or `existing` for pages found by the `existing-site` skill) in English, because the project check reads them; the Evidence column is filled when a page is done.
 
 Choose the **Depth** from the answers: `full` when there is any sign-in, payment, or personal data stored by the site; `quick` for a content-only site of about 3 pages or fewer; otherwise `standard`. What each depth changes is in the Depth section of the `new-site` skill.
 
@@ -167,6 +167,9 @@ Choose the **Depth** from the answers: `full` when there is any sign-in, payment
 - Motion assets available:
 - Scroll effects wanted; not wanted:
 - Dark mode: not needed | yes | follows the device setting
+- Catalog styles allowed / forbidden:
+- Brand-inspired styles: not allowed | allowed: <names>
+- Recently used styles (previous projects):
 
 ## Design source
 - Source: code directly (default) | Figma | FigCraft | images

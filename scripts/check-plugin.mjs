@@ -235,6 +235,147 @@ for (const file of [readme, join(root, 'docs', 'user-guide.md')].filter(existsSy
   });
 }
 
+// 6. StyleKit data integrity (only when references/stylekit/ exists): the vendored index and the
+// web-creator annotations must agree with each other and with their own headers.
+const stylekitDir = join(root, 'references', 'stylekit');
+if (existsSync(stylekitDir)) {
+  const indexPath = join(stylekitDir, 'index.md');
+  const annotationsPath = join(stylekitDir, 'annotations.yaml');
+  for (const p of [indexPath, annotationsPath]) {
+    if (!existsSync(p)) add(p, 1, `StyleKit data file references/stylekit/${p.split(/[\\/]/).pop()} is missing`, 'restore the vendored index and annotations together; one without the other cannot be checked');
+  }
+  const ENUMS = {
+    kind: ['visual', 'layout', 'brand-inspired'],
+    category: ['expressive', 'modern', 'retro', 'minimal'],
+    temperature: ['calm', 'precise', 'playful', 'premium', 'institutional', 'warm', 'raw', 'nostalgic', 'futuristic', 'handcrafted'],
+    energy: ['calm', 'lively', 'cinematic'],
+    density: ['low', 'medium', 'high'],
+    typography: ['serif-display', 'grotesque', 'geometric-sans', 'mono-led', 'handwritten', 'display-condensed', 'system-neutral'],
+    color_behavior: ['muted-paper', 'saturated-blocks', 'neon-dark', 'pastel-soft', 'monochrome', 'gradient-led', 'brand-locked'],
+    shape: ['sharp', 'soft-rounded', 'pill', 'organic', 'mixed'],
+    texture: ['none', 'paper', 'grain', 'glass', 'clay', 'chrome', 'halftone', 'pixel', 'material-photo'],
+    asset_dependency: ['identity', 'supporting', 'none'],
+    asset_kind: ['photos', 'illustration', '3d', 'video', 'none'],
+    implementation_cost: ['low', 'medium', 'high'],
+    generic_risk: ['low', 'medium', 'high'],
+    costume_risk: ['low', 'medium', 'high'],
+    font_license_risk: ['low', 'medium', 'high', 'unknown'],
+    a11y_downgradable: ['yes', 'partial', 'no'],
+  };
+  // Index: the Markdown table whose header starts with "| Slug |"; other tables are ignored.
+  const index = new Map();
+  if (existsSync(indexPath)) {
+    const text = read(indexPath);
+    for (const [pattern, label] of [[/snapshot/i, 'a snapshot date'], [/\bMIT\b/, 'the MIT license'], [/StyleKit/, 'StyleKit attribution'], [/AnxForever/, 'AnxForever attribution']]) {
+      if (!pattern.test(text)) add(indexPath, 1, `the StyleKit index header does not record ${label}`, 'keep the provenance header: source, snapshot date, MIT license, and attribution to StyleKit / AnxForever');
+    }
+    const cells = (t) => t.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+    let header = null;
+    text.split(/\r?\n/).forEach((line, i) => {
+      if (!header) {
+        if (/^\s*\|/.test(line) && cells(line)[0]?.toLowerCase() === 'slug') header = cells(line).map((c) => c.toLowerCase());
+        return;
+      }
+      if (!/^\s*\|/.test(line)) { header = null; return; }
+      if (/^\s*\|[\s:|-]+\|\s*$/.test(line)) return;
+      const row = cells(line);
+      const slug = (row[0] ?? '').replace(/`/g, '');
+      if (row.length !== header.length) { add(indexPath, i + 1, `index row for "${slug}" has ${row.length} columns, the header has ${header.length}`, 'a row whose columns do not line up is rejected at refresh, not repaired quietly'); return; }
+      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) { add(indexPath, i + 1, `index slug "${slug}" is not a slug`, 'slugs are lowercase words joined by hyphens'); return; }
+      if (index.has(slug)) { add(indexPath, i + 1, `duplicate index slug "${slug}"`, 'each style appears once in the index'); return; }
+      const category = row[header.indexOf('category')];
+      if (category !== undefined && !ENUMS.category.includes(category)) add(indexPath, i + 1, `index category "${category}" for ${slug} is not known`, `use one of ${ENUMS.category.join(', ')}`);
+      index.set(slug, { slug, name: row[header.indexOf('style')] ?? slug, category, line: i + 1 });
+    });
+    if (!index.size) add(indexPath, 1, 'the StyleKit index has no style table rows', 'keep the "| Slug | Style | Category | Definition | Page |" table');
+  }
+  // Annotations: a YAML subset of flat maps with flow lists, quoted or bare scalars, true/false.
+  if (existsSync(annotationsPath)) {
+    const scalar = (raw) => {
+      const v = raw.trim();
+      if (v.startsWith('[') && v.endsWith(']')) {
+        const inner = v.slice(1, -1).trim();
+        return inner ? inner.split(',').map((s) => scalar(s)) : [];
+      }
+      if (v.startsWith('"')) { try { return JSON.parse(v); } catch { return v; } }
+      if (v.startsWith("'") && v.endsWith("'")) return v.slice(1, -1);
+      if (v === 'true') return true;
+      if (v === 'false') return false;
+      return v;
+    };
+    const entries = [];
+    let current = null;
+    let coverage = null;
+    read(annotationsPath).split(/\r?\n/).forEach((line, i) => {
+      const n = i + 1;
+      if (line.includes('\t')) { add(annotationsPath, n, 'tab character in annotations', 'the YAML subset uses two-space indentation, no tabs'); return; }
+      if (!line.trim()) return;
+      if (line.startsWith('#')) {
+        const m = line.match(/(\d+)\s+of\s+(\d+)\s+annotated(?:\s*\((\d+)\s+visual,\s*(\d+)\s+layout,\s*(\d+)\s+brand-inspired\))?/);
+        if (m && !coverage) coverage = { annotated: Number(m[1]), total: Number(m[2]), kinds: m[3] ? { visual: Number(m[3]), layout: Number(m[4]), 'brand-inspired': Number(m[5]) } : null, n };
+        return;
+      }
+      const start = line.match(/^- slug:\s*(.+)$/);
+      if (start) { current = { slug: scalar(start[1]), line: n, fields: new Map() }; entries.push(current); return; }
+      const field = line.match(/^  ([a-z0-9_]+):\s*(.*)$/);
+      if (field && current) {
+        if (current.fields.has(field[1])) add(annotationsPath, n, `duplicate field "${field[1]}" for ${current.slug}`, 'each annotation field appears once');
+        current.fields.set(field[1], { value: scalar(field[2]), n });
+        current[field[1]] = scalar(field[2]);
+        return;
+      }
+      add(annotationsPath, n, `line does not fit the annotations YAML subset: ${line.trim().slice(0, 80)}`, 'flat maps, two-space indentation, flow lists, no anchors or multi-line strings');
+    });
+    if (!entries.length) add(annotationsPath, 1, 'the StyleKit annotations have no entries', 'annotate at least the styles selection may choose');
+    if (!coverage) add(annotationsPath, 1, 'the annotations header does not state coverage ("N of M annotated")', 'report coverage honestly in the header, with the snapshot date');
+    else {
+      if (coverage.annotated !== entries.length) add(annotationsPath, coverage.n, `the header says ${coverage.annotated} of ${coverage.total} annotated but there are ${entries.length} annotation entries`, 'make the coverage line match the entries below it');
+      if (index.size && coverage.total !== index.size) add(annotationsPath, coverage.n, `the header says ${coverage.annotated} of ${coverage.total} annotated but the index has ${index.size} style rows`, 'make the coverage line match the index rows');
+      if (coverage.kinds) {
+        for (const [kind, count] of Object.entries(coverage.kinds)) {
+          const actual = entries.filter((e) => e.kind === kind).length;
+          if (actual !== count) add(annotationsPath, coverage.n, `the header says ${count} ${kind} annotations but there are ${actual}`, 'make the coverage breakdown match the entries below it');
+        }
+      }
+    }
+    const seen = new Set();
+    for (const e of entries) {
+      if (seen.has(e.slug)) add(annotationsPath, e.line, `duplicate annotation slug "${e.slug}"`, 'each style is annotated once');
+      seen.add(e.slug);
+      const inIndex = index.get(e.slug);
+      if (index.size && !inIndex) add(annotationsPath, e.line, `annotation slug "${e.slug}" is not in the StyleKit index`, 'fix the slug, or add the style to the index at a catalog refresh');
+      if (inIndex && e.category !== undefined && inIndex.category !== undefined && e.category !== inIndex.category) {
+        add(annotationsPath, e.fields.get('category')?.n ?? e.line, `annotation category "${e.category}" for ${e.slug} does not match the index category "${inIndex.category}"`, 'category is copied from the catalog; make the two agree');
+      }
+      for (const [fieldName, allowed] of Object.entries(ENUMS)) {
+        const f = e.fields.get(fieldName);
+        if (!f) { add(annotationsPath, e.line, `annotation "${e.slug}" has no "${fieldName}"`, `give ${fieldName}: one of ${allowed.join(', ')}`); continue; }
+        const values = Array.isArray(f.value) ? f.value : [f.value];
+        if (fieldName === 'temperature' && !values.length) add(annotationsPath, f.n, `annotation "${e.slug}" has an empty temperature list`, 'name at least one temperature');
+        for (const v of values) {
+          if (!allowed.includes(v)) add(annotationsPath, f.n, `annotation "${e.slug}" ${fieldName} value "${v}" is not known`, `use one of ${allowed.join(', ')}; new values only through a deliberate reference change`);
+        }
+      }
+      const primary = e.fields.get('primary_temperature');
+      if (!primary) add(annotationsPath, e.line, `annotation "${e.slug}" has no "primary_temperature"`, 'give the one temperature the style mainly reads as');
+      else {
+        if (!ENUMS.temperature.includes(primary.value)) add(annotationsPath, primary.n, `annotation "${e.slug}" primary_temperature "${primary.value}" is not known`, `use one of ${ENUMS.temperature.join(', ')}`);
+        else if (Array.isArray(e.temperature) && !e.temperature.includes(primary.value)) {
+          add(annotationsPath, primary.n, `annotation "${e.slug}" primary_temperature "${primary.value}" is not in its temperature list`, 'the primary temperature must be one of the listed temperatures');
+        }
+      }
+      const producible = e.fields.get('asset_producible');
+      if (!producible) add(annotationsPath, e.line, `annotation "${e.slug}" has no "asset_producible"`, 'give true or false: can the project produce the asset itself');
+      else if (typeof producible.value !== 'boolean') add(annotationsPath, producible.n, `annotation "${e.slug}" asset_producible "${producible.value}" is not true or false`, 'write asset_producible: true or false');
+      const family = e.fields.get('family');
+      if (!family) add(annotationsPath, e.line, `annotation "${e.slug}" has no "family"`, 'give the family token; a style without variants uses its own slug');
+      else if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(String(family.value))) add(annotationsPath, family.n, `annotation "${e.slug}" family "${family.value}" is not a slug-like token`, 'variants of one family share the token; every other style uses its own slug');
+      const notes = e.fields.get('notes');
+      if (!notes || typeof notes.value !== 'string' || !notes.value.trim()) add(annotationsPath, notes?.n ?? e.line, `annotation "${e.slug}" has no notes sentence`, 'an annotation without a judgement sentence is only a label; say when the style is right and when it lies');
+    }
+  }
+}
+
 // Report
 if (asJson) {
   console.log(JSON.stringify({ tool: 'check-plugin', root, skills: skills.length, agents: agents.length, error_count: errors.length, errors }, null, 2));

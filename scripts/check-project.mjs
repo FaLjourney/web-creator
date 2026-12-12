@@ -8,10 +8,14 @@
 // when docs/data-migration.md (or .yaml) exists, those of validate-data-migration.mjs; and when
 // docs/experiments.md exists, those of validate-experiments.mjs; and when the brief has an "## Execution"
 // section, those of validate-execution-contract.mjs (the contract, the run log, and the experience plan's mode).
+// When the Design system stage is ticked, it also checks the "## Style direction" section of
+// docs/design-system.md against the vendored StyleKit index and annotations that sit next to this
+// script (../references/stylekit/; the contract is references/stylekit.md).
 
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, relative, dirname, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { checkContentAssets } from './validate-content-assets.mjs';
 import { checkDataMigration } from './validate-data-migration.mjs';
 import { checkExperiments } from './validate-experiments.mjs';
@@ -69,6 +73,54 @@ function table(sec) {
 const DONE = /^(done|selesai|complete|completed|finished)$/i;
 const isDone = (v) => DONE.test((v ?? '').replace(/[*_`]/g, '').trim());
 const empty = (v) => !v || /^(-|—|tbd|todo)?$/i.test(v.replace(/[*_`]/g, '').trim());
+
+// Vendored StyleKit data, relative to this script: the index is the Markdown table whose header
+// starts with "| Slug |" (other tables in the file are ignored); the annotations are a YAML subset
+// of flat maps with flow lists, quoted or bare scalars, and true/false.
+const stylekitDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'references', 'stylekit');
+function stylekitIndex(text) {
+  const styles = new Map();
+  const cells = (t) => t.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+  let header = null;
+  text.split(/\r?\n/).forEach((line, i) => {
+    if (!header) {
+      if (/^\s*\|/.test(line) && cells(line)[0]?.toLowerCase() === 'slug') header = cells(line).map((c) => c.toLowerCase());
+      return;
+    }
+    if (!/^\s*\|/.test(line)) { header = null; return; }
+    if (/^\s*\|[\s:|-]+\|\s*$/.test(line)) return;
+    const row = cells(line);
+    const slug = (row[0] ?? '').replace(/`/g, '');
+    if (/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) && !styles.has(slug)) {
+      styles.set(slug, { slug, name: row[header.indexOf('style')] ?? slug, category: row[header.indexOf('category')], line: i + 1 });
+    }
+  });
+  return styles;
+}
+function stylekitAnnotations(text) {
+  const entries = new Map();
+  let current = null;
+  const scalar = (raw) => {
+    const v = raw.trim();
+    if (v.startsWith('[') && v.endsWith(']')) {
+      const inner = v.slice(1, -1).trim();
+      return inner ? inner.split(',').map((s) => scalar(s)) : [];
+    }
+    if (v.startsWith('"')) { try { return JSON.parse(v); } catch { return v; } }
+    if (v.startsWith("'") && v.endsWith("'")) return v.slice(1, -1);
+    if (v === 'true') return true;
+    if (v === 'false') return false;
+    return v;
+  };
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.trim() || line.startsWith('#')) continue;
+    const start = line.match(/^- slug:\s*(.+)$/);
+    if (start) { current = { slug: scalar(start[1]) }; if (!entries.has(current.slug)) entries.set(current.slug, current); continue; }
+    const field = line.match(/^  ([a-z0-9_]+):\s*(.*)$/);
+    if (field && current) current[field[1]] = scalar(field[2]);
+  }
+  return entries;
+}
 
 // 1. Brief headings
 const brief = read(briefPath);
@@ -351,6 +403,188 @@ if (findSection(briefSecs, 'Execution')) {
   findings.push(...checkExecution(root, { scanSecrets: false }).findings);
 } else if (existsSync(join(root, 'docs', 'run-log.md'))) {
   add('WARN', join(root, 'docs', 'run-log.md'), 1, 'docs/run-log.md exists but the brief has no "## Execution" section', 'add the contract the user approved (site-brief skill, step 5), or keep the run log as notes only');
+}
+
+// 9d. Style direction (StyleKit selection record; only once the Design system stage is ticked)
+const designPath = join(root, 'docs', 'design-system.md');
+if (ticked('Design system') && existsSync(designPath)) {
+  const sec = findSection(sections(read(designPath)), 'Style direction');
+  if (!sec) {
+    add('ERROR', designPath, 1, 'Design system is ticked but docs/design-system.md has no "## Style direction" section', 'record the catalog-style decision in the form in references/stylekit.md ("Recording the decision")');
+  } else {
+    const field = (name) => {
+      const l = sec.lines.find((x) => new RegExp(`^\\s*-\\s*${name}:\\s*(.*)$`, 'i').test(x.text));
+      return l ? { value: l.text.match(new RegExp(`^\\s*-\\s*${name}:\\s*(.*)$`, 'i'))[1].trim(), n: l.n } : null;
+    };
+    const sel = field('Selected');
+    // A Figma, FigCraft, or images design source skips selection, and so does an existing site whose
+    // user did not ask for a new direction; the section then says so in one line.
+    const skipped = !sel && sec.lines.some((l) => /skipped/i.test(l.text) && /(figma|figcraft|images?|existing site)/i.test(l.text));
+    if (!skipped) {
+      let selected = null;
+      let layout = null;
+      let selectedNone = false;
+      if (!sel) add('ERROR', designPath, sec.line, 'the Style direction section has no "- Selected:" line', 'write "- Selected: `slug`" or "- Selected: none (derived from <motif source>)"');
+      else if (/^none\b/i.test(sel.value)) {
+        selectedNone = true;
+        if (!/^none\s*\(\s*derived from\s+[^)]+\)/i.test(sel.value)) add('ERROR', designPath, sel.n, 'Selected is none but does not say what the direction is derived from', 'write "- Selected: none (derived from <motif source>)"');
+      } else {
+        const slugs = [...sel.value.matchAll(/`([a-z0-9]+(?:-[a-z0-9]+)*)`/g)].map((m) => m[1]);
+        if (!slugs.length) add('ERROR', designPath, sel.n, `Selected "${sel.value}" is not a style slug or none`, 'write "- Selected: `slug`", optionally "+ `layout-slug` (layout)", or none (derived from ...)');
+        else if (slugs.length > 2) add('ERROR', designPath, sel.n, 'Selected names more than a visual and a layout slug', 'keep the visual slug first and at most one layout slug after it');
+        else [selected, layout] = slugs;
+      }
+      const snapshot = field('Snapshot');
+      if (!snapshot || empty(snapshot.value)) add('ERROR', designPath, sec.line, 'the Style direction section has no "- Snapshot:" line', 'copy the snapshot date and annotation coverage the shortlist script reported');
+      else if (!/^\d{4}-\d{2}-\d{2}\b/.test(snapshot.value)) add('ERROR', designPath, snapshot.n, `Snapshot "${snapshot.value}" does not start with a date`, 'write "- Snapshot: YYYY-MM-DD (N of M annotated)"');
+      const spec = field('Specification source');
+      const specKind = spec?.value.match(/^(index-only|design\.md fetched|none)\b/i)?.[1]?.toLowerCase();
+      if (!spec) add('ERROR', designPath, sec.line, 'the Style direction section has no "- Specification source:" line', 'write index-only, design.md fetched, or none');
+      else if (!specKind) add('ERROR', designPath, spec.n, `Specification source "${spec.value}" is not known`, 'write index-only, design.md fetched, or none');
+      else if (sel && selectedNone !== (specKind === 'none')) {
+        add('ERROR', designPath, spec.n, 'Specification source is none exactly when Selected is none', 'make the two lines agree');
+      }
+
+      // Shortlist: catalog directions with scores, plus the no-catalog option or its omission.
+      const shortlist = [];
+      let shortlistLine = null;
+      let noneOption = null;
+      let omitted = null;
+      let inShortlist = false;
+      for (const l of sec.lines) {
+        const omit = l.text.match(/^\s*-\s*No-catalog option omitted:\s*(.*)$/i);
+        if (omit) { omitted = { reason: omit[1].trim(), n: l.n }; inShortlist = false; continue; }
+        if (/^\s*-\s*Shortlist:\s*$/.test(l.text)) { shortlistLine = l.n; inShortlist = true; continue; }
+        if (!inShortlist) continue;
+        const entry = l.text.match(/^\s+-\s+`([a-z0-9]+(?:-[a-z0-9]+)*)`\s*(?:—|–|-)\s*score\s+(\d+(?:\.\d+)?)\b/i);
+        if (entry) { shortlist.push({ slug: entry[1], n: l.n }); continue; }
+        if (/^\s+-\s+none\b/i.test(l.text)) { noneOption = { n: l.n }; continue; }
+        const bare = l.text.match(/^\s+-\s+`?([a-z0-9]+(?:-[a-z0-9]+)*)`?\b/);
+        if (bare) {
+          add('ERROR', designPath, l.n, `shortlist entry "${bare[1]}" does not follow the form`, 'write "  - `slug` — score N — one-line direction", or "  - none — derived from <motif source>"');
+          shortlist.push({ slug: bare[1], n: l.n });
+          continue;
+        }
+        if (l.text.trim()) inShortlist = false;
+      }
+      if (!shortlistLine) add('ERROR', designPath, sec.line, 'the Style direction section has no "- Shortlist:" line', 'list the directions considered, each with its score, plus the none option');
+      else if (!shortlist.length) add('ERROR', designPath, shortlistLine, 'the shortlist has no catalog direction', 'list the catalog directions considered, each with its score');
+      shortlist.forEach((e, i) => {
+        if (shortlist.findIndex((x) => x.slug === e.slug) !== i) add('ERROR', designPath, e.n, `shortlist slug "${e.slug}" appears twice`, 'a direction appears once; replace the duplicate with a genuinely different direction');
+      });
+      if (shortlistLine && !noneOption && !omitted) {
+        add('ERROR', designPath, shortlistLine, 'the shortlist has no no-catalog (none) option and no omission line', 'add "  - none — derived from <motif source>", or "- No-catalog option omitted: <reason>" when the user explicitly asked for a catalog style');
+      }
+      if (omitted && empty(omitted.reason)) add('ERROR', designPath, omitted.n, 'the no-catalog omission line gives no reason', 'write why the option was omitted, for example that the user explicitly asked for a catalog style');
+
+      const ledger = field('Ledger entry');
+      if (!ledger || empty(ledger.value)) add('ERROR', designPath, sec.line, 'the Style direction section has no "- Ledger entry:" line', 'write the used slug and date, or that none was used and which recently used slugs were honored');
+      const costume = field('Costume test');
+      if (!costume || empty(costume.value)) add('ERROR', designPath, sec.line, 'the Style direction section has no "- Costume test:" line', 'answer in one sentence whether the choices still follow from the subject without the style name');
+
+      // Paper-costume gate: artefact proof with at least two structural borrowings. The checker
+      // cannot tell a record written before the gate existed from a new one, so an old record
+      // fails here until the proof is added deliberately; it is never rewritten silently.
+      const artefact = field('Artefact proof');
+      if (!artefact || empty(artefact.value)) {
+        add('ERROR', designPath, sec.line, 'the Style direction section has no "- Artefact proof:" line (paper-costume gate)', 'name the specific subject artefact the direction borrows from, then list at least two structural borrowings under it; surface borrowings alone fail (references/stylekit.md, "Paper-costume gate")');
+      } else {
+        const borrowings = field('Structural borrowings');
+        const numbered = borrowings ? [...borrowings.value.matchAll(/\(\d+\)/g)].length : 0;
+        if (!borrowings || empty(borrowings.value)) {
+          add('ERROR', designPath, artefact.n, 'the Artefact proof has no "Structural borrowings:" line (paper-costume gate)', 'write "  - Structural borrowings: (1) <composition, information order, or interaction>; (2) <a second one>"');
+        } else if (numbered < 2) {
+          add('ERROR', designPath, borrowings.n, `the Artefact proof lists ${numbered} structural borrowing(s); the paper-costume gate needs at least two`, 'number two borrowings of composition, information order, or interaction; color, texture, and typeface do not count');
+        }
+      }
+
+      // Deviation table: what was kept, changed, or rejected from the catalog style.
+      const tables = [];
+      let rows = null;
+      for (const l of sec.lines) {
+        if (/^\s*\|/.test(l.text)) { (rows ??= []).push(l); } else if (rows) { tables.push(rows); rows = null; }
+      }
+      if (rows) tables.push(rows);
+      const cellsOf = (t) => t.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+      const deviation = tables
+        .map((t) => ({ header: cellsOf(t[0].text).map((h) => h.toLowerCase()), rows: t.slice(2).map((r) => ({ cells: cellsOf(r.text), n: r.n })), n: t[0].n }))
+        .find((t) => t.header.includes('aspect') && t.header.includes('decision'));
+      if (!deviation) {
+        add('ERROR', designPath, sec.line, 'the Style direction section has no deviation table', 'add the table "| Aspect | StyleKit | Project | Decision | Reason |" with one row per aspect considered');
+      } else {
+        for (const col of ['stylekit', 'project', 'reason']) {
+          if (!deviation.header.includes(col)) add('ERROR', designPath, deviation.n, `the deviation table has no "${col}" column`, 'use "| Aspect | StyleKit | Project | Decision | Reason |"');
+        }
+        if (!deviation.rows.length) add('ERROR', designPath, deviation.n, 'the deviation table has no rows', 'add one row per aspect considered, or a row stating that nothing was borrowed and why');
+        const decisionCol = deviation.header.indexOf('decision');
+        const decisions = deviation.rows.map((r) => {
+          const d = (r.cells[decisionCol] ?? '').replace(/[*_`]/g, '').trim();
+          const known = ['Kept', 'Changed', 'Rejected'].find((k) => k.toLowerCase() === d.toLowerCase());
+          if (!known) add('ERROR', designPath, r.n, `deviation Decision "${d}" is not Kept, Changed, or Rejected`, 'decide each aspect: Kept, Changed, or Rejected, with the reason');
+          return known;
+        });
+        if (decisions.length && decisions.every((d) => d === 'Kept')) {
+          add('WARN', designPath, deviation.n, 'every deviation row is Kept, which reads as adopting the catalog style unchanged', 'change what the subject, brand, or license requires (palette or typography almost always), or record why nothing changed');
+        }
+      }
+
+      // Slugs, shortlist diversity, and the brand-inspired gate need the vendored data.
+      const indexPath = join(stylekitDir, 'index.md');
+      const annotationsPath = join(stylekitDir, 'annotations.yaml');
+      const missingData = [indexPath, annotationsPath].filter((p) => !existsSync(p));
+      if (missingData.length) {
+        for (const p of missingData) {
+          add('ERROR', designPath, sec.line, `StyleKit data is missing: references/stylekit/${p.split(/[\\/]/).pop()} is not next to the checker, so slugs, diversity, and the brand-inspired gate cannot be checked`, 'restore the vendored StyleKit index and annotations in references/stylekit/');
+        }
+      } else {
+        const index = stylekitIndex(read(indexPath));
+        const annotations = stylekitAnnotations(read(annotationsPath));
+        const named = [
+          ...(selected ? [{ slug: selected, n: sel.n, role: 'selected' }] : []),
+          ...(layout ? [{ slug: layout, n: sel.n, role: 'selected layout' }] : []),
+          ...shortlist.map((e) => ({ ...e, role: 'shortlist' })),
+        ];
+        for (const { slug, n, role } of named) {
+          if (!index.has(slug)) add('ERROR', designPath, n, `${role} slug "${slug}" is not in the StyleKit index`, 'use a slug from references/stylekit/index.md, or none (derived from <motif source>)');
+          else if (!annotations.has(slug)) add('ERROR', designPath, n, `${role} slug "${slug}" has no StyleKit annotation, so diversity and the brand-inspired gate cannot be checked`, 'annotate it in references/stylekit/annotations.yaml before choosing it');
+        }
+        const axes = ['temperature', 'density', 'typography', 'color_behavior', 'shape', 'texture'];
+        const axisValue = (e, axis) => (Array.isArray(e[axis]) ? [...e[axis]].sort().join(',') : String(e[axis] ?? ''));
+        for (let i = 0; i < shortlist.length; i++) {
+          for (let j = i + 1; j < shortlist.length; j++) {
+            const a = annotations.get(shortlist[i].slug);
+            const b = annotations.get(shortlist[j].slug);
+            if (!a || !b || shortlist[i].slug === shortlist[j].slug) continue;
+            const reasons = [];
+            if (a.family && a.family === b.family) reasons.push(`they share the family "${a.family}"`);
+            if (a.category === b.category && a.primary_temperature === b.primary_temperature) {
+              reasons.push(`they share category "${a.category}" and primary temperature "${a.primary_temperature}"`);
+            }
+            const differing = axes.filter((axis) => axisValue(a, axis) !== axisValue(b, axis));
+            if (differing.length < 3) reasons.push(`they differ on only ${differing.length} of the axes ${axes.join(', ')} (at least three)`);
+            if (reasons.length) {
+              add('ERROR', designPath, shortlist[j].n, `shortlist directions "${shortlist[i].slug}" and "${shortlist[j].slug}" are not genuinely different: ${reasons.join('; ')}`, 'replace one with a direction that differs in category or primary temperature, on at least three axes, and in family');
+            }
+          }
+        }
+        if (selected && annotations.get(selected)?.kind === 'brand-inspired') {
+          const briefLines = brief.split(/\r?\n/);
+          const gateAt = briefLines.findIndex((l) => /^\s*-\s*Brand-inspired styles:/i.test(l));
+          const gate = gateAt >= 0 ? briefLines[gateAt].match(/^\s*-\s*Brand-inspired styles:\s*(.*)$/i)[1].trim() : null;
+          const styleName = index.get(selected)?.name ?? selected;
+          if (gate === null || /^not allowed\b/i.test(gate)) {
+            add('ERROR', designPath, sel.n, `selected style "${selected}" is brand-inspired, but the brief does not allow brand-inspired styles`, `choose another direction, or record the user's explicit request in the brief as "- Brand-inspired styles: allowed: ${styleName}"`);
+          } else {
+            const allowed = gate.match(/^allowed\s*:\s*(.+)$/i)?.[1]?.toLowerCase();
+            if (!allowed) add('ERROR', briefPath, gateAt + 1, `the brief's Brand-inspired styles field "${gate}" is not understood`, 'write "not allowed" or "allowed: <names>"');
+            else if (!allowed.includes(selected) && !allowed.includes(styleName.toLowerCase())) {
+              add('ERROR', designPath, sel.n, `selected style "${selected}" is brand-inspired, but the brief's allowed names do not name it`, `name ${styleName} in "- Brand-inspired styles: allowed: <names>", or choose another direction`);
+            }
+          }
+        }
+      }
+    }
+  }
 }
 
 // 10. Links in project documents

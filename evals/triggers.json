@@ -34,6 +34,7 @@
     { "skill": "design-system", "kind": "should", "prompt": "The site looks too busy and the colors feel cheap. Rework the tokens.", "expect": ["design-system"] },
     { "skill": "design-system", "kind": "should", "prompt": "Buat komponen ProductCard, Price, dan Badge status yang konsisten untuk seluruh situs.", "expect": ["design-system"] },
     { "skill": "design-system", "kind": "should", "prompt": "Semua section memakai gradasi ungu yang sama dan terlihat generik. Rancang ulang background home page dari identitas produk kami.", "expect": ["design-system"] },
+    { "skill": "design-system", "kind": "should", "prompt": "Pakai gaya editorial dari katalog StyleKit untuk arah visual website ini.", "expect": ["design-system"] },
     { "skill": "design-system", "kind": "near_miss", "prompt": "Bangun halaman Tentang Kami memakai komponen yang sudah ada.", "expect": ["build-page"] },
 
     { "skill": "build-page", "kind": "should", "prompt": "Buatkan halaman harga dengan tiga paket.", "expect": ["build-page"] },
