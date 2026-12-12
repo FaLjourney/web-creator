@@ -13,7 +13,7 @@ Requested feature: $ARGUMENTS (empty = the next unfinished `feature` item in the
 Truly separate features (they do not change the same tables, endpoints, or components, and do not depend on each other in the Depends on column of the build plan) may be built at the same time by the `web-creator:feature-builder` agent. For example product reviews and an admin help page. Follow `${CLAUDE_PLUGIN_ROOT}/references/parallel.md`:
 
 - Authentication, roles, and core payments are always built sequentially in the main session.
-- Before the batch, the main session creates the migrations for every feature in the batch one at a time and runs them, prepares shared components, and gets plan approval for features involving money, personal data, or authentication.
+- Before the batch, the main session creates the migrations for every feature in the batch one at a time and runs them, prepares shared components, and gets plan approval for features involving money, personal data, or authentication (in an autonomous run, the plans are recorded as in step 1, and parallel work needs the contract's `Parallel work: allowed`).
 - Launch at most 4 feature-builders in one message, each with its file list, the existing migrations, the approved plan, and the completion criteria.
 - After the batch, the main session runs step 4 below (verify and record) for every feature, including the full test suite and `audit-backend` for features that touch sign-in, permissions, money, or personal data.
 
@@ -29,6 +29,8 @@ Read the item in `docs/architecture.md` (roles, data model, status flow, endpoin
 - Edge cases: invalid input, access without permission, duplicate requests, third-party service failures.
 
 For features involving money, personal data, or authentication (payments, payouts, refunds, sign-in, bank account changes), show the plan to the user in simple language and get approval before writing code. Other features can be built right away.
+
+In an autonomous run ("Depth full" in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`), the plan for such a feature goes into `docs/run-log.md` instead of waiting, but only when every decision it relies on (provider, roles, ownership, retention, refunds) is already in the brief or `docs/architecture.md`; a decision that is not is an `undecided` stop. Tests still come first. Only sandbox or test keys and made-up data are used: a live key, a real payment, production personal data, or a secret the user has not set is a stop, never a workaround.
 
 ## 2. Build it as a vertical slice
 

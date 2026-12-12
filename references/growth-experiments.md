@@ -157,7 +157,7 @@ The user approves the goal and the primary metric, the hypothesis and the varian
 
 ### Keep-going
 
-When the user said to keep going, Claude prepares the analysis, the backlog, the variants, and the reports on its own, and stops for:
+When the user said to keep going, or the brief's execution contract is autonomous (`autonomous-preview` or `autonomous-production`, see `autonomous-execution.md`), Claude prepares the analysis, the backlog, the variants, and the reports on its own, and stops for the following, whatever the contract says:
 
 - changes to prices or terms;
 - new claims or social proof;

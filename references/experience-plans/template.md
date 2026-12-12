@@ -18,7 +18,7 @@ Written by the visual-director skill. Every page's main moment, supporting momen
 version: 1
 page: home
 profile: landing-page
-execution_mode: guided          # guided | autonomous-preview
+execution_mode: guided          # guided | autonomous-preview | autonomous-production; the same as the brief's Execution mode
 energy: lively                  # calm | lively | cinematic, the same word as the brief
 primary_goal: "One sentence: what the visitor must understand or do."
 

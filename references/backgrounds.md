@@ -415,7 +415,7 @@ It never decides copy, section layout, or calls to action.
 4. The other sections follow the intensity rhythm of the plan; `scroll-motion` adds background motion only when the plan and the energy allow it.
 5. `audit-frontend` checks the result against this file, with a screenshot for every background finding.
 
-Approvals follow the depth in `new-site`. When the design stage waits for approval, the background plan is shown together with the visual direction plan. In `quick` depth or after the user says to keep going, the plan is recorded and the build continues, but the hero screenshot, critique, and fix loop still runs; without a browser tool it is reported as not done.
+Approvals follow the depth in `new-site`. When the design stage waits for approval, the background plan is shown together with the visual direction plan. In `quick` depth, after the user says to keep going, or in an autonomous run, the plan is recorded and the build continues, but the hero screenshot, critique, and fix loop still runs; without a browser tool it is reported as not done.
 
 ## Home page behavior
 

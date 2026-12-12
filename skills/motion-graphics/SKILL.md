@@ -43,7 +43,7 @@ When the page is a dashboard, admin panel, checkout, long form, or data table, o
 
 Write the storyboard from the reference into `docs/motion.md` for every main and supporting motion graphic, with its row in the motion inventory table. Its `- Assets:` line names the registry IDs in backticks when the project has a registry, so the source and license live in one place. Nothing is coded before the storyboard exists. Micro-interactions that follow the component tokens need only an inventory row.
 
-When this stage waits for approval (see the depth in the `new-site` skill), show the type, the storyboard, the format, and the budget before building; the user approves the direction, not every keyframe. In `quick` depth or when the user has said to keep going, record it and continue, but stop and ask when:
+When this stage waits for approval (see the depth in the `new-site` skill), show the type, the storyboard, the format, and the budget before building; the user approves the direction, not every keyframe. In `quick` depth, when the user has said to keep going, or in an `autonomous-preview` run, record it (in `docs/run-log.md` for a contract run) and continue. In a contract run, build only when the contract allows `motion-graphics` (or `video-motion` for MG-24), use only the companions its `Companions` line allows (Lottie, Rive, or Remotion tooling counts), and stop on the unified stop conditions in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`. In every mode, stop and ask when:
 
 - branded assets must be made or bought;
 - the motion needs a video or 3D that changes the scope;

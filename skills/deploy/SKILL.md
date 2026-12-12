@@ -1,6 +1,6 @@
 ---
 name: deploy
-description: Deploys the website to hosting that fits the stack in docs/stack.md (for example Vercel and Supabase for Next.js, Laravel Cloud or a VPS for Laravel, a PaaS or VPS for Django, static hosting for Astro and HTML), with pre-deploy checks, a preview, then production after the user approves. Run manually by the user with /web-creator:deploy. Not for pre-release checks (use site-review) or for changing the code of the site (use build-page or build-feature).
+description: Deploys the website to hosting that fits the stack in docs/stack.md (for example Vercel and Supabase for Next.js, Laravel Cloud or a VPS for Laravel, a PaaS or VPS for Django, static hosting for Astro and HTML), with pre-deploy checks, a preview, then production after the user approves. Run manually by the user with /web-creator:deploy; in an approved autonomous run, new-site follows its preview steps itself, and under an autonomous-production contract its production steps too, only after the user asks for that deploy. Not for pre-release checks (use site-review) or for changing the code of the site (use build-page or build-feature).
 disable-model-invocation: true
 argument-hint: "[preview|production]"
 ---
@@ -10,6 +10,14 @@ argument-hint: "[preview|production]"
 Mode: $ARGUMENTS (empty = preview or staging).
 
 Read `docs/stack.md` (the Deploy section), `docs/site-brief.md` (deploy target and domain), and `docs/architecture.md` when it exists.
+
+## Autonomous runs
+
+This skill stays a command the user runs. When the brief's `## Execution` contract is autonomous, approved, and its `Preview deploy` line is `allowed: <host and project>`, `new-site` deploys the preview itself by reading this file and following "Preview deploy by Claude" in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`: the checks of section 1 that apply to a preview, the preview form of the host's command in section 2 (never `--prod` or a production flag), and the checks of section 4 that apply to a preview, recorded in `docs/run-log.md`. When it is not clear that a host command makes a preview and not a production deploy, the run stops and asks.
+
+Production in an `autonomous-preview` run waits for the user to run `/web-creator:deploy production`: the production content gate, production migrations and keys, the domain and DNS, the production deploy, and ticking **Deploy**.
+
+Under an approved `autonomous-production` contract, the user may instead ask for the production deploy in the conversation. Only then does `new-site` follow "Production deploy on request" in the same reference: it records the request, makes the contract's `Backup`, runs this file's production steps for the contract's target only, and runs the contract's `Rollback` when a Critical check fails. The contract, a finished preview, or "keep going" is never the request. When the user runs `/web-creator:deploy production` themselves in such a project, use the contract's target, `Backup`, and `Rollback`, and record the deploy under `## Production` in `docs/run-log.md`. DNS changes, buying a domain, and production keys stay the user's in every mode.
 
 ## 1. Pre-deploy
 
@@ -30,7 +38,7 @@ Follow the hosting option in `docs/stack.md`. Rules for every host:
 
 - The user signs in to the host themselves. Never ask for, show, or type tokens and passwords.
 - The user fills in secret environment variable values themselves, through the dashboard or a CLI command that prompts for input.
-- Deploy to preview or staging first and report the URL. Production only when the `production` mode is requested and the user has approved the preview.
+- Deploy to preview or staging first and report the URL. Production only when the `production` mode is requested and the user has approved the preview; under an `autonomous-production` contract, the user's request for the production deploy is that approval.
 - Production payment gateway keys are set only with the user's explicit approval, after the payment flow has passed in sandbox.
 
 If a matching hosting plugin is installed (for example the `deploy` and `env` skills from the vercel plugin), it may be used to run the commands. The rules above still apply.

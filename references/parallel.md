@@ -6,7 +6,7 @@ Sub-agents do not inherit the conversation with the user. They only know the del
 
 ## Cost and approval
 
-Each sub-agent reads its own context, so parallel work uses more quota than sequential work, even though it finishes sooner. Before the first parallel work in a project, explain this to the user in one sentence and ask for approval. If the user declines, work sequentially. The approval holds for the rest of the project until the user changes it; record it in the Assumptions section of the brief.
+Each sub-agent reads its own context, so parallel work uses more quota than sequential work, even though it finishes sooner. Before the first parallel work in a project, explain this to the user in one sentence and ask for approval. If the user declines, work sequentially. The approval holds for the rest of the project until the user changes it; record it in the Assumptions section of the brief. In an autonomous run, the contract's `Parallel work` line is this approval (`autonomous-execution.md`); when it is missing or `not allowed`, work sequentially.
 
 ## Always sequential
 
@@ -24,7 +24,7 @@ The work below touches shared things, so it is never parallelized:
 2. For each item, write the list of files it will create or change, based on the Folder structure table in `docs/stack.md`.
 3. Items whose file lists overlap must not be in the same batch. Shared components needed by several items are built first by the main session.
 4. A batch has at most 4 items. More than that makes the results hard to check and burns quota quickly.
-5. Features involving money, personal data, or authentication still need the user to approve their plan (see `build-feature`). The main session writes the plan and gets approval before the batch, then includes it in the delegation prompt.
+5. Features involving money, personal data, or authentication still need the user to approve their plan (see `build-feature`; in an autonomous run the plan is recorded in the run log under the rules of "Depth full" in `autonomous-execution.md`). The main session writes the plan and gets approval before the batch, then includes it in the delegation prompt.
 6. Before the batch starts, make sure build and lint pass and earlier changes are safe (committed, if the user has agreed to use commits), so it is easy to go back if something goes wrong.
 
 Sub-agents work in the same project folder, not in separate worktrees. A worktree branches from the main branch, so uncommitted changes (for example a freshly built design system) would not be visible, and merging back adds steps that confuse beginners. Separation is kept through the file lists.

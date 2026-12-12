@@ -146,7 +146,7 @@ There is no override for invented claims, missing licenses, missing permission, 
 
 In guided mode the user approves the main promise and the voice, the claims and proof shown, the direction for photos and illustrations, any paid or specially licensed asset, and what will stay missing.
 
-When the user has said to keep going (or the experience plan's `execution_mode` is `autonomous-preview`), Claude may choose copy and assets inside the brief, but stops and asks for:
+When the user has said to keep going, or the brief's execution contract is autonomous (`autonomous-preview` or `autonomous-production`, see `autonomous-execution.md`), Claude may choose copy and assets inside the brief, but stops and asks for the following. They are the content and asset part of the unified stop conditions (`unverified`, `license`, `cost`, `promise`); a contract may add stricter ones, never looser ones:
 
 - a claim that needs a new fact;
 - a testimonial, logo, price, or guarantee that is not verified;

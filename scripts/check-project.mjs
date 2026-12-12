@@ -6,7 +6,8 @@
 // in a Git repository it runs `git ls-files`, which only reads.
 // When docs/content-assets.md (or .yaml) exists, it also runs the checks of validate-content-assets.mjs;
 // when docs/data-migration.md (or .yaml) exists, those of validate-data-migration.mjs; and when
-// docs/experiments.md exists, those of validate-experiments.mjs.
+// docs/experiments.md exists, those of validate-experiments.mjs; and when the brief has an "## Execution"
+// section, those of validate-execution-contract.mjs (the contract, the run log, and the experience plan's mode).
 
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, relative, dirname, resolve } from 'node:path';
@@ -14,6 +15,7 @@ import { spawnSync } from 'node:child_process';
 import { checkContentAssets } from './validate-content-assets.mjs';
 import { checkDataMigration } from './validate-data-migration.mjs';
 import { checkExperiments } from './validate-experiments.mjs';
+import { checkExecution } from './validate-execution-contract.mjs';
 
 const args = process.argv.slice(2);
 const asJson = args.includes('--json');
@@ -73,11 +75,12 @@ const brief = read(briefPath);
 const briefSecs = sections(brief);
 const REQUIRED = ['Profile', 'Goal', 'Audience', 'User roles', 'Sitemap', 'Features', 'Content and assets',
   'Visual direction', 'Design source', '3D elements', 'Stack', 'Other integrations', 'Assumptions', 'Progress'];
+const OPTIONAL = ['Execution'];
 for (const name of REQUIRED) {
   if (!findSection(briefSecs, name)) add('ERROR', briefPath, 1, `heading "## ${name}" is missing`, 'restore the template heading in English; write the answers under it in any language');
 }
 for (const s of briefSecs) {
-  if (!REQUIRED.some((r) => s.title.toLowerCase().startsWith(r.toLowerCase()))) add('WARN', briefPath, s.line, `unknown heading "## ${s.title}"`, 'if it is a translated template heading, change it back to English');
+  if (![...REQUIRED, ...OPTIONAL].some((r) => s.title.toLowerCase().startsWith(r.toLowerCase()))) add('WARN', briefPath, s.line, `unknown heading "## ${s.title}"`, 'if it is a translated template heading, change it back to English');
 }
 
 // 2. Depth
@@ -321,6 +324,13 @@ if (existsSync(join(root, 'docs', 'data-migration.md')) || existsSync(join(root,
 }
 if (existsSync(join(root, 'docs', 'experiments.md'))) {
   findings.push(...checkExperiments(root).findings);
+}
+
+// 9c. Execution contract and run log (autonomous runs; only when the brief has an Execution section)
+if (findSection(briefSecs, 'Execution')) {
+  findings.push(...checkExecution(root, { scanSecrets: false }).findings);
+} else if (existsSync(join(root, 'docs', 'run-log.md'))) {
+  add('WARN', join(root, 'docs', 'run-log.md'), 1, 'docs/run-log.md exists but the brief has no "## Execution" section', 'add the contract the user approved (site-brief skill, step 5), or keep the run log as notes only');
 }
 
 // 10. Links in project documents

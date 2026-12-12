@@ -14,6 +14,7 @@ A change to a live site should teach something. This skill turns "try a new head
 
 - On a live site whose analytics are verified, when the user wants to test a headline, call to action, price display, onboarding, form, checkout, or booking flow, raise a conversion, understand where a funnel leaks, analyze an experiment, or build an experiment backlog.
 - From `operate` when the monthly report shows the main rate under its target for two months.
+- In an autonomous run: the analysis, backlog, variants, and reports may be prepared on their own; prices and terms, new claims or social proof, new personal data, launching on production traffic, a ship decision that changes the offer, and paid services always wait for the user's yes ("Conditional skills" in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`). An autonomous preview run of a new site never includes this skill, because the site is not live yet.
 - Not for a site that is not live, analytics that are not verified, an obvious bug or accessibility problem (fix it), a redesign without a testable hypothesis, or anything that needs a dark pattern or a misleading price.
 
 Everything is written in `docs/experiments.md` from `${CLAUDE_PLUGIN_ROOT}/references/experiments-template.md`, headings in English and the text in the user's language.

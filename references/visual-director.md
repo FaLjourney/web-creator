@@ -99,11 +99,11 @@ Starting budget per kind of page:
 
 ## Time budget
 
-| Effort | Examples | When the user said to keep going |
+| Effort | Examples | After "keep going" or in an autonomous run |
 |---|---|---|
 | `light` | CSS and SVG, reveals, static or lightly moving backgrounds | Build it |
 | `medium` | A motion timeline, an Anatomy Figure, scroll storytelling | Build it when it is in the brief or the plan |
-| `heavy` | A 3D configurator, an Anatomy Hero, a custom video | Build it only when the brief or the user gave a time estimate and budget |
+| `heavy` | A 3D configurator, an Anatomy Hero, a custom video | Build it only when the brief or the contract gives a time estimate and budget, and the contract allows the capability |
 | `very-heavy` | An Anatomy Epic, a large 3D scene | Stop and ask; never started without the user's explicit choice |
 
 ## Performance budget
@@ -141,8 +141,9 @@ Every downgrade is a revision of the plan, with the screenshot or measurement th
 ## Approval and keep going
 
 - **guided** (the default): when the stage waits for approval (see the depth in the `new-site` skill), the director shows the communication goal, the main moment, the supporting moments, what was rejected, the effort and risks, and a lighter alternative. The user approves the direction, not every keyframe. The approved plan then guides the build.
-- **autonomous-preview**: the user has said to keep going. The director chooses, writes the plan, builds through the other skills, checks, and fixes without stage approvals, but stops when a choice costs money or needs a license; a companion is not installed; the work reaches `very-heavy`; a required asset is missing; the choice changes the product's message or claims; or the performance budget cannot be met. Small ambiguities take the lightest default; large ones that change the scope are asked.
-- There is no autonomous production mode. The plan never authorizes a deploy: `deploy` runs only when the user calls it, and production keeps its own approvals.
+- **autonomous-preview** and **autonomous-production**: the brief's execution contract is one of them (`autonomous-execution.md`), or the user has said to keep going (then `autonomous-preview`). The director chooses, writes the plan, builds through the other skills, checks, and fixes without stage approvals, recording each decision in `docs/run-log.md` during a contract run. It chooses only capabilities the contract's `Allowed capabilities` line names, never one from `Forbidden capabilities`, and records the others under `rejected` with the contract as the reason. It stops when a choice costs money or needs a license; a companion is not installed and the contract does not allow installing it; the work reaches `very-heavy`; a required asset is missing; the choice changes the product's message or claims; or the performance budget of the plan or the contract cannot be met. Small ambiguities take the lightest default; large ones that change the scope are asked.
+- The plan's `execution_mode` is the contract's mode: `autonomous-preview` or `autonomous-production` in an autonomous contract, `guided` otherwise (or `autonomous-preview` after a guided user said to keep going). `validate-execution-contract.mjs` checks this and the capability lines.
+- The plan never authorizes a deploy, in any mode: a preview deploy runs only through the contract, and production only when the user asks for it (`/web-creator:deploy production`, or the request of "Production deploy on request" in `autonomous-execution.md`).
 
 ## Experience plan format
 
@@ -155,7 +156,7 @@ Fields:
 | `version` | yes | `1` |
 | `page` | yes | The page name, for example `home` |
 | `profile` | yes | The site's profile from the brief |
-| `execution_mode` | yes | `guided` or `autonomous-preview` |
+| `execution_mode` | yes | `guided`, `autonomous-preview`, or `autonomous-production` |
 | `energy` | yes | `calm`, `lively`, or `cinematic`, the same word as the brief |
 | `primary_goal` | yes | One sentence |
 | `primary_moment` | yes | `capability`, `recipe`, `section`, `purpose`, `reason`, `score` (0 to 100); or `capability: none` with a `reason` |

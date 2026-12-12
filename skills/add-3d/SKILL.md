@@ -16,6 +16,8 @@ When `docs/experience-plan.md` exists, the element must be in it as `add-3d` wit
 
 Decide the level (A single model, B custom scene, C full experience) and how it is displayed for the stack in `docs/stack.md`. Explain the choice to the user in one or two simple sentences.
 
+In an `autonomous-preview` run (`${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`), 3D is built only when the contract's `Allowed capabilities` names `add-3d`. The model comes from the user's files or a source the contract's `Assets` line allows; a paid model or a model with an unclear license is a stop. The Blender or Sculta MCP and other tools are used only when already installed or named in the `Companions` line. Level C, or a level B scene without a time estimate in the brief or the contract, is a stop. The size budgets in the reference and the contract's performance budget both apply; when the model cannot meet them, show the poster and record it instead of quietly cutting quality.
+
 ## 2. Get the model
 
 Follow the order of sources in the reference file:

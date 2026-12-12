@@ -60,8 +60,10 @@ test('a missing plan or a plan without yaml exits with 2', () => {
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('autonomous-production is refused because deploy stays with the user', () => {
-  breaks('local-service', 'execution_mode: autonomous-preview', 'execution_mode: autonomous-production', /no autonomous production mode/);
+test('the execution mode is one of the contract modes', () => {
+  breaks('local-service', 'execution_mode: autonomous-preview', 'execution_mode: autopilot', /execution_mode "autopilot" is not known/);
+  const text = example('local-service').replace('execution_mode: autonomous-preview', 'execution_mode: autonomous-production');
+  withPlan(text, ({ code, out }) => assert.equal(code, 0, out));
 });
 
 test('more than two supporting moments is an error', () => {

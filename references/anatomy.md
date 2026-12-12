@@ -56,7 +56,7 @@ Asked by `motion-graphics` only after the offer gate passes, in one message, at 
 3. Should it be interactive, or a still state that feels alive? Light theme, dark, or both?
 4. Which output is needed (a React component, a standalone HTML page, an SVG, a PNG poster), and which tier fits the time available?
 
-When this stage waits for approval, the user picks the concept; when the user has said to keep going, pick the strongest concept and record the reason.
+When this stage waits for approval, the user picks the concept; when the user has said to keep going, or the execution contract is autonomous and allows `anatomy`, pick the strongest concept and record the reason (in `docs/run-log.md` during an autonomous run). An Anatomy figure in a contract that does not allow `anatomy` is never started.
 
 ## Figure contract
 
@@ -94,7 +94,7 @@ Anatomy's own skill sizes every figure before work starts (see Version notes for
 |---|---|---|
 | Figure | One explanatory mechanism | Can be built once the contract exists |
 | Hero | The main visual moment of the home page or a showcase | Tell the user Anatomy's time estimate first; build when the brief names a main figure and its time budget, or the user agrees |
-| Epic | A vehicle, building, plant, or many systems | Never started without the user's explicit choice, even when the user said to keep going; propose a Hero version first |
+| Epic | A vehicle, building, plant, or many systems | Never started without the user's explicit choice, even when the user said to keep going or the contract is autonomous; propose a Hero version first |
 
 Sharing a figure to Anatomy's community gallery, uploading it anywhere, or sharing its assets happens only when the user asks for it explicitly, never as part of a build.
 
