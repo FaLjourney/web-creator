@@ -1,8 +1,10 @@
 # Content and assets template
 
+In this file, `<plugin>` is the web-creator plugin folder, the one that holds `references/`, `skills/`, and `scripts/`. Put that folder's full path in its place before reading a file or running a command.
+
 Copy the document below into `docs/content-assets.md` of the project (depth `standard` and `full`) and replace every value: the bakery is only an example of the level of detail. The headings and the field names stay in English so the skills and `scripts/validate-content-assets.mjs` can find them; the free text and the copy are written in the user's language and the content language. Field rules are in `asset-registry.md` and `content-claims.md`, the media rules in `media-readiness.md`, and the workflow in `content-and-assets.md`, all in this folder.
 
-Check it with `node ${CLAUDE_PLUGIN_ROOT}/scripts/validate-content-assets.mjs`, and before production with `--production`.
+Check it with `node "<plugin>/scripts/validate-content-assets.mjs"`, and before production with `--production`.
 
 ~~~markdown
 # Content and assets

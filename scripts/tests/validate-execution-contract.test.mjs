@@ -176,7 +176,27 @@ test('an autonomous contract needs every limit written down', () => {
 
 test('the same capability cannot be allowed and forbidden', () => {
   breaks({ 'docs/site-brief.md': brief(edit('- Forbidden capabilities: add-3d, anatomy, video-motion', '- Forbidden capabilities: 3D, scroll motion')) }, /scroll-motion is both allowed and forbidden/);
-  breaks({ 'docs/site-brief.md': brief(edit('- Allowed capabilities: background-system, scroll-motion, motion-graphics', '- Allowed capabilities: background-system, sparkles')) }, /"sparkles" is not a capability/, 'WARN');
+  breaks({ 'docs/site-brief.md': brief(edit('- Allowed capabilities: background-system, scroll-motion, motion-graphics', '- Allowed capabilities: background-system, sparkles')) }, /"sparkles" is not a capability/);
+});
+
+test('a ban written in everyday words is a ban, never "none"', () => {
+  for (const words of ['no 3D, no video', 'tanpa 3D dan video', 'tidak ada 3D; without video']) {
+    const list = capabilityList(words);
+    assert.equal(list.none, false, words);
+    assert.deepEqual(list.names, ['add-3d', 'video-motion'], words);
+    assert.deepEqual(list.unknown, [], words);
+  }
+  for (const words of ['none', 'None.', 'no', 'tidak ada', 'tanpa', '-', 'none (the site stays calm)', 'none; the owner wants no effects']) assert.equal(capabilityList(words).none, true, words);
+  const allowed3d = '- Allowed capabilities: background-system, scroll-motion, add-3d, video-motion';
+  const allow = (forbidden) => edit('- Forbidden capabilities: add-3d, anatomy, video-motion', `- Forbidden capabilities: ${forbidden}`, edit('- Allowed capabilities: background-system, scroll-motion, motion-graphics', allowed3d));
+  breaks({ 'docs/site-brief.md': brief(allow('no 3D, no video')) }, /add-3d is both allowed and forbidden/);
+  breaks({ 'docs/site-brief.md': brief(allow('tanpa 3D dan video')) }, /video-motion is both allowed and forbidden/);
+});
+
+test('a capability the validator cannot read is an error, so the plan check is never skipped', () => {
+  const words = edit('- Allowed capabilities: background-system, scroll-motion, motion-graphics', '- Allowed capabilities: latar bergerak, efek gulir');
+  breaks({ 'docs/site-brief.md': brief(words) }, /"latar bergerak" is not a capability/);
+  breaks({ 'docs/site-brief.md': brief(edit('- Allowed capabilities: background-system, scroll-motion, motion-graphics', '- Allowed capabilities: background-system, no 3D')) }, /is a ban written in the allowed list/);
 });
 
 test('capability names accept everyday words', () => {
@@ -246,7 +266,7 @@ test('every experience plan follows the contract mode and its capabilities', () 
   const notAllowed = edit('- Allowed capabilities: background-system, scroll-motion, motion-graphics', '- Allowed capabilities: none');
   breaks({ 'docs/site-brief.md': brief(notAllowed), 'docs/experience-plan.md': plan }, /which the contract does not allow/);
   const guided = TEMPLATE.replace(TEMPLATE_MODE, '- Mode: guided');
-  breaks({ 'docs/site-brief.md': brief(guided), 'docs/experience-plan.md': plan }, /is autonomous-preview but the contract is guided/, 'WARN');
+  breaks({ 'docs/site-brief.md': brief(guided), 'docs/experience-plan.md': plan }, /is autonomous-preview but the contract is guided/);
   breaks({ 'docs/site-brief.md': brief(guided), 'docs/experience-plan.md': plan.replace('execution_mode: autonomous-preview', 'execution_mode: autonomous-production') }, /is autonomous-production but the contract is guided/);
   breaks({ 'docs/site-brief.md': brief(PRODUCTION), 'docs/experience-plan.md': plan }, /says execution_mode autonomous-preview but the contract is autonomous-production/);
   project({ 'docs/site-brief.md': brief(PRODUCTION), 'docs/experience-plan.md': plan.replace('execution_mode: autonomous-preview', 'execution_mode: autonomous-production') }, (dir) => { const r = run(dir); assert.equal(r.code, 0, r.out); });

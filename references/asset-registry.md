@@ -1,5 +1,7 @@
 # Asset registry
 
+In this file, `<plugin>` is the web-creator plugin folder, the one that holds `references/`, `skills/`, and `scripts/`. Put that folder's full path in its place before reading a file or running a command.
+
 Reference for the `content-and-assets` skill and for `scripts/validate-content-assets.mjs`. Every external or important asset of a site (photo, screenshot, illustration, icon set, logo, video, audio, font, motion file, Anatomy figure, 3D model, downloadable document) is written once in the registry with a stable ID. The experience plan, the motion storyboards, the Anatomy figure contracts, `docs/3d.md`, and the audits refer to that ID instead of writing the source and license again, so a license is never recorded three different ways.
 
 ## Where the registry lives
@@ -129,7 +131,7 @@ On an `Assets` or `Asset IDs` line, every backticked word that looks like an ID 
 
 ## What the validator checks
 
-`node ${CLAUDE_PLUGIN_ROOT}/scripts/validate-content-assets.mjs [project] [--production] [--json]` reads `docs/content-assets.md` and `docs/content-assets.yaml`, and checks:
+`node "<plugin>/scripts/validate-content-assets.mjs" [project] [--production] [--json]` reads `docs/content-assets.md` and `docs/content-assets.yaml`, and checks:
 
 - unique, well-formed IDs, and known values for `kind`, `purpose`, `source`, and `status`;
 - that every `file`, `poster`, `captions`, and `transcript` path in the project exists;

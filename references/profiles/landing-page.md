@@ -1,5 +1,7 @@
 # Profile: Landing page
 
+In this file, `<plugin>` is the web-creator plugin folder, the one that holds `references/`, `skills/`, and `scripts/`. Put that folder's full path in its place before reading a file or running a command.
+
 One page with one goal, for example sign-ups, selling one product, a launch, or an ad campaign.
 
 ## Additional brief questions
@@ -30,8 +32,8 @@ One page with one goal, for example sign-ups, selling one product, a launch, or 
 
 | Need | Example services | Notes |
 |---|---|---|
-| Forms | Own backend, a form service, or email marketing | User consent for the data; only the fields needed (`${CLAUDE_PLUGIN_ROOT}/references/privacy.md`) |
-| Analytics and ad pixels | Analytics services and ad platforms | One event for the main CTA, cookieless tools first (`${CLAUDE_PLUGIN_ROOT}/references/integrations/analytics.md`); ask for the user's approval, respect cookie rules |
+| Forms | Own backend, a form service, or email marketing | User consent for the data; only the fields needed (`<plugin>/references/privacy.md`) |
+| Analytics and ad pixels | Analytics services and ad platforms | One event for the main CTA, cookieless tools first (`<plugin>/references/integrations/analytics.md`); ask for the user's approval, respect cookie rules |
 
 ## Characteristic UI components
 

@@ -449,3 +449,38 @@ test('the data migration and experiments checks run inside the project check, on
     assert.match(out, /ERROR docs\/experiments\.md:\d+: the eligibility gate fails \(events_verified\) but an experiment is running/);
   });
 });
+
+test('Deploy without Review is an error unless the user accepted the risk', () => {
+  const deployed = BRIEF.replace('- [ ] Deploy', '- [x] Deploy');
+  const ops = { 'docs/operations.md': null };
+  withProject({ 'docs/site-brief.md': deployed, ...ops }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /ERROR docs\/site-brief\.md:\d+: Deploy is ticked but Review is not, and no accepted risk is recorded/);
+  });
+  const decision = '# Decisions\n\n## 2026-12-12: Release before the review is finished\n- Why: the opening is tomorrow\n- Alternative considered: wait one day\n- Documents changed: brief\n- Accepted risk: one open Critical finding in the contact form\n';
+  withProject({ 'docs/site-brief.md': deployed, 'docs/decisions.md': decision, ...ops }, (dir) => {
+    const { out } = run(dir);
+    assert.doesNotMatch(out, /no accepted risk is recorded/);
+    assert.match(out, /WARN docs\/site-brief\.md:\d+: Deploy is ticked but Review is not: the user accepted the risk/);
+  });
+});
+
+test('Review cannot be ticked while the newest audit report has open Critical findings', () => {
+  const reviewed = BRIEF.replace('- [ ] Review', '- [x] Review');
+  const report = (n) => `# Audit\n\n## Summary\n- Open Critical findings: ${n}\n`;
+  withProject({ 'docs/site-brief.md': reviewed, 'docs/audit/frontend-2026-12-12.md': report(1), 'docs/audit/backend-2026-12-12.md': report(0) }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /ERROR docs\/audit\/frontend-2026-12-12\.md:4: Review is ticked but the report still has 1 open Critical finding/);
+  });
+  withProject({ 'docs/site-brief.md': reviewed, 'docs/audit/frontend-2026-12-10.md': report(2), 'docs/audit/frontend-2026-12-12.md': report(0), 'docs/audit/backend-2026-12-12.md': report(0) }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 0, out);
+  });
+  withProject({ 'docs/site-brief.md': reviewed, 'docs/audit/frontend-2026-12-12.md': '# Audit\n', 'docs/audit/backend-2026-12-12.md': report(0) }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 0, out);
+    assert.match(out, /WARN docs\/audit\/frontend-2026-12-12\.md:1: the report has no "Open Critical findings/);
+  });
+});

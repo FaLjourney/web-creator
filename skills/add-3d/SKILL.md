@@ -1,6 +1,6 @@
 ---
 name: add-3d
-description: Adds an optional 3D element to a website, for example a product model you can rotate, a 3D hero, or an interactive scene, from the user's model file (including .blend files exported through headless Blender), Blender through MCP when available, or licensed assets, then checks and shrinks the GLB, shows it in the project's stack with a fallback for weak devices, and smoke-tests it in a browser. Use when the brief lists 3D elements, the user asks for a 3D model on a page, or a 3D model is invisible, black, too big, or not animating. Not for ordinary images, video, or CSS animation (use build-page) or for reviewing a finished site (use audit-frontend).
+description: Adds a 3D element to a web page, such as a product model to rotate, a 3D hero, or an interactive scene. Use when the brief lists 3D elements, the user asks for a 3D model on a page or has a .glb or .blend file, or a 3D model is invisible, black, too big, or not animating. Not for ordinary images, video, or CSS animation (use build-page) or for reviewing a finished site (use audit-frontend).
 argument-hint: "[3D element and its page]"
 ---
 
@@ -16,7 +16,7 @@ When `docs/experience-plan.md` exists, the element must be in it as `add-3d` wit
 
 Decide the level (A single model, B custom scene, C full experience) and how it is displayed for the stack in `docs/stack.md`. Explain the choice to the user in one or two simple sentences.
 
-In an `autonomous-preview` run (`${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`), 3D is built only when the contract's `Allowed capabilities` names `add-3d`. The model comes from the user's files or a source the contract's `Assets` line allows; a paid model or a model with an unclear license is a stop. The Blender or Sculta MCP and other tools are used only when already installed or named in the `Companions` line. Level C, or a level B scene without a time estimate in the brief or the contract, is a stop. The size budgets in the reference and the contract's performance budget both apply; when the model cannot meet them, show the poster and record it instead of quietly cutting quality.
+In an autonomous run (`autonomous-preview` or `autonomous-production`, see `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`), 3D is built only when the contract's `Allowed capabilities` names `add-3d`. The model comes from the user's files or a source the contract's `Assets` line allows; a paid model or a model with an unclear license is a stop. The Blender or Sculta MCP and other tools are used only when already installed or named in the `Companions` line. Level C, or a level B scene without a time estimate in the brief or the contract, is a stop. The size budgets in the reference and the contract's performance budget both apply; when the model cannot meet them, show the poster and record it instead of quietly cutting quality.
 
 ## 2. Get the model
 

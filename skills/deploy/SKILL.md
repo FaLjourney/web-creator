@@ -1,19 +1,19 @@
 ---
 name: deploy
-description: Deploys the website to hosting that fits the stack in docs/stack.md (for example Vercel and Supabase for Next.js, Laravel Cloud or a VPS for Laravel, a PaaS or VPS for Django, static hosting for Astro and HTML), with pre-deploy checks, a preview, then production after the user approves. Run manually by the user with /web-creator:deploy; in an approved autonomous run, new-site follows its preview steps itself, and under an autonomous-production contract its production steps too, only after the user asks for that deploy. Not for pre-release checks (use site-review) or for changing the code of the site (use build-page or build-feature).
+description: Deploys the website to hosting that fits the stack in docs/stack.md, with pre-deploy checks, a preview, then production after the user approves. Run by the user with /web-creator:deploy preview or production. In an approved autonomous run, new-site follows the preview steps itself, and the production steps only after the user asks for that deploy. Not for pre-release checks (use site-review) or for changing the site's code (use build-page or build-feature).
 disable-model-invocation: true
 argument-hint: "[preview|production]"
 ---
 
 # Deploy
 
-Mode: $ARGUMENTS (empty = preview or staging).
+Mode: $ARGUMENTS (empty = preview or staging). When `new-site` reads this file in an autonomous run, the mode is the one the autonomous execution reference names for that step, not this line.
 
 Read `docs/stack.md` (the Deploy section), `docs/site-brief.md` (deploy target and domain), and `docs/architecture.md` when it exists.
 
 ## Autonomous runs
 
-This skill stays a command the user runs. When the brief's `## Execution` contract is autonomous, approved, and its `Preview deploy` line is `allowed: <host and project>`, `new-site` deploys the preview itself by reading this file and following "Preview deploy by Claude" in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`: the checks of section 1 that apply to a preview, the preview form of the host's command in section 2 (never `--prod` or a production flag), and the checks of section 4 that apply to a preview, recorded in `docs/run-log.md`. When it is not clear that a host command makes a preview and not a production deploy, the run stops and asks.
+This skill stays a command the user runs. When the brief's `## Execution` contract is autonomous, approved, and its `Preview deploy` line is `allowed: <host and project>`, `new-site` deploys the preview itself by reading this file and following "Preview deploy by Claude" in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`: the items of section 1 marked **[both]**, the preview form of the host's command in section 2 (never `--prod` or a production flag), and the items of section 4 marked **[both]**, recorded in `docs/run-log.md`. When it is not clear that a host command makes a preview and not a production deploy, the run stops and asks.
 
 Production in an `autonomous-preview` run waits for the user to run `/web-creator:deploy production`: the production content gate, production migrations and keys, the domain and DNS, the production deploy, and ticking **Deploy**.
 
@@ -21,16 +21,18 @@ Under an approved `autonomous-production` contract, the user may instead ask for
 
 ## 1. Pre-deploy
 
-- Make sure **Review** is ticked in the Progress section of the brief. If not, suggest the user run the review first and ask whether they still want to continue.
-- The build and test commands from `docs/stack.md` pass on the local machine.
-- List every environment variable the code uses and make sure `.env.example` is complete, without secret values.
-- Build once with the production site URL set (for example `NEXT_PUBLIC_SITE_URL` or the stack's equivalent from `docs/stack.md`), then search the output for `localhost` in `robots.txt`, `sitemap.xml`, canonical links, and Open Graph URLs. Pass: no match. A fallback to `http://localhost` when the variable is empty is a bug on every host that does not set its own URL.
-- When deploying through Git, make sure there are no uncommitted changes.
-- Content gate, before production: run `node "${CLAUDE_PLUGIN_ROOT}/scripts/validate-content-assets.mjs" --production`. Pass: no ERROR. It finds `TODO(content)` and lorem ipsum in the project at every depth, and at depth `standard` or `full` it also checks the claims and assets in `docs/content-assets.md`. A visible placeholder or a `missing` item goes live only when the user decided so, with the decision recorded in `docs/decisions.md`. A claim without a source, an asset without a license or permission, and stock material used as proof are never published: stop production and tell the user what to remove or replace. Preview deploys are not blocked by this gate.
-- When there is a backend: plan the database migrations (order, and how to roll back if one fails), prepare a backup of the production database before migrating, and make sure queue workers and scheduled jobs run too. A risky migration (drop, type change, new constraint on existing rows) goes to production only after its way back was tried on a copy, as in drill 1 of `${CLAUDE_PLUGIN_ROOT}/references/recovery.md`; without that, say so to the user and ask before continuing.
-- Data migration cutover: when `docs/data-migration.md` exists and its phase is `cutover`, a production deploy that replaces the old system follows its Cutover plan. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/validate-data-migration.mjs"` (pass: no ERROR), confirm with the user that the backups, the freeze, the delta run, and the verification are done, switch DNS or hosting only after the owner says go, and keep the old host until the rollback deadline. Rolling back follows the Rollback section, step by step with the user's approval.
-- Experiments: a deploy never starts an experiment on production traffic by itself. When `docs/experiments.md` has an experiment marked `ready`, its flag stays off until the user says yes to the launch; switching the flag off is its rollback.
-- When the site sends email: the provider from `docs/architecture.md` is set up, and for Supabase Auth, custom SMTP is configured; the built-in email service only reaches the project's team members, 2 messages an hour (`${CLAUDE_PLUGIN_ROOT}/references/integrations/email.md`).
+Every item in this section and in section 4 says when it applies: **[both]** for a preview and for production, **[production]** for production only. A preview uses a sandbox database, test keys, and the host's own preview URL, so the production-only items do not apply to it.
+
+- **[both]** Make sure **Review** is ticked in the Progress section of the brief. If not, suggest the user run the review first and ask whether they still want to continue; when they do, first add a `docs/decisions.md` entry with an `- Accepted risk:` line, because the project check refuses a ticked Deploy without Review or that line. In an autonomous run this question is not asked here: an unticked Review is the `critical-finding` stop of `new-site`, and the preview is deployed only when Review is ticked or the user answered that stop by asking for the preview anyway.
+- **[both]** The build and test commands from `docs/stack.md` pass on the local machine.
+- **[both]** List every environment variable the code uses and make sure `.env.example` is complete, without secret values.
+- **[production]** Build once with the production site URL set (for example `NEXT_PUBLIC_SITE_URL` or the stack's equivalent from `docs/stack.md`), then search the output for `localhost` in `robots.txt`, `sitemap.xml`, canonical links, and Open Graph URLs. Pass: no match. A fallback to `http://localhost` when the variable is empty is a bug on every host that does not set its own URL.
+- **[both]** When deploying through Git, make sure there are no uncommitted changes.
+- **[production]** Content gate, before production: run `node "${CLAUDE_PLUGIN_ROOT}/scripts/validate-content-assets.mjs" --production`. Pass: exit code 0. It finds `TODO(content)` and lorem ipsum in the project at every depth, and at depth `standard` or `full` it also checks the claims and assets in `docs/content-assets.md`. A visible placeholder or a `missing` item goes live only when the user decided so, with the decision recorded in `docs/decisions.md` as a line `- Accepted placeholders: <IDs>` (the claim or asset ID, which its `TODO(content)` marker also names); the validator then reports it as a warning and exits with 0. A claim without a source, an asset without a license or permission, and stock material used as proof are never published: stop production and tell the user what to remove or replace. Preview deploys are not blocked by this gate.
+- **[production]** When there is a backend: plan the database migrations (order, and how to roll back if one fails), prepare a backup of the production database before migrating, and make sure queue workers and scheduled jobs run too. A risky migration (drop, type change, new constraint on existing rows) goes to production only after its way back was tried on a copy, as in drill 1 of `${CLAUDE_PLUGIN_ROOT}/references/recovery.md`; without that, say so to the user and ask before continuing.
+- **[production]** Data migration cutover: when `docs/data-migration.md` exists and its phase is `cutover`, a production deploy that replaces the old system follows its Cutover plan. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/validate-data-migration.mjs"` (pass: no ERROR), confirm with the user that the backups, the freeze, the delta run, and the verification are done, switch DNS or hosting only after the owner says go, and keep the old host until the rollback deadline. Rolling back follows the Rollback section, step by step with the user's approval.
+- **[both]** Experiments: a deploy never starts an experiment on production traffic by itself. When `docs/experiments.md` has an experiment marked `ready`, its flag stays off until the user says yes to the launch; switching the flag off is its rollback.
+- **[production]** When the site sends email: the provider from `docs/architecture.md` is set up, and for Supabase Auth, custom SMTP is configured; the built-in email service only reaches the project's team members, 2 messages an hour (`${CLAUDE_PLUGIN_ROOT}/references/integrations/email.md`).
 
 ## 2. Deploy
 
@@ -59,14 +61,14 @@ When the site sends email from its domain, show the email provider's SPF, DKIM, 
 
 ## 4. Verify after deploy
 
-- Open the deployed URL. Check the home page, the 404 page, `robots.txt`, the sitemap, and forms.
-- When there is a backend: try signing up and signing in, one core flow (for example checkout in sandbox), and make sure emails are sent and jobs run.
-- Make sure preview URLs are not indexed by search engines and the production URL is.
-- Make sure error monitoring and database backups are on when there is a backend.
-- Check from the terminal: `curl -sI <url>` returns `200` for the home page, `curl -sI <url>/a-page-that-does-not-exist` returns `404`, and `curl -sI http://<domain>` redirects to `https://`. Pass: all three hold.
-- When the site sends email: a sign-up or password reset reaches a real Gmail address, and "Show original" shows SPF, DKIM, and DMARC as PASS.
-- Record the production URL in `docs/site-brief.md`, tick **Deploy** in the Progress section, and explain to the user how to ship the next update.
-- After the first production deploy, tell the user the next step is `/web-creator:operate`: monitoring with a test alert, backups, and scheduled checks. The project check warns until `docs/operations.md` exists.
+- **[both]** Open the deployed URL. Check the home page, the 404 page, `robots.txt`, the sitemap, and forms.
+- **[both]** When there is a backend: try signing up and signing in, one core flow (for example checkout in sandbox), and make sure emails are sent and jobs run.
+- **[both]** Make sure preview URLs are not indexed by search engines and the production URL is.
+- **[production]** Make sure error monitoring and database backups are on when there is a backend.
+- **[both]** Check from the terminal: `curl -sI <url>` returns `200` for the home page, `curl -sI <url>/a-page-that-does-not-exist` returns `404`, and `curl -sI http://<domain>` redirects to `https://`. Pass: all three hold (for a preview without its own domain, the first two).
+- **[production]** When the site sends email: a sign-up or password reset reaches a real Gmail address, and "Show original" shows SPF, DKIM, and DMARC as PASS.
+- **[production]** Record the production URL in `docs/site-brief.md`, tick **Deploy** in the Progress section, and explain to the user how to ship the next update.
+- **[production]** After the first production deploy, tell the user the next step is `/web-creator:operate`: monitoring with a test alert, backups, and scheduled checks. The project check warns until `docs/operations.md` exists.
 
 ## Gotchas
 

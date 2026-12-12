@@ -1,5 +1,7 @@
 # Experiment design
 
+In this file, `<plugin>` is the web-creator plugin folder, the one that holds `references/`, `skills/`, and `scripts/`. Put that folder's full path in its place before reading a file or running a command.
+
 Reference for steps 3 to 5 of the `growth-experiments` skill: metrics, sample size and duration, assignment, building variants, the checks before launch, and the format of `docs/experiments.md` that `scripts/validate-experiments.mjs` reads. The workflow is in `growth-experiments.md`, the analysis in `experiment-analysis.md`.
 
 ## Metrics
@@ -37,7 +39,7 @@ p̄ = (p1 + p2) / 2
 Compute it with the validator's function instead of by hand:
 
 ```bash
-node --input-type=module -e "import { sampleSizePerVariant } from '${CLAUDE_PLUGIN_ROOT}/scripts/validate-experiments.mjs'; console.log(sampleSizePerVariant(0.042, 0.15))"
+node --input-type=module -e "import { pathToFileURL } from 'node:url'; const { sampleSizePerVariant } = await import(pathToFileURL('<plugin>/scripts/validate-experiments.mjs').href); console.log(sampleSizePerVariant(0.042, 0.15))"
 ```
 
 Worked example: a baseline of 4.2 % and a minimum effect of 15 % (to 4.83 %) need 17,050 users per variant. With 2,600 eligible visitors a day split 50/50, that is 14 days. A baseline of 5 % and a minimum effect of 20 % need 8,158 per variant. Both numbers, the function, and the interval and sample ratio functions in `experiment-analysis.md` were checked against SciPy 1.18.1 on 2026-12-12.

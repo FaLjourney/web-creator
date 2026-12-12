@@ -88,6 +88,18 @@ Status: **written, not tested.** All three modes are in place: the `## Execution
 - The run log shows the decisions, evidence, interventions, and costs.
 - The status stays **written, not tested** until scenario 19 has run.
 
+### v0.29.1: fixes from an audit
+
+Status: **written, not tested.** An audit of v0.29.0 on 2026-12-12, made before the first eval so that the evals do not measure known contradictions, led to these changes, with no new skill, stage, or scenario:
+
+- The contract validator reads a ban in everyday words ("no 3D", "tanpa video") as a ban, and refuses a capability name it cannot read instead of skipping the plan check.
+- "Keep going" stays `guided`: it never writes an autonomous mode into the experience plan, and it never removes the approval for review fixes.
+- Every skill that has an autonomous rule names both autonomous modes, and `architecture`, `scaffold`, `existing-site`, `operate`, `build-page`, and `site-review` say what they do in an autonomous run.
+- The review's content gate can pass with placeholders the user decided to publish (`- Accepted placeholders:` in `docs/decisions.md`); `check-project.mjs` refuses a ticked Deploy without a ticked Review and a ticked Review with open Critical findings.
+- The deploy skill marks each check as `[both]` or `[production]`, so a preview deploy knows which checks it runs.
+- Reference files write `<plugin>/` instead of `${CLAUDE_PLUGIN_ROOT}/`, which Claude Code replaces only in the body of a skill or an agent (checked in a session on 2026-12-12), and every plugin script path is quoted.
+- Skill descriptions are shorter (about 8,600 characters for the 19 listed skills, from about 13,900) and say when to use the skill within their first 150 characters; `check-plugin.mjs` keeps them that way.
+
 ### Not in this version
 
 - New skills, profiles, stacks, or companions.

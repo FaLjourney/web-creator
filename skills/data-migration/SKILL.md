@@ -1,6 +1,6 @@
 ---
 name: data-migration
-description: Plans and runs a safe move of website data from an old system to a new one, with inventory, entity and field mapping, content, media, users, products, orders, bookings, URL redirects, transforms, quarantine, dry runs, idempotent and resumable imports, cutover, verification, reconciliation, and rollback. Use when migrating a WordPress, store, blog, marketplace, booking, course, or ticket site, importing a large catalog or customer set, merging sites, or preserving old URLs. Not for ordinary schema changes or seed data (use architecture and build-feature), taking over a codebase (use existing-site), content truth and licenses (use content-and-assets), or routine backups (use operate).
+description: Plans and runs a safe move of website data from an old system to a new one. Use when migrating a WordPress, store, blog, marketplace, or booking site, importing a large catalog, customer list, or CSV without duplicates, merging sites, moving users and orders, or keeping old URLs with redirects. Not for ordinary schema changes or seed data (use architecture and build-feature), taking over a codebase (use existing-site), or routine backups (use operate).
 argument-hint: "[source system] to [target system]"
 ---
 
@@ -40,7 +40,7 @@ Back up the source and the target, restore the backup into a safe copy and compa
 
 ## 6. Migrate and cut over
 
-Only with the user's explicit yes for this run: production data, user and password moves, deleting or merging records, money differences, important URL changes, cutover, DNS, and rollback each need it, also when the user said to keep going or the brief's execution contract is `autonomous-preview` (see "Guided and keep-going" in the reference and "Conditional skills" in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`). In an autonomous run, the inventory, mapping, scripts, dry run, and sandbox runs go ahead on their own and are recorded in `docs/run-log.md`; this skill never adds a stage to a new site that has no data to move. Set `phase: cutover`, run the initial migration, freeze the source, run the delta, verify (step 7), and let the user decide go. The host and DNS switch goes through `/web-creator:deploy production`, which the user calls. Keep the old host until the rollback deadline has passed.
+Only with the user's explicit yes for this run: production data, user and password moves, deleting or merging records, money differences, important URL changes, cutover, DNS, and rollback each need it, also when the user said to keep going or the brief's execution contract is autonomous (`autonomous-preview` or `autonomous-production`; see "Guided and keep-going" in the reference and "Conditional skills" in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`). In an autonomous run, the inventory, mapping, scripts, dry run, and sandbox runs go ahead on their own and are recorded in `docs/run-log.md`; this skill never adds a stage to a new site that has no data to move. Set `phase: cutover`, run the initial migration, freeze the source, run the delta, verify (step 7), and let the user decide go. The host and DNS switch goes through `/web-creator:deploy production`, which the user calls. Keep the old host until the rollback deadline has passed.
 
 ## 7. Verify and reconcile
 
@@ -53,7 +53,7 @@ Write `## Result`: counts per entity, verification, the fate of every quarantine
 Then run, when Node.js is available:
 
 ```bash
-node ${CLAUDE_PLUGIN_ROOT}/scripts/validate-data-migration.mjs
+node "${CLAUDE_PLUGIN_ROOT}/scripts/validate-data-migration.mjs"
 ```
 
 Pass: exit code 0 after every step that changes the document. Fix every ERROR; a WARN is fixed or answered in the document. Then `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-project.mjs"` when the project has `docs/site-brief.md`; pass: no ERROR. Without Node.js, check the manifest against "Manifest format" by hand and say that the validator was not run. The validator checks the plan and the recorded evidence; the evidence itself comes from queries and HTTP checks run in this session.

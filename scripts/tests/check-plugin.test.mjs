@@ -127,3 +127,43 @@ test('an auditor with a tool that can change files is reported', () => withCopy(
   assert.equal(r.code, 1, r.out);
   assert.match(r.out, /auditor has tools that can change things: Bash/);
 }));
+
+test('a file read from disk may not use ${CLAUDE_PLUGIN_ROOT}, and <plugin>/ needs its note and a real path', () => withCopy((dir) => {
+  edit(dir, 'references/lean-code.md', '\n', '\nSee `${CLAUDE_PLUGIN_ROOT}/references/privacy.md`.\n');
+  edit(dir, 'references/privacy.md', 'In this file, `<plugin>` is the web-creator plugin folder', 'In this file, the plugin folder is the folder');
+  edit(dir, 'references/operations.md', '<plugin>/references/', '<plugin>/reference/');
+  const r = run(dir);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /references\/lean-code\.md:\d+: \$\{CLAUDE_PLUGIN_ROOT\} in a file that is read from disk/);
+  assert.match(r.out, /references\/privacy\.md:1: uses <plugin>\/ without saying what it means/);
+  assert.match(r.out, /references\/operations\.md:\d+: missing plugin file: <plugin>\/reference\//);
+}));
+
+test('a plugin script path without quotes is reported, also inside a code block', () => withCopy((dir) => {
+  edit(dir, 'skills/data-migration/SKILL.md', 'node "${CLAUDE_PLUGIN_ROOT}/scripts/validate-data-migration.mjs"', 'node ${CLAUDE_PLUGIN_ROOT}/scripts/validate-data-migration.mjs');
+  const r = run(dir);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /skills\/data-migration\/SKILL\.md:\d+: plugin script path without quotes/);
+}));
+
+test('a skill rule that names only autonomous-preview is reported', () => withCopy((dir) => {
+  edit(dir, 'skills/add-3d/SKILL.md', '(`autonomous-preview` or `autonomous-production`', '(`autonomous-preview`');
+  const r = run(dir);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /skills\/add-3d\/SKILL\.md:\d+: names autonomous-preview without autonomous-production/);
+}));
+
+test('a description that is long, hides its trigger, or holds an unquoted colon is reported', () => withCopy((dir) => {
+  const set = (skill, description) => {
+    const p = join(dir, 'skills', skill, 'SKILL.md');
+    writeFileSync(p, readFileSync(p, 'utf8').replace(/^description: .*$/m, `description: ${description}`));
+  };
+  set('scaffold', `${'Creates the project skeleton. '.repeat(21)}Use after the brief. Not for pages (use build-page).`);
+  set('operate', 'Looks after a live site, note: daily. Use after the first deploy. Not for going live (use deploy).');
+  const r = run(dir);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /skills\/scaffold\/SKILL\.md:3: description is \d+ characters \(keep it at 600 or fewer\)/);
+  assert.match(r.out, /skills\/scaffold\/SKILL\.md:3: description does not say "Use when \.\.\." within its first 200 characters/);
+  assert.match(r.out, /skills\/operate\/SKILL\.md:3: description has a colon followed by a space but is not quoted/);
+  assert.doesNotMatch(r.out, /skills\/deploy\/SKILL\.md:3: description does not say/);
+}));

@@ -75,7 +75,13 @@ const findSection = (secs, name) => secs.find((s) => s.title.toLowerCase().repla
 const clean = (v) => String(v ?? '').replace(/[*`]/g, '').trim();
 const isPlaceholder = (v) => /\s\|\s/.test(v) || /<[^>]+>/.test(v);
 const isEmpty = (v) => { const c = clean(v); return !c || /^(-|—|tbd|todo|\.\.\.|…)$/i.test(c); };
-const isNone = (v) => /^(none|no|-|tidak ada|tidak|tanpa)\b/i.test(clean(v));
+// "none" only when it is the whole value: "no 3D, no video" names two forbidden capabilities, it is not "none".
+const isNone = (v) => {
+  const c = clean(v).replace(/\([^)]*\)/g, '').trim();
+  return /^(none|no|nothing|-|tidak ada|tidak|tanpa|nihil)[.!]?$/i.test(c) || /^(none|nothing|tidak ada)\s*[,;:.]/i.test(c);
+};
+// A leading "no", "without", "tanpa", or "tidak ada" in front of a capability name ("no 3D", "tanpa video").
+const NEGATION = /^(?:no|not|without|tanpa|tidak ada|tidak pakai|tidak|bukan|jangan)\s+/i;
 const isZero = (v) => /^(0|zero|none|nol|tidak ada|rp\s*0|\$\s*0|usd\s*0)\b/i.test(clean(v));
 
 // "- Label: value" lines of the Execution section.
@@ -98,14 +104,18 @@ export function parseContract(sec) {
 export function capabilityList(value) {
   const names = [];
   const unknown = [];
-  if (isEmpty(value) || isNone(value)) return { names, unknown, none: isNone(value) };
-  for (const raw of clean(value).replace(/\([^)]*\)/g, '').split(/[,;]|\band\b|\bdan\b/)) {
-    const k = raw.trim().toLowerCase().replace(/\s+/g, '-');
+  const negated = [];
+  if (isEmpty(value) || isNone(value)) return { names, unknown, negated, none: isNone(value) };
+  for (const raw of clean(value).replace(/\([^)]*\)/g, '').split(/[,;/]|\band\b|\bor\b|\bdan\b|\batau\b/)) {
+    let item = raw.trim().replace(/[.!]+$/, '');
+    if (!item) continue;
+    if (NEGATION.test(item)) { negated.push(item); item = item.replace(NEGATION, '').trim(); }
+    const k = item.toLowerCase().replace(/\s+/g, '-');
     if (!k) continue;
     const name = CAPABILITIES[k] ? k : ALIASES[k];
     if (name) { if (!names.includes(name)) names.push(name); } else unknown.push(raw.trim());
   }
-  return { names, unknown, none: false };
+  return { names, unknown, negated, none: false };
 }
 
 // ---------- Checks ----------
@@ -188,8 +198,10 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
     const allowed = capabilityList(val('Allowed capabilities'));
     const forbidden = capabilityList(val('Forbidden capabilities'));
     for (const [f, list] of [['Allowed capabilities', allowed], ['Forbidden capabilities', forbidden]]) {
-      for (const u of list.unknown) add('WARN', briefPath, at(f), `"${u}" is not a capability in the registry`, 'use the names in references/capability-registry.md, for example background-system, scroll-motion, motion-graphics, add-3d, anatomy, video-motion');
+      // An unknown name is an error: the plan check below can only enforce limits it can read.
+      for (const u of list.unknown) add('ERROR', briefPath, at(f), `"${u}" is not a capability in the registry`, 'use the names in references/capability-registry.md, for example background-system, scroll-motion, motion-graphics, add-3d, anatomy, video-motion; write none when the list is empty');
     }
+    for (const n of allowed.negated) add('ERROR', briefPath, at('Allowed capabilities'), `"${n}" is a ban written in the allowed list`, 'list only what is allowed here, and move the ban to "Forbidden capabilities"');
     for (const c of allowed.names) if (forbidden.names.includes(c)) add('ERROR', briefPath, at('Forbidden capabilities'), `${c} is both allowed and forbidden`, 'keep one decision');
     if (forbidden.names.includes('design-system')) add('WARN', briefPath, at('Forbidden capabilities'), 'design-system is a foundation that every page has', 'remove it from the forbidden list');
 
@@ -283,8 +295,7 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
       const ln = (k) => lines.get(k) ?? blk.firstLine;
       const pm = plan.execution_mode;
       if (autonomous && pm !== mode) add('ERROR', planPath, ln('execution_mode'), `the plan for "${page}" says execution_mode ${pm ?? '(missing)'} but the contract is ${mode}`, `set execution_mode: ${mode}`);
-      if (mode === 'guided' && pm === 'autonomous-preview') add('WARN', planPath, ln('execution_mode'), `the plan for "${page}" is autonomous-preview but the contract is guided`, 'right only after the user said to keep going; otherwise set execution_mode: guided');
-      if (mode === 'guided' && pm === 'autonomous-production') add('ERROR', planPath, ln('execution_mode'), `the plan for "${page}" is autonomous-production but the contract is guided`, 'set execution_mode: guided; only an approved contract makes a run autonomous');
+      if (mode === 'guided' && (pm === 'autonomous-preview' || pm === 'autonomous-production')) add('ERROR', planPath, ln('execution_mode'), `the plan for "${page}" is ${pm} but the contract is guided`, 'set execution_mode: guided; "keep going" does not change the mode, only an approved contract makes a run autonomous');
       if (!autonomous) continue;
       const moments = [['primary_moment', plan.primary_moment], ...(Array.isArray(plan.supporting) ? plan.supporting.map((e, i) => [`supporting.${i}`, e]) : [])];
       for (const [path, e] of moments) {

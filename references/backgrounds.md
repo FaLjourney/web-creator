@@ -1,5 +1,7 @@
 # Backgrounds
 
+In this file, `<plugin>` is the web-creator plugin folder, the one that holds `references/`, `skills/`, and `scripts/`. Put that folder's full path in its place before reading a file or running a command.
+
 Reference for the background system in the `design-system` skill, for `build-page`, `scroll-motion`, and the front-end audit. The goal is a background that feels designed from the product's identity: neither a plain page nor generic decoration pasted onto every section.
 
 The background system is part of the design system, not a separate skill. `design-system` chooses the recipes and tokens, `build-page` applies them section by section, `scroll-motion` moves them only where it helps, and `audit-frontend` checks the rendered result.
@@ -9,7 +11,7 @@ The background system is part of the design system, not a separate skill. `desig
 1. **The motif comes from the subject.** Every pattern, photo, shape, or texture can be explained by the product, the audience, or the brand.
 2. **The hero is the stage; other sections give rest.** Visual weight is not spread evenly down the page.
 3. **Text zones are always calm.** Headlines, calls to action, prices, and forms never compete with decoration.
-4. **Lightest technique first.** CSS and SVG before images, images before canvas, canvas before a shader. This is the same order as `${CLAUDE_PLUGIN_ROOT}/references/lean-code.md`.
+4. **Lightest technique first.** CSS and SVG before images, images before canvas, canvas before a shader. This is the same order as `<plugin>/references/lean-code.md`.
 5. **The background carries no required information.** Removing it loses no meaning and no action.
 6. **Mobile is redesigned, not shrunk.** Motifs are cropped, moved, or reduced so the focal point and the call to action stay clear.
 
@@ -266,7 +268,7 @@ Each recipe lists what it fits, its intensity, layers, technique, mobile behavio
 - Fits: creative products, AI, music, visualization, technology launches.
 - Intensity: 3.
 - Layers: a noise, plasma, or aurora shader in brand colors, an overlay for readability, a static poster as fallback.
-- Technique: WebGL and GLSL, or canvas. The `shader-glsl` or `motion-background` companions help when installed (see `${CLAUDE_PLUGIN_ROOT}/references/companions.md`).
+- Technique: WebGL and GLSL, or canvas. The `shader-glsl` or `motion-background` companions help when installed (see `<plugin>/references/companions.md`).
 - Mobile: lower resolution and frame rate; off on weak devices and with reduced motion.
 - Risk: performance, battery, and a tech-demo look unrelated to the product.
 
@@ -490,4 +492,4 @@ A home page background passes when:
 
 ## Version notes
 
-Written on 2026-12-11 from the user's background system design and recipe catalog (BG-01 to BG-20). Not yet tested on a real site; scenario 9 in `evals/scenarios/` is the planned test. The companion plugins named in BG-20 were checked on that date; see the Version notes in `${CLAUDE_PLUGIN_ROOT}/references/companions.md`.
+Written on 2026-12-11 from the user's background system design and recipe catalog (BG-01 to BG-20). Not yet tested on a real site; scenario 9 in `evals/scenarios/` is the planned test. The companion plugins named in BG-20 were checked on that date; see the Version notes in `<plugin>/references/companions.md`.

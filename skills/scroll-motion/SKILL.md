@@ -1,6 +1,6 @@
 ---
 name: scroll-motion
-description: Plans and builds scroll-driven motion for a website (reveal on scroll, parallax, moving backgrounds, scrubbed timelines, pinned sections, horizontal scroll, sticky storytelling, reading progress), choosing the lightest technology that works (CSS scroll-driven animations, IntersectionObserver, or GSAP ScrollTrigger) and proving the result on several scroll positions, with reduced motion and without JavaScript. Use when the brief or the user asks for scroll effects, parallax, pinned or horizontal sections, or scrollytelling, or when an existing scroll effect is janky, traps the visitor, or breaks on mobile. Not for ordinary hover, page-load, or component transitions (use build-page), 3D scenes (use add-3d), or a general visual redesign (use design-system).
+description: Plans and builds scroll-driven motion for a website with the lightest technology that works. Use when the brief or the user asks for scroll effects, reveal on scroll, parallax, a moving background, pinned or horizontal sections, or scrollytelling, or when a scroll effect is janky, traps the visitor, or breaks on mobile. Not for ordinary hover, page-load, or component transitions (use build-page), 3D scenes (use add-3d), or a general visual redesign (use design-system).
 argument-hint: "[page or section] [effect, optional]"
 ---
 
@@ -23,7 +23,7 @@ Scroll motion follows the order of the approved content: when `docs/content-asse
 
 Moving backgrounds (a parallax background layer, or ambient motion such as a slow aurora or a shader) are effects too and get their own row; follow "Background motion" in the reference file: at most one moving background per page, on the hero or one stage section only, never on dashboards, checkout, forms, or tables.
 
-When this stage waits for approval (see the depth in the `new-site` skill), show the inventory to the user before writing code. In `quick` depth, when the user has said to keep going, or in an `autonomous-preview` run, record it (in `docs/run-log.md` for a contract run) and continue. In a contract run, build only effects whose capability the contract allows (`scroll-motion`, and `background-system` for a moving background), keep inside its performance budget, use only the companions its `Companions` line allows, and stop on the unified stop conditions in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`.
+When this stage waits for approval (see the depth in the `new-site` skill), show the inventory to the user before writing code. In `quick` depth, when the user has said to keep going, or in an autonomous run (`autonomous-preview` or `autonomous-production`), record it (in `docs/run-log.md` for an autonomous run) and continue. In an autonomous run, build only effects whose capability the contract allows (`scroll-motion`, and `background-system` for a moving background), keep inside its performance budget, use only the companions its `Companions` line allows, and stop on the unified stop conditions in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`.
 
 ## 2. Choose the technology
 

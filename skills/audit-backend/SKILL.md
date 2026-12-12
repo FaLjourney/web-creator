@@ -1,6 +1,6 @@
 ---
 name: audit-backend
-description: Audits the back end of a website in any stack, covering sign-in and sessions, permissions including row-level access rules in the database, input validation, leaked secrets, webhooks and payment flows, data integrity and migrations, error handling and logs, rate limits, and dependencies, then reports findings from most to least severe with plain explanations, without changing code. Use before release, after building sign-in, money, or personal-data features, or when the user asks to check server security. Not for the look, accessibility, or browser performance (use audit-frontend), or for fixing findings and a full pre-release review (use site-review).
+description: Audits a website's back end and reports findings by severity, without changing code. Use before release, after building sign-in, money, or personal-data features, or when the user asks to check server security, permissions and row-level access rules, leaked secrets, webhooks, payment flows, migrations, or rate limits. Not for the look, accessibility, or browser performance (use audit-frontend), or for fixing findings and the full pre-release review (use site-review).
 argument-hint: "[feature or area, empty = whole back end]"
 ---
 
@@ -57,7 +57,7 @@ Delegate the code review to the `web-creator:backend-auditor` agent so the judgm
 
 Write the report to `docs/audit/backend-<YYYY-MM-DD>.md`, in the user's language:
 
-1. Summary: scope, automated check results, number of findings per category, and checks that could not be run.
+1. Summary: scope, automated check results, number of findings per category, one line `Open Critical findings: <number>` (the label stays in English; the project check reads it, and `site-review` updates it after its fixes), and checks that could not be run.
 2. Findings, grouped and ordered from most to least severe:
    - **Critical**: can leak data, take over accounts, manipulate money or stock, or corrupt data.
    - **Important**: holes that need specific conditions, or real reliability problems (migrations cannot be re-run, errors are not recorded).

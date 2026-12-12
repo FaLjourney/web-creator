@@ -1,5 +1,7 @@
 # Analytics and measuring success
 
+In this file, `<plugin>` is the web-creator plugin folder, the one that holds `references/`, `skills/`, and `scripts/`. Put that folder's full path in its place before reading a file or running a command.
+
 The brief's **Measure of success** only means something when data after release can answer it. This file connects the brief to a few events, a simple funnel, and a monthly report. Check the chosen tool's current documentation (Context7 or the provider's site) before writing the code; the event function names below are examples.
 
 ## From the brief to events
@@ -27,7 +29,7 @@ Default for a small business site: a cookieless tool with custom events. Choose 
 - Load the script only on the production hostname, so previews and local runs do not count as visits. Exclude the owner's own visits with the provider's filter when it has one.
 - Fire the event on the action itself (the click or the successful form submission), once. For links that leave the site (WhatsApp, a booking platform), use the provider's outbound-link support or a send method that survives navigation, so the page change does not cancel the request.
 - Money and orders are counted from the database, not from analytics. Analytics shows where people drop off; the orders table says how much was sold.
-- GA4 or any tool that sets cookies: no request to the provider before consent where consent is required (see `${CLAUDE_PLUGIN_ROOT}/references/privacy.md`).
+- GA4 or any tool that sets cookies: no request to the provider before consent where consent is required (see `<plugin>/references/privacy.md`).
 
 ## Funnel
 
@@ -37,7 +39,7 @@ Three to five steps from arrival to the goal, each an event or a page view, for 
 - Store: `view_product` → `add_to_cart` → `start_checkout` → `purchase`
 - SaaS: `view_pricing` → `start_trial` → `activate` (the first meaningful action)
 
-A funnel that feeds a growth experiment must also meet "Instrumentation and funnel" in `${CLAUDE_PLUGIN_ROOT}/references/growth-experiments.md`: every step verified, the same event names in every variant, and bot and internal traffic filtered.
+A funnel that feeds a growth experiment must also meet "Instrumentation and funnel" in `<plugin>/references/growth-experiments.md`: every step verified, the same event names in every variant, and bot and internal traffic filtered.
 
 ## Verification
 

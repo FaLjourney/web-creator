@@ -1,7 +1,7 @@
 {
   "name": "web-creator",
   "displayName": "Web Creator",
-  "version": "0.29.0",
+  "version": "0.29.1",
   "description": "Builds a website from start to finish for many kinds of sites (landing page to marketplace) and the stack the user chooses: brief, architecture, scaffold, design system, pages, features, front-end and back-end audits, and deploy, with facts, copy, and licensed assets prepared before design and kept out of production until they are proven, a visual director that keeps each page to one main visual moment, optional paths for designs from Figma or FigCraft, motion graphics, and 3D elements, conditional skills for moving data from an old system and for honest growth experiments on a live site, and autonomous modes that build to a preview, or to production-ready, inside an execution contract the user approves once (budgets, permissions, stop conditions, and a run log), while production goes live only when the user runs or asks for the deploy. Replies in the user's language.",
   "author": {
     "name": "FaL"

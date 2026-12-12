@@ -1,6 +1,8 @@
 # Experience plan template
 
-Copy this into `docs/experience-plan.md` of the project and fill one `yaml` block per page. Field names and the listed values stay in English, like the brief's headings; the free text may be in any language. The fields and rules are in `../visual-director.md`, the capability names and recipe formats in `../capability-registry.md`. Check it with `node ${CLAUDE_PLUGIN_ROOT}/scripts/validate-experience-plan.mjs`.
+In this file, `<plugin>` is the web-creator plugin folder, the one that holds `references/`, `skills/`, and `scripts/`. Put that folder's full path in its place before reading a file or running a command.
+
+Copy this into `docs/experience-plan.md` of the project and fill one `yaml` block per page. Field names and the listed values stay in English, like the brief's headings; the free text may be in any language. The fields and rules are in `../visual-director.md`, the capability names and recipe formats in `../capability-registry.md`. Check it with `node "<plugin>/scripts/validate-experience-plan.mjs"`.
 
 ```markdown
 # Experience plan
