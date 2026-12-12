@@ -5,6 +5,8 @@
 // Exit codes: 0 = no errors, 1 = errors found, 2 = no plan to check (file missing or no yaml block).
 // Uses only the Node.js standard library (Node 18 or newer). Writes nothing and changes nothing.
 // The YAML is a simple subset described in references/visual-director.md ("Experience plan format").
+// The optional style_constraints field (references/stylekit.md) bounds the catalog-style choice
+// design-system makes later; its lists may be written block style or as a flow list of scalars.
 
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, resolve, relative } from 'node:path';
@@ -29,8 +31,13 @@ const STOP_KINDS = ['cost', 'license', 'publication', 'scope', 'assets', 'perfor
 const EFFORTS = ['light', 'medium', 'heavy', 'very-heavy'];
 // The modes of the brief's execution contract (references/autonomous-execution.md). A plan never authorizes a deploy.
 export const EXECUTION_MODES = ['guided', 'autonomous-preview', 'autonomous-production'];
-const TOP_KEYS = ['version', 'page', 'profile', 'execution_mode', 'energy', 'primary_goal', 'primary_moment', 'supporting', 'rejected', 'section_plan', 'budgets', 'fallbacks', 'verification', 'downgrade_rules', 'stop_conditions'];
-const OPTIONAL_TOP = ['downgrade_rules'];
+const TOP_KEYS = ['version', 'page', 'profile', 'execution_mode', 'energy', 'style_constraints', 'primary_goal', 'primary_moment', 'supporting', 'rejected', 'section_plan', 'budgets', 'fallbacks', 'verification', 'downgrade_rules', 'stop_conditions'];
+const OPTIONAL_TOP = ['style_constraints', 'downgrade_rules'];
+// Closed vocabularies of the StyleKit annotations (references/stylekit/annotations.yaml header).
+const STYLE_TEMPERATURES = ['calm', 'precise', 'playful', 'premium', 'institutional', 'warm', 'raw', 'nostalgic', 'futuristic', 'handcrafted'];
+const STYLE_COLOR_BEHAVIORS = ['muted-paper', 'saturated-blocks', 'neon-dark', 'pastel-soft', 'monochrome', 'gradient-led', 'brand-locked'];
+const STYLE_TEXTURES = ['none', 'paper', 'grain', 'glass', 'clay', 'chrome', 'halftone', 'pixel', 'material-photo'];
+const STYLE_CONFLICTS = ['busy-texture-vs-explanatory-moment', 'neon-dark-vs-light-assets'];
 const STILL_PAGE = /\b(dashboard|admin|checkout|cart|form|table|account|settings)\b/i;
 const NOT_USED = /^(not (used|needed|relevant)|n\/?a|none|no|-|tidak (dipakai|relevan|perlu))\b/i;
 
@@ -61,7 +68,27 @@ function scalar(raw, n, errors) {
   }
   if (v === '[]') return [];
   if (v === '{}') return {};
-  if (/^[[{]/.test(v)) { errors.push({ n, message: 'flow lists and maps are only allowed empty ([] or {})' }); return null; }
+  if (v.startsWith('[')) {
+    // A flow list of plain scalars, as style_constraints writes them: [warm, calm].
+    if (!v.endsWith(']')) { errors.push({ n, message: `flow list is not closed: ${v}` }); return null; }
+    const inner = v.slice(1, -1).trim();
+    if (!inner) return [];
+    const items = [];
+    let cur = '';
+    let q = null;
+    for (let i = 0; i < inner.length; i++) {
+      const c = inner[i];
+      if (q) { cur += c; if (c === '\\' && q === '"') cur += inner[++i] ?? ''; else if (c === q) q = null; continue; }
+      if (c === '"' || c === "'") { q = c; cur += c; continue; }
+      if (c === '[' || c === '{') { errors.push({ n, message: 'flow lists may only hold plain values, not nested lists or maps' }); return null; }
+      if (c === ',') { items.push(cur); cur = ''; continue; }
+      cur += c;
+    }
+    items.push(cur);
+    if (items.some((s) => !s.trim())) { errors.push({ n, message: `empty item in flow list: ${v}` }); return null; }
+    return items.map((s) => scalar(s, n, errors));
+  }
+  if (v.startsWith('{')) { errors.push({ n, message: 'flow maps are only allowed empty ({})' }); return null; }
   if (/^[&*|>!%@`]/.test(v)) { errors.push({ n, message: `unsupported YAML feature at "${v}"` }); return null; }
   if (/^-?\d+(\.\d+)?$/.test(v)) return Number(v);
   if (v === 'true') return true;
@@ -181,6 +208,36 @@ export function checkPlan(plan, lines, add) {
   }
   const energy = plan.energy;
   if (Object.hasOwn(plan, 'energy') && !['calm', 'lively', 'cinematic'].includes(energy)) add('ERROR', at('energy'), `energy "${energy}" is not known`, 'use calm, lively, or cinematic, the same word as the brief');
+
+  // Style constraints for the catalog-style choice (optional; older plans have none).
+  if (Object.hasOwn(plan, 'style_constraints')) {
+    const sc = plan.style_constraints;
+    if (!isMap(sc) || !Object.keys(sc).length) {
+      add('ERROR', at('style_constraints'), 'style_constraints must be a map of constraints', 'give temperatures, energy_ceiling, forbidden_color_behavior, forbidden_texture, or conflicts, or remove the field');
+    } else {
+      const listFields = {
+        temperatures: STYLE_TEMPERATURES,
+        forbidden_color_behavior: STYLE_COLOR_BEHAVIORS,
+        forbidden_texture: STYLE_TEXTURES,
+        conflicts: STYLE_CONFLICTS,
+      };
+      for (const k of Object.keys(sc)) {
+        if (k !== 'energy_ceiling' && !Object.hasOwn(listFields, k)) add('WARN', at(`style_constraints.${k}`), `unknown style_constraints field "${k}"`, 'check the spelling against references/stylekit.md');
+      }
+      for (const [k, allowed] of Object.entries(listFields)) {
+        if (!Object.hasOwn(sc, k)) continue;
+        const v = sc[k];
+        if (!Array.isArray(v)) { add('ERROR', at(`style_constraints.${k}`), `style_constraints.${k} must be a list`, `write it as a list, for example ${k}: [${allowed[0]}]`); continue; }
+        if (k === 'temperatures' && !v.length) add('ERROR', at('style_constraints.temperatures'), 'style_constraints.temperatures is empty', 'name at least one allowed temperature, or remove the field');
+        for (const item of v) {
+          if (!allowed.includes(item)) add('ERROR', at(`style_constraints.${k}`), `style_constraints.${k} value "${item}" is not known`, `use one of ${allowed.join(', ')}`);
+        }
+      }
+      if (Object.hasOwn(sc, 'energy_ceiling') && !['calm', 'lively', 'cinematic'].includes(sc.energy_ceiling)) {
+        add('ERROR', at('style_constraints.energy_ceiling'), `style_constraints.energy_ceiling "${sc.energy_ceiling}" is not known`, 'use calm, lively, or cinematic');
+      }
+    }
+  }
 
   // Moments
   const chosen = [];

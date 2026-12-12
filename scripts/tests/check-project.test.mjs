@@ -3,7 +3,7 @@
 // thing, and checks that the script reports it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, statSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, statSync, rmSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -92,12 +92,36 @@ const STACK = `# Stack: Static HTML
 Static host. See [the brief](site-brief.md).
 `;
 
+// A valid Style direction record: the slugs are in the vendored StyleKit index, the two catalog
+// directions differ in primary temperature, on at least three axes, and in family, and the
+// no-catalog option is present.
+const DESIGN = `# Design system
+
+## Style direction
+- Selected: \`natural-organic\`
+- Snapshot: 2026-12-12 (151 of 151 annotated)
+- Specification source: index-only
+- Shortlist:
+  - \`natural-organic\` — score 72 — warm material direction from timber, linen, and clay
+  - \`japanese-fresh\` — score 68 — calm light direction with more air and less texture
+  - none — derived from the studio timber and linen — ruled schedule lines as the visual system
+- Ledger entry: \`natural-organic\` used 2026-12-12
+- Artefact proof: the printed weekly schedule board at the studio door, with its day columns and class rows
+  - Structural borrowings: (1) the page is ordered as the board is — days first, then what each class asks of a beginner — because that is how a visitor decides; (2) the trial-class booking sits in the schedule grid itself, the way a name is written into a board cell, instead of a separate form section
+- Costume test: The earth tones and serif headings follow from the studio materials and the calm trial-class promise, not from the style name.
+
+| Aspect | StyleKit | Project | Decision | Reason |
+|---|---|---|---|---|
+| Palette | Earth tones | Studio clay and linen colors | Changed | The real room colors win over the catalog palette |
+| Typography | Serif display | Project serif for headings | Kept | It matches the printed studio schedule |
+`;
+
 function project(changes = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'wc-project-'));
   const files = {
     'docs/site-brief.md': BRIEF,
     'docs/stack.md': STACK,
-    'docs/design-system.md': '# Design system\n',
+    'docs/design-system.md': DESIGN,
     'index.html': '<h1>Studio Napas</h1>\n<!-- TODO(content): real photo of the studio -->\n',
     'CLAUDE.md': '# Studio Napas\n',
     '.gitignore': 'node_modules/\n',
@@ -482,5 +506,176 @@ test('Review cannot be ticked while the newest audit report has open Critical fi
     const { code, out } = run(dir);
     assert.equal(code, 0, out);
     assert.match(out, /WARN docs\/audit\/frontend-2026-12-12\.md:1: the report has no "Open Critical findings/);
+  });
+});
+
+test('a valid Style direction section passes', () => {
+  withProject({}, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 0, out);
+    assert.doesNotMatch(out, /Style direction|shortlist|brand-inspired|deviation/);
+  });
+});
+
+test('a ticked Design system stage without a Style direction section is an error', () => {
+  withProject({ 'docs/design-system.md': '# Design system\n' }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /ERROR docs\/design-system\.md:1: Design system is ticked but docs\/design-system\.md has no "## Style direction" section/);
+  });
+});
+
+test('an unticked Design system stage does not demand a Style direction section', () => {
+  const brief = BRIEF.replace('- [x] Design system', '- [ ] Design system').replace('- [x] Pages and features', '- [ ] Pages and features');
+  withProject({ 'docs/site-brief.md': brief, 'docs/design-system.md': '# Design system\n' }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 0, out);
+    assert.doesNotMatch(out, /Style direction/);
+  });
+});
+
+test('a one-line skip for a design source or an existing site passes, and a bare skip does not', () => {
+  for (const line of ['Skipped: the design source is Figma, so the direction comes from the design.', 'Skipped: existing site, its identity is kept; the user did not ask for a new direction.']) {
+    withProject({ 'docs/design-system.md': `# Design system\n\n## Style direction\n${line}\n` }, (dir) => {
+      const { code, out } = run(dir);
+      assert.equal(code, 0, out);
+      assert.doesNotMatch(out, /Style direction/);
+    });
+  }
+  withProject({ 'docs/design-system.md': '# Design system\n\n## Style direction\nSkipped.\n' }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /the Style direction section has no "- Selected:" line/);
+  });
+});
+
+test('a selected or shortlist slug outside the StyleKit index is an error', () => {
+  withProject({ 'docs/design-system.md': DESIGN.replace('- Selected: `natural-organic`', '- Selected: `not-a-style`') }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /ERROR docs\/design-system\.md:\d+: selected slug "not-a-style" is not in the StyleKit index/);
+  });
+  withProject({ 'docs/design-system.md': DESIGN.replace('`japanese-fresh` — score 68', '`not-a-style` — score 68') }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /shortlist slug "not-a-style" is not in the StyleKit index/);
+  });
+});
+
+test('a brand-inspired selection needs the brief to allow and name it', () => {
+  const design = DESIGN.replace('- Selected: `natural-organic`', '- Selected: `stripe-style`');
+  // The default brief has no Brand-inspired styles field at all.
+  withProject({ 'docs/design-system.md': design }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /selected style "stripe-style" is brand-inspired, but the brief does not allow brand-inspired styles/);
+  });
+  const notAllowed = BRIEF.replace('- Intended feel (3 words): calm, warm, simple', '- Intended feel (3 words): calm, warm, simple\n- Brand-inspired styles: not allowed');
+  withProject({ 'docs/site-brief.md': notAllowed, 'docs/design-system.md': design }, (dir) => {
+    assert.match(run(dir).out, /does not allow brand-inspired styles/);
+  });
+  const allowedOther = notAllowed.replace('not allowed', 'allowed: Apple Style');
+  withProject({ 'docs/site-brief.md': allowedOther, 'docs/design-system.md': design }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /allowed names do not name it/);
+  });
+  const allowed = notAllowed.replace('not allowed', 'allowed: Stripe Style');
+  withProject({ 'docs/site-brief.md': allowed, 'docs/design-system.md': design }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 0, out);
+    assert.doesNotMatch(out, /brand-inspired/);
+  });
+});
+
+test('a shortlist of near-identical directions is an error', () => {
+  const design = DESIGN
+    .replace('- Selected: `natural-organic`', '- Selected: `neo-brutalist`')
+    .replace('`natural-organic` — score 72', '`neo-brutalist` — score 72')
+    .replace('`japanese-fresh` — score 68', '`neo-brutalist-soft` — score 68');
+  withProject({ 'docs/design-system.md': design }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /shortlist directions "neo-brutalist" and "neo-brutalist-soft" are not genuinely different: they share the family "neo-brutalist"/);
+  });
+});
+
+test('a shortlist without the no-catalog option needs an omission reason', () => {
+  const noneLine = '  - none — derived from the studio timber and linen — ruled schedule lines as the visual system\n';
+  assert.ok(DESIGN.includes(noneLine));
+  withProject({ 'docs/design-system.md': DESIGN.replace(noneLine, '') }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /the shortlist has no no-catalog \(none\) option and no omission line/);
+  });
+  const omitted = DESIGN.replace(noneLine, '- No-catalog option omitted: the user explicitly asked for a catalog style\n');
+  withProject({ 'docs/design-system.md': omitted }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 0, out);
+  });
+});
+
+test('a deviation table that keeps everything is a warning, and a missing table or ledger is an error', () => {
+  withProject({ 'docs/design-system.md': DESIGN.replace('| Changed |', '| Kept |') }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 0, out);
+    assert.match(out, /WARN docs\/design-system\.md:\d+: every deviation row is Kept/);
+  });
+  const noTable = DESIGN.replace(/\n\| Aspect[\s\S]*$/, '\n');
+  withProject({ 'docs/design-system.md': noTable }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /has no deviation table/);
+  });
+  withProject({ 'docs/design-system.md': DESIGN.replace('- Ledger entry: `natural-organic` used 2026-12-12\n', '') }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /has no "- Ledger entry:" line/);
+  });
+  withProject({ 'docs/design-system.md': DESIGN.replace('| Changed |', '| Tweaked |') }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /deviation Decision "Tweaked" is not Kept, Changed, or Rejected/);
+  });
+});
+
+test('missing vendored StyleKit data is a clear error, not a crash', () => {
+  // Copy the scripts without the references folder, so ../references/stylekit/ is absent.
+  const plugin = mkdtempSync(join(tmpdir(), 'wc-nodata-'));
+  try {
+    cpSync(dirname(script), join(plugin, 'scripts'), { recursive: true });
+    withProject({}, (dir) => {
+      const r = spawnSync(process.execPath, [join(plugin, 'scripts', 'check-project.mjs'), dir], { encoding: 'utf8' });
+      const out = r.stdout + r.stderr;
+      assert.equal(r.status, 1, out);
+      assert.match(out, /ERROR docs\/design-system\.md:\d+: StyleKit data is missing: references\/stylekit\/index\.md/);
+      assert.match(out, /StyleKit data is missing: references\/stylekit\/annotations\.yaml/);
+      assert.doesNotMatch(out, /at .*\.mjs:\d+/);
+    });
+  } finally { rmSync(plugin, { recursive: true, force: true }); }
+});
+
+test('the paper-costume gate demands artefact proof with two structural borrowings', () => {
+  const proof = DESIGN.match(/- Artefact proof:[\s\S]*?- Costume test:/)[0].replace('- Costume test:', '');
+  assert.ok(DESIGN.includes(proof));
+  // No artefact proof at all (a record written before the gate existed fails the same way).
+  withProject({ 'docs/design-system.md': DESIGN.replace(proof, '') }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /has no "- Artefact proof:" line \(paper-costume gate\)/);
+  });
+  // Artefact named, but no structural borrowings line.
+  const noBorrowings = DESIGN.replace(/ {2}- Structural borrowings:.*\n/, '');
+  withProject({ 'docs/design-system.md': noBorrowings }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /Artefact proof has no "Structural borrowings:" line \(paper-costume gate\)/);
+  });
+  // Only one numbered borrowing.
+  const oneBorrowing = DESIGN.replace(/; \(2\)[^-\n]*/, '');
+  withProject({ 'docs/design-system.md': oneBorrowing }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /lists 1 structural borrowing\(s\); the paper-costume gate needs at least two/);
   });
 });

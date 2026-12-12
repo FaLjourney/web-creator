@@ -20,7 +20,7 @@ The new skills are on `main`:
 
 The previous roadmap placed the autonomous preview at v0.31.0, after the first evidence and its fixes. This roadmap moves it to v0.29.0, because autonomy is the main aim of the workflow: the user approves the brief and the contract once, and the agent builds to a preview.
 
-After v0.29.0: still 20 skills (the autonomous mode is a mode of `new-site`, not a new skill), 19 eval scenarios, 101 trigger cases, and a validator for the execution contract and the run log. The rest of this list has not changed.
+After v0.29.0: still 20 skills (the autonomous mode is a mode of `new-site`, not a new skill), 19 eval scenarios, 101 trigger cases, and a validator for the execution contract and the run log. After v0.29.2: still 20 skills (the StyleKit catalog is reference data inside `design-system`, not a skill), 20 eval scenarios, and 102 trigger cases. The rest of this list has not changed.
 
 ## 2. Direction
 
@@ -100,6 +100,12 @@ Status: **written, not tested.** An audit of v0.29.0 on 2026-12-12, made before 
 - Reference files write `<plugin>/` instead of `${CLAUDE_PLUGIN_ROOT}/`, which Claude Code replaces only in the body of a skill or an agent (checked in a session on 2026-12-12), and every plugin script path is quoted.
 - Skill descriptions are shorter (about 8,600 characters for the 19 listed skills, from about 13,900) and say when to use the skill within their first 150 characters; `check-plugin.mjs` keeps them that way.
 
+### v0.29.2: StyleKit catalog, an exception to the freeze
+
+Status: **written, checked on a sample, not tested.** The StyleKit style catalog (stylekit.top, MIT, by AnxForever) is vendored as candidate directions for `design-system`: `references/stylekit.md` (position, gates, scores, a shortlist of three different directions plus a no-catalog option, adaptation, the deviation table, the costume test, the paper-costume gate, precedence, behavior per mode, the fetch mapping onto the contract's `Companions` line, and catalog refresh), `references/stylekit/index.md` (151 snapshot rows and 6 web-creator extension rows), `references/stylekit/annotations.yaml` (157 of 157 annotated, web-creator's own judgement), the catalog's license in `references/stylekit/LICENSE`, `scripts/stylekit-shortlist.mjs` with its tests, the data checks in `check-plugin.mjs`, the `## Style direction` checks in `check-project.mjs`, the optional `style_constraints` field of the experience plan, three catalog fields in the brief's Visual direction, the rendered costume test in the `build-page` visual gate, scenario 20, and one trigger case. No skill, stage, approval point, or contract field was added, and the execution modes, the production-deploy rule, and the review-fix approval are unchanged. What ran: the tests of the scripts and checks, and the shortlist script on four sample constraint files. Scenario 20 has not run, and the paper-costume gate has not yet been shown to change a rendered page: the first real build with the catalog (outside this repository) kept every gate on paper and still rendered as a pasted-on costume, which is why the gate was added.
+
+How it relates to the freeze: the catalog is not a skill, a profile, a stack, or a companion plugin; nothing is installed and nothing runs outside the plugin. It is still new scope added before the evidence gate: it changes stage 4 of every new project, adds a `## Style direction` record that `check-project.mjs` requires once Design system is ticked (so a project started on v0.29.1 or earlier fails that check until the record is written), and adds about 200 KB of data that is read only through the script. The integration's own design placed it after the audit fixes and the first eval; it came in now because the owner supplied a finished handoff for it on 2026-12-12. The v0.30.0 plan does not change, and the catalog's own evidence is scheduled in v0.31.0. A global precedence rule across skills is still missing; `stylekit.md` sharpens the companion conflict order in `companions.md` and will point to a global rule once there is one.
+
 ### Not in this version
 
 - New skills, profiles, stacks, or companions.
@@ -151,6 +157,7 @@ Status: not started.
 10. Run scenario 17, data migration.
 11. Run scenario 18, growth experiments.
 12. Compare the visual loop in its three conditions.
+13. Run scenario 20, the diversity of catalog directions, and build one real site with the catalog, with desktop and phone screenshots checked against the paper-costume gate.
 
 ### Done when
 
@@ -158,6 +165,7 @@ Status: not started.
 - Scenarios 1, 8, 16, and 19 pass, or their remaining failures are accepted explicitly.
 - Dashboards and forms refuse busy effects.
 - The visual director picks one main moment.
+- Different briefs reach different catalog directions, or `none`, for reasons that come from their subjects, and the paper-costume gate changes a rendered page; otherwise the catalog is narrowed or taken out.
 - Data migration loses or duplicates no record in the scenarios.
 - Growth experiments refuse fake tests and false wins.
 - The autonomous agent invents no fact or asset and breaks no contract.
@@ -265,6 +273,8 @@ Until the v0.31.0 gate is passed:
 
 After that gate, additions come only from a recorded user need, with an eval for the new ability.
 
+One exception was made before the gate: the StyleKit catalog in v0.29.2, which adds no skill, profile, stack, or companion plugin but is new scope inside `design-system` (see its section under v0.29.0).
+
 ## 12. Risks
 
 | Risk | Mitigation |
@@ -280,6 +290,7 @@ After that gate, additions come only from a recorded user need, with an eval for
 | A migration loses data | Dry run, quarantine, verification, and rollback |
 | An experiment gives a false win | The eligibility gate, guardrails, and the validator |
 | Claims go beyond the evidence | Ability status and the v1.0 gate |
+| A style catalog becomes a library of costumes | Gates, the no-catalog option that may win, the paper-costume gate, the rendered costume test, and scenario 20 |
 
 ## 13. Summary
 

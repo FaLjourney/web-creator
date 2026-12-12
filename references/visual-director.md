@@ -61,6 +61,8 @@ Scores and reasons are written in the plan. A score does not replace visual judg
 | Autoplay video and 3D | Usually choose one |
 | Layered parallax and an Anatomy figure's detail | Parallax only on the page background, never on the figure |
 | An ambient background and explanatory motion | The background is very calm or off |
+| A busy-textured catalog style and an explanatory moment (Anatomy figure or explanatory motion graphic) | The style's texture is calmed or dropped around the moment, or the style is rejected in `design-system`; the figure or motion graphic keeps a calm, readable field. Recorded as `busy-texture-vs-explanatory-moment` in `style_constraints.conflicts` |
+| A `neon-dark` catalog style and registered bright photo assets | The style is rejected or its color behavior changed in `design-system`; registered real photos are never darkened or recolored to fit a style. Recorded as `neon-dark-vs-light-assets` in `style_constraints.conflicts` |
 | Two Anatomy figures | Only on a documentation or showcase page, with a strong reason |
 | Two intensity 3 sections in a row | A pause between them, or a recorded narrative reason |
 
@@ -159,6 +161,7 @@ Fields:
 | `profile` | yes | The site's profile from the brief |
 | `execution_mode` | yes | `guided`, `autonomous-preview`, or `autonomous-production` |
 | `energy` | yes | `calm`, `lively`, or `cinematic`, the same word as the brief |
+| `style_constraints` | no | Catalog-style constraints for `design-system`: `temperatures`, `energy_ceiling`, `forbidden_color_behavior`, `forbidden_texture`, `conflicts` (see below) |
 | `primary_goal` | yes | One sentence |
 | `primary_moment` | yes | `capability`, `recipe`, `section`, `purpose`, `reason`, `score` (0 to 100); or `capability: none` with a `reason` |
 | `supporting` | yes, may be `[]` | Up to two entries with `capability`, `recipe`, `section`, `purpose`, `limits` |
@@ -178,8 +181,29 @@ Extra fields on a main or supporting entry:
 - `approved_by_user`: `true` only after the user chose it; required for an Anatomy Epic and for `very-heavy` effort.
 - `asset_ids` (a list) or `asset_id` (one): the IDs of the assets the moment uses, from the asset registry in `docs/content-assets.md` (`asset-registry.md`). Recommended whenever the project has a registry; `scripts/validate-content-assets.mjs` checks that each ID exists and is not rejected, so the source and license are written once.
 
-The YAML is kept simple so a small validator can read it without libraries: two-space indentation, block style, `key: value` pairs, list items that start with a dash and a space, strings in double quotes when they contain a colon followed by a space or a `#`, and `[]` or `{}` only for empty lists and maps. No anchors, no multi-line strings, no tabs.
+Optional `style_constraints` field, written by `visual-director` when the plan is made. It constrains catalog-style selection without choosing a style: the director states the temperatures and energy ceiling a style may have, the color behavior and texture it must not have, and the style-versus-moment conflicts to avoid; `design-system` then chooses a StyleKit slug (or `none`) inside those constraints, under the pipeline in `stylekit.md`. The director never names the slug, because it runs before `design-system` and a `calm` site may have no plan at all. A style that would need a moment this plan rejected is changed or rejected in `design-system`; it never revives a rejected capability except through a legitimate plan revision. Plans written before this field existed, and plans that omit it, remain valid; with no `style_constraints`, `design-system` derives its constraints from the brief alone.
+
+```yaml
+style_constraints:
+  temperatures: [warm, calm]
+  energy_ceiling: calm
+  forbidden_color_behavior: [neon-dark, gradient-led]
+  forbidden_texture: [grain]
+  conflicts: [busy-texture-vs-explanatory-moment, neon-dark-vs-light-assets]
+```
+
+The example values are illustrative, not defaults. Valid values:
+
+- `temperatures`: a subset of `calm`, `precise`, `playful`, `premium`, `institutional`, `warm`, `raw`, `nostalgic`, `futuristic`, `handcrafted` — the temperatures a chosen style may carry.
+- `energy_ceiling`: `calm`, `lively`, or `cinematic` — the highest style energy allowed, never above the brief's Energy.
+- `forbidden_color_behavior`: a subset of the annotation `color_behavior` enum: `muted-paper`, `saturated-blocks`, `neon-dark`, `pastel-soft`, `monochrome`, `gradient-led`, `brand-locked`.
+- `forbidden_texture`: a subset of the annotation `texture` enum: `none`, `paper`, `grain`, `glass`, `clay`, `chrome`, `halftone`, `pixel`, `material-photo`.
+- `conflicts`: a subset of `busy-texture-vs-explanatory-moment` and `neon-dark-vs-light-assets`, the two style conflicts in the conflict matrix above.
+
+Any sub-field may be omitted when the director has nothing to forbid; an omitted sub-field forbids nothing. `design-system` carries `temperatures` and `energy_ceiling` into `docs/style-constraints.json` (the lower of the plan ceiling and the brief's Energy wins) and the forbidden axes into its `do_not_want_axes`, where gates G2 and G3 enforce them (`stylekit.md`).
+
+The YAML is kept simple so a small validator can read it without libraries: two-space indentation, block style, `key: value` pairs, list items that start with a dash and a space, strings in double quotes when they contain a colon followed by a space or a `#`, and `[]` or `{}` only for empty lists and maps. The one exception is `style_constraints`, whose short enum lists use the flow form shown above. No anchors, no multi-line strings, no tabs.
 
 ## Version notes
 
-Written on 2026-12-11 from FaL's visual director and manifest designs. The validator was checked with its own tests and the four examples; no page has yet been built from an experience plan in an eval run.
+Written on 2026-12-11 from FaL's visual director and manifest designs. The validator was checked with its own tests and the four examples; no page has yet been built from an experience plan in an eval run. The optional `style_constraints` field and the two style conflicts in the matrix were added on 2026-12-12 for v0.29.2 (StyleKit catalog); the validator's tests cover the field, and plans without it still pass.

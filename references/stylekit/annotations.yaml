@@ -1,0 +1,4208 @@
+# StyleKit style annotations for web-creator (schema v2)
+#
+# Coverage: 157 of 157 annotated (128 visual, 21 layout, 8 brand-inspired).
+# That is the 151-style StyleKit snapshot below, fully annotated, plus 6
+# web-creator extension styles (biomorphic, japandi, naive, trinket,
+# utilitarian, light-academia) added 2026-12-12 from the Kittl / UX Planet
+# delta mapping. The extension entries are web-creator's own: style names and characteristic
+# facts were harvested from those sources, which are not MIT-licensed, so
+# no source text is copied here and the definitions and notes are written
+# by web-creator. Extension styles have no StyleKit design.md to fetch;
+# adaptation for them is index-only. Their category values are also
+# web-creator judgement, not catalog data.
+# Pool completed 2026-12-12: initial 36, schema v2 migration at 38,
+# expansion to 62 closing proven gaps, then the remaining 89 annotated
+# so autonomous selection is no longer limited to a curated subset.
+# The notes sentences were written in Indonesian and translated to English
+# for the repository on 2026-12-12; motif keywords match them in English.
+# Catalog snapshot: 2026-12-12, from https://www.stylekit.top/all-styles.md
+# (catalog: https://www.stylekit.top/en/styles). The catalog is MIT-licensed;
+# attribution: StyleKit by AnxForever (https://github.com/AnxForever/stylekit).
+# The annotations below are web-creator's own judgement, not upstream copies:
+# temperature, fit, risk, and the notes sentence are ours and may disagree
+# with how the catalog markets a style.
+#
+# Schema v2 (2026-12-12) replaces v1 after the four-brief pipeline test
+# exposed schema gaps: binary asset_needs, binary profiles, no category or
+# primary temperature for the diversity validator, no family for the
+# anti-repeat ledger, no fields for gates 6/7, no subject-cliche marker,
+# and no structure requirement for the layout slot.
+#
+# Every catalog style is annotated; a future catalog addition is
+# unannotated until assessed here and is never a candidate in any mode or
+# depth (gate G8 in references/stylekit.md). dopamine-design and linear-style were annotated
+# from their English design.md, because their catalog definitions are in
+# Chinese and an annotation must not rest on a guessed translation.
+#
+# Closed enums (new values only through a deliberate reference change):
+#   kind: visual | layout | brand-inspired
+#   category: expressive | modern | retro | minimal   (from the catalog)
+#   family: free slug-like token; variants of one family share it, every
+#     other style's family is its own slug
+#   temperature: calm | precise | playful | premium | institutional | warm |
+#     raw | nostalgic | futuristic | handcrafted
+#   primary_temperature: one temperature value, must appear in temperature
+#   energy: calm | lively | cinematic   (a ceiling, not a target)
+#   density: low | medium | high
+#   typography: serif-display | grotesque | geometric-sans | mono-led |
+#     handwritten | display-condensed | system-neutral
+#   color_behavior: muted-paper | saturated-blocks | neon-dark | pastel-soft |
+#     monochrome | gradient-led | brand-locked
+#   shape: sharp | soft-rounded | pill | organic | mixed
+#   texture: none | paper | grain | glass | clay | chrome | halftone |
+#     pixel | material-photo
+#   profiles_strong / profiles_ok: booking | courses | events |
+#     marketplace-services | portfolio | blog | company-profile |
+#     landing-page | marketplace | online-store | web-app
+#     (a profile in neither list is weak: small score, not zero, not a gate)
+#   forbidden_contexts (closed vocabulary, only values used below):
+#     dashboard | checkout | data-table | long-form | admin | payment |
+#     healthcare | government
+#   asset_dependency: identity | supporting | none
+#     identity = the style's identity rests on the asset; supporting = the
+#     asset improves it but the style survives without it
+#   asset_kind: photos | illustration | 3d | video | none
+#   asset_producible: true | false   (true = the project can produce it
+#     in-house, e.g. drawn illustration/diagrams, and must register it in
+#     content-and-assets; product/place photos are false. Meaningless when
+#     asset_dependency is none, then false.)
+#   structure_for (layout kind only; closed vocabulary, only values used):
+#     catalog | comparison | dashboard | gallery | reading | schedule |
+#     showcase | timeline
+#   implementation_cost: low | medium | high
+#   a11y_risks: low-contrast | motion | small-type | color-only |
+#     busy-background
+#   a11y_downgradable: "yes" | partial | "no"   (can the risks be brought
+#     to WCAG 2.2 AA with project tokens without losing the style's
+#     identity; yes/no are quoted so YAML parsers keep them strings)
+#   font_license_risk: low | medium | high | unknown
+#   generic_risk / costume_risk: low | medium | high
+#   cliche_for (closed subject vocabulary, only values used below):
+#     cafe | developer | fashion | fintech | gaming | kids | lamp | saas |
+#     studio | wellness
+#     (subjects for which this style is the lazy default pairing; an empty
+#     list is a valid judgement, not missing data)
+
+# --- Layout styles: structure, chosen in a separate slot from visual style ---
+
+- slug: bento-grid
+  kind: layout
+  category: modern
+  family: bento-grid
+  temperature: [precise, playful]
+  primary_temperature: precise
+  energy: lively
+  density: medium
+  typography: grotesque
+  color_behavior: muted-paper
+  shape: soft-rounded
+  texture: none
+  profiles_strong: [landing-page, web-app]
+  profiles_ok: [portfolio, online-store]
+  forbidden_contexts: [long-form, checkout]
+  asset_dependency: supporting
+  asset_kind: photos
+  asset_producible: false
+  structure_for: [showcase, catalog, comparison]
+  implementation_cost: medium
+  a11y_risks: []
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: medium
+  cliche_for: [saas]
+  notes: "Right for a showcase that really has many visual features of equal weight; a lie for one main promise, because the grid breaks focus into cards competing for attention."
+- slug: split-screen
+  kind: layout
+  category: modern
+  family: split-screen
+  temperature: [precise, premium]
+  primary_temperature: precise
+  energy: lively
+  density: low
+  typography: grotesque
+  color_behavior: saturated-blocks
+  shape: sharp
+  texture: none
+  profiles_strong: [landing-page, online-store]
+  profiles_ok: [portfolio]
+  forbidden_contexts: [dashboard, data-table, long-form]
+  asset_dependency: identity
+  asset_kind: photos
+  asset_producible: false
+  structure_for: [comparison, showcase]
+  implementation_cost: medium
+  a11y_risks: []
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: medium
+  cliche_for: []
+  notes: "Right when the two sides are truly equal and worth comparing, for example before and after; a lie when one side is filler, because the tension has no counterpart."
+- slug: masonry-flow
+  kind: layout
+  category: modern
+  family: masonry-flow
+  temperature: [warm, playful]
+  primary_temperature: warm
+  energy: lively
+  density: high
+  typography: system-neutral
+  color_behavior: muted-paper
+  shape: soft-rounded
+  texture: material-photo
+  profiles_strong: [portfolio, online-store]
+  profiles_ok: [blog, marketplace]
+  forbidden_contexts: [checkout, data-table, admin]
+  asset_dependency: identity
+  asset_kind: photos
+  asset_producible: false
+  structure_for: [gallery, catalog]
+  implementation_cost: medium
+  a11y_risks: [busy-background]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: low
+  cliche_for: [fashion]
+  notes: "Right for a photo gallery whose sizes really vary; a lie for a catalog whose prices must be compared, because the reading order is random."
+- slug: magazine-grid
+  kind: layout
+  category: modern
+  family: magazine-grid
+  temperature: [calm, precise]
+  primary_temperature: calm
+  energy: calm
+  density: medium
+  typography: serif-display
+  color_behavior: muted-paper
+  shape: sharp
+  texture: paper
+  profiles_strong: [blog, company-profile]
+  profiles_ok: [portfolio, landing-page]
+  forbidden_contexts: [dashboard, checkout, admin]
+  asset_dependency: supporting
+  asset_kind: photos
+  asset_producible: false
+  structure_for: [reading, catalog, showcase]
+  implementation_cost: medium
+  a11y_risks: [small-type]
+  a11y_downgradable: "yes"
+  font_license_risk: medium
+  generic_risk: low
+  costume_risk: medium
+  cliche_for: []
+  notes: "Right for a publication with a real news hierarchy; a lie for a landing page with one call to action, because a magazine grid scatters attention everywhere."
+- slug: dashboard-layout
+  kind: layout
+  category: modern
+  family: dashboard-layout
+  temperature: [precise, institutional]
+  primary_temperature: precise
+  energy: calm
+  density: high
+  typography: system-neutral
+  color_behavior: muted-paper
+  shape: soft-rounded
+  texture: none
+  profiles_strong: [web-app]
+  profiles_ok: []
+  forbidden_contexts: [long-form]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  structure_for: [dashboard]
+  implementation_cost: medium
+  a11y_risks: [small-type, color-only]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: low
+  cliche_for: []
+  notes: "Right for a work tool opened every day; a lie on a marketing page, because its sidebar and toolbar promise an application that does not exist."
+- slug: asymmetric-grid
+  kind: layout
+  category: modern
+  family: asymmetric-grid
+  temperature: [playful, raw]
+  primary_temperature: playful
+  energy: lively
+  density: medium
+  typography: display-condensed
+  color_behavior: saturated-blocks
+  shape: mixed
+  texture: none
+  profiles_strong: [portfolio, events]
+  profiles_ok: [landing-page]
+  forbidden_contexts: [dashboard, checkout, data-table, government]
+  asset_dependency: supporting
+  asset_kind: photos
+  asset_producible: false
+  structure_for: [showcase, gallery]
+  implementation_cost: high
+  a11y_risks: [busy-background]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [studio]
+  notes: "Right when the work itself is bold and the overlap is deliberate; a lie for a service that sells order, because there it reads as a layout mistake."
+- slug: horizontal-gallery
+  kind: layout
+  category: minimal
+  family: horizontal-gallery
+  temperature: [calm, premium]
+  primary_temperature: calm
+  energy: calm
+  density: low
+  typography: grotesque
+  color_behavior: monochrome
+  shape: sharp
+  texture: material-photo
+  profiles_strong: [portfolio]
+  profiles_ok: [online-store]
+  forbidden_contexts: [dashboard, checkout, long-form, admin]
+  asset_dependency: identity
+  asset_kind: photos
+  asset_producible: false
+  structure_for: [gallery, showcase]
+  implementation_cost: medium
+  a11y_risks: [motion]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: low
+  costume_risk: medium
+  cliche_for: [fashion]
+  notes: "Right for large works worth seeing one by one, like a gallery wall; a lie when visitors must compare many items quickly."
+- slug: scrollytelling
+  kind: layout
+  category: expressive
+  family: scrollytelling
+  temperature: [precise, premium]
+  primary_temperature: precise
+  energy: cinematic
+  density: low
+  typography: serif-display
+  color_behavior: muted-paper
+  shape: sharp
+  texture: none
+  profiles_strong: [blog, landing-page]
+  profiles_ok: [company-profile]
+  forbidden_contexts: [dashboard, checkout, admin, data-table]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  structure_for: [reading, showcase, timeline]
+  implementation_cost: high
+  a11y_risks: [motion]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: medium
+  cliche_for: [saas]
+  notes: "Right for a step-by-step explanation whose data changes as it is read; a lie for information that must be skippable, searchable, and rereadable."
+- slug: timeline-vertical
+  kind: layout
+  category: minimal
+  family: timeline-vertical
+  temperature: [calm, precise]
+  primary_temperature: calm
+  energy: calm
+  density: medium
+  typography: grotesque
+  color_behavior: muted-paper
+  shape: sharp
+  texture: none
+  profiles_strong: [blog, company-profile]
+  profiles_ok: [landing-page, portfolio, events, marketplace-services]
+  forbidden_contexts: [checkout, data-table]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  structure_for: [timeline, schedule]
+  implementation_cost: low
+  a11y_risks: []
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: low
+  costume_risk: low
+  cliche_for: []
+  notes: "Right when a time order or sequence of stages really is the page's content, for example a schedule or a service process; a lie when the timeline only decorates a list with no order."
+- slug: f-pattern-layout
+  kind: layout
+  category: modern
+  family: f-pattern-layout
+  temperature: [precise, calm]
+  primary_temperature: precise
+  energy: calm
+  density: medium
+  typography: system-neutral
+  color_behavior: muted-paper
+  shape: sharp
+  texture: none
+  profiles_strong: [blog, company-profile]
+  profiles_ok: [landing-page, web-app, marketplace-services]
+  forbidden_contexts: [checkout]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  structure_for: [reading, catalog]
+  implementation_cost: low
+  a11y_risks: []
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: low
+  cliche_for: []
+  notes: "Right for text-dense pages or price lists that really are scanned from the top left; a lie for a showcase page, because its reading pattern assumes the visitor is searching, not admiring."
+
+# --- Brand-inspired styles: gated entries, explicit request only ---
+
+- slug: apple-style
+  kind: brand-inspired
+  category: minimal
+  family: apple-style
+  temperature: [calm, premium, precise]
+  primary_temperature: calm
+  energy: calm
+  density: low
+  typography: system-neutral
+  color_behavior: brand-locked
+  shape: soft-rounded
+  texture: none
+  profiles_strong: [landing-page]
+  profiles_ok: [online-store]
+  forbidden_contexts: [dashboard, data-table]
+  asset_dependency: identity
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [low-contrast]
+  a11y_downgradable: "yes"
+  font_license_risk: high
+  generic_risk: high
+  costume_risk: high
+  cliche_for: [lamp]
+  notes: "Right only when the user names Apple explicitly; otherwise it borrows another brand's trust for a product that has not proven anything yet."
+- slug: stripe-style
+  kind: brand-inspired
+  category: modern
+  family: stripe-style
+  temperature: [precise, premium, institutional]
+  primary_temperature: precise
+  energy: lively
+  density: medium
+  typography: grotesque
+  color_behavior: brand-locked
+  shape: soft-rounded
+  texture: none
+  profiles_strong: [landing-page, web-app]
+  profiles_ok: []
+  forbidden_contexts: [long-form]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [low-contrast]
+  a11y_downgradable: "yes"
+  font_license_risk: medium
+  generic_risk: high
+  costume_risk: high
+  cliche_for: [fintech, saas]
+  notes: "Right only when the user explicitly asks for a Stripe feel; its purple and gradient grid on another payment product reads as imitation, not trust."
+- slug: notion-style
+  kind: brand-inspired
+  category: minimal
+  family: notion-style
+  temperature: [calm, precise]
+  primary_temperature: calm
+  energy: calm
+  density: medium
+  typography: system-neutral
+  color_behavior: brand-locked
+  shape: soft-rounded
+  texture: paper
+  profiles_strong: [web-app, blog]
+  profiles_ok: [company-profile]
+  forbidden_contexts: [checkout, payment]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: low
+  a11y_risks: [low-contrast, small-type]
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: high
+  cliche_for: [saas]
+  notes: "Right only when the user explicitly asks for a Notion feel; for another document tool its gray calm erases the product's own character."
+- slug: material-design
+  kind: brand-inspired
+  category: modern
+  family: material-design
+  temperature: [precise, institutional, playful]
+  primary_temperature: precise
+  energy: lively
+  density: medium
+  typography: system-neutral
+  color_behavior: brand-locked
+  shape: soft-rounded
+  texture: none
+  profiles_strong: [web-app]
+  profiles_ok: [marketplace, online-store]
+  forbidden_contexts: [long-form]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [color-only]
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: medium
+  cliche_for: [saas]
+  notes: "Right for an app that really lives in the Android ecosystem; a lie for a brand site that needs its own face, because it is Google's design language."
+
+# --- Visual styles ---
+
+- slug: memphis
+  kind: visual
+  category: retro
+  family: memphis
+  temperature: [playful, nostalgic]
+  primary_temperature: playful
+  energy: lively
+  density: high
+  typography: display-condensed
+  color_behavior: saturated-blocks
+  shape: mixed
+  texture: none
+  profiles_strong: [events, landing-page]
+  profiles_ok: [portfolio]
+  forbidden_contexts: [dashboard, checkout, data-table, payment, government, healthcare]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [busy-background, color-only]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: high
+  costume_risk: high
+  cliche_for: [studio, kids]
+  notes: "Right for an event or young brand that really lives on 1980s patterns; a lie as a shortcut to looking bold, because its shapes and hard shadows are already the most recognizable AI costume."
+- slug: neo-brutalist
+  kind: visual
+  category: expressive
+  family: neo-brutalist
+  temperature: [raw, playful]
+  primary_temperature: raw
+  energy: lively
+  density: medium
+  typography: grotesque
+  color_behavior: saturated-blocks
+  shape: sharp
+  texture: none
+  profiles_strong: [landing-page, portfolio]
+  profiles_ok: [online-store]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, healthcare, government]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: low
+  a11y_risks: [busy-background]
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: high
+  cliche_for: [studio, saas]
+  notes: "Right for a product that really is raw and refuses polish, for example an indie tool proud to be as it is; a lie for a subject that needs gentleness, because its thick borders shout everywhere."
+- slug: neo-brutalist-soft
+  kind: visual
+  category: expressive
+  family: neo-brutalist
+  temperature: [playful, warm]
+  primary_temperature: playful
+  energy: lively
+  density: medium
+  typography: grotesque
+  color_behavior: pastel-soft
+  shape: sharp
+  texture: none
+  profiles_strong: [landing-page, online-store]
+  profiles_ok: [marketplace-services, web-app]
+  forbidden_contexts: [data-table, payment, government]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: low
+  a11y_risks: [low-contrast]
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: high
+  cliche_for: [saas, studio]
+  notes: "A tamer variant with the same costume: right only when the subject really is playful and pastel; a lie when chosen because neo-brutalist felt too harsh, which signals the style was wrong from the start."
+- slug: swiss-poster
+  kind: visual
+  category: modern
+  family: swiss
+  temperature: [precise, institutional]
+  primary_temperature: precise
+  energy: lively
+  density: medium
+  typography: grotesque
+  color_behavior: saturated-blocks
+  shape: sharp
+  texture: paper
+  profiles_strong: [portfolio, events]
+  profiles_ok: [landing-page, company-profile, blog]
+  forbidden_contexts: [dashboard, checkout, data-table]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: low
+  a11y_risks: [small-type]
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: high
+  cliche_for: [studio]
+  notes: "Right for an exhibition, festival, or cultural institution whose message really is a poster; a lie for a product that must feel warm, because the grid and giant type turn everything into an announcement."
+- slug: editorial
+  kind: visual
+  category: minimal
+  family: editorial
+  temperature: [calm, premium]
+  primary_temperature: calm
+  energy: calm
+  density: low
+  typography: serif-display
+  color_behavior: muted-paper
+  shape: sharp
+  texture: paper
+  profiles_strong: [blog, portfolio]
+  profiles_ok: [company-profile, online-store, landing-page]
+  forbidden_contexts: [dashboard, checkout, data-table, admin]
+  asset_dependency: supporting
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [small-type]
+  a11y_downgradable: "yes"
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: medium
+  cliche_for: [fashion, cafe]
+  notes: "Right for publications and portfolios that live on typography and large photos; a lie for a product that needs a tool demo, because its calm hides the function."
+- slug: corporate-clean
+  kind: visual
+  category: minimal
+  family: corporate-clean
+  temperature: [institutional, precise, calm]
+  primary_temperature: institutional
+  energy: calm
+  density: medium
+  typography: system-neutral
+  color_behavior: muted-paper
+  shape: soft-rounded
+  texture: none
+  profiles_strong: [company-profile, landing-page]
+  profiles_ok: [web-app, marketplace-services]
+  forbidden_contexts: []
+  asset_dependency: supporting
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: low
+  a11y_risks: []
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: medium
+  cliche_for: [saas, fintech]
+  notes: "Right for B2B that sells trust and has real proof to show; a lie when the cleanliness covers missing proof, and the result is a generic corporate template."
+- slug: minimalist-flat
+  kind: visual
+  category: minimal
+  family: minimalist-flat
+  temperature: [calm, precise]
+  primary_temperature: calm
+  energy: calm
+  density: low
+  typography: geometric-sans
+  color_behavior: monochrome
+  shape: sharp
+  texture: none
+  profiles_strong: [portfolio, landing-page]
+  profiles_ok: [online-store, blog]
+  forbidden_contexts: [dashboard, data-table]
+  asset_dependency: supporting
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: low
+  a11y_risks: [low-contrast]
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: medium
+  cliche_for: [saas, fashion]
+  notes: "Right when the product or the work itself supplies the color and form; a lie when used because no design decision was made, and the emptiness then reads as unfinished."
+- slug: natural-organic
+  kind: visual
+  category: minimal
+  family: natural-organic
+  temperature: [warm, handcrafted, calm]
+  primary_temperature: warm
+  energy: calm
+  density: low
+  typography: serif-display
+  color_behavior: muted-paper
+  shape: organic
+  texture: material-photo
+  profiles_strong: [online-store, landing-page]
+  profiles_ok: [marketplace-services, blog]
+  forbidden_contexts: [dashboard, admin, data-table]
+  asset_dependency: identity
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [low-contrast]
+  a11y_downgradable: "yes"
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: medium
+  cliche_for: [wellness, cafe]
+  notes: "Right for food, care, and crafts whose materials really come from nature; a lie for an industrial product, because its earthy texture claims a naturalness the product does not have."
+- slug: soft-ui
+  kind: visual
+  category: modern
+  family: soft-ui
+  temperature: [warm, playful, calm]
+  primary_temperature: warm
+  energy: calm
+  density: medium
+  typography: geometric-sans
+  color_behavior: pastel-soft
+  shape: soft-rounded
+  texture: none
+  profiles_strong: [web-app, landing-page]
+  profiles_ok: [marketplace-services, online-store]
+  forbidden_contexts: [data-table, admin, payment]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: low
+  a11y_risks: [low-contrast]
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: medium
+  cliche_for: [saas, wellness]
+  notes: "Right for a consumer app that really is friendly and low risk; a lie for matters that demand firmness, because pastels and soft corners make every decision feel unimportant."
+- slug: dark-mode
+  kind: visual
+  category: modern
+  family: dark-mode
+  temperature: [precise, futuristic, premium]
+  primary_temperature: precise
+  energy: calm
+  density: medium
+  typography: grotesque
+  color_behavior: monochrome
+  shape: soft-rounded
+  texture: none
+  profiles_strong: [web-app, landing-page]
+  profiles_ok: [portfolio]
+  forbidden_contexts: [long-form, checkout]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [low-contrast]
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: medium
+  cliche_for: [lamp, saas, developer]
+  notes: "Right for a tool used at night or by developers; a lie as an automatic premium sign, because darkness without a reason only hides a weak hierarchy."
+- slug: geometric-bold
+  kind: visual
+  category: expressive
+  family: geometric-bold
+  temperature: [playful, raw]
+  primary_temperature: playful
+  energy: lively
+  density: medium
+  typography: geometric-sans
+  color_behavior: saturated-blocks
+  shape: mixed
+  texture: none
+  profiles_strong: [events, portfolio]
+  profiles_ok: [landing-page]
+  forbidden_contexts: [dashboard, checkout, data-table, healthcare, government]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [busy-background, color-only]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [studio]
+  notes: "Right for exhibitions and creative brands whose shapes really are their language; a lie for a service that must be trusted quietly, because its color blocks cannot stop shouting."
+- slug: claymorphism
+  kind: visual
+  category: modern
+  family: claymorphism
+  temperature: [playful, warm]
+  primary_temperature: playful
+  energy: lively
+  density: medium
+  typography: geometric-sans
+  color_behavior: pastel-soft
+  shape: soft-rounded
+  texture: clay
+  profiles_strong: [courses, landing-page]
+  profiles_ok: [online-store]
+  forbidden_contexts: [dashboard, data-table, payment, government, admin]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: high
+  a11y_risks: [low-contrast]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [kids]
+  notes: "Right for children's and learning products that really invite touch; a lie for adults making serious decisions, because its cuteness talks down to them."
+- slug: bauhaus
+  kind: visual
+  category: modern
+  family: bauhaus
+  temperature: [precise, playful, nostalgic]
+  primary_temperature: precise
+  energy: lively
+  density: medium
+  typography: geometric-sans
+  color_behavior: saturated-blocks
+  shape: mixed
+  texture: paper
+  profiles_strong: [portfolio, blog]
+  profiles_ok: [landing-page, company-profile]
+  forbidden_contexts: [dashboard, checkout, data-table]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [color-only]
+  a11y_downgradable: "yes"
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [studio]
+  notes: "Right for design schools, museums, and products that really inherit modernism; a lie as circle-triangle-square decoration on a subject with no connection to the Bauhaus."
+- slug: art-deco
+  kind: visual
+  category: retro
+  family: art-deco
+  temperature: [premium, nostalgic, calm]
+  primary_temperature: premium
+  energy: calm
+  density: medium
+  typography: serif-display
+  color_behavior: monochrome
+  shape: sharp
+  texture: grain
+  profiles_strong: [events, online-store]
+  profiles_ok: [portfolio, landing-page]
+  forbidden_contexts: [dashboard, admin, data-table, checkout]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: high
+  a11y_risks: [low-contrast, small-type]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: low
+  costume_risk: high
+  cliche_for: [fashion]
+  notes: "Right for hotels, jewelry, and events that really sell 1920s luxury; a lie for everyday products, because its gold and symmetry promise a ceremony that never happens."
+- slug: retro-vintage
+  kind: visual
+  category: retro
+  family: retro-vintage
+  temperature: [nostalgic, warm, calm]
+  primary_temperature: nostalgic
+  energy: calm
+  density: medium
+  typography: serif-display
+  color_behavior: muted-paper
+  shape: soft-rounded
+  texture: grain
+  profiles_strong: [online-store, marketplace-services]
+  profiles_ok: [blog, landing-page]
+  forbidden_contexts: [dashboard, admin, payment]
+  asset_dependency: supporting
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [low-contrast, busy-background]
+  a11y_downgradable: "yes"
+  font_license_risk: unknown
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [cafe]
+  notes: "Right for cafes, music labels, and brands whose history really is old; a lie for a newborn startup, because borrowed nostalgia makes its age feel faked."
+- slug: sketch-style
+  kind: visual
+  category: expressive
+  family: sketch-style
+  temperature: [handcrafted, warm, playful]
+  primary_temperature: handcrafted
+  energy: calm
+  density: medium
+  typography: handwritten
+  color_behavior: muted-paper
+  shape: organic
+  texture: paper
+  profiles_strong: [courses, marketplace-services]
+  profiles_ok: [blog, portfolio]
+  forbidden_contexts: [dashboard, checkout, payment, data-table, government]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [small-type, low-contrast]
+  a11y_downgradable: "yes"
+  font_license_risk: medium
+  generic_risk: low
+  costume_risk: medium
+  cliche_for: [kids]
+  notes: "Right for teaching and processes that really are drawn by hand; a lie for transactions, because its wobbly lines make prices and promises feel unfinished."
+- slug: cyberpunk-neon
+  kind: visual
+  category: expressive
+  family: cyberpunk-neon
+  temperature: [futuristic, raw]
+  primary_temperature: futuristic
+  energy: cinematic
+  density: high
+  typography: mono-led
+  color_behavior: neon-dark
+  shape: sharp
+  texture: grain
+  profiles_strong: [events, landing-page]
+  profiles_ok: [portfolio]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, healthcare, government, payment]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: high
+  a11y_risks: [low-contrast, busy-background, motion]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: high
+  cliche_for: [gaming, developer]
+  notes: "Right for games and studios whose world really is neon and dark; a lie for technology that lay people must trust, because the glow gets in the way of reading the content."
+- slug: scandinavian
+  kind: visual
+  category: minimal
+  family: scandinavian
+  temperature: [calm, warm, precise]
+  primary_temperature: calm
+  energy: calm
+  density: low
+  typography: grotesque
+  color_behavior: muted-paper
+  shape: soft-rounded
+  texture: material-photo
+  profiles_strong: [online-store, landing-page]
+  profiles_ok: [company-profile, blog]
+  forbidden_contexts: [dashboard, admin]
+  asset_dependency: supporting
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [low-contrast]
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: medium
+  cliche_for: [cafe, lamp, wellness]
+  notes: "Right for furniture, homes, and products whose materials really are wood and northern light; a lie for a tropical brand borrowing its calm, where the result is cold and far from its place."
+- slug: wabi-sabi
+  kind: visual
+  category: minimal
+  family: wabi-sabi
+  temperature: [calm, handcrafted, warm]
+  primary_temperature: calm
+  energy: calm
+  density: low
+  typography: serif-display
+  color_behavior: muted-paper
+  shape: organic
+  texture: paper
+  profiles_strong: [portfolio, online-store]
+  profiles_ok: [blog, marketplace-services, landing-page]
+  forbidden_contexts: [dashboard, checkout, admin, data-table]
+  asset_dependency: supporting
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [low-contrast, small-type]
+  a11y_downgradable: "yes"
+  font_license_risk: medium
+  generic_risk: low
+  costume_risk: medium
+  cliche_for: [wellness, cafe]
+  notes: "Right for ceramics, tea, and care where imperfection really is the value; a lie for a product that sells precision, because its empty space reads as a shortcoming."
+- slug: blueprint
+  kind: visual
+  category: minimal
+  family: blueprint
+  temperature: [precise, institutional, raw]
+  primary_temperature: precise
+  energy: calm
+  density: high
+  typography: mono-led
+  color_behavior: monochrome
+  shape: sharp
+  texture: paper
+  profiles_strong: [company-profile, web-app]
+  profiles_ok: [portfolio, blog, marketplace-services]
+  forbidden_contexts: [checkout, long-form, healthcare]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [small-type, low-contrast]
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: low
+  costume_risk: medium
+  cliche_for: []
+  notes: "Right for architecture, engineering, and tools that really are drawn before they are built; a lie for consumer products, because its dimension annotations turn shopping into reading working drawings."
+- slug: data-dense
+  kind: visual
+  category: modern
+  family: data-dense
+  temperature: [precise, institutional]
+  primary_temperature: precise
+  energy: calm
+  density: high
+  typography: system-neutral
+  color_behavior: muted-paper
+  shape: sharp
+  texture: none
+  profiles_strong: [web-app]
+  profiles_ok: [company-profile]
+  forbidden_contexts: [long-form, checkout]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [small-type, color-only]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: low
+  cliche_for: []
+  notes: "Right for operations panels whose users really scan thousands of rows; a lie for first-time visitors, because its density assumes they are already experts."
+- slug: luxury-retail
+  kind: visual
+  category: modern
+  family: luxury-retail
+  temperature: [premium, calm]
+  primary_temperature: premium
+  energy: calm
+  density: low
+  typography: serif-display
+  color_behavior: muted-paper
+  shape: sharp
+  texture: material-photo
+  profiles_strong: [online-store]
+  profiles_ok: [landing-page, portfolio]
+  forbidden_contexts: [dashboard, admin, data-table]
+  asset_dependency: identity
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: high
+  a11y_risks: [low-contrast, small-type]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: medium
+  cliche_for: [fashion, lamp]
+  notes: "Right when the products and their photos really can carry that much empty space; a lie for ordinary goods, because the luxury is then only letter spacing and gold."
+- slug: developer-terminal
+  kind: visual
+  category: modern
+  family: developer-terminal
+  temperature: [precise, futuristic, raw]
+  primary_temperature: precise
+  energy: lively
+  density: high
+  typography: mono-led
+  color_behavior: neon-dark
+  shape: sharp
+  texture: none
+  profiles_strong: [web-app]
+  profiles_ok: [landing-page, portfolio]
+  forbidden_contexts: [checkout, payment, healthcare, government, long-form]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [small-type, low-contrast, motion]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [developer, saas]
+  notes: "Right for developer tools whose users really live in the terminal; a lie for a general audience, because the prompt and green mono are an in-group password, not clarity."
+- slug: fresh-market
+  kind: visual
+  category: modern
+  family: fresh-market
+  temperature: [warm, playful]
+  primary_temperature: warm
+  energy: lively
+  density: medium
+  typography: geometric-sans
+  color_behavior: saturated-blocks
+  shape: soft-rounded
+  texture: material-photo
+  profiles_strong: [online-store, marketplace-services]
+  profiles_ok: [landing-page]
+  forbidden_contexts: [dashboard, admin, data-table]
+  asset_dependency: identity
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [busy-background]
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: medium
+  cliche_for: [cafe]
+  notes: "Right for fresh food and produce whose colors really come from the goods; a lie for dry, technical products, because the freshness is then claimed without the material."
+
+# --- Pool expansion 2026-12-12: 24 entries closing proven gaps ---
+# futuristic/handcrafted depth, lively-warm service candidates, premium
+# commerce, long-form reading, non-ledger raw, app layouts, gated brands.
+
+- slug: solarpunk
+  kind: visual
+  category: expressive
+  family: solarpunk
+  temperature: [futuristic, warm, playful]
+  primary_temperature: futuristic
+  energy: lively
+  density: medium
+  typography: geometric-sans
+  color_behavior: gradient-led
+  shape: organic
+  texture: none
+  profiles_strong: [landing-page, company-profile]
+  profiles_ok: [marketplace-services, online-store, blog]
+  forbidden_contexts: [dashboard, data-table, admin, government]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [low-contrast, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: medium
+  cliche_for: []
+  notes: "Right for green products whose technology really works and can be shown; a lie for sustainability claims without proof, because its leaves and warm gradients claim a future not yet paid for."
+- slug: sci-fi-hud
+  kind: visual
+  category: modern
+  family: sci-fi-hud
+  temperature: [futuristic, precise, raw]
+  primary_temperature: futuristic
+  energy: cinematic
+  density: high
+  typography: mono-led
+  color_behavior: neon-dark
+  shape: sharp
+  texture: glass
+  profiles_strong: [landing-page, web-app]
+  profiles_ok: [portfolio, events]
+  forbidden_contexts: [checkout, payment, healthcare, government, long-form]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: high
+  a11y_risks: [low-contrast, small-type, motion, busy-background]
+  a11y_downgradable: "no"
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [gaming, developer]
+  notes: "Right for a tool that really is monitored like a cockpit by users trained to read panels; a lie for the general public, because its glow and tiny labels sacrifice legibility for a space costume."
+- slug: risograph
+  kind: visual
+  category: expressive
+  family: risograph
+  temperature: [handcrafted, playful, nostalgic]
+  primary_temperature: handcrafted
+  energy: lively
+  density: medium
+  typography: grotesque
+  color_behavior: saturated-blocks
+  shape: mixed
+  texture: halftone
+  profiles_strong: [portfolio, events, blog]
+  profiles_ok: [company-profile, online-store, marketplace-services]
+  forbidden_contexts: [dashboard, checkout, data-table, admin]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [busy-background, color-only]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: low
+  costume_risk: medium
+  cliche_for: [studio, cafe]
+  notes: "Right for publications and events that really are printed in small runs, where loose registration is proof of production; a lie for a service that sells precision, because digital misregistration without a press is only a filter."
+- slug: terracotta
+  kind: visual
+  category: minimal
+  family: terracotta
+  temperature: [warm, handcrafted, premium]
+  primary_temperature: warm
+  energy: calm
+  density: low
+  typography: serif-display
+  color_behavior: muted-paper
+  shape: organic
+  texture: grain
+  profiles_strong: [online-store, company-profile]
+  profiles_ok: [landing-page, marketplace-services, portfolio]
+  forbidden_contexts: [dashboard, data-table, admin]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: low
+  a11y_risks: [low-contrast]
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: medium
+  cliche_for: [cafe, wellness]
+  notes: "Right for food, lodging, and crafts whose materials really are earth and fire; a lie for cold, technical products, because its Mediterranean warmth then becomes borrowed decoration."
+- slug: warm-organic
+  kind: visual
+  category: minimal
+  family: warm-organic
+  temperature: [warm, handcrafted, calm]
+  primary_temperature: warm
+  energy: lively
+  density: low
+  typography: serif-display
+  color_behavior: muted-paper
+  shape: organic
+  texture: paper
+  profiles_strong: [portfolio, company-profile]
+  profiles_ok: [blog, marketplace-services, landing-page]
+  forbidden_contexts: [dashboard, data-table, checkout]
+  asset_dependency: supporting
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: low
+  a11y_risks: [low-contrast]
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: medium
+  cliche_for: [studio, wellness]
+  notes: "Right for makers and designers whose work really feels handmade; a lie when no real work or material is shown, because its textured paper turns into generic wellness."
+- slug: japanese-fresh
+  kind: visual
+  category: minimal
+  family: japanese-fresh
+  temperature: [calm, warm, handcrafted]
+  primary_temperature: calm
+  energy: calm
+  density: low
+  typography: grotesque
+  color_behavior: muted-paper
+  shape: soft-rounded
+  texture: paper
+  profiles_strong: [company-profile, blog]
+  profiles_ok: [marketplace-services, portfolio, landing-page]
+  forbidden_contexts: [dashboard, data-table, admin]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: low
+  a11y_risks: [low-contrast, small-type]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: medium
+  cliche_for: [wellness, cafe]
+  notes: "Right for a service that sells calm and breathing room as part of what it offers; a lie for an offer dense with prices and schedules, because its quiet hides information that must be compared."
+- slug: kawaii-minimal
+  kind: visual
+  category: minimal
+  family: kawaii-minimal
+  temperature: [playful, warm, calm]
+  primary_temperature: playful
+  energy: lively
+  density: low
+  typography: geometric-sans
+  color_behavior: pastel-soft
+  shape: pill
+  texture: none
+  profiles_strong: [landing-page, online-store]
+  profiles_ok: [company-profile, marketplace-services, blog, courses]
+  forbidden_contexts: [dashboard, data-table, payment, government]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: low
+  a11y_risks: [low-contrast, motion]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: medium
+  cliche_for: [kids]
+  notes: "Right for children's products and creative tools whose friendliness really is the main promise; a lie for a service that needs authority, because its pastels and rounded shapes belittle serious decisions."
+- slug: paper-craft
+  kind: visual
+  category: expressive
+  family: paper-craft
+  temperature: [handcrafted, warm, playful]
+  primary_temperature: handcrafted
+  energy: lively
+  density: medium
+  typography: handwritten
+  color_behavior: pastel-soft
+  shape: organic
+  texture: paper
+  profiles_strong: [company-profile, landing-page, courses]
+  profiles_ok: [blog, marketplace-services, events]
+  forbidden_contexts: [dashboard, data-table, checkout, admin]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [busy-background, low-contrast]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: low
+  costume_risk: medium
+  cliche_for: [kids, studio]
+  notes: "Right for education and studios whose making process really is layered and whose stages can be shown; a lie when the layers are only CSS shadows, because paper craft without paper is a false material claim."
+- slug: marble-luxury
+  kind: visual
+  category: modern
+  family: marble-luxury
+  temperature: [premium, calm, institutional]
+  primary_temperature: premium
+  energy: calm
+  density: low
+  typography: serif-display
+  color_behavior: monochrome
+  shape: sharp
+  texture: material-photo
+  profiles_strong: [online-store, landing-page]
+  profiles_ok: [company-profile, portfolio, booking]
+  forbidden_contexts: [dashboard, data-table, admin]
+  asset_dependency: identity
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [low-contrast, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [wellness]
+  notes: "Right for goods and places whose material really is marble and whose price justifies the quiet; a lie for a premium that only wants to look expensive, because stone veins and gold are a shortcut to luxury."
+- slug: gallery-dark
+  kind: visual
+  category: minimal
+  family: gallery-dark
+  temperature: [premium, calm, precise]
+  primary_temperature: premium
+  energy: calm
+  density: low
+  typography: grotesque
+  color_behavior: monochrome
+  shape: sharp
+  texture: material-photo
+  profiles_strong: [portfolio]
+  profiles_ok: [online-store, landing-page, blog]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form]
+  asset_dependency: identity
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: low
+  a11y_risks: [low-contrast, small-type]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: medium
+  cliche_for: [fashion, studio]
+  notes: "Right for photographers and filmmakers whose work holds up at full size; a lie without worthy photos, because the black canvas only hides the absence of work behind a gallery mood."
+- slug: distill-style
+  kind: visual
+  category: minimal
+  family: distill-style
+  temperature: [precise, calm, institutional]
+  primary_temperature: precise
+  energy: calm
+  density: medium
+  typography: serif-display
+  color_behavior: muted-paper
+  shape: sharp
+  texture: paper
+  profiles_strong: [blog, portfolio]
+  profiles_ok: [company-profile, courses]
+  forbidden_contexts: [checkout, payment, dashboard]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [small-type]
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: low
+  costume_risk: low
+  cliche_for: []
+  notes: "Right for long-form writing whose argument rests on figures and side notes; a lie for a sales page, because its narrow column and sidenotes slow down a decision that must be quick."
+- slug: e-ink
+  kind: visual
+  category: modern
+  family: e-ink
+  temperature: [calm, precise, institutional]
+  primary_temperature: calm
+  energy: calm
+  density: high
+  typography: grotesque
+  color_behavior: monochrome
+  shape: sharp
+  texture: halftone
+  profiles_strong: [web-app, blog]
+  profiles_ok: [company-profile, landing-page]
+  forbidden_contexts: [checkout]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: low
+  a11y_risks: [color-only, small-type]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: low
+  costume_risk: medium
+  cliche_for: [developer]
+  notes: "Right for reading and dense status that must stay calm like electronic paper; a lie for a product whose colors are the main information, because its grays erase differences that must be seen."
+- slug: ink-wash
+  kind: visual
+  category: minimal
+  family: ink-wash
+  temperature: [calm, handcrafted, premium]
+  primary_temperature: calm
+  energy: calm
+  density: low
+  typography: serif-display
+  color_behavior: monochrome
+  shape: organic
+  texture: paper
+  profiles_strong: [portfolio, company-profile]
+  profiles_ok: [blog, landing-page, online-store]
+  forbidden_contexts: [dashboard, data-table, checkout, admin]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [low-contrast, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: low
+  costume_risk: high
+  cliche_for: [wellness, cafe]
+  notes: "Right for culture, tea, and calligraphy where ink really is the medium of the work; a lie as generic eastern decoration, because its emptiness and ink gradients then borrow a depth the subject does not have."
+- slug: comic-style
+  kind: visual
+  category: expressive
+  family: comic-style
+  temperature: [playful, raw, nostalgic]
+  primary_temperature: playful
+  energy: lively
+  density: high
+  typography: display-condensed
+  color_behavior: saturated-blocks
+  shape: sharp
+  texture: halftone
+  profiles_strong: [events, landing-page, blog]
+  profiles_ok: [online-store, courses, portfolio]
+  forbidden_contexts: [dashboard, checkout, data-table, payment, government]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: high
+  a11y_risks: [busy-background, small-type, color-only]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [kids, gaming]
+  notes: "Right for stories that really are paneled and sequential like a comic; a lie for information that must be scanned quickly, because speech balloons and action lines turn every fact into a shout."
+- slug: pop-art
+  kind: visual
+  category: expressive
+  family: pop-art
+  temperature: [playful, nostalgic, raw]
+  primary_temperature: playful
+  energy: lively
+  density: high
+  typography: display-condensed
+  color_behavior: saturated-blocks
+  shape: mixed
+  texture: halftone
+  profiles_strong: [events, portfolio, landing-page]
+  profiles_ok: [online-store, blog]
+  forbidden_contexts: [dashboard, checkout, data-table, healthcare, government]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [busy-background, color-only, low-contrast]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [fashion, studio]
+  notes: "Right for pop culture that really quotes advertising and celebrity as its material; a lie for a brand with no such quotes, because the Ben-Day dots are then only a pasted-on Warhol costume."
+- slug: mid-century-modern
+  kind: visual
+  category: retro
+  family: mid-century-modern
+  temperature: [nostalgic, warm, playful]
+  primary_temperature: nostalgic
+  energy: lively
+  density: medium
+  typography: geometric-sans
+  color_behavior: saturated-blocks
+  shape: organic
+  texture: none
+  profiles_strong: [online-store, company-profile]
+  profiles_ok: [landing-page, blog, portfolio, marketplace-services]
+  forbidden_contexts: [dashboard, data-table, admin]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: low
+  a11y_risks: [color-only]
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: medium
+  cliche_for: [cafe, studio]
+  notes: "Right for furniture and homeware whose lineage really is the atomic age; a lie for new products with no such link, because its starbursts claim a design heritage they do not have."
+- slug: film-noir
+  kind: visual
+  category: retro
+  family: film-noir
+  temperature: [nostalgic, premium, raw]
+  primary_temperature: nostalgic
+  energy: cinematic
+  density: low
+  typography: serif-display
+  color_behavior: monochrome
+  shape: sharp
+  texture: material-photo
+  profiles_strong: [portfolio, events]
+  profiles_ok: [landing-page, online-store, blog]
+  forbidden_contexts: [dashboard, checkout, data-table, healthcare]
+  asset_dependency: identity
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [low-contrast, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: []
+  notes: "Right for stories and photos whose mystery really is the product; a lie for a premium that only wants drama, because its diagonal shadows hide information behind a film mood."
+- slug: brutalist-web
+  kind: visual
+  category: retro
+  family: brutalist-web
+  temperature: [raw, precise, institutional]
+  primary_temperature: raw
+  energy: calm
+  density: medium
+  typography: system-neutral
+  color_behavior: monochrome
+  shape: sharp
+  texture: none
+  profiles_strong: [blog, portfolio]
+  profiles_ok: [company-profile, landing-page]
+  forbidden_contexts: [checkout, payment]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: low
+  a11y_risks: []
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: medium
+  cliche_for: [developer, studio]
+  notes: "Right for text and archives whose raw-HTML honesty is their stance; a lie for a service whose users need visual guidance, because there the lack of decoration reads as a lack of care."
+- slug: sidebar-fixed
+  kind: layout
+  category: modern
+  family: sidebar-fixed
+  temperature: [precise, institutional]
+  primary_temperature: precise
+  energy: calm
+  density: high
+  typography: system-neutral
+  color_behavior: muted-paper
+  shape: soft-rounded
+  texture: none
+  profiles_strong: [web-app]
+  profiles_ok: [blog, company-profile]
+  forbidden_contexts: [checkout]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  structure_for: [dashboard, reading]
+  implementation_cost: medium
+  a11y_risks: [small-type]
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: low
+  cliche_for: [saas]
+  notes: "Right for apps and documentation whose navigation is used again every day; a lie on a marketing page, because its fixed sidebar promises a workspace that does not exist."
+- slug: z-pattern-layout
+  kind: layout
+  category: modern
+  family: z-pattern-layout
+  temperature: [precise, playful]
+  primary_temperature: precise
+  energy: lively
+  density: low
+  typography: grotesque
+  color_behavior: muted-paper
+  shape: soft-rounded
+  texture: none
+  profiles_strong: [landing-page]
+  profiles_ok: [online-store, company-profile]
+  forbidden_contexts: [dashboard, data-table, long-form]
+  asset_dependency: supporting
+  asset_kind: photos
+  asset_producible: false
+  structure_for: [showcase]
+  implementation_cost: low
+  a11y_risks: []
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: medium
+  cliche_for: [saas]
+  notes: "Right for one promise with one button, whose path really is as short as a Z; a lie for an offer that needs comparison, because the pattern forces the eye to jump past the details."
+- slug: holy-grail-layout
+  kind: layout
+  category: modern
+  family: holy-grail-layout
+  temperature: [institutional, precise, calm]
+  primary_temperature: institutional
+  energy: calm
+  density: high
+  typography: system-neutral
+  color_behavior: muted-paper
+  shape: sharp
+  texture: none
+  profiles_strong: [blog, web-app]
+  profiles_ok: [company-profile, marketplace]
+  forbidden_contexts: [checkout]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  structure_for: [reading, catalog]
+  implementation_cost: low
+  a11y_risks: [small-type]
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: low
+  cliche_for: []
+  notes: "Right for archives and catalogs where navigation, content, and context really are three different jobs; a lie on phones and single-focus pages, because its three columns collapse into a stack with no hierarchy."
+- slug: card-stack
+  kind: layout
+  category: expressive
+  family: card-stack
+  temperature: [playful, premium]
+  primary_temperature: playful
+  energy: lively
+  density: low
+  typography: grotesque
+  color_behavior: saturated-blocks
+  shape: soft-rounded
+  texture: none
+  profiles_strong: [landing-page, portfolio]
+  profiles_ok: [online-store, events]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form]
+  asset_dependency: supporting
+  asset_kind: photos
+  asset_producible: false
+  structure_for: [showcase, comparison, gallery]
+  implementation_cost: high
+  a11y_risks: [motion, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: medium
+  cliche_for: [saas]
+  notes: "Right for choices that really are judged one at a time, like holding cards; a lie for a list that must be compared at once, because the stack hides everything except the top card."
+- slug: github-style
+  kind: brand-inspired
+  category: modern
+  family: github-style
+  temperature: [precise, institutional]
+  primary_temperature: precise
+  energy: calm
+  density: high
+  typography: mono-led
+  color_behavior: brand-locked
+  shape: soft-rounded
+  texture: none
+  profiles_strong: [web-app]
+  profiles_ok: [blog, company-profile]
+  forbidden_contexts: [checkout, payment]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [small-type, color-only]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: high
+  costume_risk: high
+  cliche_for: [developer, saas]
+  notes: "Right only when explicitly asked to resemble GitHub for a developer tool; a lie as a shortcut to technical credibility, because its grays and blues borrow another brand's trust."
+- slug: macos-vibrancy
+  kind: brand-inspired
+  category: modern
+  family: macos-vibrancy
+  temperature: [precise, premium, calm]
+  primary_temperature: precise
+  energy: calm
+  density: medium
+  typography: system-neutral
+  color_behavior: brand-locked
+  shape: soft-rounded
+  texture: glass
+  profiles_strong: [web-app]
+  profiles_ok: [landing-page, portfolio]
+  forbidden_contexts: [checkout, payment, long-form]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: high
+  a11y_risks: [low-contrast, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: high
+  generic_risk: high
+  costume_risk: high
+  cliche_for: [developer, saas]
+  notes: "Right only when explicitly asked to resemble a macOS desktop app; a lie on the general web, because its blur and layered grays imitate an operating system without its window functions."
+
+# --- Full-catalog completion 2026-12-12: remaining 89 entries ---
+
+- slug: neumorphism
+  kind: visual
+  category: modern
+  family: neumorphism
+  temperature: [calm, precise]
+  primary_temperature: calm
+  energy: calm
+  density: low
+  typography: geometric-sans
+  color_behavior: muted-paper
+  shape: soft-rounded
+  texture: clay
+  profiles_strong: [landing-page]
+  profiles_ok: [portfolio, web-app]
+  forbidden_contexts: [dashboard, data-table, checkout, payment, admin, healthcare, government]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [low-contrast]
+  a11y_downgradable: "no"
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: medium
+  cliche_for: [fintech, saas]
+  notes: "Right only for a single control surface that really should feel like a soft physical button; a lie for working interfaces, because raising the contrast enough to read erases the raised-and-sunken effect that is its whole identity."
+- slug: glassmorphism
+  kind: visual
+  category: modern
+  family: glass
+  temperature: [premium, futuristic, calm]
+  primary_temperature: premium
+  energy: calm
+  density: low
+  typography: geometric-sans
+  color_behavior: gradient-led
+  shape: soft-rounded
+  texture: glass
+  profiles_strong: [landing-page]
+  profiles_ok: [portfolio, events, web-app]
+  forbidden_contexts: [dashboard, data-table, long-form, checkout, payment, admin, healthcare, government]
+  asset_dependency: supporting
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [low-contrast, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: medium
+  cliche_for: [fintech, saas]
+  notes: "Right when there is a real scene behind the panel worth refracting, for example a product photo or a night landscape; a lie over a generic purple gradient, because the glass refracts nothing and the text on it loses contrast too."
+- slug: modern-gradient
+  kind: visual
+  category: expressive
+  family: modern-gradient
+  temperature: [playful, futuristic]
+  primary_temperature: playful
+  energy: lively
+  density: medium
+  typography: geometric-sans
+  color_behavior: gradient-led
+  shape: soft-rounded
+  texture: glass
+  profiles_strong: [landing-page, events]
+  profiles_ok: [courses, company-profile, web-app]
+  forbidden_contexts: [dashboard, data-table, long-form, admin, healthcare, government]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: low
+  a11y_risks: [low-contrast, busy-background, color-only]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: medium
+  cliche_for: [saas, fintech]
+  notes: "Right for a launch that really sells energy and color as its main promise; a lie as a default startup background, because everyone uses the same gradient and it says nothing about the product."
+- slug: full-page-scroll
+  kind: layout
+  category: expressive
+  family: full-page-scroll
+  temperature: [premium, playful]
+  primary_temperature: premium
+  energy: cinematic
+  density: low
+  typography: grotesque
+  color_behavior: saturated-blocks
+  shape: mixed
+  texture: none
+  profiles_strong: [portfolio, landing-page]
+  profiles_ok: [events, company-profile]
+  forbidden_contexts: [dashboard, data-table, long-form, checkout, payment, admin]
+  asset_dependency: supporting
+  asset_kind: photos
+  asset_producible: false
+  structure_for: [showcase, timeline]
+  implementation_cost: high
+  a11y_risks: [motion]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: medium
+  cliche_for: [studio]
+  notes: "Right for a brand story that really divides into equal acts worth watching in order; a lie for a page that must be scanned quickly, because taking over the scroll stops visitors from jumping to the part they want."
+- slug: hero-fullscreen
+  kind: layout
+  category: expressive
+  family: hero-fullscreen
+  temperature: [premium, calm]
+  primary_temperature: premium
+  energy: cinematic
+  density: low
+  typography: grotesque
+  color_behavior: saturated-blocks
+  shape: sharp
+  texture: material-photo
+  profiles_strong: [landing-page, events]
+  profiles_ok: [portfolio, online-store, company-profile]
+  forbidden_contexts: [dashboard, data-table, long-form, checkout, admin]
+  asset_dependency: identity
+  asset_kind: photos
+  asset_producible: false
+  structure_for: [showcase]
+  implementation_cost: medium
+  a11y_risks: [low-contrast, busy-background]
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: medium
+  cliche_for: [fashion]
+  notes: "Right when one real photo or video is the product's strongest proof and can carry a full screen; a lie when the photo is generic stock, because a full screen only magnifies the empty promise below it."
+- slug: pixel-art
+  kind: visual
+  category: retro
+  family: pixel
+  temperature: [nostalgic, playful]
+  primary_temperature: nostalgic
+  energy: lively
+  density: medium
+  typography: mono-led
+  color_behavior: saturated-blocks
+  shape: sharp
+  texture: pixel
+  profiles_strong: [landing-page, portfolio, events]
+  profiles_ok: [courses, blog, online-store]
+  forbidden_contexts: [dashboard, data-table, long-form, checkout, payment, admin, healthcare, government]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [small-type, low-contrast]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [gaming, developer]
+  notes: "Right for games, indie tools, or events that really live on 8-bit culture, with sprites actually drawn; a lie as a pixel filter pasted on an ordinary interface, because text legibility collapses with no earned nostalgia."
+- slug: vaporwave
+  kind: visual
+  category: retro
+  family: retro-neon
+  temperature: [nostalgic, futuristic, playful]
+  primary_temperature: nostalgic
+  energy: lively
+  density: medium
+  typography: serif-display
+  color_behavior: neon-dark
+  shape: mixed
+  texture: grain
+  profiles_strong: [events, portfolio]
+  profiles_ok: [landing-page, blog, online-store]
+  forbidden_contexts: [dashboard, data-table, long-form, checkout, payment, admin, healthcare, government]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [low-contrast, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [gaming]
+  notes: "Right for music, night events, or work that really critiques consumer nostalgia through statue collage and glitch; a lie for a brand that only wants to look retro, because the irony is lost and only empty pink neon remains."
+- slug: y2k
+  kind: visual
+  category: retro
+  family: y2k
+  temperature: [playful, futuristic, nostalgic]
+  primary_temperature: playful
+  energy: lively
+  density: medium
+  typography: geometric-sans
+  color_behavior: gradient-led
+  shape: pill
+  texture: chrome
+  profiles_strong: [events, online-store, landing-page]
+  profiles_ok: [portfolio, blog]
+  forbidden_contexts: [dashboard, data-table, long-form, checkout, payment, admin, healthcare, government]
+  asset_dependency: supporting
+  asset_kind: 3d
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [low-contrast, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [fashion]
+  notes: "Right for fashion, beauty, or parties that really sell the transparent-plastic and chrome optimism of the early 2000s; a lie for a serious product borrowing its silver bubbles, because the shine promises a toy future the content does not deliver."
+- slug: skeuomorphism
+  kind: visual
+  category: retro
+  family: skeuomorphism
+  temperature: [warm, nostalgic, precise]
+  primary_temperature: warm
+  energy: calm
+  density: medium
+  typography: system-neutral
+  color_behavior: muted-paper
+  shape: soft-rounded
+  texture: material-photo
+  profiles_strong: [web-app, landing-page]
+  profiles_ok: [courses, online-store]
+  forbidden_contexts: [dashboard, data-table, admin, government]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: high
+  a11y_risks: [busy-background, low-contrast]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: []
+  notes: "Right when the object itself is the product, like a synthesizer panel or camera dial that really must feel turnable; a lie as pasted-on leather and wood texture, because the physical resemblance helps no task."
+- slug: swiss-style
+  kind: visual
+  category: modern
+  family: swiss
+  temperature: [precise, institutional]
+  primary_temperature: precise
+  energy: calm
+  density: medium
+  typography: grotesque
+  color_behavior: monochrome
+  shape: sharp
+  texture: none
+  profiles_strong: [company-profile, portfolio, blog, landing-page]
+  profiles_ok: [courses, events, online-store, web-app]
+  forbidden_contexts: []
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: low
+  a11y_risks: []
+  a11y_downgradable: "yes"
+  font_license_risk: medium
+  generic_risk: high
+  costume_risk: medium
+  cliche_for: [studio]
+  notes: "Right when the information really must be read objectively and the grid does real hierarchy work; a lie when it only borrows red and grotesque type as a sign of studio taste, because the visible order no longer serves any content."
+- slug: ghibli-style
+  kind: visual
+  category: expressive
+  family: ghibli-style
+  temperature: [warm, handcrafted, calm]
+  primary_temperature: warm
+  energy: calm
+  density: low
+  typography: serif-display
+  color_behavior: pastel-soft
+  shape: organic
+  texture: paper
+  profiles_strong: [blog, landing-page]
+  profiles_ok: [portfolio, events, booking, courses]
+  forbidden_contexts: [dashboard, data-table, checkout, payment, admin, government]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: false
+  implementation_cost: high
+  a11y_risks: [busy-background, low-contrast]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: low
+  costume_risk: high
+  cliche_for: [cafe]
+  notes: "Right only as loose inspiration for original pastoral illustration drawn by hand; a lie, and a risk of copying Studio Ghibli's IP, when its characters, settings, or painting style are copied, because the warmth is borrowed from someone else's work."
+- slug: fluent-design
+  kind: brand-inspired
+  category: modern
+  family: fluent-design
+  temperature: [precise, institutional, calm]
+  primary_temperature: precise
+  energy: calm
+  density: medium
+  typography: system-neutral
+  color_behavior: brand-locked
+  shape: soft-rounded
+  texture: glass
+  profiles_strong: [web-app, company-profile]
+  profiles_ok: [landing-page, courses]
+  forbidden_contexts: []
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [low-contrast]
+  a11y_downgradable: "yes"
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: medium
+  cliche_for: [saas]
+  notes: "Right for productivity tools that really live alongside the Microsoft ecosystem, whose users already know its language; a lie for another brand borrowing its acrylic and depth, because what reads is Microsoft's credibility, not its own."
+- slug: watercolor-style
+  kind: visual
+  category: expressive
+  family: watercolor
+  temperature: [handcrafted, warm, calm]
+  primary_temperature: handcrafted
+  energy: calm
+  density: low
+  typography: serif-display
+  color_behavior: pastel-soft
+  shape: organic
+  texture: paper
+  profiles_strong: [blog, booking, events]
+  profiles_ok: [portfolio, online-store, courses, landing-page]
+  forbidden_contexts: [dashboard, data-table, checkout, payment, admin, government]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [low-contrast, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: medium
+  cliche_for: [wellness, cafe]
+  notes: "Right when the watercolor strokes and bleeds really are made as the main illustration, for example invitations or travel journals; a lie as a faint pastel texture behind cards, because the softness becomes a filter with no hand painting it."
+- slug: synthwave
+  kind: visual
+  category: retro
+  family: retro-neon
+  temperature: [nostalgic, futuristic]
+  primary_temperature: nostalgic
+  energy: lively
+  density: low
+  typography: display-condensed
+  color_behavior: neon-dark
+  shape: sharp
+  texture: grain
+  profiles_strong: [events, landing-page]
+  profiles_ok: [portfolio, online-store, blog]
+  forbidden_contexts: [dashboard, data-table, long-form, checkout, payment, admin, healthcare, government]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [low-contrast, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [gaming]
+  notes: "Right for electronic music, games, or events that really celebrate the grid horizon and 1980s sunset; a lie for a product with no tie to that era, because its neon only pastes on borrowed nostalgia."
+- slug: neo-brutalist-playful
+  kind: visual
+  category: expressive
+  family: neo-brutalist
+  temperature: [playful, raw]
+  primary_temperature: playful
+  energy: lively
+  density: medium
+  typography: grotesque
+  color_behavior: saturated-blocks
+  shape: mixed
+  texture: none
+  profiles_strong: [landing-page, events, courses]
+  profiles_ok: [online-store, portfolio, blog, marketplace-services]
+  forbidden_contexts: [dashboard, data-table, long-form, checkout, payment, admin, healthcare, government]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: low
+  a11y_risks: [busy-background]
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: high
+  cliche_for: [saas, kids]
+  notes: "Right for a young brand that really dares to be loud, where the tilted elements also lead the eye to the main promise; a lie as the default startup costume, because thick borders and hard shadows are now a uniform that no longer feels bold."
+- slug: art-nouveau
+  kind: visual
+  category: retro
+  family: art-nouveau
+  temperature: [handcrafted, warm, premium]
+  primary_temperature: handcrafted
+  energy: calm
+  density: medium
+  typography: serif-display
+  color_behavior: muted-paper
+  shape: organic
+  texture: paper
+  profiles_strong: [events, booking, portfolio]
+  profiles_ok: [online-store, blog, landing-page]
+  forbidden_contexts: [dashboard, data-table, checkout, payment, admin, government, healthcare]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: high
+  a11y_risks: [busy-background, small-type]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: low
+  costume_risk: high
+  cliche_for: [cafe, wellness]
+  notes: "Right when the tendrils and Mucha-like posters are drawn as the main ornament for tea, perfume, or performances that really live on organic elegance; a lie as a pasted-on curved frame, because without real illustration only empty curves remain."
+- slug: surrealism
+  kind: visual
+  category: expressive
+  family: surrealism
+  temperature: [playful, premium]
+  primary_temperature: playful
+  energy: cinematic
+  density: low
+  typography: serif-display
+  color_behavior: saturated-blocks
+  shape: organic
+  texture: material-photo
+  profiles_strong: [portfolio, landing-page, events]
+  profiles_ok: [online-store, blog]
+  forbidden_contexts: [dashboard, data-table, long-form, checkout, payment, admin, government, healthcare]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: high
+  a11y_risks: [busy-background, low-contrast]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: low
+  costume_risk: medium
+  cliche_for: [fashion]
+  notes: "Right when one impossible image really is the campaign's idea and the illogical space is deliberate; a lie when random floating objects are only decoration, because the strangeness says nothing and soon feels like a stock collage."
+- slug: ukiyo-e-digital
+  kind: visual
+  category: retro
+  family: ukiyo-e-digital
+  temperature: [handcrafted, nostalgic, calm]
+  primary_temperature: handcrafted
+  energy: calm
+  density: medium
+  typography: serif-display
+  color_behavior: muted-paper
+  shape: mixed
+  texture: paper
+  profiles_strong: [blog, events, portfolio]
+  profiles_ok: [online-store, booking, landing-page]
+  forbidden_contexts: [dashboard, data-table, checkout, payment, admin, government]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: high
+  a11y_risks: [busy-background]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: low
+  costume_risk: high
+  cliche_for: [cafe]
+  notes: "Right when the composition, flat color fields, and woodblock lines are studied as respected material, ideally with an artist or a real Japanese context; a lie when a Hokusai wave is pasted on as an exotic costume to sell anything vaguely Asian."
+- slug: gothic
+  kind: visual
+  category: retro
+  family: gothic
+  temperature: [nostalgic, premium, raw]
+  primary_temperature: nostalgic
+  energy: cinematic
+  density: medium
+  typography: serif-display
+  color_behavior: monochrome
+  shape: sharp
+  texture: grain
+  profiles_strong: [events, portfolio]
+  profiles_ok: [blog, online-store, landing-page]
+  forbidden_contexts: [dashboard, data-table, long-form, checkout, payment, admin, government, healthcare]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: high
+  a11y_risks: [low-contrast, busy-background, small-type]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: low
+  costume_risk: high
+  cliche_for: [fashion, gaming]
+  notes: "Right for metal music, theater, or exhibitions that really live on pointed arches and cathedral gloom; a lie as gold-on-black ornament for an ordinary brand, because its grandeur turns into a Halloween costume."
+- slug: outrun
+  kind: visual
+  category: retro
+  family: retro-neon
+  temperature: [nostalgic, futuristic]
+  primary_temperature: nostalgic
+  energy: lively
+  density: low
+  typography: display-condensed
+  color_behavior: neon-dark
+  shape: sharp
+  texture: grain
+  profiles_strong: [events, landing-page]
+  profiles_ok: [portfolio, online-store]
+  forbidden_contexts: [dashboard, data-table, long-form, checkout, payment, admin, healthcare, government]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [low-contrast, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [gaming]
+  notes: "Right when speed, sports cars, and sunsets really are the subject, like a racing game or a retro car event; a lie for a still subject borrowing its palm silhouettes, because nothing on the page keeps its promise of speed."
+- slug: dark-academia
+  kind: visual
+  category: retro
+  family: dark-academia
+  temperature: [nostalgic, warm, premium]
+  primary_temperature: nostalgic
+  energy: calm
+  density: medium
+  typography: serif-display
+  color_behavior: muted-paper
+  shape: sharp
+  texture: paper
+  profiles_strong: [blog, courses, portfolio]
+  profiles_ok: [booking, online-store, events]
+  forbidden_contexts: [dashboard, data-table, checkout, payment, admin, government, healthcare]
+  asset_dependency: supporting
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [low-contrast, small-type]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [cafe]
+  notes: "Right for literary journals, humanities courses, or bookshops that really have collections and reading behind the dark brown; a lie as a library filter for thin content, because its seriousness is only a costume with no books being read."
+- slug: cottagecore
+  kind: visual
+  category: retro
+  family: cottagecore
+  temperature: [warm, handcrafted, nostalgic]
+  primary_temperature: warm
+  energy: calm
+  density: medium
+  typography: serif-display
+  color_behavior: pastel-soft
+  shape: soft-rounded
+  texture: paper
+  profiles_strong: [blog, online-store, booking]
+  profiles_ok: [courses, events, marketplace-services, landing-page]
+  forbidden_contexts: [dashboard, data-table, checkout, payment, admin, government, healthcare]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [low-contrast, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [cafe, wellness]
+  notes: "Right for jam makers, village lodgings, or crafts that really are made slowly by hand; a lie for a city brand borrowing its mushrooms and embroidery, because the rural simplicity becomes a stage with no life behind it."
+- slug: mecha
+  kind: visual
+  category: expressive
+  family: mecha
+  temperature: [futuristic, raw, precise]
+  primary_temperature: futuristic
+  energy: lively
+  density: high
+  typography: mono-led
+  color_behavior: saturated-blocks
+  shape: sharp
+  texture: material-photo
+  profiles_strong: [events, portfolio, landing-page]
+  profiles_ok: [online-store, blog]
+  forbidden_contexts: [dashboard, data-table, long-form, checkout, payment, admin, government, healthcare]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: high
+  a11y_risks: [busy-background, small-type, color-only]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: low
+  costume_risk: high
+  cliche_for: [gaming]
+  notes: "Right when the robots are original designs and the technical panels and warning labels really belong to the product's world; a lie, and a risk of copying Gundam or Evangelion IP, when silhouettes and color schemes are copied, because what is sold is another franchise's nostalgia."
+- slug: gothic-lolita
+  kind: visual
+  category: expressive
+  family: gothic-lolita
+  temperature: [nostalgic, premium, handcrafted]
+  primary_temperature: nostalgic
+  energy: calm
+  density: high
+  typography: serif-display
+  color_behavior: monochrome
+  shape: organic
+  texture: grain
+  profiles_strong: [online-store, portfolio]
+  profiles_ok: [events, blog]
+  forbidden_contexts: [dashboard, checkout, data-table, admin, payment, healthcare, government]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: high
+  a11y_risks: [small-type, busy-background, low-contrast]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: low
+  costume_risk: high
+  cliche_for: [fashion]
+  notes: "Right for fashion labels and communities that really live in this black-lace-and-roses aesthetic; a lie for a generic dark brand, because the Lolita details are a real subculture, not just Victorian ornament."
+- slug: cyber-chinese
+  kind: visual
+  category: expressive
+  family: cyber-chinese
+  temperature: [futuristic, nostalgic, premium]
+  primary_temperature: futuristic
+  energy: cinematic
+  density: high
+  typography: serif-display
+  color_behavior: neon-dark
+  shape: mixed
+  texture: grain
+  profiles_strong: [events, landing-page, portfolio]
+  profiles_ok: [online-store]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, admin, payment, healthcare, government]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: high
+  a11y_risks: [low-contrast, busy-background, motion]
+  a11y_downgradable: partial
+  font_license_risk: high
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [gaming]
+  notes: "Right when the Chinese motifs are worked from their source material (seals, calligraphy, and vermilion understood, not pasted on); a lie when dragons and neon lanterns are only an exotic costume for a subject unrelated to that culture."
+- slug: acid-graphics
+  kind: visual
+  category: expressive
+  family: acid-graphics
+  temperature: [raw, playful, futuristic]
+  primary_temperature: raw
+  energy: cinematic
+  density: high
+  typography: display-condensed
+  color_behavior: saturated-blocks
+  shape: organic
+  texture: grain
+  profiles_strong: [events, portfolio]
+  profiles_ok: [landing-page]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, admin, payment, healthcare, government]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [low-contrast, busy-background, color-only]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [studio]
+  notes: "Right for raves, clubs, and music releases that really sell distortion and visual excess; a lie for a brand that wants to look bold without risk, because its fluorescence and melted type are designed to be uncomfortable to read."
+- slug: hand-drawn-doodle
+  kind: visual
+  category: expressive
+  family: hand-drawn-doodle
+  temperature: [handcrafted, playful, warm]
+  primary_temperature: handcrafted
+  energy: lively
+  density: medium
+  typography: handwritten
+  color_behavior: muted-paper
+  shape: organic
+  texture: paper
+  profiles_strong: [courses, blog]
+  profiles_ok: [marketplace-services, landing-page]
+  forbidden_contexts: [dashboard, data-table, admin, payment, government]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [small-type, low-contrast]
+  a11y_downgradable: "yes"
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: medium
+  cliche_for: [kids]
+  notes: "Right for teaching and process notes that really come from notebook scribbles; a lie for an adult service borrowing the cuteness of doodles to seem friendly while its content stays stiff and transactional."
+- slug: watercolor-art
+  kind: visual
+  category: expressive
+  family: watercolor
+  temperature: [calm, warm, handcrafted]
+  primary_temperature: calm
+  energy: calm
+  density: low
+  typography: serif-display
+  color_behavior: pastel-soft
+  shape: organic
+  texture: paper
+  profiles_strong: [portfolio, events]
+  profiles_ok: [blog, online-store]
+  forbidden_contexts: [dashboard, checkout, data-table, admin, payment]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [low-contrast, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: medium
+  cliche_for: [wellness]
+  notes: "Right for invitations, botany, and work where the softness of pigment really is the content; a lie as a digital watercolor layer over an industrial product, because its wet edges claim a naturalness the subject does not have."
+- slug: impressionist-oil
+  kind: visual
+  category: expressive
+  family: impressionist-oil
+  temperature: [nostalgic, warm, premium]
+  primary_temperature: nostalgic
+  energy: calm
+  density: medium
+  typography: serif-display
+  color_behavior: muted-paper
+  shape: organic
+  texture: grain
+  profiles_strong: [portfolio, events]
+  profiles_ok: [blog, online-store]
+  forbidden_contexts: [dashboard, checkout, data-table, admin, payment, healthcare, government]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: false
+  implementation_cost: high
+  a11y_risks: [low-contrast, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: low
+  costume_risk: high
+  cliche_for: []
+  notes: "Right for museums, exhibitions, and subjects really connected to oil painting and light; a lie when Monet-like brushstrokes are only a filter over stock photos, because without real paintings the identity collapses into borrowed texture."
+- slug: immersive-photo
+  kind: visual
+  category: expressive
+  family: immersive-photo
+  temperature: [premium, calm]
+  primary_temperature: premium
+  energy: cinematic
+  density: low
+  typography: grotesque
+  color_behavior: monochrome
+  shape: sharp
+  texture: material-photo
+  profiles_strong: [portfolio, landing-page, booking]
+  profiles_ok: [online-store, events]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, admin, payment]
+  asset_dependency: identity
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [low-contrast, motion, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: low
+  cliche_for: [fashion]
+  notes: "Right when the photo itself is the content (a place, a work, or a product worth filling the screen); a lie when a large stock photo only covers a lack of content, because the text floating over it has nothing to say."
+- slug: collage-art
+  kind: visual
+  category: expressive
+  family: collage-art
+  temperature: [handcrafted, playful, raw]
+  primary_temperature: handcrafted
+  energy: lively
+  density: high
+  typography: display-condensed
+  color_behavior: saturated-blocks
+  shape: mixed
+  texture: paper
+  profiles_strong: [portfolio, events]
+  profiles_ok: [blog, landing-page]
+  forbidden_contexts: [dashboard, checkout, data-table, admin, payment, healthcare, government]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: high
+  a11y_risks: [busy-background, small-type, low-contrast]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [studio]
+  notes: "Right for zines, music, and editorial that really reassemble cultural fragments into a new argument; a lie when the torn paper is only decoration and magazine cutouts are used without a license, because a collage without legitimate material is literal pasting."
+- slug: glitch-art
+  kind: visual
+  category: expressive
+  family: glitch-art
+  temperature: [raw, futuristic]
+  primary_temperature: raw
+  energy: cinematic
+  density: high
+  typography: mono-led
+  color_behavior: neon-dark
+  shape: sharp
+  texture: grain
+  profiles_strong: [events, portfolio]
+  profiles_ok: [landing-page]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, admin, payment, healthcare, government]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: high
+  a11y_risks: [motion, low-contrast, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [gaming, developer]
+  notes: "Right for work that really is about signal failure and digital error; a lie for technology products that must be trusted, because chromatic aberration and screen tears literally make the page look broken, and the motion must be possible to turn off."
+- slug: visual-novel
+  kind: visual
+  category: modern
+  family: visual-novel
+  temperature: [playful, nostalgic, warm]
+  primary_temperature: playful
+  energy: calm
+  density: medium
+  typography: geometric-sans
+  color_behavior: gradient-led
+  shape: soft-rounded
+  texture: glass
+  profiles_strong: [landing-page, portfolio]
+  profiles_ok: [courses, blog]
+  forbidden_contexts: [dashboard, checkout, data-table, admin, payment, healthcare, government]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: false
+  implementation_cost: high
+  a11y_risks: [small-type, low-contrast, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: low
+  costume_risk: high
+  cliche_for: [gaming]
+  notes: "Right for interactive stories that really have dialogue, branching choices, and original character illustration; a lie when the dialogue panel copies the UI and characters of a specific visual novel's IP, because without original art this style is only another game's skin."
+- slug: shoujo-manga
+  kind: visual
+  category: expressive
+  family: shoujo-manga
+  temperature: [playful, warm, nostalgic]
+  primary_temperature: playful
+  energy: lively
+  density: high
+  typography: handwritten
+  color_behavior: pastel-soft
+  shape: organic
+  texture: halftone
+  profiles_strong: [online-store, blog]
+  profiles_ok: [portfolio, events]
+  forbidden_contexts: [dashboard, checkout, data-table, admin, payment, healthcare, government]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: false
+  implementation_cost: high
+  a11y_risks: [small-type, low-contrast, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: low
+  costume_risk: high
+  cliche_for: []
+  notes: "Right for comics, fanzines, and brands whose audience really reads this language of screentone and flower frames; a lie when the sparkle and pink ribbons are pasted onto general products without original manga illustration, because imitating a specific mangaka's style is an IP risk, not just taste."
+- slug: cyber-anime
+  kind: visual
+  category: expressive
+  family: cyber-anime
+  temperature: [futuristic, playful]
+  primary_temperature: futuristic
+  energy: cinematic
+  density: high
+  typography: mono-led
+  color_behavior: neon-dark
+  shape: sharp
+  texture: glass
+  profiles_strong: [events, landing-page]
+  profiles_ok: [portfolio]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, admin, payment, healthcare, government]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: false
+  implementation_cost: high
+  a11y_risks: [low-contrast, busy-background, motion, small-type]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [gaming]
+  notes: "Right for games and anime events that really have their own character art and mecha world; a lie for SaaS or gadgets borrowing its holographic HUD, because without original anime illustration only an empty neon frame remains."
+- slug: pixel-anime
+  kind: visual
+  category: retro
+  family: pixel
+  temperature: [nostalgic, playful]
+  primary_temperature: nostalgic
+  energy: lively
+  density: medium
+  typography: mono-led
+  color_behavior: saturated-blocks
+  shape: sharp
+  texture: pixel
+  profiles_strong: [portfolio, landing-page]
+  profiles_ok: [courses, blog]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, admin, payment, healthcare, government]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [small-type, low-contrast, color-only]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [gaming]
+  notes: "Right for indie games and portfolios whose pixel sprites really are drawn and played; a lie when the 8-bit dialogue box only wraps ordinary marketing text, because its NES nostalgia promises a game that does not exist."
+- slug: neon-samurai
+  kind: visual
+  category: expressive
+  family: neon-samurai
+  temperature: [futuristic, nostalgic, raw]
+  primary_temperature: futuristic
+  energy: cinematic
+  density: high
+  typography: display-condensed
+  color_behavior: neon-dark
+  shape: sharp
+  texture: grain
+  profiles_strong: [events, portfolio]
+  profiles_ok: [landing-page, online-store]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, admin, payment, healthcare, government]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: high
+  a11y_risks: [low-contrast, busy-background, motion]
+  a11y_downgradable: partial
+  font_license_risk: high
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [gaming]
+  notes: "Right when the ukiyo-e, calligraphy, and torii gates are worked with respect for the source material by people who understand the context; a lie when katana and neon are only an exotic costume to sell sharpness on a subject with no tie to Japan."
+- slug: magic-circle
+  kind: visual
+  category: expressive
+  family: magic-circle
+  temperature: [premium, nostalgic, futuristic]
+  primary_temperature: premium
+  energy: cinematic
+  density: medium
+  typography: serif-display
+  color_behavior: neon-dark
+  shape: mixed
+  texture: grain
+  profiles_strong: [events, landing-page]
+  profiles_ok: [portfolio, online-store]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, admin, payment, healthcare, government]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [low-contrast, busy-background, motion, small-type]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [gaming]
+  notes: "Right for fantasy, ritual, and games where the rune circles really are a symbol system in their world; a lie for a product borrowing sacred geometry as a mysterious logo, because spinning gold rings without meaning are only generic occult ornament."
+- slug: cyber-wafuu
+  kind: visual
+  category: expressive
+  family: cyber-wafuu
+  temperature: [futuristic, nostalgic, precise]
+  primary_temperature: futuristic
+  energy: lively
+  density: high
+  typography: geometric-sans
+  color_behavior: neon-dark
+  shape: mixed
+  texture: none
+  profiles_strong: [portfolio, landing-page]
+  profiles_ok: [online-store, company-profile]
+  forbidden_contexts: [dashboard, checkout, data-table, admin, payment, healthcare, government]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: high
+  a11y_risks: [busy-background, low-contrast, small-type]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: low
+  costume_risk: high
+  cliche_for: []
+  notes: "Right when seigaiha, asanoha, and kintsugi are used with respect for their source (patterns whose meaning and making are understood); a lie when those Japanese patterns are only an exotic costume over a circuit UI for a subject unrelated to Japan."
+- slug: steampunk
+  kind: visual
+  category: expressive
+  family: steampunk
+  temperature: [nostalgic, warm, handcrafted]
+  primary_temperature: nostalgic
+  energy: lively
+  density: high
+  typography: serif-display
+  color_behavior: muted-paper
+  shape: mixed
+  texture: chrome
+  profiles_strong: [portfolio, events]
+  profiles_ok: [online-store, landing-page]
+  forbidden_contexts: [dashboard, checkout, data-table, admin, payment, healthcare, government]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: high
+  a11y_risks: [low-contrast, busy-background, small-type]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: low
+  costume_risk: high
+  cliche_for: []
+  notes: "Right for makers, machine museums, and retro fiction where brass and gears really are how the subject works; a lie for a cafe or app that pastes on steam pipes as decoration, because the machine drives nothing."
+- slug: jrpg
+  kind: visual
+  category: expressive
+  family: jrpg
+  temperature: [nostalgic, playful]
+  primary_temperature: nostalgic
+  energy: lively
+  density: high
+  typography: geometric-sans
+  color_behavior: gradient-led
+  shape: soft-rounded
+  texture: none
+  profiles_strong: [landing-page, portfolio]
+  profiles_ok: [courses, blog]
+  forbidden_contexts: [dashboard, checkout, data-table, admin, payment, healthcare, government]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [small-type, color-only, low-contrast]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: low
+  costume_risk: high
+  cliche_for: [gaming]
+  notes: "Right for games and interactive narratives whose menus, status bars, and dialogue boxes really are the interface used to play; a lie when the gradient frames copy a specific JRPG's menus to wrap an ordinary form, because the resemblance is both an IP risk and a false promise of play."
+- slug: parallax-sections
+  kind: layout
+  category: modern
+  family: parallax-sections
+  temperature: [premium, precise]
+  primary_temperature: premium
+  energy: cinematic
+  density: low
+  typography: grotesque
+  color_behavior: muted-paper
+  shape: sharp
+  texture: material-photo
+  profiles_strong: [landing-page, portfolio]
+  profiles_ok: [company-profile, online-store]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, admin, payment]
+  asset_dependency: identity
+  asset_kind: photos
+  asset_producible: false
+  structure_for: [showcase]
+  implementation_cost: high
+  a11y_risks: [motion, low-contrast, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: medium
+  cliche_for: [studio]
+  notes: "Right for a brand story whose layered depth really conveys scale or a journey; a lie for a page whose content must be scanned quickly, because its fixed backgrounds slow reading, trigger motion sickness, and are costly to keep smooth on phones."
+- slug: warm-dashboard
+  kind: visual
+  category: modern
+  family: warm-dashboard
+  temperature: [warm, precise, calm]
+  primary_temperature: warm
+  energy: calm
+  density: high
+  typography: system-neutral
+  color_behavior: muted-paper
+  shape: soft-rounded
+  texture: none
+  profiles_strong: [web-app]
+  profiles_ok: [marketplace-services]
+  forbidden_contexts: [long-form, checkout]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: low
+  a11y_risks: [low-contrast, color-only, small-type]
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: low
+  cliche_for: [saas]
+  notes: "Right for a daily work tool whose data really should feel human without losing precision; a lie when the coral and cream disguise messy data, because warm color does not fix numbers that cannot be trusted."
+- slug: neon-gradient
+  kind: visual
+  category: expressive
+  family: neon-gradient
+  temperature: [futuristic, playful]
+  primary_temperature: futuristic
+  energy: lively
+  density: medium
+  typography: geometric-sans
+  color_behavior: gradient-led
+  shape: soft-rounded
+  texture: none
+  profiles_strong: [landing-page]
+  profiles_ok: [web-app, events]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, admin, payment, healthcare, government]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: low
+  a11y_risks: [low-contrast, color-only, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: medium
+  cliche_for: [saas, gaming, developer]
+  notes: "Right only when neon light really is the product's language, for example a stage or a night device; a lie as an automatic young-tech sign, because glowing gradient cards on a dark background are already the SaaS landing uniform that sets no one apart."
+- slug: liquid-glass
+  kind: visual
+  category: modern
+  family: glass
+  temperature: [premium, precise, calm]
+  primary_temperature: premium
+  energy: lively
+  density: low
+  typography: system-neutral
+  color_behavior: gradient-led
+  shape: pill
+  texture: glass
+  profiles_strong: [web-app, landing-page]
+  profiles_ok: [online-store, portfolio]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, admin, payment, healthcare, government]
+  asset_dependency: supporting
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: high
+  a11y_risks: [low-contrast, busy-background, motion]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: medium
+  cliche_for: [saas]
+  notes: "Right for floating controls over rich content that really benefits from refraction and springy gestures; a lie as a clear glass layer over text and data, because its contrast collapses with the background, and thickening it to be readable erases the liquid quality it sells."
+- slug: cel-shading
+  kind: visual
+  category: expressive
+  family: cel-shading
+  temperature: [playful, nostalgic]
+  primary_temperature: playful
+  energy: lively
+  density: medium
+  typography: display-condensed
+  color_behavior: saturated-blocks
+  shape: sharp
+  texture: none
+  profiles_strong: [portfolio, landing-page]
+  profiles_ok: [events, online-store, courses]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, payment, healthcare, government]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [busy-background, color-only]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [gaming, kids]
+  notes: "Right when the brand really has original characters and cel-lined illustration drawn for it; a lie when it borrows the faces of famous anime or games, because the IP risk is real and without its own illustration the style collapses into outlined color blocks."
+- slug: cinematic-video-hero
+  kind: layout
+  category: expressive
+  family: cinematic-video-hero
+  temperature: [premium, calm]
+  primary_temperature: premium
+  energy: cinematic
+  density: low
+  typography: grotesque
+  color_behavior: monochrome
+  shape: sharp
+  texture: material-photo
+  profiles_strong: [landing-page, portfolio]
+  profiles_ok: [events, online-store, company-profile]
+  forbidden_contexts: [dashboard, data-table, long-form, checkout, payment, admin]
+  asset_dependency: identity
+  asset_kind: video
+  asset_producible: false
+  structure_for: [showcase]
+  implementation_cost: medium
+  a11y_risks: [motion, busy-background, low-contrast]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: medium
+  cliche_for: [fashion, studio, saas]
+  notes: "Right when the motion of a place or product really is proof a still photo cannot replace and the video is produced for that subject; a lie when a dark stock loop only borrows a trailer feel while weighing on LCP, bandwidth, and headline legibility."
+- slug: zen-garden
+  kind: visual
+  category: minimal
+  family: zen-garden
+  temperature: [calm, handcrafted, warm]
+  primary_temperature: calm
+  energy: calm
+  density: low
+  typography: serif-display
+  color_behavior: muted-paper
+  shape: organic
+  texture: paper
+  profiles_strong: [booking, portfolio, company-profile]
+  profiles_ok: [blog, marketplace-services, landing-page]
+  forbidden_contexts: [dashboard, data-table, admin, checkout]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: low
+  a11y_risks: [low-contrast]
+  a11y_downgradable: "yes"
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [wellness, cafe]
+  notes: "Right when quiet really is the service, for example a retreat, tea, or architecture that gives breathing room; a lie as pasted-on calm for a dense offer, because the sand lines and stones then only hide information that must be compared."
+- slug: kinetic-constructivism
+  kind: visual
+  category: expressive
+  family: constructivism
+  temperature: [raw, precise, playful]
+  primary_temperature: raw
+  energy: lively
+  density: medium
+  typography: display-condensed
+  color_behavior: saturated-blocks
+  shape: sharp
+  texture: paper
+  profiles_strong: [portfolio, events, landing-page]
+  profiles_ok: [courses, blog]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, payment, healthcare, government, admin]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [motion, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: low
+  costume_risk: high
+  cliche_for: [studio]
+  notes: "Right when machine rhythm really is the subject and the moving discs and diagonal bars illustrate how something works; a lie when moving red, blue, and yellow shapes only borrow Rodchenko's authority for a brand with no connection to him."
+- slug: broadcast-glitch
+  kind: visual
+  category: retro
+  family: broadcast-glitch
+  temperature: [nostalgic, raw]
+  primary_temperature: nostalgic
+  energy: lively
+  density: high
+  typography: mono-led
+  color_behavior: neon-dark
+  shape: sharp
+  texture: pixel
+  profiles_strong: [events, portfolio, landing-page]
+  profiles_ok: [blog]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, payment, healthcare, government, admin]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [motion, busy-background, low-contrast]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [gaming, studio]
+  notes: "Right for an event or media ident that really lives on broadcast language, with the glitch confined to the opening moment; a lie when RGB split and tracking jumps cover text that must be read, because a broken signal there is not a style but real interference."
+- slug: kinetic-typography
+  kind: visual
+  category: expressive
+  family: kinetic-typography
+  temperature: [precise, raw, playful]
+  primary_temperature: precise
+  energy: lively
+  density: low
+  typography: grotesque
+  color_behavior: monochrome
+  shape: sharp
+  texture: none
+  profiles_strong: [portfolio, landing-page, events]
+  profiles_ok: [blog, company-profile]
+  forbidden_contexts: [dashboard, data-table, checkout, long-form, admin, payment, healthcare, government]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: high
+  a11y_risks: [motion]
+  a11y_downgradable: partial
+  font_license_risk: high
+  generic_risk: medium
+  costume_risk: medium
+  cliche_for: [studio, fashion]
+  notes: "Right when words really are the product, for example a manifesto, a type conference, or lyrics read as a performance; a lie when an ordinary headline is moved and stretched by scroll, because readers then chase letters instead of understanding the sentence."
+- slug: arcade-crt
+  kind: visual
+  category: retro
+  family: arcade-crt
+  temperature: [nostalgic, playful]
+  primary_temperature: nostalgic
+  energy: lively
+  density: high
+  typography: mono-led
+  color_behavior: neon-dark
+  shape: soft-rounded
+  texture: pixel
+  profiles_strong: [events, portfolio, landing-page]
+  profiles_ok: [online-store, marketplace]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, payment, healthcare, government, admin]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [low-contrast, small-type, busy-background, motion]
+  a11y_downgradable: partial
+  font_license_risk: high
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [gaming]
+  notes: "Right when games or arcade machines really are the subject and visitors are invited to play, not only look; a lie for general technology borrowing scanlines and screen curvature as a retro sign, because the flicker and pixel type sacrifice reading without offering any play."
+- slug: frutiger-aero
+  kind: visual
+  category: retro
+  family: frutiger-aero
+  temperature: [nostalgic, calm, playful]
+  primary_temperature: nostalgic
+  energy: calm
+  density: medium
+  typography: geometric-sans
+  color_behavior: gradient-led
+  shape: soft-rounded
+  texture: glass
+  profiles_strong: [landing-page, portfolio]
+  profiles_ok: [company-profile, online-store, web-app]
+  forbidden_contexts: [data-table, long-form, admin, payment]
+  asset_dependency: supporting
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [low-contrast, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [saas, wellness]
+  notes: "Right when the product really promises fresh, friendly technology, like water and leaves behind Vista-era glass; a lie when bubbles and sky gradients are only old-operating-system nostalgia for a service that is actually dry and transactional."
+- slug: anti-design
+  kind: visual
+  category: expressive
+  family: anti-design
+  temperature: [raw, playful]
+  primary_temperature: raw
+  energy: lively
+  density: high
+  typography: display-condensed
+  color_behavior: saturated-blocks
+  shape: sharp
+  texture: none
+  profiles_strong: [portfolio, events, landing-page]
+  profiles_ok: [blog, online-store]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, payment, healthcare, government, admin]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: low
+  a11y_risks: [busy-background, low-contrast, color-only]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [studio, fashion]
+  notes: "Right when rejecting convention really is the brand's stance and its audience understands enough to enjoy the collisions, while navigation and calls to action stay findable; a lie when user confusion is called courage, because there anti-design only means design that failed."
+- slug: holographic
+  kind: visual
+  category: expressive
+  family: holographic
+  temperature: [futuristic, premium, playful]
+  primary_temperature: futuristic
+  energy: lively
+  density: medium
+  typography: geometric-sans
+  color_behavior: gradient-led
+  shape: mixed
+  texture: chrome
+  profiles_strong: [landing-page, online-store, portfolio]
+  profiles_ok: [events]
+  forbidden_contexts: [dashboard, data-table, long-form, checkout, payment, healthcare, government, admin]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: high
+  a11y_risks: [low-contrast, motion, color-only, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: high
+  cliche_for: [fashion, fintech, saas]
+  notes: "Right when the product's material really is iridescent, for example packaging foil, cosmetics, or collectible cards that change color in the hand; a lie when rainbow gradients are pasted onto any service as a sign of the future, because the text on them loses both contrast and meaning."
+- slug: generative-art
+  kind: visual
+  category: expressive
+  family: generative-art
+  temperature: [precise, playful, futuristic]
+  primary_temperature: precise
+  energy: lively
+  density: medium
+  typography: mono-led
+  color_behavior: saturated-blocks
+  shape: mixed
+  texture: grain
+  profiles_strong: [portfolio, landing-page, events]
+  profiles_ok: [blog, courses, web-app]
+  forbidden_contexts: [checkout, payment, healthcare, government, long-form, admin]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: high
+  a11y_risks: [motion, busy-background, color-only]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: medium
+  cliche_for: [developer, studio, saas]
+  notes: "Right when the system and its parameters really are the work or live data that changes for explainable reasons; a lie when a random canvas spins in the hero only to look computational, because nothing in its noise can be read, remembered, or accounted for."
+- slug: particle
+  kind: visual
+  category: modern
+  family: particle
+  temperature: [futuristic, precise]
+  primary_temperature: futuristic
+  energy: lively
+  density: medium
+  typography: grotesque
+  color_behavior: neon-dark
+  shape: mixed
+  texture: none
+  profiles_strong: [landing-page, portfolio]
+  profiles_ok: [company-profile, events]
+  forbidden_contexts: [dashboard, data-table, long-form, checkout, payment, healthcare, government, admin]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: high
+  a11y_risks: [motion, busy-background, low-contrast]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: high
+  cliche_for: [saas, developer, fintech]
+  notes: "Right when the network of dots and lines really maps the data or connections being explained and can stop when not needed; a lie as generic stardust behind a tech headline, because its motion spends battery and attention without conveying any relationship."
+- slug: parallax-editorial
+  kind: layout
+  category: expressive
+  family: parallax-editorial
+  temperature: [calm, warm, premium]
+  primary_temperature: calm
+  energy: cinematic
+  density: medium
+  typography: serif-display
+  color_behavior: muted-paper
+  shape: sharp
+  texture: paper
+  profiles_strong: [blog, portfolio, landing-page]
+  profiles_ok: [company-profile, events]
+  forbidden_contexts: [dashboard, data-table, checkout, admin, payment]
+  asset_dependency: identity
+  asset_kind: photos
+  asset_producible: false
+  structure_for: [reading, showcase]
+  implementation_cost: high
+  a11y_risks: [motion, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: medium
+  cliche_for: [fashion, studio]
+  notes: "Right when a long story really has chapters and layered images worth opening slowly, like turning magazine pages; a lie for a short page with one call to action, because its parallax depth then only makes scrolling feel heavy and queasy without adding meaning."
+- slug: vhs-aesthetic
+  kind: visual
+  category: retro
+  family: vhs-aesthetic
+  temperature: [nostalgic, raw]
+  primary_temperature: nostalgic
+  energy: lively
+  density: high
+  typography: mono-led
+  color_behavior: neon-dark
+  shape: sharp
+  texture: pixel
+  profiles_strong: [events, portfolio, landing-page]
+  profiles_ok: [blog, online-store]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, payment, healthcare, government, admin]
+  asset_dependency: supporting
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [motion, busy-background, low-contrast, small-type]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [fashion, studio]
+  notes: "Right when a video archive or the cassette era really is the material, for example music releases and documentaries born from that format; a lie when noise, color distortion, and timestamps are sprinkled over new photos only to borrow a memory the subject never had."
+- slug: monochrome
+  kind: visual
+  category: minimal
+  family: monochrome
+  temperature: [precise, premium, calm]
+  primary_temperature: precise
+  energy: calm
+  density: low
+  typography: grotesque
+  color_behavior: monochrome
+  shape: sharp
+  texture: none
+  profiles_strong: [portfolio, online-store, landing-page]
+  profiles_ok: [company-profile, blog, marketplace]
+  forbidden_contexts: []
+  asset_dependency: supporting
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: low
+  a11y_risks: [low-contrast]
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: medium
+  cliche_for: [fashion, studio, lamp]
+  notes: "Right when the forms, photos, and type hierarchy really are strong enough to live with no color at all; a lie when black, white, and gray are a shortcut to looking premium, because there the absence of color only hides design decisions not yet made."
+- slug: constructivism
+  kind: visual
+  category: retro
+  family: constructivism
+  temperature: [raw, precise]
+  primary_temperature: raw
+  energy: lively
+  density: medium
+  typography: display-condensed
+  color_behavior: saturated-blocks
+  shape: sharp
+  texture: paper
+  profiles_strong: [events, portfolio, landing-page]
+  profiles_ok: [blog, courses]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, payment, healthcare, government, admin]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: low
+  a11y_risks: [busy-background]
+  a11y_downgradable: "yes"
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [studio]
+  notes: "Right when the language of posters and agitation really belongs to the subject, for example a theater, exhibition, or campaign that truly wants to move people; a lie when red-and-black diagonals are borrowed to look bold by a brand whose own message dares to say nothing."
+- slug: op-art
+  kind: visual
+  category: expressive
+  family: op-art
+  temperature: [precise, playful]
+  primary_temperature: precise
+  energy: lively
+  density: high
+  typography: geometric-sans
+  color_behavior: monochrome
+  shape: mixed
+  texture: none
+  profiles_strong: [portfolio, events, landing-page]
+  profiles_ok: [online-store, blog]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, payment, healthcare, government, admin]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [busy-background, motion]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: low
+  costume_risk: high
+  cliche_for: [fashion, studio]
+  notes: "Right when the optical illusion really is the work or experience being sold and the pattern is kept far from text that must be read; a lie as a full-page background, because its black-and-white vibration still strains the eyes and can cause dizziness even with animation turned off."
+- slug: islamic-geometric
+  kind: visual
+  category: expressive
+  family: islamic-geometric
+  temperature: [precise, premium, handcrafted]
+  primary_temperature: precise
+  energy: calm
+  density: high
+  typography: serif-display
+  color_behavior: saturated-blocks
+  shape: sharp
+  texture: none
+  profiles_strong: [company-profile, portfolio, landing-page, booking]
+  profiles_ok: [events, online-store, blog]
+  forbidden_contexts: [dashboard, data-table, admin, long-form]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [busy-background, low-contrast]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: low
+  costume_risk: high
+  cliche_for: []
+  notes: "Right when the tessellation geometry and arabesque really are the subject's heritage or material, drawn by their rules and given a context that respects the source; a lie when gold and deep-blue patterns are pasted on as an exotic costume to lend luxury to an unrelated brand."
+- slug: indian-festive
+  kind: visual
+  category: expressive
+  family: indian-festive
+  temperature: [warm, playful, premium]
+  primary_temperature: warm
+  energy: lively
+  density: high
+  typography: serif-display
+  color_behavior: saturated-blocks
+  shape: mixed
+  texture: none
+  profiles_strong: [events, online-store, landing-page]
+  profiles_ok: [booking, marketplace, blog]
+  forbidden_contexts: [dashboard, data-table, admin, checkout, payment, healthcare, government, long-form]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [busy-background, low-contrast, color-only]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: low
+  costume_risk: high
+  cliche_for: []
+  notes: "Right when Diwali, Holi, or another Indian celebration really is the subject's event and the gold ornament and mandalas are made with respected cultural context, not merely borrowed; a lie when that festivity becomes an exotic costume for a discount promotion unrelated to the celebration."
+- slug: african-textile
+  kind: visual
+  category: expressive
+  family: african-textile
+  temperature: [handcrafted, warm, raw]
+  primary_temperature: handcrafted
+  energy: lively
+  density: high
+  typography: grotesque
+  color_behavior: saturated-blocks
+  shape: mixed
+  texture: material-photo
+  profiles_strong: [online-store, portfolio, landing-page, events]
+  profiles_ok: [marketplace, blog, company-profile]
+  forbidden_contexts: [dashboard, data-table, admin, checkout, payment, healthcare, government, long-form]
+  asset_dependency: identity
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [busy-background, color-only, low-contrast]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: low
+  costume_risk: high
+  cliche_for: [fashion]
+  notes: "Right when Kente or Adire cloth and its makers really are the subject's material, photographed as they are, named correctly, and credited; a lie when generic geometric motifs are called African and pasted on as an exotic costume, because a whole continent is reduced to a background pattern."
+- slug: korean-minimal
+  kind: visual
+  category: minimal
+  family: korean-minimal
+  temperature: [calm, premium, warm]
+  primary_temperature: calm
+  energy: calm
+  density: low
+  typography: geometric-sans
+  color_behavior: pastel-soft
+  shape: soft-rounded
+  texture: none
+  profiles_strong: [online-store, landing-page, booking]
+  profiles_ok: [company-profile, blog, marketplace-services]
+  forbidden_contexts: [data-table, admin]
+  asset_dependency: supporting
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: low
+  a11y_risks: [low-contrast, small-type]
+  a11y_downgradable: "yes"
+  font_license_risk: medium
+  generic_risk: high
+  costume_risk: medium
+  cliche_for: [wellness, fashion, cafe]
+  notes: "Right when the product really is gentle and precise, like skincare or spaces designed with generous pauses and rounded corners; a lie when pale pastels and whitespace are borrowed as a Korean-premium sign for an offer that is actually dense and urgent."
+- slug: pastel-goth
+  kind: visual
+  category: expressive
+  family: pastel-goth
+  temperature: [playful, raw, nostalgic]
+  primary_temperature: playful
+  energy: lively
+  density: medium
+  typography: serif-display
+  color_behavior: pastel-soft
+  shape: mixed
+  texture: grain
+  profiles_strong: [online-store, portfolio, events, landing-page]
+  profiles_ok: [blog, marketplace]
+  forbidden_contexts: [dashboard, checkout, data-table, payment, healthcare, government, admin, long-form]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: low
+  a11y_risks: [low-contrast, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [fashion]
+  notes: "Right when the pastel-goth subculture really is the audience or the product, so skulls and crosses on pale purple read as a shared language; a lie when that sweet darkness is pasted onto a general brand only to look edgy, because the symbols then shout with no community wearing them."
+- slug: maximalism
+  kind: visual
+  category: expressive
+  family: maximalism
+  temperature: [playful, warm]
+  primary_temperature: playful
+  energy: lively
+  density: high
+  typography: display-condensed
+  color_behavior: saturated-blocks
+  shape: mixed
+  texture: grain
+  profiles_strong: [portfolio, events, landing-page]
+  profiles_ok: [online-store, blog]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, admin, payment, healthcare, government]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: high
+  a11y_risks: [busy-background, low-contrast]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: low
+  costume_risk: high
+  cliche_for: [fashion]
+  notes: "Right when the brand really is excessive as a stance, for example a festival or a label that sells crowds; a lie when used to cover an offer that is actually thin, because the layers become noise without content."
+- slug: medieval-manuscript
+  kind: visual
+  category: retro
+  family: medieval-manuscript
+  temperature: [nostalgic, handcrafted]
+  primary_temperature: nostalgic
+  energy: calm
+  density: medium
+  typography: serif-display
+  color_behavior: muted-paper
+  shape: sharp
+  texture: paper
+  profiles_strong: [blog, portfolio, events]
+  profiles_ok: [courses, company-profile]
+  forbidden_contexts: [dashboard, checkout, data-table, admin, payment, healthcare, government]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [low-contrast, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: low
+  costume_risk: high
+  cliche_for: []
+  notes: "Right for a subject that really has manuscripts, archives, or old rituals as material; a lie for an ordinary product borrowing blackletter and parchment gold only to feel grand."
+- slug: graffiti-street
+  kind: visual
+  category: expressive
+  family: graffiti-street
+  temperature: [raw, playful]
+  primary_temperature: raw
+  energy: lively
+  density: high
+  typography: handwritten
+  color_behavior: saturated-blocks
+  shape: mixed
+  texture: grain
+  profiles_strong: [events, portfolio, landing-page]
+  profiles_ok: [online-store, marketplace-services]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, admin, payment, healthcare, government]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [busy-background, low-contrast]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: []
+  notes: "Right when the tags and spray really are the work of real people from the street scene; a lie when a corporate brand uses it as a legally approved rebellion sticker."
+- slug: victorian-botanical
+  kind: visual
+  category: retro
+  family: victorian-botanical
+  temperature: [nostalgic, handcrafted, premium]
+  primary_temperature: nostalgic
+  energy: calm
+  density: medium
+  typography: serif-display
+  color_behavior: muted-paper
+  shape: organic
+  texture: paper
+  profiles_strong: [blog, online-store, portfolio]
+  profiles_ok: [company-profile, courses]
+  forbidden_contexts: [dashboard, data-table, admin, payment]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [low-contrast]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: low
+  costume_risk: high
+  cliche_for: [wellness]
+  notes: "Right when the plants really are the subject, from botanical gardens to herbal apothecaries with real specimens; a lie when leaf engravings and deep-green gold only borrow a museum's authority for a product unrelated to plants."
+- slug: cubism
+  kind: visual
+  category: expressive
+  family: cubism
+  temperature: [playful, nostalgic]
+  primary_temperature: playful
+  energy: lively
+  density: medium
+  typography: grotesque
+  color_behavior: muted-paper
+  shape: sharp
+  texture: grain
+  profiles_strong: [portfolio, events]
+  profiles_ok: [blog, landing-page, company-profile]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, admin, payment, healthcare, government]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [busy-background]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: low
+  costume_risk: high
+  cliche_for: []
+  notes: "Right when multi-angle fragmentation really is how the subject is seen, for example an exhibition or work that breaks one object into many sides; a lie when Picasso's earthy triangles are pasted onto an ordinary service as an artistic sign."
+- slug: tropical-paradise
+  kind: visual
+  category: modern
+  family: tropical-paradise
+  temperature: [warm, playful]
+  primary_temperature: warm
+  energy: lively
+  density: medium
+  typography: geometric-sans
+  color_behavior: saturated-blocks
+  shape: organic
+  texture: material-photo
+  profiles_strong: [booking, landing-page, events]
+  profiles_ok: [online-store, marketplace-services]
+  forbidden_contexts: [dashboard, data-table, admin, payment, healthcare, government]
+  asset_dependency: identity
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [busy-background, low-contrast]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [cafe]
+  notes: "Right when the place truly is a tropical resort or destination whose photos can be proven; a lie when palm leaves and flower colors sell a holiday promise for a business that has no such place."
+- slug: witchcore
+  kind: visual
+  category: expressive
+  family: witchcore
+  temperature: [handcrafted, nostalgic]
+  primary_temperature: handcrafted
+  energy: calm
+  density: medium
+  typography: serif-display
+  color_behavior: neon-dark
+  shape: organic
+  texture: grain
+  profiles_strong: [online-store, blog, events]
+  profiles_ok: [portfolio, courses]
+  forbidden_contexts: [dashboard, data-table, admin, payment, healthcare, government]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [low-contrast, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [wellness]
+  notes: "Right for tarot, crystal, or herbal shops whose buyers really live in that occult aesthetic; a lie when moon phases and gold runes give a mystical aura to ordinary care products."
+- slug: neon-tokyo
+  kind: visual
+  category: modern
+  family: neon-tokyo
+  temperature: [futuristic, raw]
+  primary_temperature: futuristic
+  energy: cinematic
+  density: high
+  typography: display-condensed
+  color_behavior: neon-dark
+  shape: sharp
+  texture: material-photo
+  profiles_strong: [events, landing-page, portfolio]
+  profiles_ok: [online-store, booking]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, admin, payment, healthcare, government]
+  asset_dependency: identity
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [low-contrast, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [gaming]
+  notes: "Right when the city at night and its neon signs really are the subject's location or culture, not a stock backdrop; a lie when a rain-wet Kabukicho alley is borrowed to make a product that never goes out at night look edgy."
+- slug: dopamine-design
+  kind: visual
+  category: expressive
+  family: dopamine-design
+  temperature: [playful, warm]
+  primary_temperature: playful
+  energy: lively
+  density: medium
+  typography: grotesque
+  color_behavior: saturated-blocks
+  shape: pill
+  texture: none
+  profiles_strong: [landing-page, online-store, events]
+  profiles_ok: [marketplace, courses]
+  forbidden_contexts: [dashboard, data-table, long-form, admin, payment, healthcare, government]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: low
+  a11y_risks: [low-contrast]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: high
+  cliche_for: [kids]
+  notes: "Right for a young brand whose joy really is the content of its offer; a lie as the 2025-2026 clashing-color trend pasted onto a serious business, because its hot pink and blobs read at once as following the crowd."
+- slug: linear-style
+  kind: brand-inspired
+  category: minimal
+  family: linear-style
+  temperature: [precise, premium]
+  primary_temperature: precise
+  energy: calm
+  density: high
+  typography: grotesque
+  color_behavior: brand-locked
+  shape: soft-rounded
+  texture: none
+  profiles_strong: [web-app, landing-page]
+  profiles_ok: []
+  forbidden_contexts: [long-form]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [small-type, low-contrast]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: high
+  cliche_for: [saas, developer]
+  notes: "Right only when the user explicitly asks for a Linear feel; a near-black base, thin white panels, and small tight Inter on another developer tool read as the most imitated dark system, not an identity of its own."
+- slug: shopify-clean
+  kind: visual
+  category: modern
+  family: shopify-clean
+  temperature: [precise, calm]
+  primary_temperature: precise
+  energy: calm
+  density: medium
+  typography: grotesque
+  color_behavior: muted-paper
+  shape: soft-rounded
+  texture: none
+  profiles_strong: [online-store]
+  profiles_ok: [marketplace, landing-page]
+  forbidden_contexts: [long-form, dashboard, admin]
+  asset_dependency: identity
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: low
+  a11y_risks: []
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: low
+  cliche_for: []
+  notes: "Right for an independent store whose product photos and price hierarchy really are strong enough that a clean storefront suffices; a lie when the cleanliness hides products that have no proof or differentiator yet."
+- slug: oversized-typography
+  kind: visual
+  category: expressive
+  family: oversized-typography
+  temperature: [precise, playful]
+  primary_temperature: precise
+  energy: lively
+  density: low
+  typography: display-condensed
+  color_behavior: monochrome
+  shape: sharp
+  texture: none
+  profiles_strong: [portfolio, landing-page]
+  profiles_ok: [company-profile, events]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, admin, payment, healthcare, government]
+  asset_dependency: supporting
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: low
+  a11y_risks: []
+  a11y_downgradable: "yes"
+  font_license_risk: medium
+  generic_risk: high
+  costume_risk: medium
+  cliche_for: [studio]
+  notes: "Right when the name or one-sentence promise is strong enough to carry a full screen; a lie when viewport-sized letters only cover a portfolio whose content does not exist yet."
+- slug: latex-paper
+  kind: visual
+  category: minimal
+  family: latex-paper
+  temperature: [precise, institutional, nostalgic]
+  primary_temperature: precise
+  energy: calm
+  density: high
+  typography: serif-display
+  color_behavior: muted-paper
+  shape: sharp
+  texture: paper
+  profiles_strong: [blog, portfolio, courses]
+  profiles_ok: [company-profile]
+  forbidden_contexts: [dashboard, checkout, admin, payment]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: low
+  a11y_risks: [small-type]
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: low
+  costume_risk: medium
+  cliche_for: []
+  notes: "Right for researcher pages, lecture notes, or scientific portfolios that really live on theorems, equations, and references; a lie when chapter numbering and a centered abstract borrow academic authority for claims not yet tested."
+- slug: studio-bold
+  kind: visual
+  category: modern
+  family: studio-bold
+  temperature: [playful, precise]
+  primary_temperature: playful
+  energy: lively
+  density: medium
+  typography: grotesque
+  color_behavior: saturated-blocks
+  shape: mixed
+  texture: none
+  profiles_strong: [portfolio, company-profile, landing-page]
+  profiles_ok: [marketplace-services]
+  forbidden_contexts: [dashboard, data-table, long-form, admin, payment, healthcare, government]
+  asset_dependency: supporting
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [low-contrast]
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: medium
+  cliche_for: [studio]
+  notes: "Right for a studio whose work, clients, and team really can fill those color blocks and large type; a lie when the boldness is only typography, because every agency now wears the same costume."
+- slug: launch-keynote
+  kind: layout
+  category: modern
+  family: launch-keynote
+  temperature: [premium, futuristic]
+  primary_temperature: premium
+  energy: cinematic
+  density: low
+  typography: grotesque
+  color_behavior: monochrome
+  shape: soft-rounded
+  texture: none
+  profiles_strong: [landing-page]
+  profiles_ok: [online-store]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, admin, payment, healthcare, government]
+  asset_dependency: identity
+  asset_kind: video
+  asset_producible: false
+  structure_for: [showcase]
+  implementation_cost: high
+  a11y_risks: [motion]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: high
+  costume_risk: high
+  cliche_for: [saas]
+  notes: "Right when one physical product really deserves to be turned frame by frame on a black stage; a lie for an ordinary software feature borrowing Apple's theater with no object for the lights to show."
+- slug: luxe-lookbook
+  kind: visual
+  category: expressive
+  family: luxe-lookbook
+  temperature: [premium, calm]
+  primary_temperature: premium
+  energy: cinematic
+  density: low
+  typography: serif-display
+  color_behavior: muted-paper
+  shape: sharp
+  texture: material-photo
+  profiles_strong: [online-store, portfolio, landing-page]
+  profiles_ok: [company-profile]
+  forbidden_contexts: [dashboard, data-table, admin, payment, healthcare, government]
+  asset_dependency: identity
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: high
+  a11y_risks: [low-contrast, motion]
+  a11y_downgradable: partial
+  font_license_risk: high
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [fashion]
+  notes: "Right when the fashion house truly sells rarity with photography and silk film worthy of its price; a lie when giant Didone and dim gold are used to raise the price of goods whose material cannot stand close inspection."
+- slug: shader-gradient
+  kind: visual
+  category: modern
+  family: shader-gradient
+  temperature: [futuristic, premium]
+  primary_temperature: futuristic
+  energy: lively
+  density: low
+  typography: grotesque
+  color_behavior: gradient-led
+  shape: soft-rounded
+  texture: glass
+  profiles_strong: [landing-page, web-app]
+  profiles_ok: [company-profile]
+  forbidden_contexts: [data-table, long-form, admin, healthcare, government]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: high
+  a11y_risks: [low-contrast, busy-background, motion]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: medium
+  cliche_for: [saas, fintech]
+  notes: "Right only when the product really is about light, color, or visual computation, so its iridescent field tells a story; a lie as the default SaaS hero, because a breathing gradient on black is already the Stripe-Linear-Vercel wallpaper."
+- slug: pastel-ui
+  kind: visual
+  category: modern
+  family: pastel-ui
+  temperature: [playful, warm]
+  primary_temperature: playful
+  energy: lively
+  density: medium
+  typography: geometric-sans
+  color_behavior: pastel-soft
+  shape: soft-rounded
+  texture: none
+  profiles_strong: [web-app, marketplace]
+  profiles_ok: [courses, blog, marketplace-services]
+  forbidden_contexts: [dashboard, data-table, admin, payment, healthcare, government]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: low
+  a11y_risks: [low-contrast]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: medium
+  cliche_for: [kids, wellness]
+  notes: "Right for a community app whose friendliness really is why people come back every day; a lie when lilac and mint soften a tool whose decisions are actually heavy and need firmness."
+- slug: mobile-editorial
+  kind: layout
+  category: minimal
+  family: mobile-editorial
+  temperature: [warm, calm]
+  primary_temperature: warm
+  energy: calm
+  density: medium
+  typography: serif-display
+  color_behavior: muted-paper
+  shape: soft-rounded
+  texture: paper
+  profiles_strong: [blog, courses]
+  profiles_ok: [portfolio, company-profile]
+  forbidden_contexts: [dashboard, checkout, data-table, admin, payment]
+  asset_dependency: supporting
+  asset_kind: photos
+  asset_producible: false
+  structure_for: [reading, gallery]
+  implementation_cost: low
+  a11y_risks: []
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: low
+  cliche_for: []
+  notes: "Right when the magazine rhythm really is condensed for reading on a phone, with modular cards that still breathe; a lie when serif and warm paper are only pasted onto a content feed with no curation."
+- slug: soft-utility
+  kind: visual
+  category: modern
+  family: soft-utility
+  temperature: [calm, warm, precise]
+  primary_temperature: calm
+  energy: calm
+  density: medium
+  typography: system-neutral
+  color_behavior: muted-paper
+  shape: soft-rounded
+  texture: none
+  profiles_strong: [web-app, booking]
+  profiles_ok: [marketplace-services, courses]
+  forbidden_contexts: [long-form]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: low
+  a11y_risks: [color-only]
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: low
+  cliche_for: [saas]
+  notes: "Right for a daily tool used again and again that must feel calm without turning cold; a lie when its softness flattens states that should be clearly distinct, until state color becomes the only marker."
+- slug: quantized-line-field
+  kind: visual
+  category: expressive
+  family: quantized-line-field
+  temperature: [precise, futuristic]
+  primary_temperature: precise
+  energy: calm
+  density: medium
+  typography: mono-led
+  color_behavior: monochrome
+  shape: sharp
+  texture: halftone
+  profiles_strong: [portfolio, landing-page]
+  profiles_ok: [events, company-profile]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, admin, payment, healthcare, government]
+  asset_dependency: identity
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: high
+  a11y_risks: [motion, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: low
+  costume_risk: medium
+  cliche_for: [studio]
+  notes: "Right when the four-weight vertical lines really translate the subject's marks or data so their springy motion means something; a lie when the line field is only an expensive generative background that any pattern could replace."
+- slug: diffraction-foil
+  kind: visual
+  category: expressive
+  family: diffraction-foil
+  temperature: [premium, playful]
+  primary_temperature: premium
+  energy: lively
+  density: medium
+  typography: grotesque
+  color_behavior: gradient-led
+  shape: mixed
+  texture: chrome
+  profiles_strong: [online-store, landing-page, events]
+  profiles_ok: [portfolio]
+  forbidden_contexts: [dashboard, checkout, data-table, long-form, admin, payment, healthcare, government]
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: high
+  a11y_risks: [motion, busy-background, low-contrast]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: high
+  cliche_for: [fashion]
+  notes: "Right when the packaging or limited edition truly is printed in holographic foil, so the cursor as a light source imitates the real object; a lie when a diffraction rainbow sweeps every element only to feel premium with no material to justify it."
+
+# --- Web-creator extension 2026-12-12: 6 class-A styles from the Kittl /
+# UX Planet delta mapping; not part of the StyleKit snapshot, no design.md ---
+
+- slug: biomorphic
+  kind: visual
+  category: modern
+  family: biomorphic
+  temperature: [calm, futuristic, warm]
+  primary_temperature: calm
+  energy: calm
+  density: low
+  typography: geometric-sans
+  color_behavior: muted-paper
+  shape: organic
+  texture: none
+  profiles_strong: [landing-page, portfolio]
+  profiles_ok: [company-profile, online-store, blog]
+  forbidden_contexts: [dashboard, data-table, admin, payment, government]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [busy-background, low-contrast]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: medium
+  cliche_for: [wellness]
+  notes: "Right when the subject's cells, anatomy, or water really become organic radii and dividers over a layout that stays clean and controlled; a lie when random blobs are pasted on as futuristic decoration that could move to any product without changing meaning."
+- slug: japandi
+  kind: visual
+  category: minimal
+  family: japandi
+  temperature: [warm, calm, precise]
+  primary_temperature: warm
+  energy: calm
+  density: low
+  typography: system-neutral
+  color_behavior: muted-paper
+  shape: soft-rounded
+  texture: material-photo
+  profiles_strong: [online-store, landing-page, blog]
+  profiles_ok: [booking, company-profile, portfolio]
+  forbidden_contexts: [dashboard, data-table, admin]
+  asset_dependency: supporting
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: low
+  a11y_risks: [low-contrast]
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: high
+  costume_risk: medium
+  cliche_for: [wellness, cafe]
+  notes: "Right for a subject whose light materials, wood, linen, and breathing room are real and can be photographed; a lie as the next calm costume for any subject that wants to look serene, because this blend of Japanese minimalism and Scandinavian warmth is already the default language of interiors and wellness."
+- slug: naive
+  kind: visual
+  category: expressive
+  family: naive
+  temperature: [playful, handcrafted, warm]
+  primary_temperature: playful
+  energy: lively
+  density: medium
+  typography: handwritten
+  color_behavior: pastel-soft
+  shape: organic
+  texture: paper
+  profiles_strong: [landing-page, events, blog]
+  profiles_ok: [online-store, courses, portfolio]
+  forbidden_contexts: [dashboard, data-table, admin, payment, government, healthcare]
+  asset_dependency: supporting
+  asset_kind: illustration
+  asset_producible: true
+  implementation_cost: medium
+  a11y_risks: [busy-background, low-contrast]
+  a11y_downgradable: partial
+  font_license_risk: medium
+  generic_risk: medium
+  costume_risk: medium
+  cliche_for: [kids]
+  notes: "Right when deliberately shaky lines, uneven shapes, and rough fills form a consistent icon and type system for a subject that really is personal and handmade; a lie when imperfection covers the absence of a system, because deliberate naivety still demands discipline."
+- slug: trinket
+  kind: visual
+  category: modern
+  family: trinket
+  temperature: [nostalgic, precise, warm]
+  primary_temperature: nostalgic
+  energy: calm
+  density: medium
+  typography: mono-led
+  color_behavior: muted-paper
+  shape: sharp
+  texture: material-photo
+  profiles_strong: [portfolio, online-store, blog]
+  profiles_ok: [landing-page, marketplace]
+  forbidden_contexts: [dashboard, data-table, admin, payment]
+  asset_dependency: identity
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: medium
+  a11y_risks: [small-type, busy-background]
+  a11y_downgradable: partial
+  font_license_risk: low
+  generic_risk: low
+  costume_risk: medium
+  cliche_for: []
+  notes: "Right for a collection of real objects presented as a specimen sheet: archive grid, small numbered labels, readable silhouettes, curated memory; a lie without photos of real objects, because its identity is the objects themselves and an empty archive grid leaves only a frame of nostalgia."
+- slug: utilitarian
+  kind: visual
+  category: minimal
+  family: utilitarian
+  temperature: [institutional, precise, raw]
+  primary_temperature: institutional
+  energy: calm
+  density: medium
+  typography: mono-led
+  color_behavior: monochrome
+  shape: sharp
+  texture: none
+  profiles_strong: [web-app, company-profile, marketplace-services]
+  profiles_ok: [landing-page, blog, online-store]
+  forbidden_contexts: []
+  asset_dependency: none
+  asset_kind: none
+  asset_producible: false
+  implementation_cost: low
+  a11y_risks: []
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: low
+  cliche_for: [developer, saas]
+  notes: "Right for tools, public services, and working interfaces whose language really is manuals and signage: function first, zero decoration, every element justifying its presence; a lie when a lifestyle product borrows its institutional rigidity to look serious with no functional load to justify it."
+- slug: light-academia
+  kind: visual
+  category: minimal
+  family: light-academia
+  temperature: [calm, nostalgic, premium]
+  primary_temperature: calm
+  energy: calm
+  density: low
+  typography: serif-display
+  color_behavior: muted-paper
+  shape: sharp
+  texture: paper
+  profiles_strong: [blog, courses, portfolio]
+  profiles_ok: [booking, online-store, events]
+  forbidden_contexts: [dashboard, data-table, checkout, payment, admin]
+  asset_dependency: supporting
+  asset_kind: photos
+  asset_producible: false
+  implementation_cost: low
+  a11y_risks: [low-contrast]
+  a11y_downgradable: "yes"
+  font_license_risk: low
+  generic_risk: medium
+  costume_risk: medium
+  cliche_for: []
+  notes: "Right for reading and learning subjects whose bright library is real: cream, serif, linen, daylight over real collections and reading, as the bright counterpart of dark academia; a lie as an academic filter for thin content, because the scholarship is then only a costume with no books being read."

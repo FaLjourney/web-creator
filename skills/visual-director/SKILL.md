@@ -32,6 +32,7 @@ For the home page (and, in `standard` and `full` depth, every page with more tha
 6. Check the conflict matrix and the page motion budget with its Energy ceiling; write the limits of any combination that stays.
 7. Set each section's intensity on the scale in `backgrounds.md`, with pauses around the main moment.
 8. Set the time and performance budgets, the fallbacks, the verification list, the downgrade rules, and the stop conditions.
+9. Write the page's `style_constraints` in the plan: `temperatures`, `energy_ceiling`, `forbidden_color_behavior`, `forbidden_texture`, and `conflicts`, using only the values listed in `${CLAUDE_PLUGIN_ROOT}/references/visual-director.md`. These bound the catalog style `design-system` later picks; this skill never chooses a style slug itself.
 
 ## 3. Write and validate the plan
 
@@ -51,7 +52,7 @@ When this stage waits for approval (see the depth in the `new-site` skill), show
 
 The plan is the contract for the other skills:
 
-- `design-system` takes each section's intensity from `section_plan` and picks background recipes and tokens within it.
+- `design-system` takes each section's intensity from `section_plan`, picks background recipes and tokens within it, and chooses any catalog style inside the plan's `style_constraints`; a style never revives a capability the plan rejected. On a calm site that skipped this skill, `design-system` derives the same constraints from the brief instead.
 - `build-page`, `motion-graphics`, `scroll-motion`, and `add-3d` build only the moments the plan lists, in its sections and limits, with its fallbacks, and report its verification evidence.
 - A skill that needs a new large moment asks for a plan revision first; nothing the plan rejected is added without one.
 - A visual variant in a growth experiment (`docs/experiments.md`) stays inside the page's budget; a variant with a new main moment is a plan revision first, and the plan records the experiment ID.
@@ -75,4 +76,4 @@ Each item is symptom, then cause, then fix.
 
 ## Version notes
 
-Written on 2026-12-11. `scripts/validate-experience-plan.mjs` has tests in `scripts/tests/validate-experience-plan.test.mjs`, and the four example plans pass it. This skill has not yet been run in an eval scenario.
+Written on 2026-12-11. `scripts/validate-experience-plan.mjs` has tests in `scripts/tests/validate-experience-plan.test.mjs`, and the four example plans pass it. This skill has not yet been run in an eval scenario. Step 9 (`style_constraints` for the StyleKit catalog) was added on 2026-12-12 for v0.29.2; the four example plans still pass without the field, and it has not been run in an eval either.
