@@ -218,6 +218,8 @@ Before any code, Claude writes a storyboard in `docs/motion.md`: the start state
 
 One budget covers the whole page: one main moment (a main motion graphic or a main scroll effect, not both) and at most two supporting moments (one smaller motion graphic and one moving background). Dashboards, checkout, and forms get only small feedback such as an icon that confirms an action. Each motion graphic is checked from frames at the start, middle, and end at phone and desktop width, with reduced motion and without JavaScript.
 
+For a technical product, Claude may offer one detailed isometric figure that explains how it works as a physical machine, made with the third-party Anatomy skill (`references/anatomy.md`). It is offered only when a machine can really map the idea and real numbers exist to drive it, never for logos, backgrounds, dashboards, or a local service whose proof is photos. Anatomy sizes the work first: a Figure is built right away, a Hero takes a few hours and Claude tells you first, and an Epic is never started without your choice. Anatomy is not installed by this plugin; without it, Claude uses a simple SVG diagram or another motion graphic instead. Nothing is published to Anatomy's community gallery unless you ask.
+
 To ask for it: "buat animasi logo yang tenang di hero", "jelaskan cara kerja produk dengan animasi tiga langkah", or "make the home page feel alive, but calm". Optional helpers you can install yourself are listed in `references/companions.md`; Remotion, used to render videos, has its own license that is free only for individuals, small companies of up to three employees, and non-profits.
 
 ### Backgrounds

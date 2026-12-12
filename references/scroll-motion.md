@@ -69,6 +69,8 @@ Moving backgrounds come from the Background system block in `docs/design-system.
 
 ### Pinned sections
 
+- An Anatomy figure (see `anatomy.md`) in a pinned or scrubbed section: this skill owns only the trigger; the figure keeps its own motion, and no layered parallax runs around its detail.
+
 - Only when the sequence of steps is the point of the section.
 - The visitor can see progress: a changing visual, step numbers, or a progress bar.
 - The pinned scroll distance is not much longer than the content it shows.
