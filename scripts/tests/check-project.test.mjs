@@ -428,3 +428,24 @@ test('the content and assets checks run inside the project check', () => {
     assert.match(out, /ERROR docs\/content-assets\.md:\d+: asset "studio-photo-01" is licensed but used as evidence/);
   });
 });
+
+const refs = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'references');
+const fenced = (file) => readFileSync(join(refs, file), 'utf8').match(/~~~markdown\n([\s\S]*?)\n~~~/)[1] + '\n';
+
+test('the data migration and experiments checks run inside the project check, only when their documents exist', () => {
+  withProject({}, (dir) => {
+    assert.doesNotMatch(run(dir).out, /data-migration|experiments\.md/);
+  });
+  const migration = fenced('data-migration-template.md');
+  withProject({ 'docs/data-migration.md': migration.replace('    unknown_status: quarantine\n    missing:\n', '    unknown_status: skip\n    missing:\n') }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /ERROR docs\/data-migration\.md:\d+: entity "products" has no quarantine rule for unknown statuses/);
+  });
+  const experiments = fenced('experiments-template.md');
+  withProject({ 'docs/experiments.md': experiments.replace('  events_verified: true\n', '  events_verified: false\n') }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /ERROR docs\/experiments\.md:\d+: the eligibility gate fails \(events_verified\) but an experiment is running/);
+  });
+});

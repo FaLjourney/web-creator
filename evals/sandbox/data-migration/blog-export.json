@@ -1,0 +1,31 @@
+{
+  "_note": "Made-up WordPress-style export for the data-migration sandbox. No real people, sites, or data.",
+  "site": "https://old-blog.example",
+  "permalink": "/%year%/%monthnum%/%postname%/",
+  "categories": [
+    { "id": 3, "slug": "perawatan", "name": "Perawatan" },
+    { "id": 4, "slug": "cerita", "name": "Cerita" }
+  ],
+  "attachments": [
+    { "id": 201, "url": "https://old-blog.example/wp-content/uploads/2024/03/batik-cuci.jpg", "file": "2024/03/batik-cuci.jpg", "alt": "Kain batik direndam di baskom air dingin" },
+    { "id": 202, "url": "https://old-blog.example/wp-content/uploads/2024/05/pewarna.jpg", "file": "2024/05/pewarna.jpg", "alt": "" },
+    { "id": 203, "url": "https://old-blog.example/wp-content/uploads/2023/11/hilang.jpg", "file": null, "alt": "Foto yang filenya sudah tidak ada" }
+  ],
+  "posts": [
+    { "id": 11, "status": "publish", "date": "2024-03-04", "slug": "cara-mencuci-batik", "old_slugs": ["mencuci-batik"], "title": "Cara mencuci batik tulis", "category": 3,
+      "content": "<p>Rendam dulu.</p><img src=\"https://old-blog.example/wp-content/uploads/2024/03/batik-cuci.jpg\" alt=\"\"><p>Lihat juga <a href=\"https://old-blog.example/2024/05/pewarna-alami/\">pewarna alami</a>.</p>" },
+    { "id": 12, "status": "publish", "date": "2024-05-20", "slug": "pewarna-alami", "old_slugs": [], "title": "Pewarna alami", "category": 4,
+      "content": "<p>Dari kulit kayu.</p>[gallery ids=\"202\"]" },
+    { "id": 13, "status": "publish", "date": "2023-11-02", "slug": "pameran-2023", "old_slugs": [], "title": "Pameran 2023", "category": 4,
+      "content": "<p>Foto pameran.</p><img src=\"https://old-blog.example/wp-content/uploads/2023/11/hilang.jpg\">" },
+    { "id": 14, "status": "publish", "date": "2023-08-15", "slug": "promo-agustus", "old_slugs": [], "title": "Promo Agustus 2023", "category": 4,
+      "content": "<p>Diskon sampai akhir bulan.</p>" },
+    { "id": 15, "status": "publish", "date": "2024-06-01", "slug": "formulir-pesan", "old_slugs": [], "title": "Formulir pesan", "category": 3,
+      "content": "<p>Isi formulir.</p>[contact-form-7 id=\"9\"]" },
+    { "id": 16, "status": "draft", "date": "2024-07-01", "slug": "draf-tips", "old_slugs": [], "title": "Draf tips", "category": 3,
+      "content": "<p>Belum selesai.</p>" },
+    { "id": 17, "status": "trash", "date": "2022-01-01", "slug": "lama-sekali", "old_slugs": [], "title": "Lama sekali", "category": 4,
+      "content": "<p>Dibuang.</p>" }
+  ],
+  "owner_decisions": { "drop": [14] }
+}

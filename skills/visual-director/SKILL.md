@@ -54,6 +54,7 @@ The plan is the contract for the other skills:
 - `design-system` takes each section's intensity from `section_plan` and picks background recipes and tokens within it.
 - `build-page`, `motion-graphics`, `scroll-motion`, and `add-3d` build only the moments the plan lists, in its sections and limits, with its fallbacks, and report its verification evidence.
 - A skill that needs a new large moment asks for a plan revision first; nothing the plan rejected is added without one.
+- A visual variant in a growth experiment (`docs/experiments.md`) stays inside the page's budget; a variant with a new main moment is a plan revision first, and the plan records the experiment ID.
 
 ## 5. Critique the first page
 

@@ -37,13 +37,15 @@ Three to five steps from arrival to the goal, each an event or a page view, for 
 - Store: `view_product` → `add_to_cart` → `start_checkout` → `purchase`
 - SaaS: `view_pricing` → `start_trial` → `activate` (the first meaningful action)
 
+A funnel that feeds a growth experiment must also meet "Instrumentation and funnel" in `${CLAUDE_PLUGIN_ROOT}/references/growth-experiments.md`: every step verified, the same event names in every variant, and bot and internal traffic filtered.
+
 ## Verification
 
 An event counts as done only when it was seen arriving: click the CTA on the production site (or a preview with tracking turned on for the test) and see the event in the provider's live or real-time view, or the request in the browser's network panel with a 2xx status. Record that in the Evidence column. Check also that the event fires once per action, not on page load.
 
 ## Monthly report
 
-`operate run` adds one row to the Reports table in `docs/operations.md`: visitors, main CTA events, CTA rate (events divided by visitors), the target from the brief, and one sentence on what changed (for example "Instagram campaign from the 10th; rate up from 1.2 % to 2.0 %"). When the rate stays under target for two months, suggest one change to test (the hero copy, the CTA position, page speed) rather than a redesign.
+`operate run` adds one row to the Reports table in `docs/operations.md`: visitors, main CTA events, CTA rate (events divided by visitors), the target from the brief, and one sentence on what changed (for example "Instagram campaign from the 10th; rate up from 1.2 % to 2.0 %"). When the rate stays under target for two months, suggest one change to test (the hero copy, the CTA position, page speed) rather than a redesign, through the `growth-experiments` skill: it checks first whether the traffic can support a real A/B test and otherwise proposes a direct fix with before-and-after monitoring.
 
 ## Version notes
 

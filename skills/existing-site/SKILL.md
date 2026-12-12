@@ -1,6 +1,6 @@
 ---
 name: existing-site
-description: Brings an existing website codebase that has no web-creator documents into the workflow. Surveys the code read-only (stack, routes, data model, sign-in, payments, tests, deploy setup), runs only the existing check commands, writes docs/site-brief.md, docs/stack.md, and docs/architecture.md from what is really there, then offers one recommended path (fix, redesign, extend, or migrate) and records the choice. Use when the user opens a project that already has code but no docs/site-brief.md, or asks Claude to take over, understand, or move an existing site. Not for a new site from scratch or a project that already has docs/site-brief.md (use new-site), a security or quality check only (use audit-backend or audit-frontend), or one new page or feature (use build-page or build-feature).
+description: Brings an existing website codebase that has no web-creator documents into the workflow. Surveys the code read-only (stack, routes, data model, sign-in, payments, tests, deploy setup), runs only the existing check commands, writes docs/site-brief.md, docs/stack.md, and docs/architecture.md from what is really there, then offers one recommended path (fix, redesign, extend, or migrate) and records the choice. Use when the user opens a project that already has code but no docs/site-brief.md, or asks Claude to take over or understand an existing site. Not for a new site from scratch or a project that already has docs/site-brief.md (use new-site), moving data, users, orders, or old URLs to a new system (use data-migration), a security or quality check only (use audit-backend or audit-frontend), or one new page or feature (use build-page or build-feature).
 argument-hint: "[what the user wants to do with the existing site, optional]"
 ---
 
@@ -50,7 +50,7 @@ Summarize the state in plain language: what works, what is risky, and what is mi
 | Fix | Checks fail, or the survey found security or data risks | `audit-backend`, `audit-frontend`, then `site-review` |
 | Redesign | The code is sound but the look is weak or generic | `design-system`, then `build-page` with the first-page visual loop |
 | Extend | The site works and the user wants new pages or features | `build-page`, `build-feature` from the build plan |
-| Migrate | The stack cannot meet the goal (for example a static site that now needs accounts) | `site-brief` step 4 for the new stack, `architecture`, then a page-by-page migration plan; never delete the old code until the new site passes review |
+| Migrate | The stack cannot meet the goal (for example a static site that now needs accounts) | `site-brief` step 4 for the new stack, `architecture`, then a page-by-page migration plan; when content, media, users, orders, or bookings must move, `data-migration` plans and runs the data move and the redirects; never delete the old code or data until the new site passes review |
 
 Record the chosen path in `docs/decisions.md`. From here, `new-site` continues the workflow from the first unticked stage.
 
@@ -70,3 +70,4 @@ Each item is symptom, then cause, then fix.
 - **A secret ended up in a document or the chat** → a `.env` file or a config with values was read. → Take only variable names, from `.env.example` or the code.
 - **Old testimonials, logos, and stock photos are treated as approved** → they were live already, so they looked safe. → Record them as found, with the license or permission unknown, and ask; being on the old site is not proof of a license or of consent.
 - **A migration plan breaks the live site** → the old code was removed before the new site was ready. → Build the new site alongside, switch only after review, and record the switch in `docs/decisions.md`.
+- **Records or old URLs went missing after the move** → the data was copied by hand along with the code. → Hand the data move to `data-migration`: inventory, mapping, a dry run, counts that add up, redirects, and a rollback plan before the switch.
