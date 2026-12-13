@@ -588,6 +588,29 @@ test('a brand-inspired selection needs the brief to allow and name it', () => {
   });
 });
 
+test('the selected slugs must sit in the right slot, and a selection outside the shortlist is flagged (#40)', () => {
+  withProject({ 'docs/design-system.md': DESIGN.replace('- Selected: `natural-organic`', '- Selected: `bento-grid`') }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /selected visual slug "bento-grid" is a layout style/);
+  });
+  withProject({ 'docs/design-system.md': DESIGN.replace('- Selected: `natural-organic`', '- Selected: `natural-organic` + `japanese-fresh` (layout)') }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /selected layout slug "japanese-fresh" is a visual style, not a layout style/);
+  });
+  withProject({ 'docs/design-system.md': DESIGN.replace('- Selected: `natural-organic`', '- Selected: `natural-organic` + `bento-grid` (layout)') }, (dir) => {
+    const { code, out } = run(dir);
+    assert.doesNotMatch(out, /layout style|not in the shortlist/, out);
+    assert.equal(code, 0, out);
+  });
+  withProject({ 'docs/design-system.md': DESIGN.replace('`natural-organic` — score 72', '`editorial` — score 72') }, (dir) => {
+    const { out } = run(dir);
+    assert.match(out, /WARN docs\/design-system\.md:\d+: selected slug "natural-organic" is not in the shortlist/);
+    assert.doesNotMatch(out, /ERROR[^\n]*not in the shortlist/);
+  });
+});
+
 test('a shortlist of near-identical directions is an error', () => {
   const design = DESIGN
     .replace('- Selected: `natural-organic`', '- Selected: `neo-brutalist`')

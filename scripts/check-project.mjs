@@ -537,6 +537,11 @@ if (ticked('Design system') && existsSync(designPath)) {
           if (!index.has(slug)) add('ERROR', designPath, n, `${role} slug "${slug}" is not in the StyleKit index`, 'use a slug from references/stylekit/index.md, or none (derived from <motif source>)');
           else if (!annotations.has(slug)) add('ERROR', designPath, n, `${role} slug "${slug}" has no StyleKit annotation, so diversity and the brand-inspired gate cannot be checked`, 'annotate it in references/stylekit/annotations.yaml before choosing it');
         }
+        // The chosen slugs against the shortlist: the right kind in the right place, and the selection among the candidates.
+        const kindOf = (slug) => annotations.get(slug)?.kind;
+        if (selected && kindOf(selected) === 'layout') add('ERROR', designPath, sel.n, `selected visual slug "${selected}" is a layout style`, 'put the visual slug first; a layout slug goes after it as "+ `slug` (layout)"');
+        if (layout && kindOf(layout) && kindOf(layout) !== 'layout') add('ERROR', designPath, sel.n, `selected layout slug "${layout}" is a ${kindOf(layout)} style, not a layout style`, 'name a layout style after the visual one, or drop it');
+        if (selected && shortlist.length && !shortlist.some((e) => e.slug === selected)) add('WARN', designPath, sel.n, `selected slug "${selected}" is not in the shortlist`, 'list it in the shortlist with its score, or say in the deviation table that the user asked for a style outside the candidates');
         const axes = ['temperature', 'density', 'typography', 'color_behavior', 'shape', 'texture'];
         const axisValue = (e, axis) => (Array.isArray(e[axis]) ? [...e[axis]].sort().join(',') : String(e[axis] ?? ''));
         for (let i = 0; i < shortlist.length; i++) {

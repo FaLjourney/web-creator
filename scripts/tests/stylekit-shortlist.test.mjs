@@ -289,3 +289,27 @@ test('default data lookup finds references/stylekit beside scripts/ with no flag
     assert.match(help.stdout, /\.\.\/references\/stylekit\/annotations\.yaml/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('stack and depth may be omitted, are still validated when present, and gate nothing (#40)', () => {
+  const withBoth = run();
+  const without = run({ constraints: { stack: undefined, depth: undefined } });
+  assert.equal(without.code, 0, without.err);
+  assert.equal(without.json.depth, null);
+  assert.deepEqual(slugs(without.json.candidates), slugs(withBoth.json.candidates));
+  const badStack = run({ constraints: { stack: { tailwind: 'no' } } });
+  assert.equal(badStack.code, 1, badStack.err);
+  assert.match(badStack.err, /stack must be/);
+  const badDepth = run({ constraints: { depth: 'deep' } });
+  assert.equal(badDepth.code, 1, badDepth.err);
+  assert.match(badDepth.err, /depth "deep" is not known/);
+});
+
+test('--validate-data checks the data alone: 0 when sound, 1 with the reason when not (#40)', () => {
+  const ok = run({ args: ['--validate-data'] });
+  assert.equal(ok.code, 0, ok.err);
+  assert.match(ok.out, /^StyleKit data OK: \d+ styles in the index, \d+ annotated\./);
+  const bad = run({ args: ['--validate-data'], annotations: annotationsText(
+    ENTRIES.map((e) => e.replace('generic_risk: low', 'generic_risk: extreme'))) });
+  assert.equal(bad.code, 1, bad.err);
+  assert.match(bad.err, /generic_risk value "extreme" is not known/);
+});

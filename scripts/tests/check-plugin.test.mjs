@@ -285,6 +285,18 @@ test('coverage that disagrees with the entries or the index is an error', () => 
   });
 });
 
+test('StyleKit data the shortlist script rejects fails the plugin check too (#40)', () => {
+  withCopy((dir) => {
+    const file = join(dir, 'references', 'stylekit', 'annotations.yaml');
+    // cliche_for is read by the script's gates but is outside check-plugin's own subset, so only
+    // the script's validate-only run can catch its absence.
+    writeFileSync(file, readFileSync(file, 'utf8').replace(/^  cliche_for: \[saas\]\r?\n/m, ''));
+    const r = run(dir);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /ERROR references\/stylekit\/annotations\.yaml:1: the shortlist script rejects the StyleKit data: .*cliche_for/);
+  });
+});
+
 test('an index without provenance or attribution is an error', () => {
   const index = STYLEKIT_INDEX.replace('- License: MIT, with attribution to StyleKit / AnxForever.\n', '');
   withStylekitPlugin({ 'references/stylekit/index.md': index }, (dir) => {

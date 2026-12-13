@@ -333,3 +333,15 @@ test('an unknown option stops the check instead of being ignored', () => {
     assert.match(r.stderr, /Unknown option '--jsonn'/);
   });
 });
+
+test('fetching is its own permission on the Network line, separate from installing (#40)', () => {
+  const withNet = (v) => edit('- Companions: installed only', `- Companions: installed only\n- Network: ${v}`);
+  breaks({ 'docs/site-brief.md': brief(withNet('whatever is needed')) }, /"Network" is "whatever is needed"/);
+  breaks({ 'docs/site-brief.md': brief(withNet('fetch: stylekit.top')) }, /"Network" entry "stylekit.top" does not name a host and a purpose/);
+  for (const ok of ['none', "fetch: stylekit.top for the chosen style's design.md", 'fetch: stylekit.top for design.md; fonts.google.com for the chosen font files']) {
+    project({ 'docs/site-brief.md': brief(withNet(ok)) }, (dir) => {
+      const { out } = run(dir);
+      assert.doesNotMatch(out, /"Network"/, ok);
+    });
+  }
+});

@@ -22,10 +22,10 @@ import { cliArgs, runCli, leadingDate } from './lib/cli.mjs';
 
 export const MODES = ['guided', 'autonomous-preview', 'autonomous-production'];
 export const FIELDS = ['Mode', 'Goal', 'Scope', 'Out of scope', 'Time budget', 'Cost budget', 'Performance budget',
-  'Repair loop limit', 'Visual energy', 'Allowed capabilities', 'Forbidden capabilities', 'Companions', 'Assets', 'Data',
+  'Repair loop limit', 'Visual energy', 'Allowed capabilities', 'Forbidden capabilities', 'Companions', 'Network', 'Assets', 'Data',
   'Parallel work', 'Preview deploy', 'Production deploy', 'Stop conditions', 'Report', 'Approved'];
 const PRODUCTION_FIELDS = ['Backup', 'Rollback'];
-const OPTIONAL_AUTONOMOUS = ['Repair loop limit', 'Parallel work'];
+const OPTIONAL_AUTONOMOUS = ['Repair loop limit', 'Parallel work', 'Network'];
 export const RUN_LOG_HEADINGS = ['Contract', 'Progress', 'Decisions', 'Checks and evidence', 'Interventions', 'Costs', 'Preview', 'Remaining issues'];
 export const PRODUCTION_LOG_LINES = ['Requested', 'Backup', 'URL', 'Command', 'Checks', 'Rollback'];
 const STAGES = ['Brief', 'Architecture', 'Scaffold', 'Design system', 'Pages and features', 'Review', 'Deploy'];
@@ -205,6 +205,16 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
     for (const f of required) {
       if (!fields.has(f)) add('ERROR', briefPath, sec.line, `the contract has no "${f}" line`, `add "- ${f}:" (references/autonomous-execution.md, The contract)`);
       else if (isEmpty(val(f)) || isPlaceholder(val(f))) add('ERROR', briefPath, at(f), `"${f}" is not filled in`, 'write the value the user approves; an autonomous run needs every limit written down');
+    }
+
+    // Network: separate from Companions, so an install permission is never read as permission to fetch.
+    const net = val('Network');
+    if (fields.has('Network') && !isEmpty(net) && !/^none\b/i.test(net)) {
+      const fetches = /^fetch\s*:\s*(.*)$/i.exec(net)?.[1] ?? null;
+      if (fetches === null) add('ERROR', briefPath, at('Network'), `"Network" is "${net}"`, 'write "none", or "fetch: <host> for <purpose>"');
+      else for (const part of fetches.split(';').map((x) => x.trim()).filter(Boolean)) {
+        if (!/^[a-z0-9.-]+\.[a-z]{2,}(\/\S*)?\s+for\s+\S/i.test(part)) add('ERROR', briefPath, at('Network'), `"Network" entry "${part}" does not name a host and a purpose`, 'write each entry as "<host> for <purpose>", for example "stylekit.top for the chosen style\'s design.md"');
+      }
     }
 
     const loops = val('Repair loop limit');

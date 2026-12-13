@@ -6,6 +6,7 @@
 // Uses only the Node.js standard library (Node 18 or newer). Writes nothing.
 
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { join, relative, dirname, resolve } from 'node:path';
 import { cliArgs, exitOnCrash, isMap } from './lib/cli.mjs';
 
@@ -392,6 +393,17 @@ if (existsSync(stylekitDir)) {
       else if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(String(family.value))) add(annotationsPath, family.n, `annotation "${e.slug}" family "${family.value}" is not a slug-like token`, 'variants of one family share the token; every other style uses its own slug');
       const notes = e.fields.get('notes');
       if (!notes || typeof notes.value !== 'string' || !notes.value.trim()) add(annotationsPath, notes?.n ?? e.line, `annotation "${e.slug}" has no notes sentence`, 'an annotation without a judgement sentence is only a label; say when the style is right and when it lies');
+    }
+  }
+  // The shortlist script is the real reader of this data, and its schema is the full one (list
+  // vocabularies, field order, layout-only fields). Run it in validate-only mode so the plugin
+  // cannot pass this check while the script refuses the same files.
+  const script = join(root, 'scripts', 'stylekit-shortlist.mjs');
+  if (existsSync(indexPath) && existsSync(annotationsPath) && existsSync(script)) {
+    const r = spawnSync(process.execPath, [script, '--validate-data', '--index', indexPath, '--annotations', annotationsPath], { encoding: 'utf8', timeout: 60000 });
+    if (r.status !== 0) {
+      const why = (r.stderr || r.stdout || r.error?.message || `exit ${r.status}`).trim().replace(/^error:\s*/, '').split(/\r?\n/)[0];
+      add(annotationsPath, 1, `the shortlist script rejects the StyleKit data: ${why}`, 'fix the data the script names; check-plugin and the script must accept the same files');
     }
   }
 }

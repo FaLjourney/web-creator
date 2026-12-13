@@ -37,7 +37,8 @@ The contract is the `## Execution` section of `docs/site-brief.md`, written in "
 | `Visual energy` | `calm`, `lively`, or `cinematic` | Required in the autonomous modes; the same word as Energy under Visual direction |
 | `Allowed capabilities` | Names from `capability-registry.md`, or `none` | Required in the autonomous modes; the visual director chooses only from these |
 | `Forbidden capabilities` | Names from `capability-registry.md`, or `none` | Required in the autonomous modes; never also allowed |
-| `Companions` | `none`, `installed only`, or `may install: <names>` | Required in the autonomous modes. Claude never installs a companion that is not named here |
+| `Companions` | `none`, `installed only`, or `may install: <names>` | Required in the autonomous modes. Claude never installs a companion that is not named here. Installing is not fetching: a download of data needs the `Network` line |
+| `Network` | `none`, or `fetch: <host> for <purpose>`, separated by `;` for more than one | Optional, default `none`. The only network reads the run may make beyond the package registry of the stack's own install, for example `fetch: stylekit.top for the chosen style's design.md` (`stylekit.md`). It never allows an install, a sign-up, or sending project data |
 | `Assets` | The allowed sources, then `buying: not allowed` or `buying: allowed within the cost budget` | Required in the autonomous modes. Buying with a cost budget of 0 is a contradiction |
 | `Data` | `none`, `sandbox only`, or `production read-only` | Required in the autonomous modes. At depth `full`, only `none` or `sandbox only` |
 | `Parallel work` | `not allowed` or `allowed` | Optional, default `not allowed`. Replaces the one-time quota question before the first parallel batch |
@@ -65,6 +66,7 @@ Template, copied into the brief by `site-brief` (a `guided` site fills only Mode
 - Allowed capabilities:
 - Forbidden capabilities:
 - Companions: none | installed only | may install: <names>
+- Network: none | fetch: <host> for <purpose>
 - Assets: <allowed sources>; buying: not allowed | allowed within the cost budget
 - Data: none | sandbox only | production read-only
 - Parallel work: not allowed | allowed
