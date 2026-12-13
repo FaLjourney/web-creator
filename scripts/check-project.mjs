@@ -14,7 +14,9 @@
 // and when docs/experience-plan.md exists, all the checks of validate-experience-plan.mjs.
 // When the Design system stage is ticked, it also checks the "## Style direction" section of
 // docs/design-system.md against the vendored StyleKit index and annotations that sit next to this
-// script (../references/stylekit/; the contract is references/stylekit.md).
+// script (../references/stylekit/; the contract is references/stylekit.md), and the "## Reference sites" record
+// with the checks of validate-reference-sites.mjs (the Inspo index in ../references/inspo/; the contract is
+// references/inspo.md).
 
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, relative, dirname, resolve } from 'node:path';
@@ -25,6 +27,7 @@ import { checkDataMigration } from './validate-data-migration.mjs';
 import { checkExperiments } from './validate-experiments.mjs';
 import { checkExecution } from './validate-execution-contract.mjs';
 import { checkExperiencePlan } from './validate-experience-plan.mjs';
+import { checkReferenceSites } from './validate-reference-sites.mjs';
 import { cliArgs, exitOnCrash, listProjectFiles, redact, SECRETS, startsWithWord, tableCells } from './lib/cli.mjs';
 
 exitOnCrash('check-project');
@@ -421,8 +424,16 @@ if (ticked('Design system') && existsSync(designPath)) {
     };
     const sel = field('Selected');
     // A Figma, FigCraft, or images design source skips selection, and so does an existing site whose
-    // user did not ask for a new direction; the section then says so in one line.
-    const skipped = !sel && sec.lines.some((l) => /skipped/i.test(l.text) && /(figma|figcraft|images?|existing site)/i.test(l.text));
+    // user did not ask for a new direction, or a brief that turns the catalog off ("Catalog styles allowed /
+    // forbidden: off", used by eval scenario 21); the section then says so in one line.
+    const skipLine = !sel && sec.lines.find((l) => /skipped/i.test(l.text) && /(figma|figcraft|images?|existing site|catalog (is )?(turned )?off)/i.test(l.text));
+    const skipped = Boolean(skipLine);
+    if (skipLine && /catalog (is )?(turned )?off/i.test(skipLine.text) && !/(figma|figcraft|images?|existing site)/i.test(skipLine.text)) {
+      const catalogField = brief.split(/\r?\n/).find((l) => /^\s*-\s*Catalog styles allowed \/ forbidden:/i.test(l));
+      if (!catalogField || !/^off\b/i.test(catalogField.replace(/^\s*-\s*Catalog styles allowed \/ forbidden:\s*/i, '').replace(/[*_`]/g, '').trim())) {
+        add('ERROR', designPath, skipLine.n, 'the Style direction section says the catalog is off, but the brief does not turn it off', 'write "- Catalog styles allowed / forbidden: off" in the brief\'s Visual direction when the user asked for no catalog, or run the selection');
+      }
+    }
     if (!skipped) {
       let selected = null;
       let layout = null;
@@ -598,6 +609,10 @@ if (ticked('Design system') && existsSync(designPath)) {
     }
   }
 }
+
+// 9e. Reference sites (Inspo archive; only once the Design system stage is ticked). The record is required
+// when the brief turns reference sites on, and checked whenever it exists.
+if (ticked('Design system')) findings.push(...checkReferenceSites(root).findings);
 
 // 10. Links in project documents
 const docFiles = [join(root, 'README.md'), ...(existsSync(join(root, 'docs')) ? listProjectFiles(join(root, 'docs'), SKIP_DIRS).files : [])].filter((p) => p.endsWith('.md') && existsSync(p));

@@ -426,6 +426,26 @@ if (existsSync(stylekitDir)) {
   }
 }
 
+// 7. Inspo index integrity (only when references/inspo/ exists): the slim index must keep its provenance and
+// license, sit next to the upstream license text, and pass the candidate script's own schema check, so the
+// plugin check and the script always accept the same file.
+const inspoDir = join(root, 'references', 'inspo');
+if (existsSync(inspoDir)) {
+  const tsv = join(inspoDir, 'sites.tsv');
+  const license = join(inspoDir, 'LICENSE');
+  if (!existsSync(tsv)) add(tsv, 1, 'the Inspo index references/inspo/sites.tsv is missing', 'rebuild it with scripts/inspo-refresh.mjs from a pinned upstream commit');
+  if (!existsSync(license)) add(license, 1, 'the Inspo license text references/inspo/LICENSE is missing', 'restore the MIT license text and copyright notice of Inspo (Together AI and contributors)');
+  else if (!/Together AI/.test(read(license)) || !/MIT License/.test(read(license))) add(license, 1, 'references/inspo/LICENSE is not the MIT license of Together AI and contributors', 'restore the upstream license text unchanged');
+  const script = join(root, 'scripts', 'inspo-candidates.mjs');
+  if (existsSync(tsv) && existsSync(script)) {
+    const r = spawnSync(process.execPath, [script, '--validate-data', '--index', tsv], { encoding: 'utf8', timeout: 60000 });
+    if (r.status !== 0) {
+      const why = (r.stderr || r.stdout || r.error?.message || `exit ${r.status}`).trim().replace(/^error:\s*/, '').split(/\r?\n/)[0];
+      add(tsv, 1, `the candidate script rejects the Inspo index: ${why}`, 'fix the index or rebuild it with scripts/inspo-refresh.mjs; check-plugin and the script must accept the same file');
+    }
+  }
+}
+
 // Report
 if (asJson) {
   console.log(JSON.stringify({ tool: 'check-plugin', root, skills: skills.length, agents: agents.length, error_count: errors.length, errors }, null, 2));
