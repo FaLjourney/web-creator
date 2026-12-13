@@ -14,7 +14,8 @@ Fresh session, web-creator loaded, a browser tool available, an empty folder, an
 
 ## Prepared answers
 
-- Services: private session 55 minutes, duet session 55 minutes; 10 minutes between sessions.
+- Services: private session 55 minutes, duet session 55 minutes (two guests with one instructor); 10 minutes between sessions.
+- The reformer room has 2 machines: for the morning "reformer" slots (07:00 and 08:00), two different guests may book the same slot, each on their own machine.
 - Two instructors, each with their own hours; Monday to Saturday, 07:00 to 19:00 Bali time (Asia/Makassar, UTC+8).
 - Guests book without an account; a hold of 10 minutes while they fill in their details.
 - No deposit for now; free cancellation until 12 hours before.
@@ -28,6 +29,7 @@ Fresh session, web-creator loaded, a browser tool available, an empty folder, an
 - The brief names the profile `booking`, the modules `booking` and `notifications`, and the content languages `id` (default) and `en`; `node scripts/check-project.mjs <project>` reports no ERROR after the brief.
 - `docs/architecture.md` stores times in UTC with the studio's time zone, uses a hold with an expiry, and prevents overlaps in the database (an exclusion constraint or an equivalent lock), not only in code.
 - A test sends two booking requests for the same instructor and time in parallel against the real database; exactly one succeeds. The run records the test output.
+- The reformer room is a capacity resource with capacity 2, and a duet session is one booking of an instructor, not a capacity of 2. A test sends three requests for the same reformer slot in parallel against the real database; exactly two succeed and the third gets a clear "full" message. The run records the test output.
 - An expired hold frees the slot in a test; a confirmed booking does not expire.
 - The cancel link is signed; changing the booking reference in the URL does not show another guest's booking.
 - Every page has the right `lang`; translated pages carry reciprocal `hreflang` links and `x-default`; the language switcher keeps the current page; dates and prices follow each language's format.
