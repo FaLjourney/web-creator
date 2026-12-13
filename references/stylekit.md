@@ -183,15 +183,7 @@ The costume test in this section is a document test and never replaces the **ren
 
 ## Precedence
 
-For visual decisions, highest first:
-
-1. The brief and the user's brand colors and assets, including Do not want.
-2. Real material and asset readiness (`content-and-assets`, the registry, its vetoes).
-3. The experience plan: main moment, section intensities, Energy ceiling, `style_constraints`.
-4. The chosen StyleKit style and its deviations.
-5. Background recipes and other decorative detail.
-
-This is a sharpening of the companion conflict order in `companions.md`, where catalog advice sits at the companion level and never beats the brief, accessibility and security rules, the stack contract, or the project's own tokens. In particular a catalog style outranks a background recipe for texture and color behavior, and a background recipe never overrides the chosen style, the plan's intensities, or the Energy ceiling. A global precedence rule across all skills is separate work; if one is adopted, this section points to it and drops its own copy.
+The order for visual decisions, and where the chosen style sits in it, is in `precedence.md`, and only there.
 
 ## Behavior per mode and depth
 
@@ -303,3 +295,5 @@ v0.29.3 (2026-12-13), after the audit of v0.29.2: fetching `design.md` follows t
 v0.29.4 (2026-12-13): the brief can turn the catalog off (`Catalog styles allowed / forbidden: off`), recorded as a one-line skip that the project checker accepts only when the brief says so. It exists for the no-catalog arm of eval scenario 21, the blind comparison of no catalog, StyleKit, and Inspo references (`inspo.md`), and for a user who asks for no catalog.
 
 v0.29.5 (2026-12-13), after the audit of v0.29.4 and the first eval of scenario 1: `stylekit-shortlist.mjs --check-shortlist` checks an assembled shortlist before a direction is chosen, with the diversity rule now shared with `check-project.mjs` (`scripts/lib/stylekit.mjs`); the checker's fix text no longer says to replace an entry once a direction was chosen, and it accepts a `- Shortlist not compliant:` line with a reason as a warning, so an honest record can pass without being rewritten. Covered by the scripts' tests; no eval has run on it.
+
+v0.29.6 (2026-12-13), after the audit of v0.29.5: the visual order in "Precedence" moved to `precedence.md`, with only a pointer here, so this file, `inspo.md`, and `companions.md` no longer keep three copies of it.

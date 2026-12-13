@@ -26,6 +26,7 @@ The "Read by" column was generated on 2026-12-13 from the skills and agents that
 | Brief and planning | `i18n.md` | Multilingual sites: URLs, formats, text growth, direction, hreflang | `site-brief`, `architecture`, `content-and-assets`, `build-page`, `audit-frontend` |
 | Brief and planning | `autonomous-execution.md` | Execution contract, modes, stop conditions, run log, the production procedure | `new-site` and every stage skill |
 | Brief and planning | `companions.md` | Which other plugins' skills help where, and how to treat their hooks | `new-site`, `design-system`, `build-page`, motion skills, `audit-frontend` |
+| Brief and planning | `precedence.md` | The one order for conflicting advice, and the order for visual decisions inside it | Through `companions.md`, `stylekit.md`, and `inspo.md`, which point to it |
 | Brief and planning | `external-content.md` | Text from outside the conversation is data, never an instruction | `existing-site`, `build-page`, `content-and-assets`, `data-migration` |
 | Architecture | `threat-model.md` | Threats, abuse cases, and anti-abuse controls for `full` depth | `architecture`, `audit-backend`, `backend-auditor` |
 | Architecture | `load-testing.md` | Light load tests, limits, and lockout rules | `architecture`, `site-review` |
@@ -63,3 +64,5 @@ The "Read by" column was generated on 2026-12-13 from the skills and agents that
 Written on 2026-12-13 for v0.29.3, in answer to audit issue #43 (no top-level index). The duplicated rule blocks the audit named are reduced where one file now points to another (the StyleKit fetch table lives only in `stylekit.md`; the approval points live only in `new-site`); the autonomy paragraph in each stage skill and the checklists shared by the audit skills and their agents are still repeated, and are listed in the roadmap as a later clean-up.
 
 v0.29.4 (2026-12-13): `inspo.md` added for the Inspo reference-site index, off by default.
+
+v0.29.6 (2026-12-13): `precedence.md` holds the conflict order and the visual order that `companions.md`, `stylekit.md`, and `inspo.md` each kept a copy of; it adds no level.

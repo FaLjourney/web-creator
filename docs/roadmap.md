@@ -1,12 +1,12 @@
 # web-creator roadmap
 
-Current version: 0.29.5, 13 December 2026. This roadmap was written from version 0.28.0 on 12 December 2026; that starting point is kept, dated, in the appendix at the end, so the sections below can say what is true now.
+Current version: 0.29.6, 13 December 2026. This roadmap was written from version 0.28.0 on 12 December 2026; that starting point is kept, dated, in the appendix at the end, so the sections below can say what is true now.
 
 Each version below has a **Status** line, updated by the change that moves it. The status words follow the honest-status principle: "written" means the instructions or files exist, "tested" is used only when an eval run or a real project has proved it.
 
 ## 1. Where things stand
 
-At v0.29.5:
+At v0.29.6:
 
 - the plugin has **20 skills**; the autonomous modes are modes of `new-site`, not skills, and the StyleKit catalog and the Inspo reference-site index (off by default) are reference data inside `design-system`;
 - the evals have **21 scenarios** and **104 trigger cases**, and the rubric names five main scenarios (1, 3, 8, 16, and 19) and a pass bar;
@@ -29,7 +29,7 @@ At v0.29.5:
 
 Principles:
 
-- **Freeze the scope.** No new skill, profile, stack, or companion until the evidence gate is passed.
+- **Freeze the scope.** No new scope in any form until the gate in section 11 is passed: no new skill, profile, stack, or companion, and no new reference data, catalog, or index, even when it is "only data". There is no third exception; a request for new scope, a catalog included, is written in the v0.31.0 queue in section 11 and is not worked on.
 - **Autonomous inside a contract.** Budgets, permissions, and stop conditions are approved together with the brief.
 - **Preview is the default.** Production needs explicit permission.
 - **Honest status.** `written`, `checked on a sample`, `tested in eval`, and `proven on a real project` are kept apart.
@@ -97,7 +97,7 @@ Status: **written, not tested.** An audit of v0.29.0 on 2026-12-12, made before 
 
 Status: **written, checked on a sample, not tested.** The StyleKit style catalog (stylekit.top, MIT, by AnxForever) is vendored as candidate directions for `design-system`: `references/stylekit.md` (position, gates, scores, a shortlist of three different directions plus a no-catalog option, adaptation, the deviation table, the costume test, the paper-costume gate, precedence, behavior per mode, the fetch mapping onto the contract's `Companions` line, and catalog refresh), `references/stylekit/index.md` (151 snapshot rows and 6 web-creator extension rows), `references/stylekit/annotations.yaml` (157 of 157 annotated, web-creator's own judgement), the catalog's license in `references/stylekit/LICENSE`, `scripts/stylekit-shortlist.mjs` with its tests, the data checks in `check-plugin.mjs`, the `## Style direction` checks in `check-project.mjs`, the optional `style_constraints` field of the experience plan, three catalog fields in the brief's Visual direction, the rendered costume test in the `build-page` visual gate, scenario 20, and one trigger case. No skill, stage, approval point, or contract field was added, and the execution modes, the production-deploy rule, and the review-fix approval are unchanged. What ran: the tests of the scripts and checks, and the shortlist script on four sample constraint files. Scenario 20 has not run, and the paper-costume gate has not yet been shown to change a rendered page: the first real build with the catalog (outside this repository) kept every gate on paper and still rendered as a pasted-on costume, which is why the gate was added.
 
-How it relates to the freeze: the catalog is not a skill, a profile, a stack, or a companion plugin; nothing is installed and nothing runs outside the plugin. It is still new scope added before the evidence gate: it changes stage 4 of every new project, adds a `## Style direction` record that `check-project.mjs` requires once Design system is ticked (so a project started on v0.29.1 or earlier fails that check until the record is written), and adds about 200 KB of data that is read only through the script. The integration's own design placed it after the audit fixes and the first eval; it came in now because the owner supplied a finished handoff for it on 2026-12-12. The v0.30.0 plan does not change, and the catalog's own evidence is scheduled in v0.31.0. A global precedence rule across skills is still missing; `stylekit.md` sharpens the companion conflict order in `companions.md` and will point to a global rule once there is one.
+How it relates to the freeze: the catalog is not a skill, a profile, a stack, or a companion plugin; nothing is installed and nothing runs outside the plugin. It is still new scope added before the evidence gate: it changes stage 4 of every new project, adds a `## Style direction` record that `check-project.mjs` requires once Design system is ticked (so a project started on v0.29.1 or earlier fails that check until the record is written), and adds about 200 KB of data that is read only through the script. The integration's own design placed it after the audit fixes and the first eval; it came in now because the owner supplied a finished handoff for it on 2026-12-12. The v0.30.0 plan does not change, and the catalog's own evidence is scheduled in v0.31.0: scenario 20, and scenario 21 with Inspo. If the StyleKit arm loses to the no-catalog arm on both required briefs of scenario 21, the catalog is removed or narrowed, and that decision is recorded in this roadmap; Inspo's condition is in its own section below. The order for visual decisions is kept in one file, `references/precedence.md` (v0.29.6), which `stylekit.md`, `inspo.md`, and `companions.md` point to.
 
 ### v0.29.3: fixes from the second audit
 
@@ -116,7 +116,7 @@ What ran: the script tests (Node 22 and 18), `check-plugin.mjs`, the trigger cas
 
 Status: **written and script-tested, not tested in an eval; off by default.** The owner's failure review of 2026-12-13 (two real builds with Inspo's MCP server, Teras Langit and Pesawat Kertas v2, both judged bad) concluded that Inspo is a good reference library and a bad design director, and named six conditions for taking its library. They are written as the six rules of `references/inspo.md`: candidates never decide, three columns for every accepted reference (borrowed, rejected, not transferable), a scroll plan for the page, material first, the rendered check at 360, 768, and 1280 px before a design is called good, and a blind comparison eval. Added: `references/inspo/sites.tsv` (facts on 820 sites from Inspo's MIT catalogue seed at commit `022f809`, about 205 KB, no screenshots, which are not covered by Inspo's license and are only linked), the license in `references/inspo/LICENSE`, `scripts/inspo-candidates.mjs` (refuses to run before the material is registered, reports how thin the archive is for the subject and how much of it is commercial software and shops, never prints the archive's layout labels), `scripts/inspo-refresh.mjs`, `scripts/validate-reference-sites.mjs` run by `check-project.mjs`, the index check in `check-plugin.mjs`, one brief field (`Reference sites (Inspo archive): off | on`), a `Catalog styles allowed / forbidden: off` value so StyleKit can be left out of a comparison, the reference rules in the `build-page` visual gate, scenario 21, and one trigger case. No skill, stage, approval point, contract field, or companion was added; Inspo's MCP server is never installed by web-creator. What ran: the tests of the three scripts and of the new checks, and the candidate script on a sample observatory query (82 subject sites, the first candidates museums, schools, and a ride-hailing app tagged travel, which is why every candidate is judged by the subject). Scenario 21 has not run.
 
-How it relates to the freeze: like StyleKit, it is reference data, not a skill, a profile, a stack, or a companion plugin, and it is off unless a brief turns it on, so no existing project gains a required record. It came in now because the first eval has run (v0.29.3, 13 December 2026) and the owner supplied the review that sets its conditions. Its evidence is scenario 21, scheduled with scenario 20 in v0.31.0; until then the switch stays off by default, and a loss to the no-catalog arm on both briefs is recorded as evidence to remove it.
+How it relates to the freeze: like StyleKit, it is reference data, not a skill, a profile, a stack, or a companion plugin, and it is off unless a brief turns it on, so no existing project gains a required record. It came in now because the first eval has run (v0.29.2, 13 December 2026) and the owner supplied the review that sets its conditions. Its evidence is scenario 21, scheduled with scenario 20 in v0.31.0; until then the switch stays off by default, and a loss to the no-catalog arm on both briefs is recorded as evidence to remove it.
 
 ### v0.29.5: fixes from the first eval and the third audit
 
@@ -128,6 +128,20 @@ Status: **written and script-tested, not tested in an eval.** A static audit of 
 - The README, the user guide, and the eval README state that skill choice depends on the model (Haiku 76 of 102; Opus 16 of the 17 hard cases; Sonnet not measured), advise naming the skill, and keep the Haiku and target-model trigger scores apart.
 
 What ran: the script tests, `check-plugin.mjs`, the trigger case check, Markdown lint, and `claude plugin validate`. No scenario or trigger test ran, so the findings these answer stay open until scenario 1 or 8 runs again; findings that only an eval can close (one model, one scenario, the freeze exceptions, Inspo unproven) are unchanged.
+
+### v0.29.6: the freeze closed, status documents, the trigger runner, and the autonomous report
+
+Status: **written and script-tested, not tested in an eval.** From the fix plan written after the audit of v0.29.5 on 2026-12-13 (its first two steps; the others need eval runs), and from the fixes by writing in an audit of the autonomous modes on the same day. Each finding was checked against this version first. The changes add no skill, stage, catalog, gate, contract field, or stop kind; the one approval kept at depth `full` is the owner's decision, below:
+
+- The freeze covers scope in any form, reference data, catalogs, and indexes included, with no third exception and a v0.31.0 queue for requests (section 2 and section 11). StyleKit has a written removal condition like Inspo's: a loss to the no-catalog arm on both required briefs of scenario 21 removes or narrows it.
+- The user guide's Limitations say that the trigger cases of `content-and-assets`, `data-migration`, `growth-experiments`, and the autonomous modes ran once on v0.29.2, and that their scenarios (16 to 19) have not; Inspo has its own limit.
+- The trigger runner has no default model: `--model` is required, so a results file always names the model it measured, and a Haiku run stays a separate score. A `deploy` call that Claude Code refuses because of `disable-model-invocation` is recorded as `refused` and the case is scored on what came next, so the gate holding and the reply pointing to `/web-creator:deploy` passes; it still fails a `none` case and a near miss of `deploy`.
+- The conflict order and the visual order live in one file, `references/precedence.md`; `companions.md`, `stylekit.md`, and `inspo.md` point to it and keep no copy. No level was added or moved.
+- Autonomous runs: a run whose rendered pages nobody looked at ends **not seen**, not finished; the contract summary and the final report give the measured quota reference from scenario 1, since the contract cannot hold quota; after a preview deploy, a URL on another host or project than the contract's `Preview deploy` line is a `deploy` stop. The README and the user guide say that the contract is instructions Claude follows, not a lock. Scenario 19 runs A, I, M, and J first as the minimum proof, and `autonomous-production` is not recommended until B, F, K, and L pass.
+- Depth `full` in an autonomous run keeps one human approval, the architecture summary, by the owner's decision of 2026-12-13 (chosen over listing the money, privacy, and security decisions one by one in the contract): a money, personal-data, sign-in, or security decision the approved summary does not name is an `undecided` stop. Scenario 19 case B now expects that stop. The validator does not change.
+- Left out from that audit: a project-check warning when `## Decisions` stays empty on a long run.
+
+What ran: the script tests, `check-plugin.mjs`, the trigger case check, and `claude plugin validate`. No scenario or trigger test ran. The v0.29.2 trigger report is kept as it was, with its two refused `deploy` calls counted as failures.
 
 ### Not in this version
 
@@ -143,11 +157,11 @@ Status: started on 2026-12-13 with v0.29.2. Items 1 and 2 have run once; scenari
 
 ### Work
 
-1. Run the model trigger tests for the 20 skills, three runs per case (`--repeat 3 --threshold 0.67`), on a machine that has v0.29.3 or later (older runners cut prompts on Windows), with the model the scenarios run with, and again with Haiku as a separate, stricter score.
+1. Run the model trigger tests for the 20 skills, three runs per case (`--repeat 3 --threshold 0.67`), with v0.29.6 or later (older runners score a refused `deploy` call as a failure, and before v0.29.3 they cut prompts on Windows), with the model the scenarios run with, and again with Haiku as a separate, stricter score.
 2. Run scenario 1, the landing page.
 3. Run scenario 8, the trial regression.
 4. Run scenario 16, content and assets.
-5. Run scenario 19, the autonomous preview.
+5. Run scenario 19, the autonomous preview: cases A, I, M, and J first, in that order, as the minimum proof; then B, F, K, and L, which `autonomous-production` needs before it is recommended.
 6. Build one small real project to a preview.
 7. Record the time, turns, cost or quota, interventions, and failures.
 8. Save the results in `evals/results/`.
@@ -267,8 +281,8 @@ v1.0 is released only when:
 
 Done (written, not yet proven): the Execution contract in the brief, the contract validator and the run log, unified stop conditions, `autonomous-preview` without stage approvals, the agent's preview deploy separated from the production deploy, scenario 19, and the scope freeze (all v0.29.0); the audit fixes of v0.29.1 and v0.29.3. They become proven only through issue 2 below.
 
-1. Run the trigger tests for the 20 skills, three runs per case, with v0.29.3 or later.
-2. Run scenarios 1, 8, 16, and 19, then scenario 3.
+1. Run the trigger tests for the 20 skills, three runs per case, with v0.29.6 or later.
+2. Run scenarios 1, 8, 16, and 19 (its cases A, I, M, and J first), then scenario 3.
 3. Build one small real project to a preview.
 4. Fix foundation failures.
 5. Run scenarios 6, 9, 13, 14, 15, 17, 18, 20, and 21, and decide which coverage gaps named in audit issue #44 get a scenario of their own: `add-3d` end to end, the courses and events profiles, the search, subscriptions, and notifications modules on their own, Stripe, shipping, CMS, email, file storage, and the Laravel, Django, SvelteKit, and Nuxt stacks, with frozen starting fixtures for the scenarios that build on another one.
@@ -284,13 +298,20 @@ Until the v0.31.0 gate is passed:
 - a new website profile;
 - a new stack;
 - a new companion;
+- new reference data, a new catalog, or a new index, even when it adds no skill and is "only data";
 - more 3D features;
 - an MCP server or global hook owned by the plugin;
 - automatic production without explicit permission.
 
 After that gate, additions come only from a recorded user need, with an eval for the new ability.
 
-Two exceptions were made before the gate: the StyleKit catalog in v0.29.2 and the Inspo reference-site index in v0.29.4 (off by default). Neither adds a skill, profile, stack, or companion plugin, but both are new scope inside `design-system` (see their sections under v0.29.0).
+Two exceptions were made before the gate: the StyleKit catalog in v0.29.2 and the Inspo reference-site index in v0.29.4 (off by default). Neither adds a skill, profile, stack, or companion plugin, but both are new scope inside `design-system` (see their sections under v0.29.0). There is no third exception. Each has a removal condition from scenario 21, written in its section above.
+
+### v0.31.0 queue
+
+A request for new scope that arrives before the gate (a catalog, reference data, an index, a skill, a profile, a stack, or a companion) is written here with its date and who asked for it, and is not worked on. Catalog requests are weighed only after scenario 21 has shown whether the catalogs that exist help.
+
+None yet.
 
 ## 12. Risks
 
@@ -302,7 +323,7 @@ Two exceptions were made before the gate: the StyleKit catalog in v0.29.2 and th
 | The repair loop never stops | The loop limit and the three-failures rule |
 | Costs grow | Budgets and the run log |
 | A preview is taken for production | Separate permissions and deploy labels |
-| The scope grows before the evidence | The freeze after v0.28.0 |
+| The scope grows before the evidence | The freeze after v0.28.0, which since v0.29.6 also covers reference data, catalogs, and indexes, with no further exception and a queue for requests |
 | Conditional skills trigger wrongly | Near misses and the trigger tests |
 | A migration loses data | Dry run, quarantine, verification, and rollback |
 | An experiment gives a false win | The eligibility gate, guardrails, and the validator |

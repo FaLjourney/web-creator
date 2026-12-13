@@ -144,7 +144,7 @@ Filled example, the observatory brief from the review (an illustrative rerun, no
 
 ## Precedence
 
-For visual decisions, highest first: the brief and the user's brand and assets; the subject's real material and asset readiness; the experience plan; the chosen StyleKit direction (or `none`); an accepted reference's structural decision and proportions; background recipes and other detail. This extends the order in "Precedence" in `stylekit.md` by one level, between the chosen style and the background recipes. A reference never revives a capability the experience plan rejected and never overrides the brief's Do not want.
+The order for visual decisions, and where an accepted reference sits in it, is in `precedence.md`, and only there.
 
 ## Inspo's own MCP server
 
@@ -166,3 +166,5 @@ Refreshing the index is deliberate maintenance, never a runtime event:
 ## Version notes
 
 Written on 2026-12-13 for v0.29.4, from the owner's failure review of the same day. Honest status: **written and script-tested, not run.** The candidate script, the refresh script, and the record validator have tests, and the script was tried on a sample observatory query; no project has been built with references, scenario 21 has not run, and nothing shows yet that references improve a rendered page. That is why the switch is off by default. The rules took the review's six conditions as written; two details were added here: a candidate whose screenshot was not seen can only be rejected, and the archive's layout labels are kept out of the printed candidates. The link formats were checked once on 2026-12-13 for one site (`museum-wales`): its screen page on inspomcp.dev and its phone screenshot (375 × 812) on Inspo's storage both opened.
+
+v0.29.6 (2026-12-13), after the audit of v0.29.5: the order in "Precedence" moved to `precedence.md`, with only a pointer here.
