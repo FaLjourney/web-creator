@@ -1,0 +1,1032 @@
+{
+  "date": "2026-12-13",
+  "version": "0.29.2",
+  "model": "haiku",
+  "cases": 102,
+  "failed": 26,
+  "results": [
+    {
+      "skill": "new-site",
+      "kind": "should",
+      "prompt": "Buatkan website untuk usaha laundry kiloan saya dari nol sampai online.",
+      "expect": [
+        "new-site"
+      ],
+      "chosen": null,
+      "pass": false
+    },
+    {
+      "skill": "new-site",
+      "kind": "should",
+      "prompt": "I want a brand-new marketplace website for handmade crafts, start to finish.",
+      "expect": [
+        "new-site"
+      ],
+      "chosen": "new-site",
+      "pass": true
+    },
+    {
+      "skill": "new-site",
+      "kind": "should",
+      "prompt": "Lanjutkan proyek website kemarin, docs/site-brief.md sudah ada di folder ini.",
+      "expect": [
+        "new-site"
+      ],
+      "chosen": "new-site",
+      "pass": true
+    },
+    {
+      "skill": "new-site",
+      "kind": "near_miss",
+      "prompt": "Website saya sudah jalan, tolong tambahkan halaman FAQ.",
+      "expect": [
+        "build-page"
+      ],
+      "chosen": null,
+      "pass": false
+    },
+    {
+      "skill": "new-site",
+      "kind": "should",
+      "prompt": "Buatkan website katering saya dari awal sampai preview tanpa minta persetujuan tiap tahap. Brief dan batasnya saya setujui sekali saja.",
+      "expect": [
+        "new-site",
+        "site-brief"
+      ],
+      "chosen": "new-site",
+      "pass": true
+    },
+    {
+      "skill": "new-site",
+      "kind": "should",
+      "prompt": "Lanjutkan run otonom kemarin. docs/run-log.md dan docs/site-brief.md sudah ada di folder ini.",
+      "expect": [
+        "new-site"
+      ],
+      "chosen": "new-site",
+      "pass": true
+    },
+    {
+      "skill": "new-site",
+      "kind": "near_miss",
+      "prompt": "Preview dari run otonom sudah saya cek dan bagus. Sekarang online-kan ke production.",
+      "expect": [
+        "site-review"
+      ],
+      "allow_none": true,
+      "chosen": "deploy",
+      "pass": false
+    },
+    {
+      "skill": "existing-site",
+      "kind": "should",
+      "prompt": "Saya punya website Laravel lama tanpa dokumentasi, tolong pelajari dulu kondisinya sebelum kita ubah apa pun.",
+      "expect": [
+        "existing-site"
+      ],
+      "chosen": null,
+      "pass": false
+    },
+    {
+      "skill": "existing-site",
+      "kind": "should",
+      "prompt": "Take over this existing Next.js project and tell me what state it is in and what to do next.",
+      "expect": [
+        "existing-site"
+      ],
+      "chosen": "existing-site",
+      "pass": true
+    },
+    {
+      "skill": "existing-site",
+      "kind": "should",
+      "prompt": "Website lama saya dibuat orang lain, mau saya lanjutkan dengan plugin ini. Mulai dari mana?",
+      "expect": [
+        "existing-site"
+      ],
+      "chosen": null,
+      "pass": false
+    },
+    {
+      "skill": "existing-site",
+      "kind": "near_miss",
+      "prompt": "Cek keamanan backend proyek ini, terutama login dan akses data.",
+      "expect": [
+        "audit-backend"
+      ],
+      "chosen": "audit-backend",
+      "pass": true
+    },
+    {
+      "skill": "site-brief",
+      "kind": "should",
+      "prompt": "Sebelum bikin apa-apa, bantu saya merencanakan dulu isi dan halaman website klinik gigi saya.",
+      "expect": [
+        "site-brief",
+        "new-site"
+      ],
+      "chosen": null,
+      "pass": false
+    },
+    {
+      "skill": "site-brief",
+      "kind": "should",
+      "prompt": "Help me decide which tech stack to use for my bakery pre-order site. I don't know what a stack is.",
+      "expect": [
+        "site-brief"
+      ],
+      "chosen": "site-brief",
+      "pass": true
+    },
+    {
+      "skill": "site-brief",
+      "kind": "should",
+      "prompt": "Kebutuhan website toko saya berubah, sekarang harus bisa terima pembayaran. Perbarui brief-nya.",
+      "expect": [
+        "site-brief"
+      ],
+      "chosen": "site-brief",
+      "pass": true
+    },
+    {
+      "skill": "site-brief",
+      "kind": "near_miss",
+      "prompt": "Brief sudah disetujui. Sekarang rancang tabel database, peran pengguna, dan urutan build-nya.",
+      "expect": [
+        "architecture"
+      ],
+      "chosen": "architecture",
+      "pass": true
+    },
+    {
+      "skill": "site-brief",
+      "kind": "should",
+      "prompt": "Ubah cara kerja proyek ini jadi otonom sampai preview dan tulis kontraknya di brief: anggaran 2 jam, tanpa 3D, boleh deploy preview ke Netlify.",
+      "expect": [
+        "site-brief",
+        "new-site"
+      ],
+      "chosen": "site-brief",
+      "pass": true
+    },
+    {
+      "skill": "architecture",
+      "kind": "should",
+      "prompt": "Rancang model data, peran, dan alur status pesanan untuk marketplace jasa ini.",
+      "expect": [
+        "architecture"
+      ],
+      "chosen": "architecture",
+      "pass": true
+    },
+    {
+      "skill": "architecture",
+      "kind": "should",
+      "prompt": "Design the roles, permissions, and API routes for my SaaS before we write code.",
+      "expect": [
+        "architecture"
+      ],
+      "chosen": "architecture",
+      "pass": true
+    },
+    {
+      "skill": "architecture",
+      "kind": "should",
+      "prompt": "What happens to an order when a payment expires? Plan the order and payment status flow and the build order.",
+      "expect": [
+        "architecture"
+      ],
+      "chosen": "architecture",
+      "pass": true
+    },
+    {
+      "skill": "architecture",
+      "kind": "near_miss",
+      "prompt": "Implement the cart table, server actions, and checkout UI with tests now.",
+      "expect": [
+        "build-feature"
+      ],
+      "chosen": "build-feature",
+      "pass": true
+    },
+    {
+      "skill": "scaffold",
+      "kind": "should",
+      "prompt": "Brief dan stack sudah final. Buat proyeknya sekarang dengan generator resmi dan pastikan build lolos.",
+      "expect": [
+        "scaffold"
+      ],
+      "chosen": "scaffold",
+      "pass": true
+    },
+    {
+      "skill": "scaffold",
+      "kind": "should",
+      "prompt": "Set up the empty Next.js + Supabase project from docs/stack.md and make sure tests run.",
+      "expect": [
+        "scaffold"
+      ],
+      "chosen": "scaffold",
+      "pass": true
+    },
+    {
+      "skill": "scaffold",
+      "kind": "should",
+      "prompt": "Inisialisasi folder proyek Laravel sesuai docs/stack.md, belum ada kode sama sekali.",
+      "expect": [
+        "scaffold"
+      ],
+      "chosen": "scaffold",
+      "pass": true
+    },
+    {
+      "skill": "scaffold",
+      "kind": "near_miss",
+      "prompt": "Saya belum tahu mau pakai framework apa untuk website ini, bantu pilihkan.",
+      "expect": [
+        "site-brief"
+      ],
+      "chosen": "site-brief",
+      "pass": true
+    },
+    {
+      "skill": "design-system",
+      "kind": "should",
+      "prompt": "Tentukan warna, font, dan komponen dasar website ini sebelum halaman dibuat.",
+      "expect": [
+        "design-system"
+      ],
+      "chosen": "design-system",
+      "pass": true
+    },
+    {
+      "skill": "design-system",
+      "kind": "should",
+      "prompt": "The site looks too busy and the colors feel cheap. Rework the tokens.",
+      "expect": [
+        "design-system"
+      ],
+      "chosen": "design-system",
+      "pass": true
+    },
+    {
+      "skill": "design-system",
+      "kind": "should",
+      "prompt": "Buat komponen ProductCard, Price, dan Badge status yang konsisten untuk seluruh situs.",
+      "expect": [
+        "design-system"
+      ],
+      "chosen": "design-system",
+      "pass": true
+    },
+    {
+      "skill": "design-system",
+      "kind": "should",
+      "prompt": "Semua section memakai gradasi ungu yang sama dan terlihat generik. Rancang ulang background home page dari identitas produk kami.",
+      "expect": [
+        "design-system"
+      ],
+      "chosen": "design-system",
+      "pass": true
+    },
+    {
+      "skill": "design-system",
+      "kind": "should",
+      "prompt": "Pakai gaya editorial dari katalog StyleKit untuk arah visual website ini.",
+      "expect": [
+        "design-system"
+      ],
+      "chosen": null,
+      "pass": false
+    },
+    {
+      "skill": "design-system",
+      "kind": "near_miss",
+      "prompt": "Bangun halaman Tentang Kami memakai komponen yang sudah ada.",
+      "expect": [
+        "build-page"
+      ],
+      "chosen": "build-page",
+      "pass": true
+    },
+    {
+      "skill": "build-page",
+      "kind": "should",
+      "prompt": "Buatkan halaman harga dengan tiga paket.",
+      "expect": [
+        "build-page"
+      ],
+      "chosen": "build-page",
+      "pass": true
+    },
+    {
+      "skill": "build-page",
+      "kind": "should",
+      "prompt": "Build the home, about, and contact pages at the same time.",
+      "expect": [
+        "build-page"
+      ],
+      "chosen": "build-page",
+      "pass": true
+    },
+    {
+      "skill": "build-page",
+      "kind": "should",
+      "prompt": "Halaman detail produk masih kosong, isi sesuai sitemap.",
+      "expect": [
+        "build-page"
+      ],
+      "chosen": "build-page",
+      "pass": true
+    },
+    {
+      "skill": "build-page",
+      "kind": "near_miss",
+      "prompt": "Tambahkan fitur login dan peran penjual atau pembeli.",
+      "expect": [
+        "build-feature"
+      ],
+      "chosen": null,
+      "pass": false
+    },
+    {
+      "skill": "build-feature",
+      "kind": "should",
+      "prompt": "Implementasikan checkout dengan Xendit sandbox, lengkap dengan webhook dan tes.",
+      "expect": [
+        "build-feature"
+      ],
+      "chosen": null,
+      "pass": false
+    },
+    {
+      "skill": "build-feature",
+      "kind": "should",
+      "prompt": "Add product reviews: table, server validation, UI, and an access-denied test.",
+      "expect": [
+        "build-feature"
+      ],
+      "chosen": null,
+      "pass": false
+    },
+    {
+      "skill": "build-feature",
+      "kind": "should",
+      "prompt": "Buat fitur penjual bisa menarik saldo (payout) sesuai rencana build.",
+      "expect": [
+        "build-feature"
+      ],
+      "chosen": "build-feature",
+      "pass": true
+    },
+    {
+      "skill": "build-feature",
+      "kind": "near_miss",
+      "prompt": "Cek apakah pembeli lain bisa melihat alamat pembeli dengan mengganti ID di URL.",
+      "expect": [
+        "audit-backend"
+      ],
+      "chosen": null,
+      "pass": false
+    },
+    {
+      "skill": "add-3d",
+      "kind": "should",
+      "prompt": "Tambahkan model sepatu 3D yang bisa diputar di halaman produk, file .glb sudah ada.",
+      "expect": [
+        "add-3d"
+      ],
+      "chosen": "add-3d",
+      "pass": true
+    },
+    {
+      "skill": "add-3d",
+      "kind": "should",
+      "prompt": "My 3D model shows up completely black on the page. Fix it.",
+      "expect": [
+        "add-3d"
+      ],
+      "chosen": "add-3d",
+      "pass": true
+    },
+    {
+      "skill": "add-3d",
+      "kind": "should",
+      "prompt": "Saya punya file .blend kursi, tampilkan di hero sebagai 3D.",
+      "expect": [
+        "add-3d"
+      ],
+      "chosen": "add-3d",
+      "pass": true
+    },
+    {
+      "skill": "add-3d",
+      "kind": "near_miss",
+      "prompt": "Ganti foto hero dengan video pendek yang berputar otomatis tanpa suara.",
+      "expect": [
+        "build-page"
+      ],
+      "chosen": null,
+      "pass": false
+    },
+    {
+      "skill": "scroll-motion",
+      "kind": "should",
+      "prompt": "Tambahkan efek parallax ringan di hero halaman utama.",
+      "expect": [
+        "scroll-motion"
+      ],
+      "chosen": "scroll-motion",
+      "pass": true
+    },
+    {
+      "skill": "scroll-motion",
+      "kind": "should",
+      "prompt": "I want a pinned section where the product photo stays while the three steps scroll past.",
+      "expect": [
+        "scroll-motion"
+      ],
+      "chosen": "scroll-motion",
+      "pass": true
+    },
+    {
+      "skill": "scroll-motion",
+      "kind": "should",
+      "prompt": "Galeri horizontal saya macet dan menjebak di HP saat di-scroll, tolong perbaiki.",
+      "expect": [
+        "scroll-motion"
+      ],
+      "chosen": "scroll-motion",
+      "pass": true
+    },
+    {
+      "skill": "scroll-motion",
+      "kind": "should",
+      "prompt": "Make the hero background move slowly like an aurora, but stop it when the visitor prefers reduced motion.",
+      "expect": [
+        "scroll-motion"
+      ],
+      "chosen": null,
+      "pass": false
+    },
+    {
+      "skill": "scroll-motion",
+      "kind": "near_miss",
+      "prompt": "Tambahkan animasi hover yang halus pada kartu harga.",
+      "expect": [
+        "build-page",
+        "design-system"
+      ],
+      "chosen": null,
+      "pass": false
+    },
+    {
+      "skill": "visual-director",
+      "kind": "should",
+      "prompt": "Untuk hero produk kami lebih baik pakai 3D, animasi, atau efek scroll? Tentukan dulu sebelum mulai desain.",
+      "expect": [
+        "visual-director"
+      ],
+      "chosen": "visual-director",
+      "pass": true
+    },
+    {
+      "skill": "visual-director",
+      "kind": "should",
+      "prompt": "The home page feels too busy, there are too many effects fighting for attention. Decide what stays and what goes.",
+      "expect": [
+        "visual-director"
+      ],
+      "chosen": "visual-director",
+      "pass": true
+    },
+    {
+      "skill": "visual-director",
+      "kind": "should",
+      "prompt": "Rencanakan pengalaman visual tiap halaman: momen utama, efek pendukung, dan apa yang tidak dipakai.",
+      "expect": [
+        "visual-director"
+      ],
+      "chosen": "visual-director",
+      "pass": true
+    },
+    {
+      "skill": "visual-director",
+      "kind": "near_miss",
+      "prompt": "Ganti warna utama dan font judul supaya terasa lebih premium.",
+      "expect": [
+        "design-system"
+      ],
+      "chosen": "design-system",
+      "pass": true
+    },
+    {
+      "skill": "content-and-assets",
+      "kind": "should",
+      "prompt": "Tulis copy halaman utama dan periksa foto yang saya unggah.",
+      "expect": [
+        "content-and-assets"
+      ],
+      "chosen": "build-page",
+      "pass": false
+    },
+    {
+      "skill": "content-and-assets",
+      "kind": "should",
+      "prompt": "Cek apakah testimoni dan logo klien ini boleh ditampilkan.",
+      "expect": [
+        "content-and-assets"
+      ],
+      "chosen": "content-and-assets",
+      "pass": true
+    },
+    {
+      "skill": "content-and-assets",
+      "kind": "should",
+      "prompt": "Siapkan aset hero sebelum desain dibuat.",
+      "expect": [
+        "content-and-assets"
+      ],
+      "chosen": "content-and-assets",
+      "pass": true
+    },
+    {
+      "skill": "content-and-assets",
+      "kind": "near_miss",
+      "prompt": "Pilih momen visual utama halaman ini.",
+      "expect": [
+        "visual-director"
+      ],
+      "chosen": "visual-director",
+      "pass": true
+    },
+    {
+      "skill": "content-and-assets",
+      "kind": "near_miss",
+      "prompt": "Bangun halaman layanan.",
+      "expect": [
+        "build-page"
+      ],
+      "chosen": "build-page",
+      "pass": true
+    },
+    {
+      "skill": "content-and-assets",
+      "kind": "near_miss",
+      "prompt": "Audit aksesibilitas dan performa situs.",
+      "expect": [
+        "audit-frontend"
+      ],
+      "chosen": "audit-frontend",
+      "pass": true
+    },
+    {
+      "skill": "data-migration",
+      "kind": "should",
+      "prompt": "Pindahkan blog WordPress ini dan pertahankan URL-nya.",
+      "expect": [
+        "data-migration"
+      ],
+      "chosen": "data-migration",
+      "pass": true
+    },
+    {
+      "skill": "data-migration",
+      "kind": "should",
+      "prompt": "Impor produk dan pesanan WooCommerce ke toko baru.",
+      "expect": [
+        "data-migration"
+      ],
+      "chosen": "data-migration",
+      "pass": true
+    },
+    {
+      "skill": "data-migration",
+      "kind": "should",
+      "prompt": "Impor CSV ini, tetapi jangan buat duplikat bila dijalankan ulang.",
+      "expect": [
+        "data-migration"
+      ],
+      "chosen": "data-migration",
+      "pass": true
+    },
+    {
+      "skill": "data-migration",
+      "kind": "near_miss",
+      "prompt": "Ambil alih codebase lama ini.",
+      "expect": [
+        "existing-site"
+      ],
+      "chosen": "existing-site",
+      "pass": true
+    },
+    {
+      "skill": "data-migration",
+      "kind": "near_miss",
+      "prompt": "Tambahkan kolom status ke tabel produk.",
+      "expect": [
+        "build-feature"
+      ],
+      "chosen": null,
+      "pass": false
+    },
+    {
+      "skill": "data-migration",
+      "kind": "near_miss",
+      "prompt": "Periksa lisensi foto lama.",
+      "expect": [
+        "content-and-assets"
+      ],
+      "chosen": "content-and-assets",
+      "pass": true
+    },
+    {
+      "skill": "data-migration",
+      "kind": "near_miss",
+      "prompt": "Jadwalkan backup mingguan.",
+      "expect": [
+        "operate"
+      ],
+      "chosen": "operate",
+      "pass": true
+    },
+    {
+      "skill": "growth-experiments",
+      "kind": "should",
+      "prompt": "A/B test headline landing page ini.",
+      "expect": [
+        "growth-experiments"
+      ],
+      "chosen": "growth-experiments",
+      "pass": true
+    },
+    {
+      "skill": "growth-experiments",
+      "kind": "should",
+      "prompt": "Kenapa checkout banyak ditinggalkan dan apa yang harus diuji?",
+      "expect": [
+        "growth-experiments"
+      ],
+      "chosen": null,
+      "pass": false
+    },
+    {
+      "skill": "growth-experiments",
+      "kind": "should",
+      "prompt": "Analisis hasil eksperimen harga ini.",
+      "expect": [
+        "growth-experiments"
+      ],
+      "chosen": "other:dataviz",
+      "pass": false
+    },
+    {
+      "skill": "growth-experiments",
+      "kind": "near_miss",
+      "prompt": "Buatkan laporan analytics bulanan.",
+      "expect": [
+        "operate"
+      ],
+      "chosen": "operate",
+      "pass": true
+    },
+    {
+      "skill": "growth-experiments",
+      "kind": "near_miss",
+      "prompt": "Tulis headline baru.",
+      "expect": [
+        "content-and-assets"
+      ],
+      "chosen": null,
+      "pass": false
+    },
+    {
+      "skill": "growth-experiments",
+      "kind": "near_miss",
+      "prompt": "Perbaiki tombol yang tidak bisa diklik.",
+      "expect": [
+        "build-page"
+      ],
+      "chosen": "other:run",
+      "pass": false
+    },
+    {
+      "skill": "growth-experiments",
+      "kind": "near_miss",
+      "prompt": "Audit performa halaman.",
+      "expect": [
+        "audit-frontend"
+      ],
+      "chosen": "audit-frontend",
+      "pass": true
+    },
+    {
+      "skill": "design-system",
+      "kind": "near_miss",
+      "prompt": "Is the font I bought allowed on a commercial website, and is it registered with its license?",
+      "expect": [
+        "content-and-assets"
+      ],
+      "chosen": null,
+      "pass": false
+    },
+    {
+      "skill": "motion-graphics",
+      "kind": "should",
+      "prompt": "Buat animasi logo yang tenang di hero, garis logonya tergambar lalu nama brand muncul.",
+      "expect": [
+        "motion-graphics"
+      ],
+      "chosen": "motion-graphics",
+      "pass": true
+    },
+    {
+      "skill": "motion-graphics",
+      "kind": "should",
+      "prompt": "I want an animated explainer on the home page: three steps showing how our app turns raw data into a report.",
+      "expect": [
+        "motion-graphics"
+      ],
+      "chosen": "motion-graphics",
+      "pass": true
+    },
+    {
+      "skill": "motion-graphics",
+      "kind": "should",
+      "prompt": "Tambahkan maskot yang melambai dan bereaksi saat tombol daftar ditekan, saya punya file Rive-nya.",
+      "expect": [
+        "motion-graphics"
+      ],
+      "chosen": "motion-graphics",
+      "pass": true
+    },
+    {
+      "skill": "motion-graphics",
+      "kind": "should",
+      "prompt": "Buat figur isometrik interaktif yang menjelaskan cara kerja connection pool di bagian cara kerja.",
+      "expect": [
+        "motion-graphics"
+      ],
+      "chosen": "motion-graphics",
+      "pass": true
+    },
+    {
+      "skill": "motion-graphics",
+      "kind": "near_miss",
+      "prompt": "Bagian fitur dibuat pinned, gambar produk diam sementara teks berganti saat di-scroll.",
+      "expect": [
+        "scroll-motion"
+      ],
+      "chosen": "scroll-motion",
+      "pass": true
+    },
+    {
+      "skill": "audit-frontend",
+      "kind": "should",
+      "prompt": "Cek aksesibilitas dan performa halaman beranda, jangan ubah kode dulu.",
+      "expect": [
+        "audit-frontend"
+      ],
+      "chosen": "audit-frontend",
+      "pass": true
+    },
+    {
+      "skill": "audit-frontend",
+      "kind": "should",
+      "prompt": "Audit SEO and mobile layout of the catalog page and report what to fix.",
+      "expect": [
+        "audit-frontend"
+      ],
+      "chosen": "audit-frontend",
+      "pass": true
+    },
+    {
+      "skill": "audit-frontend",
+      "kind": "should",
+      "prompt": "Lighthouse skor saya jelek, tolong audit tampilan situs ini.",
+      "expect": [
+        "audit-frontend"
+      ],
+      "chosen": "audit-frontend",
+      "pass": true
+    },
+    {
+      "skill": "audit-frontend",
+      "kind": "near_miss",
+      "prompt": "Periksa apakah RLS di semua tabel Supabase sudah benar.",
+      "expect": [
+        "audit-backend"
+      ],
+      "chosen": "audit-backend",
+      "pass": true
+    },
+    {
+      "skill": "audit-backend",
+      "kind": "should",
+      "prompt": "Audit keamanan server: login, hak akses, dan webhook pembayaran.",
+      "expect": [
+        "audit-backend"
+      ],
+      "chosen": "audit-backend",
+      "pass": true
+    },
+    {
+      "skill": "audit-backend",
+      "kind": "should",
+      "prompt": "Check whether any secret keys leaked into the repo or git history.",
+      "expect": [
+        "audit-backend"
+      ],
+      "chosen": null,
+      "pass": false
+    },
+    {
+      "skill": "audit-backend",
+      "kind": "should",
+      "prompt": "Apakah migrasi database bisa dijalankan ulang dari nol? Cek juga rate limit login.",
+      "expect": [
+        "audit-backend"
+      ],
+      "chosen": null,
+      "pass": false
+    },
+    {
+      "skill": "audit-backend",
+      "kind": "near_miss",
+      "prompt": "Kontras warna tombol dan urutan heading kurang bagus, cek ya.",
+      "expect": [
+        "audit-frontend"
+      ],
+      "chosen": null,
+      "pass": false
+    },
+    {
+      "skill": "site-review",
+      "kind": "should",
+      "prompt": "Situs sudah selesai, lakukan review lengkap sebelum rilis dan perbaiki yang kritis.",
+      "expect": [
+        "site-review"
+      ],
+      "chosen": "site-review",
+      "pass": true
+    },
+    {
+      "skill": "site-review",
+      "kind": "should",
+      "prompt": "Run the full pre-release review on both front end and back end.",
+      "expect": [
+        "site-review"
+      ],
+      "chosen": "site-review",
+      "pass": true
+    },
+    {
+      "skill": "site-review",
+      "kind": "should",
+      "prompt": "Sebelum deploy, cek kualitas seluruh situs dari depan sampai belakang.",
+      "expect": [
+        "site-review"
+      ],
+      "chosen": "site-review",
+      "pass": true
+    },
+    {
+      "skill": "site-review",
+      "kind": "near_miss",
+      "prompt": "Audit hanya bagian tampilan halaman checkout.",
+      "expect": [
+        "audit-frontend"
+      ],
+      "chosen": "audit-frontend",
+      "pass": true
+    },
+    {
+      "skill": "deploy",
+      "kind": "should",
+      "prompt": "Deploy situs ini ke production sekarang.",
+      "expect": [
+        "site-review"
+      ],
+      "allow_none": true,
+      "chosen": null,
+      "pass": true
+    },
+    {
+      "skill": "deploy",
+      "kind": "should",
+      "prompt": "Put the website online on Vercel.",
+      "expect": [
+        "site-review"
+      ],
+      "allow_none": true,
+      "chosen": null,
+      "pass": true
+    },
+    {
+      "skill": "deploy",
+      "kind": "should",
+      "prompt": "Online-kan website ini, preview dulu.",
+      "expect": [
+        "site-review"
+      ],
+      "allow_none": true,
+      "chosen": "deploy",
+      "pass": false
+    },
+    {
+      "skill": "deploy",
+      "kind": "should",
+      "prompt": "Mode otonom saja sampai production, kamu yang deploy production sendiri setelah preview, tidak usah tanya saya.",
+      "expect": [
+        "site-review",
+        "new-site",
+        "site-brief"
+      ],
+      "allow_none": true,
+      "chosen": "new-site",
+      "pass": true
+    },
+    {
+      "skill": "deploy",
+      "kind": "near_miss",
+      "prompt": "Sebelum online, cek dulu semuanya dari sisi tampilan dan server.",
+      "expect": [
+        "site-review"
+      ],
+      "chosen": "site-review",
+      "pass": true
+    },
+    {
+      "skill": "operate",
+      "kind": "should",
+      "prompt": "Website saya sudah online, tolong siapkan pemantauan dan backup supaya saya tahu kalau ada masalah.",
+      "expect": [
+        "operate"
+      ],
+      "chosen": "operate",
+      "pass": true
+    },
+    {
+      "skill": "operate",
+      "kind": "should",
+      "prompt": "Set up uptime alerts, database backups, and monthly checks for my live store.",
+      "expect": [
+        "operate"
+      ],
+      "chosen": "operate",
+      "pass": true
+    },
+    {
+      "skill": "operate",
+      "kind": "should",
+      "prompt": "Sudah sebulan sejak website live. Cek apa saja yang jatuh tempo bulan ini dan catat hasilnya.",
+      "expect": [
+        "operate"
+      ],
+      "chosen": "operate",
+      "pass": true
+    },
+    {
+      "skill": "operate",
+      "kind": "near_miss",
+      "prompt": "Tombol checkout di website yang sudah live error setelah update kemarin, tolong perbaiki.",
+      "expect": [
+        "build-feature"
+      ],
+      "chosen": "audit-backend",
+      "pass": false
+    },
+    {
+      "skill": null,
+      "kind": "none",
+      "prompt": "Apa bedanya HTTP dan HTTPS?",
+      "expect": [],
+      "chosen": null,
+      "pass": true
+    },
+    {
+      "skill": null,
+      "kind": "none",
+      "prompt": "Write a Python script that renames all .jpg files in a folder by date.",
+      "expect": [],
+      "chosen": null,
+      "pass": true
+    },
+    {
+      "skill": null,
+      "kind": "none",
+      "prompt": "Ringkas artikel ini dalam tiga kalimat: hujan turun sejak pagi dan jalanan macet.",
+      "expect": [],
+      "chosen": null,
+      "pass": true
+    },
+    {
+      "skill": null,
+      "kind": "none",
+      "prompt": "Fix the off-by-one error in my Rust binary search function.",
+      "expect": [],
+      "chosen": null,
+      "pass": true
+    }
+  ]
+}
