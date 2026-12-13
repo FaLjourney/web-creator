@@ -11,5 +11,13 @@ This plugin includes third-party material that keeps its own license:
   extension rows at the end of that table and references/stylekit/annotations.yaml
   are web-creator's own work, under the plugin's license.
 
+- references/inspo/sites.tsv: facts derived from the catalogue seed of Inspo by
+  Together AI and contributors (https://inspomcp.dev,
+  https://github.com/Nutlope/inspo, commit 022f809), under the MIT License. The
+  license text and its copyright notice are in references/inspo/LICENSE. Inspo's
+  screenshots are not included: they remain the work of each site's designers
+  and are only linked. The selection of fields, the filtering, and
+  references/inspo.md are web-creator's own work, under the plugin's license.
+
 Patterns taken from other plugins were rewritten, not copied; their sources
 and licenses are listed in README.md under "Patterns taken from other plugins".

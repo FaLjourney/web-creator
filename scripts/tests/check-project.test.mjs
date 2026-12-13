@@ -774,3 +774,43 @@ test('a TODO excerpt masks a key, and an unknown option stops the check (#30, #3
     assert.equal(r.status, 3, r.stdout + r.stderr);
   });
 });
+
+test('the brief turning reference sites on demands the Reference sites record, and a valid one passes', () => {
+  const briefOn = BRIEF
+    .replace('- Already available: schedule', '- Already available: schedule (id: studio-schedule)')
+    .replace('- Intended feel (3 words): calm, warm, simple', '- Intended feel (3 words): calm, warm, simple\n- Reference sites (Inspo archive): on');
+  withProject({ 'docs/site-brief.md': briefOn }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /ERROR docs\/design-system\.md:1: the brief turns Reference sites on but docs\/design-system\.md has no "## Reference sites" section/);
+  });
+  const record = `${DESIGN}
+## Reference sites
+- Archive: Inspo snapshot 2026-12-13, query docs/reference-query.json
+- Material first: studio-schedule
+- Coverage: 13 sites share health; thin
+
+| Site | Role | Decision | Subject reason | Borrowed | Rejected | Not transferable |
+|---|---|---|---|---|---|---|
+| \`lyft-com\` | subject | Rejected | It sells rides on demand; a breathing class is booked ahead by the week | — | — | — |
+`;
+  withProject({ 'docs/site-brief.md': briefOn, 'docs/design-system.md': record }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 0, out);
+    assert.doesNotMatch(out, /Reference sites|reference/);
+  });
+});
+
+test('a brief that turns the StyleKit catalog off allows a one-line skip, and only then', () => {
+  const skip = '# Design system\n\n## Style direction\n- Skipped: the brief turns the catalog off.\n';
+  const briefOff = BRIEF.replace('- Intended feel (3 words): calm, warm, simple', '- Intended feel (3 words): calm, warm, simple\n- Catalog styles allowed / forbidden: off');
+  withProject({ 'docs/site-brief.md': briefOff, 'docs/design-system.md': skip }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 0, out);
+  });
+  withProject({ 'docs/design-system.md': skip }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /says the catalog is off, but the brief does not turn it off/);
+  });
+});

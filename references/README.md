@@ -38,6 +38,7 @@ The "Read by" column was generated on 2026-12-13 from the skills and agents that
 | Content | `media-readiness.md` | When an asset is ready: crops, sizes, formats, alt text | `content-and-assets`, `design-system`, `build-page` |
 | Visual direction | `visual-director.md` | Gates, scoring, conflict matrix, budgets, experience plan format | `visual-director`, `build-page`, motion skills, `audit-frontend` |
 | Visual direction | `stylekit.md` | Choosing a direction with the StyleKit catalog | `design-system`, `build-page` |
+| Visual direction | `inspo.md` | Real websites from the Inspo archive as candidates, off by default | `design-system`, `build-page`, `site-brief` |
 | Visual direction | `backgrounds.md` | The background system | `design-system`, `visual-director`, `audit-frontend` |
 | Visual direction | `anatomy.md` | The optional Anatomy companion for one explanatory figure | `design-system`, `build-page`, `motion-graphics`, `audit-frontend` |
 | Motion | `scroll-motion.md` | Scroll effects that help reading, or are removed | `scroll-motion` |
@@ -60,3 +61,5 @@ The "Read by" column was generated on 2026-12-13 from the skills and agents that
 ## Version notes
 
 Written on 2026-12-13 for v0.29.3, in answer to audit issue #43 (no top-level index). The duplicated rule blocks the audit named are reduced where one file now points to another (the StyleKit fetch table lives only in `stylekit.md`; the approval points live only in `new-site`); the autonomy paragraph in each stage skill and the checklists shared by the audit skills and their agents are still repeated, and are listed in the roadmap as a later clean-up.
+
+v0.29.4 (2026-12-13): `inspo.md` added for the Inspo reference-site index, off by default.
