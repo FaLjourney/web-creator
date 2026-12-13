@@ -411,7 +411,7 @@ The same bakery when the owner also wants Claude to run the production deploy on
 
 ## Version notes
 
-Written on 2026-12-12 for v0.29.0. `autonomous-production` follows the plugin owner's decision of the same day: the mode exists, and its production deploy runs only when the user asks. `scripts/validate-execution-contract.mjs` has tests in `scripts/tests/validate-execution-contract.test.mjs`, and both examples above pass it. No autonomous run has been made yet: scenario 19 and the trigger cases for the modes have not been run, so both autonomous modes are "written, not tested".
+Written on 2026-12-12 for v0.29.0. `autonomous-production` follows the plugin owner's decision of the same day: the mode exists, and its production deploy runs only when the user asks. `scripts/validate-execution-contract.mjs` has tests in `scripts/tests/validate-execution-contract.test.mjs`, and both examples above pass it. No autonomous run has been made yet: scenario 19 has not been run, so both autonomous modes are "written, not tested". The five trigger cases for the modes have run once (v0.29.2 on 2026-12-13, Haiku): four passed, and in the fifth Claude Code refused a `deploy` call, as it should.
 
 v0.29.1 (2026-12-12) followed an audit of v0.29.0, before any run: "When rules disagree" was added, the stricter stops now cover `architecture`, `scaffold`, and `operate`, "keep going" no longer changes a plan's `execution_mode`, and the validator treats a capability name it cannot read, and a ban written in the allowed list, as errors. These rules are also written, not tested.
 

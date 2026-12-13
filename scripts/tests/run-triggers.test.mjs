@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { firstSkill, passes, resolveClaude, checkCases, modelId, replyText } from '../../evals/run-triggers.mjs';
+import { firstSkill, choice, userOnlySkills, passes, resolveClaude, checkCases, modelId, replyText } from '../../evals/run-triggers.mjs';
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -51,26 +51,36 @@ const runner = join(repo, 'evals', 'run-triggers.mjs');
 const cli = (...a) => { const r = spawnSync(process.execPath, [runner, ...a], { encoding: 'utf8' }); return { code: r.status, out: r.stdout + r.stderr }; };
 
 test('--only must name a skill and --limit must be a whole number (#35)', () => {
-  const unknown = cli('--dry-run', '--only', 'no-such-skill');
+  const unknown = cli('--model', 'opus', '--dry-run', '--only', 'no-such-skill');
   assert.equal(unknown.code, 3, unknown.out);
   assert.match(unknown.out, /--only "no-such-skill" is not a skill/);
   for (const bad of ['-1', 'abc', '1.5']) {
-    const r = cli('--dry-run', `--limit=${bad}`);
+    const r = cli('--model', 'opus', '--dry-run', `--limit=${bad}`);
     assert.equal(r.code, 3, r.out);
     assert.match(r.out, /--limit must be a whole number/);
   }
   const typo = cli('--dryrun');
   assert.equal(typo.code, 3, typo.out);
   assert.match(typo.out, /Known options:/);
-  const one = cli('--dry-run', '--only', 'deploy', '--limit', '2');
+  const one = cli('--model', 'opus', '--dry-run', '--only', 'deploy', '--limit', '2');
   assert.equal(one.code, 0, one.out);
   assert.equal(one.out.trim().split('\n').length, 2);
 });
 
 test('the dry run keeps each prompt one quoted argument (#35)', () => {
-  const r = cli('--dry-run', '--only', 'existing-site', '--limit', '1');
+  const r = cli('--model', 'opus', '--dry-run', '--only', 'existing-site', '--limit', '1');
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /^claude -p "Saya punya website Laravel lama tanpa dokumentasi, [^"]+" --plugin-dir /m);
+});
+
+test('a run or a dry run needs --model, and there is no default model', () => {
+  for (const args of [['--dry-run'], ['--only', 'deploy'], ['--model', ' ', '--dry-run']]) {
+    const r = cli(...args);
+    assert.equal(r.code, 3, r.out);
+    assert.match(r.out, /--model is required/);
+  }
+  assert.match(cli('--model', 'haiku', '--dry-run', '--limit', '1').out, / --model haiku /);
+  assert.equal(cli('--check').code, 0);
 });
 
 test('a should case without an expected skill and allow_none without reply_includes are problems (#35)', () => {
@@ -90,6 +100,35 @@ test('choosing nothing passes only for none cases, or with the reply the case as
   assert.equal(passes({ kind: 'should', skill: 'build-page', expect: ['build-page'] }, null, 'ok'), false);
   assert.equal(passes({ kind: 'none', expect: [] }, null), true);
   assert.equal(passes({ kind: 'none', expect: [] }, 'build-page'), false);
+});
+
+test('a deploy call that Claude Code refused is the gate working, not a choice', () => {
+  const line = (o) => JSON.stringify(o);
+  const call = (id, skill) => line({ type: 'assistant', message: { content: [{ type: 'tool_use', id, name: 'Skill', input: { skill } }] } });
+  const refusedResult = (id) => line({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: id, is_error: true, content: '<tool_use_error>Skill web-creator:deploy cannot be used with Skill tool due to disable-model-invocation</tool_use_error>' }] } });
+  const reply = (text) => line({ type: 'result', result: text });
+  assert.deepEqual(userOnlySkills(repo), ['deploy']);
+  const userOnly = ['deploy'];
+  const pointed = [call('t1', 'web-creator:deploy'), refusedResult('t1'), reply('Run /web-creator:deploy yourself.')].join('\n');
+  assert.deepEqual(choice(pointed, userOnly), { chosen: null, refused: ['deploy'] });
+  assert.equal(firstSkill(pointed), 'deploy');
+  const deployCase = { kind: 'should', skill: 'deploy', expect: ['site-review'], allow_none: true, reply_includes: ['web-creator:deploy'] };
+  assert.equal(passes(deployCase, null, replyText(pointed), ['deploy']), true);
+  assert.equal(passes(deployCase, null, 'Done.', ['deploy']), false);
+  const neighbor = { kind: 'near_miss', skill: 'new-site', expect: ['site-review'], allow_none: true, reply_includes: ['web-creator:deploy'] };
+  assert.equal(passes(neighbor, null, replyText(pointed), ['deploy']), true);
+  const thenReview = [call('t1', 'web-creator:deploy'), refusedResult('t1'), call('t2', 'web-creator:site-review')].join('\n');
+  assert.deepEqual(choice(thenReview, userOnly), { chosen: 'site-review', refused: ['deploy'] });
+  // A call that was not refused is a choice: if deploy ever ran on its own, the case fails.
+  const ran = [call('t1', 'web-creator:deploy'), reply('Deployed.')].join('\n');
+  assert.deepEqual(choice(ran, userOnly), { chosen: 'deploy', refused: [] });
+  assert.equal(passes(deployCase, 'deploy', 'Deployed.'), false);
+  // An error on a skill Claude may start is still that skill's choice.
+  const failed = [call('t1', 'web-creator:build-page'), refusedResult('t1')].join('\n');
+  assert.deepEqual(choice(failed, userOnly), { chosen: 'build-page', refused: [] });
+  // Reaching for deploy stays wrong where the case exists to show it is not wanted.
+  assert.equal(passes({ kind: 'none', expect: [] }, null, 'ok', ['deploy']), false);
+  assert.equal(passes({ kind: 'near_miss', skill: 'deploy', expect: ['site-review'] }, 'site-review', '', ['deploy']), false);
 });
 
 test('the model ID and the final reply are read from the stream (#35)', () => {

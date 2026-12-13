@@ -73,4 +73,4 @@ Each item is symptom, then cause, then fix.
 
 ## Version notes
 
-Written on 2026-12-12 for v0.28.0. `scripts/validate-experiments.mjs` has tests in `scripts/tests/validate-experiments.test.mjs`, the template passes it, and its sample size, interval, and sample ratio functions matched SciPy 1.18.1 on 2026-12-12. This skill has not yet been run in eval scenario 18 or on a live site, and its trigger tests have not been run with a model.
+Written on 2026-12-12 for v0.28.0. `scripts/validate-experiments.mjs` has tests in `scripts/tests/validate-experiments.test.mjs`, the template passes it, and its sample size, interval, and sample ratio functions matched SciPy 1.18.1 on 2026-12-12. This skill has not yet been run in eval scenario 18 or on a live site; its trigger cases have run once with a model (v0.29.2 on 2026-12-13, Haiku: 3 of 7 passed).

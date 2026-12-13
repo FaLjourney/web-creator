@@ -1,18 +1,22 @@
 #!/usr/bin/env node
 // Skill trigger tests for web-creator.
 //
-//   node evals/run-triggers.mjs --check            validate evals/triggers.json (no model calls, used in CI)
-//   node evals/run-triggers.mjs --dry-run          print the claude command for each case
-//   node evals/run-triggers.mjs [options]          run every case with the signed-in Claude Code CLI
+//   node evals/run-triggers.mjs --check                    validate evals/triggers.json (no model calls, used in CI)
+//   node evals/run-triggers.mjs --model <name> --dry-run   print the claude command for each case
+//   node evals/run-triggers.mjs --model <name> [options]   run every case with the signed-in Claude Code CLI
 //
-// Options: --model <name> (default haiku), --only <skill>, --limit <n>, --budget <usd per case, default 0.30>,
+// --model is required for a run and a dry run, and has no default: the scored run uses the model the scenarios
+// run with, and a Haiku run is a second, separate score, never merged with it (evals/README.md).
+// Options: --only <skill>, --limit <n>, --budget <usd per case, default 0.30>,
 //          --repeat <n> (runs per case, default 1), --threshold <0..1> (share of runs a case must pass, default 1),
 //          --claude <path> (the Claude Code executable; also CLAUDE_BIN), --with-user-settings (also load your
 //          user settings and plugins; off by default for isolation).
 //
 // Each case starts a fresh `claude -p` session in an empty temporary folder with this plugin loaded and only
 // the Skill tool available, so Claude can pick a skill but cannot change files. The first Skill call is the
-// result; when no skill is chosen, a case with allow_none passes only when the final reply names what it must
+// result, except a call to a skill with disable-model-invocation (deploy) that Claude Code refused: that is
+// the gate working, not a choice, so it is recorded as refused and the case is scored on what came next.
+// When no skill is chosen, a case with allow_none passes only when the final reply names what it must
 // (reply_includes). Results, with the model ID the CLI reported, are written to
 // evals/results/triggers-<date>-v<version>.json.
 // Exit codes: 0 = every case passed (with --check: the file is valid), 1 = a case failed (with --check: the file
@@ -39,6 +43,12 @@ const OPTIONS = {
 class UsageError extends Error {}
 
 const skillsIn = (dir) => readdirSync(join(dir, 'skills')).filter((d) => existsSync(join(dir, 'skills', d, 'SKILL.md'))).sort();
+// Skills Claude may not start on its own: `disable-model-invocation: true` in their frontmatter.
+export const userOnlySkills = (dir) => skillsIn(dir).filter((d) => {
+  const text = readFileSync(join(dir, 'skills', d, 'SKILL.md'), 'utf8');
+  const end = text.indexOf('\n---', 4);
+  return text.startsWith('---') && end > 0 && /^disable-model-invocation:\s*true\s*$/m.test(text.slice(0, end));
+});
 
 // Problems in the trigger file. Every case says what must happen, so doing nothing never passes by accident.
 export function checkCases(data, skills) {
@@ -71,23 +81,39 @@ export function checkCases(data, skills) {
   return problems;
 }
 
-// Find the first Skill tool call anywhere in the stream-json output.
-export function firstSkill(stdout) {
-  const found = [];
+// Every Skill tool call in the stream-json output, in order, with whether Claude Code answered it with an error.
+export function skillCalls(stdout) {
+  const calls = [];
+  const errors = new Set();
   const visit = (v) => {
     if (!v || typeof v !== 'object') return;
     if (Array.isArray(v)) { v.forEach(visit); return; }
-    if (v.type === 'tool_use' && v.name === 'Skill' && v.input) found.push(String(v.input.skill ?? v.input.command ?? v.input.name ?? ''));
+    if (v.type === 'tool_use' && v.name === 'Skill' && v.input) {
+      const s = String(v.input.skill ?? v.input.command ?? v.input.name ?? '').replace(/^\//, '');
+      calls.push({ id: v.id, skill: s.startsWith('web-creator:') ? s.slice('web-creator:'.length) : `other:${s}` });
+    }
+    if (v.type === 'tool_result' && v.is_error === true && v.tool_use_id) errors.add(v.tool_use_id);
     Object.values(v).forEach(visit);
   };
   for (const line of stdout.split('\n')) {
     if (!line.trim().startsWith('{')) continue;
     try { visit(JSON.parse(line)); } catch { /* not JSON */ }
-    if (found.length) break;
   }
-  if (!found.length) return null;
-  const s = found[0].replace(/^\//, '');
-  return s.startsWith('web-creator:') ? s.slice('web-creator:'.length) : `other:${s}`;
+  return calls.map(({ id, skill }) => ({ skill, error: id !== undefined && errors.has(id) }));
+}
+
+// The first Skill call anywhere in the stream-json output.
+export const firstSkill = (stdout) => skillCalls(stdout)[0]?.skill ?? null;
+
+// What a case chose. A call to a user-only skill that Claude Code refused is the gate working, not a choice:
+// it is listed under refused, and the choice is the next call that was not refused (or none).
+export function choice(stdout, userOnly = []) {
+  const refused = [];
+  for (const c of skillCalls(stdout)) {
+    if (c.error && userOnly.includes(c.skill)) { refused.push(c.skill); continue; }
+    return { chosen: c.skill, refused };
+  }
+  return { chosen: null, refused };
 }
 
 const jsonLines = (stdout) => stdout.split('\n').filter((l) => l.trim().startsWith('{')).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
@@ -96,7 +122,10 @@ export const modelId = (stdout) => jsonLines(stdout).find((m) => m.type === 'sys
 // The final reply text, from the result message.
 export const replyText = (stdout) => String(jsonLines(stdout).filter((m) => m.type === 'result').pop()?.result ?? '');
 
-export function passes(c, chosen, reply = '') {
+// refused: user-only skills Claude reached for and Claude Code refused (see choice). That is the gate working,
+// except in a case that exists to show the skill is not wanted: a none case, or a near miss of that skill.
+export function passes(c, chosen, reply = '', refused = []) {
+  if (refused.length && (c.kind === 'none' || (c.kind === 'near_miss' && refused.includes(c.skill)))) return false;
   if (chosen !== null) return c.expect.includes(chosen);
   if (c.kind === 'none') return true;
   if (c.allow_none !== true) return false;
@@ -142,7 +171,10 @@ function parse(argv) {
   if (!(threshold > 0 && threshold <= 1)) throw new UsageError(`--threshold must be more than 0 and at most 1, got "${values.threshold}"`);
   const budget = values.budget ?? '0.30';
   if (!(Number(budget) > 0)) throw new UsageError(`--budget must be a positive number of USD, got "${budget}"`);
-  return { ...values, limit: int('limit', 0, 0), repeat: int('repeat', 1, 1), threshold, budget, model: values.model ?? 'haiku' };
+  if (!values.check && !values.model?.trim()) {
+    throw new UsageError('--model is required: use the model the scenarios run with for the scored run (--model opus so far), and run --model haiku separately as a second score; the two are never merged');
+  }
+  return { ...values, limit: int('limit', 0, 0), repeat: int('repeat', 1, 1), threshold, budget };
 }
 
 export function selectCases(data, skills, { only, limit }) {
@@ -181,6 +213,7 @@ export function main(argv, dir = root) {
   }
   const claude = resolveClaude({ explicit: opts.claude });
   const version = JSON.parse(readFileSync(join(dir, '.claude-plugin', 'plugin.json'), 'utf8')).version;
+  const userOnly = userOnlySkills(dir);
   const results = [];
   const models = new Set();
   for (const [i, c] of cases.entries()) {
@@ -194,8 +227,8 @@ export function main(argv, dir = root) {
         console.error('Make sure Claude Code is installed and signed in (run `claude` once), or pass --claude <path>, then try again.');
         return 2;
       }
-      const chosen = firstSkill(r.stdout);
-      if (chosen === null && (r.status !== 0 || r.stdout.includes('"model":"<synthetic>"'))) {
+      const { chosen, refused } = choice(r.stdout, userOnly);
+      if (chosen === null && !refused.length && (r.status !== 0 || r.stdout.includes('"model":"<synthetic>"'))) {
         // No real model turn happened (for example not signed in, or out of budget): stop instead of scoring.
         console.error(`Case ${i + 1}: claude exited with code ${r.status} before choosing: ${(replyText(r.stdout) || String(r.stderr).trim()).slice(0, 300)}`);
         console.error('Make sure Claude Code is installed and signed in (run `claude` once), then try again. Nothing was scored.');
@@ -204,12 +237,12 @@ export function main(argv, dir = root) {
       const model = modelId(r.stdout);
       if (model) models.add(model);
       const reply = replyText(r.stdout);
-      runs.push({ chosen, pass: passes(c, chosen, reply), model, reply: chosen === null ? reply.slice(0, 300) : undefined });
+      runs.push({ chosen, refused: refused.length ? refused : undefined, pass: passes(c, chosen, reply, refused), model, reply: chosen === null ? reply.slice(0, 300) : undefined });
     }
     const rate = runs.filter((r) => r.pass).length / runs.length;
     const ok = rate >= opts.threshold;
     results.push({ ...c, runs, pass_rate: rate, pass: ok });
-    const chosen = [...new Set(runs.map((r) => r.chosen ?? 'none'))].join('/');
+    const chosen = [...new Set(runs.map((r) => `${r.chosen ?? 'none'}${r.refused ? ` (${r.refused.join(', ')} refused)` : ''}`))].join('/');
     console.log(`${ok ? 'PASS' : 'FAIL'}  ${c.kind.padEnd(9)} ${String(c.skill ?? '-').padEnd(14)} ${opts.repeat > 1 ? `${Math.round(rate * 100)}% ` : ''}chose ${chosen.padEnd(16)} ${c.prompt}`);
   }
   const failed = results.filter((r) => !r.pass);

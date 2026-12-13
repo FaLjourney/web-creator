@@ -79,4 +79,4 @@ Each item is symptom, then cause, then fix.
 
 ## Version notes
 
-Written on 2026-12-12 for v0.27.0. `scripts/validate-content-assets.mjs` has tests in `scripts/tests/validate-content-assets.test.mjs`, and the template passes it. This skill has not yet been run in an eval scenario or on a real project, and the trigger tests for it have not been run with a model.
+Written on 2026-12-12 for v0.27.0. `scripts/validate-content-assets.mjs` has tests in `scripts/tests/validate-content-assets.test.mjs`, and the template passes it. This skill has not yet been run in an eval scenario or on a real project; its trigger cases have run once with a model (v0.29.2 on 2026-12-13, Haiku: 5 of 6 passed).
