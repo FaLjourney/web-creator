@@ -198,7 +198,7 @@ npx markdownlint-cli2                    # Markdown lint, configured in .markdow
 node evals/run-triggers.mjs --check      # structure of the skill trigger tests
 ```
 
-How the plugin itself is evaluated (20 fixed scenarios, a scoring rubric, and skill trigger tests) is in [evals/README.md](evals/README.md). None of these has been run yet. Planned work and its status are in the [roadmap](docs/roadmap.md).
+How the plugin itself is evaluated (20 fixed scenarios, a scoring rubric, and skill trigger tests) is in [evals/README.md](evals/README.md). The trigger tests and scenario 1 have run once, on v0.29.2; the other 19 scenarios have not. The results are in [evals/results](evals/results). Planned work and its status are in the [roadmap](docs/roadmap.md).
 
 ## License
 

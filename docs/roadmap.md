@@ -116,7 +116,7 @@ How it relates to the freeze: the catalog is not a skill, a profile, a stack, or
 
 Goal: prove the triggers, the basic workflow, content, and autonomy.
 
-Status: not started.
+Status: started on 2026-12-13 with v0.29.2. Items 1 and 2 have run once; scenario 1 stopped before the preview deploy on purpose, and the trigger tests still have failures. Reports: [trigger tests](../evals/results/2026-12-13-v0.29.2-triggers.md) and [scenario 1](../evals/results/2026-12-13-v0.29.2-01-landing-page.md). Items 3 to 6 have not run, and the failures do not have issues yet.
 
 ### Work
 
