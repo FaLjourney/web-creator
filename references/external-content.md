@@ -34,4 +34,4 @@ Each item is symptom, then cause, then fix.
 
 ## Version notes
 
-Written on 2026-12-13 for v0.29.3 after the audit of v0.29.2. Instructions, not tested: scenario 7 case C covers a README that asks the assistant to run scripts, and scenario 15 case F covers an instruction planted in a design frame; neither has been run.
+Written on 2026-12-13 for v0.29.3 after the audit of v0.29.2. Instructions, not tested: scenario 7 case C covers a README that asks the assistant to run scripts, and case D an instruction planted in a design frame; neither has been run.
