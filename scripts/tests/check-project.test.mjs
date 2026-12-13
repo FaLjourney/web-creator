@@ -651,6 +651,32 @@ test('a shortlist of near-identical directions is an error', () => {
     const { code, out } = run(dir);
     assert.equal(code, 1, out);
     assert.match(out, /shortlist directions "neo-brutalist" and "neo-brutalist-soft" are not genuinely different: they share the family "neo-brutalist"/);
+    // Found after a direction was chosen, the fix must not tell the agent to rewrite the comparison.
+    assert.match(out, /if one was chosen already, keep the shortlist as it was compared and add "- Shortlist not compliant: <date>: <what was found>" instead of rewriting it/);
+  });
+});
+
+test('a shortlist recorded as not compliant, with its reason, warns instead of failing; without a reason it fails', () => {
+  const design = DESIGN
+    .replace('- Selected: `natural-organic`', '- Selected: `neo-brutalist`')
+    .replace('`natural-organic` — score 72', '`neo-brutalist` — score 72')
+    .replace('`japanese-fresh` — score 68', '`neo-brutalist-soft` — score 68');
+  const noneLine = '  - none — derived from the studio timber and linen — ruled schedule lines as the visual system\n';
+  assert.ok(design.includes(noneLine));
+  const recorded = design.replace(noneLine, `${noneLine}- Shortlist not compliant: 2026-12-13: found by the project check after the first page; neo-brutalist and neo-brutalist-soft share a family\n`);
+  withProject({ 'docs/design-system.md': recorded }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 0, out);
+    assert.match(out, /WARN docs\/design-system\.md:\d+: shortlist directions "neo-brutalist" and "neo-brutalist-soft" are not genuinely different: .*\(recorded as not compliant\)/);
+    assert.doesNotMatch(out, /ERROR[^\n]*genuinely different/);
+    // The none option above the line still counts, and the line does not end the section's other checks.
+    assert.doesNotMatch(out, /no no-catalog \(none\) option/);
+  });
+  withProject({ 'docs/design-system.md': design.replace(noneLine, `${noneLine}- Shortlist not compliant:\n`) }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /ERROR docs\/design-system\.md:\d+: the "Shortlist not compliant" line gives no reason/);
+    assert.match(out, /ERROR[^\n]*are not genuinely different/);
   });
 });
 

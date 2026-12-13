@@ -29,6 +29,7 @@ import { checkExecution } from './validate-execution-contract.mjs';
 import { checkExperiencePlan } from './validate-experience-plan.mjs';
 import { checkReferenceSites } from './validate-reference-sites.mjs';
 import { cliArgs, exitOnCrash, listProjectFiles, redact, SECRETS, startsWithWord, tableCells } from './lib/cli.mjs';
+import { sameDirectionReasons } from './lib/stylekit.mjs';
 
 exitOnCrash('check-project');
 const { values: opts, positionals } = cliArgs('check-project', process.argv.slice(2), { booleans: ['json'] });
@@ -464,10 +465,14 @@ if (ticked('Design system') && existsSync(designPath)) {
       let shortlistLine = null;
       let noneOption = null;
       let omitted = null;
+      let notCompliant = null;
       let inShortlist = false;
       for (const l of sec.lines) {
         const omit = l.text.match(/^\s*-\s*No-catalog option omitted:\s*(.*)$/i);
         if (omit) { omitted = { reason: omit[1].trim(), n: l.n }; inShortlist = false; continue; }
+        // A shortlist that is not genuinely different, recorded as it was compared instead of rewritten.
+        const nc = l.text.match(/^\s*-\s*Shortlist not compliant:\s*(.*)$/i);
+        if (nc) { notCompliant = { reason: nc[1].trim(), n: l.n }; inShortlist = false; continue; }
         if (/^\s*-\s*Shortlist:\s*$/.test(l.text)) { shortlistLine = l.n; inShortlist = true; continue; }
         if (!inShortlist) continue;
         const entry = l.text.match(/^\s+-\s+`([a-z0-9]+(?:-[a-z0-9]+)*)`\s*(?:—|–|-)\s*score\s+(\d+(?:\.\d+)?)\b/i);
@@ -490,6 +495,7 @@ if (ticked('Design system') && existsSync(designPath)) {
         add('ERROR', designPath, shortlistLine, 'the shortlist has no no-catalog (none) option and no omission line', 'add "  - none — derived from <motif source>", or "- No-catalog option omitted: <reason>" when the user explicitly asked for a catalog style');
       }
       if (omitted && empty(omitted.reason)) add('ERROR', designPath, omitted.n, 'the no-catalog omission line gives no reason', 'write why the option was omitted, for example that the user explicitly asked for a catalog style');
+      if (notCompliant && empty(notCompliant.reason)) add('ERROR', designPath, notCompliant.n, 'the "Shortlist not compliant" line gives no reason', 'name the pair that is too similar and why no compliant shortlist was used (too few candidates passed the gates, or the problem was found after the direction was chosen, with the date)');
 
       const ledger = field('Ledger entry');
       if (!ledger || empty(ledger.value)) add('ERROR', designPath, sec.line, 'the Style direction section has no "- Ledger entry:" line', 'write the used slug and date, or that none was used and which recently used slugs were honored');
@@ -567,24 +573,23 @@ if (ticked('Design system') && existsSync(designPath)) {
         if (selected && kindOf(selected) === 'layout') add('ERROR', designPath, sel.n, `selected visual slug "${selected}" is a layout style`, 'put the visual slug first; a layout slug goes after it as "+ `slug` (layout)"');
         if (layout && kindOf(layout) && kindOf(layout) !== 'layout') add('ERROR', designPath, sel.n, `selected layout slug "${layout}" is a ${kindOf(layout)} style, not a layout style`, 'name a layout style after the visual one, or drop it');
         if (selected && shortlist.length && !shortlist.some((e) => e.slug === selected)) add('WARN', designPath, sel.n, `selected slug "${selected}" is not in the shortlist`, 'list it in the shortlist with its score, or say in the deviation table that the user asked for a style outside the candidates');
-        const axes = ['temperature', 'density', 'typography', 'color_behavior', 'shape', 'texture'];
-        const axisValue = (e, axis) => (Array.isArray(e[axis]) ? [...e[axis]].sort().join(',') : String(e[axis] ?? ''));
+        // The same rule as stylekit-shortlist.mjs --check-shortlist, which design-system runs before the choice.
+        // Found here, the direction is usually chosen already, so the fix never says to rewrite the shortlist:
+        // a shortlist recorded as not compliant (with its reason) turns each error into a warning.
+        const tooSimilar = [];
         for (let i = 0; i < shortlist.length; i++) {
           for (let j = i + 1; j < shortlist.length; j++) {
             const a = annotations.get(shortlist[i].slug);
             const b = annotations.get(shortlist[j].slug);
             if (!a || !b || shortlist[i].slug === shortlist[j].slug) continue;
-            const reasons = [];
-            if (a.family && a.family === b.family) reasons.push(`they share the family "${a.family}"`);
-            if (a.category === b.category && a.primary_temperature === b.primary_temperature) {
-              reasons.push(`they share category "${a.category}" and primary temperature "${a.primary_temperature}"`);
-            }
-            const differing = axes.filter((axis) => axisValue(a, axis) !== axisValue(b, axis));
-            if (differing.length < 3) reasons.push(`they differ on only ${differing.length} of the axes ${axes.join(', ')} (at least three)`);
-            if (reasons.length) {
-              add('ERROR', designPath, shortlist[j].n, `shortlist directions "${shortlist[i].slug}" and "${shortlist[j].slug}" are not genuinely different: ${reasons.join('; ')}`, 'replace one with a direction that differs in category or primary temperature, on at least three axes, and in family');
-            }
+            const reasons = sameDirectionReasons(a, b);
+            if (reasons.length) tooSimilar.push({ a: shortlist[i], b: shortlist[j], reasons });
           }
+        }
+        for (const { a, b, reasons } of tooSimilar) {
+          const message = `shortlist directions "${a.slug}" and "${b.slug}" are not genuinely different: ${reasons.join('; ')}`;
+          if (notCompliant && !empty(notCompliant.reason)) add('WARN', designPath, b.n, `${message} (recorded as not compliant)`, 'keep the record as it was compared; reopen the selection only as a visual-direction revision');
+          else add('ERROR', designPath, b.n, message, 'if no direction was chosen from this shortlist yet, replace one with another candidate and check it with stylekit-shortlist.mjs --check-shortlist; if one was chosen already, keep the shortlist as it was compared and add "- Shortlist not compliant: <date>: <what was found>" instead of rewriting it');
         }
         if (selected && annotations.get(selected)?.kind === 'brand-inspired') {
           // A brand look borrows from someone's trade dress: the record must say what was kept away from it.

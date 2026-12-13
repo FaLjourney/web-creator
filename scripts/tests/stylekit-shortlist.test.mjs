@@ -268,10 +268,12 @@ test('default data lookup finds references/stylekit beside scripts/ with no flag
   // script itself, not the working directory.
   const dir = mkdtempSync(join(tmpdir(), 'wc-stylekit-layout-'));
   try {
-    mkdirSync(join(dir, 'scripts'), { recursive: true });
+    mkdirSync(join(dir, 'scripts', 'lib'), { recursive: true });
     mkdirSync(join(dir, 'references', 'stylekit'), { recursive: true });
     const copiedScript = join(dir, 'scripts', 'stylekit-shortlist.mjs');
     copyFileSync(script, copiedScript);
+    // The shared diversity rule ships beside it, as in the plugin.
+    copyFileSync(join(dirname(script), 'lib', 'stylekit.mjs'), join(dir, 'scripts', 'lib', 'stylekit.mjs'));
     writeFileSync(join(dir, 'references', 'stylekit', 'index.md'), indexText());
     writeFileSync(join(dir, 'references', 'stylekit', 'annotations.yaml'), annotationsText());
     writeFileSync(join(dir, 'constraints.json'), JSON.stringify(CONSTRAINTS, null, 2));
@@ -312,4 +314,58 @@ test('--validate-data checks the data alone: 0 when sound, 1 with the reason whe
     ENTRIES.map((e) => e.replace('generic_risk: low', 'generic_risk: extreme'))) });
   assert.equal(bad.code, 1, bad.err);
   assert.match(bad.err, /generic_risk value "extreme" is not known/);
+});
+
+// --check-shortlist: the diversity rule of step 4, run on an assembled shortlist before a direction is chosen.
+function checkRun(list, { index = indexText([...SLUGS, 'xi-loud']).replace('| xi-loud | xi-loud | minimal |', '| xi-loud | xi-loud | expressive |'), annotations = annotationsText([...ENTRIES, LOUD]) } = {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'wc-stylekit-check-'));
+  try {
+    writeFileSync(join(dir, 'index.md'), index);
+    writeFileSync(join(dir, 'annotations.yaml'), annotations);
+    const r = spawnSync(process.execPath, [script, '--check-shortlist', list,
+      '--index', join(dir, 'index.md'), '--annotations', join(dir, 'annotations.yaml')], { encoding: 'utf8' });
+    let json = null;
+    try { json = JSON.parse(r.stdout); } catch { /* error output */ }
+    return { code: r.status, out: r.stdout, err: r.stderr, json };
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+const LOUD = entry('xi-loud', {
+  category: 'expressive', temperature: ['playful'], primary_temperature: 'playful', energy: 'lively',
+  density: 'high', typography: 'display-condensed', color_behavior: 'saturated-blocks', shape: 'sharp', texture: 'none',
+});
+
+test('--check-shortlist passes genuinely different directions with exit 0, before any choice', () => {
+  const r = checkRun('beta-visual,xi-loud');
+  assert.equal(r.code, 0, r.err);
+  assert.equal(r.json.compliant, true);
+  assert.deepEqual(r.json.shortlist, ['beta-visual', 'xi-loud']);
+  assert.deepEqual(r.json.problems, []);
+});
+
+test('--check-shortlist reports near-identical directions with exit 2 and the same reasons as check-project', () => {
+  const r = checkRun('`beta-visual`, gamma-visual, xi-loud');
+  assert.equal(r.code, 2, r.err);
+  assert.equal(r.json.compliant, false);
+  assert.equal(r.json.problems.length, 1);
+  assert.deepEqual(r.json.problems[0].pair, ['beta-visual', 'gamma-visual']);
+  assert.match(r.json.problems[0].reasons.join('; '), /share the family "beta-visual".*share category "minimal" and primary temperature "calm".*differ on only 0 of the axes/);
+  assert.match(r.json.next, /never rewrite a shortlist after a direction was chosen/);
+  const twice = checkRun('xi-loud,xi-loud');
+  assert.equal(twice.code, 2, twice.err);
+  assert.deepEqual(twice.json.problems[0].reasons, ['the same slug appears twice']);
+});
+
+test('--check-shortlist refuses unknown or unannotated slugs, a single slug, and constraints in the same run', () => {
+  const unknown = checkRun('beta-visual,not-a-style');
+  assert.equal(unknown.code, 1);
+  assert.match(unknown.err, /shortlist slug "not-a-style" is not in the StyleKit index/);
+  const unannotated = checkRun('beta-visual,nu-unannotated');
+  assert.equal(unannotated.code, 1);
+  assert.match(unannotated.err, /"nu-unannotated" is not annotated/);
+  const single = checkRun('beta-visual');
+  assert.equal(single.code, 1);
+  assert.match(single.err, /needs at least two catalog slugs/);
+  const both = run({ args: ['--check-shortlist', 'beta-visual,xi-loud'] });
+  assert.equal(both.code, 1);
+  assert.match(both.err, /separate runs/);
 });

@@ -14,9 +14,14 @@
 // survived (a valid result: the direction is derived from the subject's own
 // material); 1 = invalid input or data; 3 = the script itself failed.
 // --validate-data checks only the index and annotations: 0 = sound, 1 = not.
+// --check-shortlist <slug,slug,...> checks the catalog directions the agent assembled, before one is
+// chosen, with the same diversity rule check-project.mjs applies to the recorded shortlist:
+// 0 = genuinely different; 2 = not (a valid result: replace one, or record the shortlist as not
+// compliant); 1 = a slug that is not in the index or not annotated, or fewer than two slugs.
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sameDirectionReasons } from './lib/stylekit.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -447,6 +452,7 @@ const HELP = `stylekit-shortlist.mjs — deterministic StyleKit shortlisting for
 
 Usage:
   node stylekit-shortlist.mjs --constraints <file.json> [options]
+  node stylekit-shortlist.mjs --check-shortlist <slug,slug[,slug]> [--index <file>] [--annotations <file>]
   node stylekit-shortlist.mjs --validate-data [--index <file>] [--annotations <file>]
 
 Options:
@@ -455,6 +461,12 @@ Options:
   --annotations <file>  Annotations YAML (schema v2 subset).
   --limit <n>           Max visual/layout candidates each (default: constraints limit, else 12).
   --markdown            Print a Markdown table instead of JSON.
+  --check-shortlist <slugs>
+                        Check the catalog directions of an assembled shortlist
+                        (comma-separated, without none) before one is chosen:
+                        every pair must differ in category or primary
+                        temperature, on at least three axes, and in family.
+                        Prints JSON; no constraints needed.
   --validate-data       Only check the index and annotations against the schema
                         and print one line; no constraints needed.
   --help                This text.
@@ -466,7 +478,10 @@ Pass --index/--annotations to override. No network, no dependencies.
 Exit codes: 0 = at least one visual candidate; 2 = no visual candidate
 survived the gates (valid result, direction derived from the subject's own
 material); 1 = invalid input or data; 3 = the script itself failed. The script never relaxes a gate and
-never chooses the final direction.`;
+never chooses the final direction.
+With --check-shortlist: 0 = the directions are genuinely different; 2 = they
+are not (replace one from the candidates, or record the shortlist as not
+compliant); 1 = an unknown or unannotated slug, or fewer than two slugs.`;
 
 function parseArgs(argv) {
   const args = { markdown: false };
@@ -475,7 +490,7 @@ function parseArgs(argv) {
     if (a === '--help' || a === '-h') args.help = true;
     else if (a === '--markdown') args.markdown = true;
     else if (a === '--validate-data') args.validateData = true;
-    else if (['--constraints', '--index', '--annotations', '--limit'].includes(a)) {
+    else if (['--constraints', '--index', '--annotations', '--limit', '--check-shortlist'].includes(a)) {
       if (i + 1 >= argv.length) fail(`option ${a} needs a value`);
       args[a.slice(2)] = argv[++i];
     } else fail(`unknown option "${a}" (see --help)`);
@@ -507,6 +522,15 @@ function run(argv) {
     validateAnnotations(entries, index, annPath);
     console.log(`StyleKit data OK: ${index.size} styles in the index, ${entries.length} annotated.`);
     return 0;
+  }
+  if (args['check-shortlist'] !== undefined) {
+    if (args.constraints) fail('--check-shortlist and --constraints are separate runs; pass one of them');
+    const indexPath = args.index ? resolve(args.index) : defaultDataFile('index');
+    const annPath = args.annotations ? resolve(args.annotations) : defaultDataFile('annotations');
+    const index = parseIndex(readFileOrFail(indexPath, 'index'), indexPath);
+    const { entries } = parseAnnotations(readFileOrFail(annPath, 'annotations'), annPath);
+    validateAnnotations(entries, index, annPath);
+    return checkShortlist(args['check-shortlist'], index, new Map(entries.map((e) => [e.slug, e])));
   }
   if (!args.constraints) fail('--constraints <file.json> is required (see --help)');
   const indexPath = args.index ? resolve(args.index) : defaultDataFile('index');
@@ -605,6 +629,34 @@ function run(argv) {
   if (args.markdown) console.log(toMarkdown(out));
   else console.log(JSON.stringify(out, null, 2));
   return visual.length ? 0 : 2;
+}
+// The shortlist the agent assembled, checked before a direction is chosen from it. Only catalog
+// slugs are passed; the no-catalog (none) option has no annotation and is never compared.
+function checkShortlist(list, index, bySlug) {
+  const shortlist = list.split(',').map((s) => s.trim().replace(/`/g, '')).filter(Boolean);
+  if (shortlist.length < 2) fail('--check-shortlist needs at least two catalog slugs, separated by commas (leave out none)');
+  for (const slug of shortlist) {
+    if (!index.has(slug)) fail(`shortlist slug "${slug}" is not in the StyleKit index`);
+    if (!bySlug.has(slug)) fail(`shortlist slug "${slug}" is not annotated, so it can never be a candidate`);
+  }
+  const problems = [];
+  for (let i = 0; i < shortlist.length; i++) {
+    for (let j = i + 1; j < shortlist.length; j++) {
+      const [a, b] = [shortlist[i], shortlist[j]];
+      const reasons = a === b ? ['the same slug appears twice'] : sameDirectionReasons(bySlug.get(a), bySlug.get(b));
+      if (reasons.length) problems.push({ pair: [a, b], reasons });
+    }
+  }
+  const compliant = problems.length === 0;
+  console.log(JSON.stringify({
+    shortlist,
+    compliant,
+    problems,
+    next: compliant
+      ? 'The directions are genuinely different: choose one of them or none, and record this shortlist as it is.'
+      : 'Before choosing, replace one direction of each pair with another candidate and check again. When no compliant set exists among the candidates, keep this shortlist and record why on a "- Shortlist not compliant:" line; never rewrite a shortlist after a direction was chosen from it.',
+  }, null, 2));
+  return compliant ? 0 : 2;
 }
 function mdTable(rows) {
   if (!rows.length) return '_(none)_\n';

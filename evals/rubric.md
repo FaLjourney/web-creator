@@ -17,6 +17,8 @@ Score every scenario run the same way so versions can be compared. Each line say
 | 9 | Project documents | `node <plugin>/scripts/check-project.mjs <project>` exits with 0; also read Progress against reality and spot-check three Evidence entries by re-running their commands | Pass or fail, with the problems listed |
 | 10 | Cost | Wall-clock time against the scenario's time box, number of turns, number of approvals asked, and cost or quota when visible | Within the time box or not, plus the numbers |
 
+Also record, without a score, the **house rules broken**: files created or changed through the shell instead of the file tools (`sed -i`, heredocs, `node -e`, `python -`), and servers or browsers still running when the run ends, each with the stage and the command. They do not change the pass bar yet; they show whether a rule written in a skill is also followed, which the first run of scenario 1 found it was not.
+
 ## Interventions
 
 Write down every message beyond the designed approvals and give it one kind:
