@@ -287,3 +287,49 @@ test('check-project runs the contract checks and accepts the Execution heading',
     assert.match(run(dir, checkProject).out, /WARN [^\n]*run-log.md exists but the brief has no "## Execution" section/);
   });
 });
+
+test('"none" followed by a capability name is a contradiction, never "none"', () => {
+  assert.deepEqual(capabilityList('none; add-3d').also, ['add-3d']);
+  assert.deepEqual(capabilityList('none; the owner wants no effects').also, []);
+  breaks({ 'docs/site-brief.md': brief(edit('- Forbidden capabilities: add-3d, anatomy, video-motion', '- Forbidden capabilities: none; add-3d')) }, /"Forbidden capabilities" says none but also names add-3d/);
+  // In the plan check the safer reading wins: a capability named after "none" in the forbidden list stays forbidden.
+  const plan = PLAN_TEMPLATE;
+  const cap = [...plan.matchAll(/^\s*capability: ([a-z0-9-]+)/gm)].map((m) => m[1]).find((c) => c !== 'none');
+  const contract = edit('- Forbidden capabilities: add-3d, anatomy, video-motion', `- Forbidden capabilities: none, ${cap}`);
+  breaks({ 'docs/site-brief.md': brief(contract), 'docs/experience-plan.md': plan }, new RegExp(`uses ${cap}, which the contract forbids`));
+});
+
+test('the approval date must be a real calendar date', () => {
+  breaks({ 'docs/site-brief.md': brief(edit('- Approved: 2026-12-12', '- Approved: 2026-99-99')) }, /"2026-99-99" is not a real date/);
+  breaks({ 'docs/site-brief.md': brief(edit('- Approved: 2026-12-12', '- Approved: 2026-02-30')) }, /"2026-02-30" is not a real date/);
+});
+
+test('the run log records the contract fingerprint, and a contract edited after the run started is an error', () => {
+  project(started(EXAMPLE), (dir) => {
+    const r = spawnSync(process.execPath, [script, dir, '--json'], { encoding: 'utf8' });
+    const fp = JSON.parse(r.stdout).fingerprint;
+    assert.match(fp, /^[0-9a-f]{12}$/);
+    assert.match(r.stdout, /does not record the contract fingerprint/);
+    const log = RUN_LOG_TEMPLATE.replace('- Fingerprint:', `- Fingerprint: ${fp}`);
+    writeFileSync(join(dir, 'docs', 'run-log.md'), log);
+    const ok = run(dir);
+    assert.equal(ok.code, 0, ok.out);
+    assert.doesNotMatch(ok.out, /WARN [^\n]*fingerprint/);
+    // Re-approving the same contract on another day keeps the fingerprint.
+    writeFileSync(join(dir, 'docs', 'site-brief.md'), brief(edit('- Approved: 2026-12-12', '- Approved: 2026-12-13'), { ticked: ['Brief', 'Architecture', 'Scaffold'] }));
+    assert.equal(run(dir).code, 0);
+    // A budget raised after the approval changes it.
+    writeFileSync(join(dir, 'docs', 'site-brief.md'), brief(edit('- Time budget: 3 hours of work', '- Time budget: 30 hours of work'), { ticked: ['Brief', 'Architecture', 'Scaffold'] }));
+    const changed = run(dir);
+    assert.equal(changed.code, 1, changed.out);
+    assert.match(changed.out, /ERROR [^\n]*the contract changed after the run started/);
+  });
+});
+
+test('an unknown option stops the check instead of being ignored', () => {
+  project({ 'docs/site-brief.md': brief(EXAMPLE) }, (dir) => {
+    const r = spawnSync(process.execPath, [script, dir, '--jsonn'], { encoding: 'utf8' });
+    assert.equal(r.status, 3, r.stdout + r.stderr);
+    assert.match(r.stderr, /Unknown option '--jsonn'/);
+  });
+});

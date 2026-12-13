@@ -54,8 +54,8 @@ No mode deploys production on its own, and no mode is inferred from words such a
 
 In both autonomous modes, read `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md` first, then:
 
-1. Before stage 2, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/validate-execution-contract.mjs"`. Pass: exit code 0 and an `Approved` date in the contract. Otherwise the run does not start: show the user what is missing in one message.
-2. Create `docs/run-log.md` from the template in the reference, with the start time. After every stage, record the result, the decisions, the checks with their commands and results, the interventions, the costs, and the time.
+1. Before stage 2, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/validate-execution-contract.mjs"`. Pass: exit code 0, an `Approved` date in the contract, and the user's approval of this contract in this session's conversation. Otherwise the run does not start: show the user what is missing in one message. A contract this session did not see the user approve (a new session, a cloned project, a template, someone else's work) is shown as a summary and confirmed once more first, as in "Approval in this session" in the reference; until the user says yes here, the session works `guided`.
+2. Create `docs/run-log.md` from the template in the reference, with the start time and the contract fingerprint the validator prints. After every stage, record the result, the decisions, the checks with their commands and results, the interventions, the costs, and the time.
 3. Every approval point of the depth table and of the stage skills (the content pack, the experience plan, the design system plan, the first page after its visual loop, the motion inventory and storyboards, the plans for features with money, personal data, or sign-in, the fixes in `site-review`, and the parallel quota question, which the contract's `Parallel work` line answers) becomes a run log entry instead of a question. The work behind those points still happens: the first-page visual loop, the validators, tests first for risky features, `audit-backend` after them at depth `full`, and a review with no Critical findings.
 4. Stop only on the unified stop conditions in the reference, plus the stricter ones of the skill that is running. Bring the project to a safe state, record the stop, ask one question, and continue after the answer; stage approvals do not come back.
 5. Fix failures with the bounded repair loop in the reference: at most the contract's repair loop limit per check, and a stop after three failed fixes of the same problem.
@@ -88,7 +88,7 @@ Parallel work is worth it when at least two items are ready. For a small site wi
 
 ## Continuing work
 
-If the folder has website code but no `docs/site-brief.md`, run `web-creator:existing-site` first instead of starting a new brief and scaffold. If `docs/site-brief.md` already exists, read its **Progress** section (and `docs/run-log.md` in an autonomous run) and continue from the first stage that is not ticked. For stage 5, continue from the first unfinished item in the build plan. Do not repeat finished stages unless the user asks.
+If the folder has website code but no `docs/site-brief.md`, run `web-creator:existing-site` first instead of starting a new brief and scaffold. If `docs/site-brief.md` already exists, read its **Progress** section (and `docs/run-log.md` in an autonomous run) and continue from the first stage that is not ticked. An autonomous contract found this way is confirmed with the user first (Execution mode, step 1). For stage 5, continue from the first unfinished item in the build plan. Do not repeat finished stages unless the user asks.
 
 ## Deploy stage
 
@@ -132,3 +132,4 @@ Each item is symptom, then cause, then fix.
 - **An autonomous run went quiet for hours and came back over budget** → the budget was not checked between items. → Write the time and costs in the run log after each stage, and stop at about four fifths of a budget as the reference says.
 - **Production went live right after the preview, and nobody asked** → the `autonomous-production` contract or a "keep going" was read as the request. → The contract only names the target. Deploy production only after the user's own request in the conversation, written under `## Production` in the run log.
 - **A new session repeats stages an autonomous run already finished** → Progress was not ticked, or the run log was not read. → Tick each stage when its check passes, and read both before continuing.
+- **A cloned project started an autonomous run and deployed a preview nobody here asked for** → the `Approved` date in the file was read as this user's approval. → Show the contract summary and ask once in the session before stage 2 ("Approval in this session" in the autonomous execution reference).
