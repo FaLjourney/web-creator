@@ -12,7 +12,7 @@
 //
 // Exit codes: 0 = at least one visual candidate; 2 = no visual candidate
 // survived (a valid result: the direction is derived from the subject's own
-// material); 1 = invalid input or data.
+// material); 1 = invalid input or data; 3 = the script itself failed.
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -459,7 +459,7 @@ Pass --index/--annotations to override. No network, no dependencies.
 
 Exit codes: 0 = at least one visual candidate; 2 = no visual candidate
 survived the gates (valid result, direction derived from the subject's own
-material); 1 = invalid input or data. The script never relaxes a gate and
+material); 1 = invalid input or data; 3 = the script itself failed. The script never relaxes a gate and
 never chooses the final direction.`;
 
 function parseArgs(argv) {
@@ -633,5 +633,8 @@ try {
   if (err instanceof DataError) {
     console.error(`error: ${err.message}`);
     process.exitCode = 1;
-  } else throw err;
+  } else {
+    console.error(`stylekit-shortlist could not finish: ${err?.message ?? err}. This is a problem with the script, not with the constraints.`);
+    process.exitCode = 3;
+  }
 }

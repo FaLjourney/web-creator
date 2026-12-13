@@ -6,7 +6,8 @@
 // guardrails) against the decision, cleanup, and experiments running on the same page and unit.
 // It checks that the recorded numbers agree with each other; it cannot check that the data is right.
 // Usage: node validate-experiments.mjs [project-root] [--today=YYYY-MM-DD] [--json]
-// Exit codes: 0 = no errors, 1 = errors found, 2 = nothing to check (no docs/experiments.md).
+// Exit codes: 0 = no errors, 1 = errors found, 2 = nothing to check (no docs/experiments.md), 3 = the check could
+// not run (an unknown option, a --today that is not a real date, or input it could not read).
 // Uses only the Node.js standard library (Node 18 or newer). Writes nothing and changes nothing.
 // The YAML subset is the one in references/experiment-design.md ("Experiments format").
 
@@ -14,6 +15,7 @@ import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, resolve, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseYaml, yamlBlocks } from './validate-experience-plan.mjs';
+import { filled, filledText, isDate, cliArgs, runCli, EXIT_COULD_NOT_RUN } from './lib/cli.mjs';
 
 // Must match the tables in references/experiment-design.md (a test checks this).
 export const STATUSES = ['idea', 'ready', 'running', 'analyzing', 'decided', 'stopped'];
@@ -30,10 +32,8 @@ const EXP_KEYS = ['id', 'status', 'page', 'hypothesis', 'variants', 'primary_met
   'exclusions', 'owner', 'start', 'analysis_date', 'flag', 'cleanup_by', 'overlap_note', 'result', 'decision', 'decision_reason', 'decided_by', 'cleanup',
   'stop_reason', 'lessons'];
 const ID = /^EXP-\d{3,}$/;
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const LATER = { idea: 0, ready: 1, running: 2, analyzing: 3, decided: 4, stopped: 2 };
 
-const filled = (v) => (typeof v === 'string' ? v.trim() !== '' : v !== null && v !== undefined);
 const isMap = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const num = (v) => typeof v === 'number' && Number.isFinite(v);
 const read = (p) => readFileSync(p, 'utf8');
@@ -165,7 +165,7 @@ export function checkExperiments(root, { today } = {}) {
     const failed = GATE.filter((k) => g[k] !== true);
     for (const k of GATE) if (typeof g[k] !== 'boolean') add('ERROR', path, eligibility.at(`eligibility.${k}`), `eligibility.${k} must be true or false`, 'answer each gate question with true or false');
     if (!filled(g.decision_owner)) add(active.length ? 'ERROR' : 'WARN', path, eligibility.at('eligibility'), 'eligibility.decision_owner is missing', 'name the person who decides ship, iterate, or kill');
-    if (!filled(g.checked) || !DATE.test(String(g.checked))) add('WARN', path, eligibility.at('eligibility.checked'), 'eligibility.checked has no date', 'write the date the gate was checked (YYYY-MM-DD)');
+    if (!filled(g.checked) || !isDate(g.checked)) add('WARN', path, eligibility.at('eligibility.checked'), 'eligibility.checked has no date', 'write the date the gate was checked (YYYY-MM-DD)');
     if (failed.length && active.length) add('ERROR', path, eligibility.at('eligibility'), `the eligibility gate fails (${failed.join(', ')}) but an experiment is ${active[0].e.status}`, 'fix the foundation first (instrumentation, copy, speed, the offer) and set the experiment back to idea; see "Low traffic" in references/growth-experiments.md');
     if (g.events_verified === true) {
       if (!Array.isArray(funnel?.v) || !funnel.v.length) add('ERROR', path, eligibility.at('eligibility.events_verified'), 'events_verified is true but there is no funnel', 'list the funnel steps with their events and how each was verified');
@@ -193,7 +193,8 @@ export function checkExperiments(root, { today } = {}) {
     else seen.set(e.id, e);
     if (!STATUSES.includes(e.status)) { add('ERROR', path, at('status'), `${name}: status ${filled(e.status) ? `"${e.status}" is not known` : 'is missing'}`, `use ${STATUSES.join(', ')}`); continue; }
     const level = LATER[e.status];
-    const need = (k, why, from = 1) => { if (level >= from && !filled(e[k])) add('ERROR', path, at(), `${name} (${e.status}) has no ${k}`, why); };
+    const TEXT = new Set(['hypothesis', 'primary_metric']);
+    const need = (k, why, from = 1) => { if (level >= from && !(TEXT.has(k) ? filledText(e[k]) : filled(e[k]))) add('ERROR', path, at(), `${name} (${e.status}) has no ${k}`, why); };
     need('hypothesis', 'write "Because <evidence>, changing <one thing> for <audience> will increase <primary metric>, without hurting <guardrails>"', 0);
     if (Array.isArray(e.primary_metric)) add('ERROR', path, at('primary_metric'), `${name} has ${e.primary_metric.length} primary metrics`, 'choose one primary metric that decides; move the others to guardrails or diagnostics');
     else need('primary_metric', 'name the one metric that decides, for example "completed sign-ups per eligible visitor"', 0);
@@ -210,7 +211,7 @@ export function checkExperiments(root, { today } = {}) {
     if (!UNITS.includes(e.unit)) add('ERROR', path, at('unit'), `${name}: unit ${filled(e.unit) ? `"${e.unit}" is not known` : 'is missing'}`, `use ${UNITS.join(', ')}`);
     for (const k of ['stop_rule', 'owner', 'exclusions']) need(k, { stop_rule: 'write when the analysis happens and the only reasons to stop early (harm, a bug, a legal or privacy risk)', owner: 'name who owns the experiment', exclusions: 'say how bots, staff, and internal traffic are excluded' }[k]);
     need('cleanup_by', 'set the date the losing variant and the flag are removed');
-    if (filled(e.cleanup_by) && !DATE.test(String(e.cleanup_by))) add('ERROR', path, at('cleanup_by'), `${name}: cleanup_by must be YYYY-MM-DD`, 'write a date');
+    if (filled(e.cleanup_by) && !isDate(e.cleanup_by)) add('ERROR', path, at('cleanup_by'), `${name}: cleanup_by "${e.cleanup_by}" is not a real date`, 'write YYYY-MM-DD');
     const split = Array.isArray(e.split) ? e.split : null;
     if (!split || !split.every(num) || split.length !== variants.length) add('ERROR', path, at('split'), `${name}: split must list one share per variant`, 'for example 50 and 50, in the order of the variants');
     else if (Math.abs(split.reduce((s, x) => s + x, 0) - 100) > 0.001) add('ERROR', path, at('split'), `${name}: split adds up to ${split.reduce((s, x) => s + x, 0)}, not 100`, 'write percentages that add up to 100');
@@ -241,9 +242,9 @@ export function checkExperiments(root, { today } = {}) {
     // Running and later
     if (level >= 2) {
       for (const k of ['start', 'analysis_date']) {
-        if (!filled(e[k]) || !DATE.test(String(e[k]))) add('ERROR', path, at(k), `${name} (${e.status}) has no ${k} date`, 'write YYYY-MM-DD');
+        if (!filled(e[k]) || !isDate(e[k])) add('ERROR', path, at(k), `${name} (${e.status}) has no ${k} date, or it is not a real date`, 'write YYYY-MM-DD');
       }
-      if (DATE.test(String(e.start ?? '')) && DATE.test(String(e.analysis_date ?? ''))) {
+      if (isDate(e.start) && isDate(e.analysis_date)) {
         const span = days(e.start, e.analysis_date);
         const want = Math.max(num(e.min_days) ? e.min_days : 0, needed ?? 0);
         if (span < want) add('ERROR', path, at('analysis_date'), `${name}: the analysis is ${span} days after the start, but the plan needs ${want}`, 'move the analysis date; reading early is peeking');
@@ -296,7 +297,7 @@ export function checkExperiments(root, { today } = {}) {
     }
     if (e.status === 'decided') {
       if (!filled(e.cleanup) && !filled(e.cleanup_by)) add('ERROR', path, at(), `${name} is decided but has no cleanup`, 'remove the losing variant and the flag, or set cleanup_by');
-      else if (!filled(e.cleanup) && DATE.test(String(e.cleanup_by ?? '')) && e.cleanup_by < day) add('WARN', path, at('cleanup_by'), `${name}: experiment code was due for removal on ${e.cleanup_by}`, 'remove the losing variant and the flag, and write what was removed in cleanup');
+      else if (!filled(e.cleanup) && isDate(e.cleanup_by) && e.cleanup_by < day) add('WARN', path, at('cleanup_by'), `${name}: experiment code was due for removal on ${e.cleanup_by}`, 'remove the losing variant and the flag, and write what was removed in cleanup');
       if (!filled(e.lessons)) add('WARN', path, at(), `${name} is decided but records no lesson`, 'write what was learned, also when it lost');
     }
   }
@@ -315,10 +316,11 @@ export function checkExperiments(root, { today } = {}) {
 // ---------- CLI ----------
 
 function main() {
-  const args = process.argv.slice(2);
-  const asJson = args.includes('--json');
-  const today = args.find((a) => a.startsWith('--today='))?.slice(8);
-  const root = resolve(args.find((a) => !a.startsWith('--')) ?? '.');
+  const { values, positionals } = cliArgs('validate-experiments', process.argv.slice(2), { booleans: ['json'], strings: ['today'] });
+  const asJson = values.json === true;
+  const today = values.today;
+  if (today !== undefined && !isDate(today)) { console.error(`validate-experiments: --today "${today}" is not a real date (YYYY-MM-DD).`); process.exit(EXIT_COULD_NOT_RUN); }
+  const root = resolve(positionals[0] ?? '.');
   if (!existsSync(root) || !statSync(root).isDirectory()) { console.error(`Not a folder: ${root}`); process.exit(2); }
   const r = checkExperiments(root, { today });
   if (!r.found) {
@@ -335,4 +337,4 @@ function main() {
   process.exit(errors ? 1 : 0);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main();
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) runCli('validate-experiments', main);

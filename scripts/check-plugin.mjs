@@ -1,15 +1,18 @@
 #!/usr/bin/env node
 // Read-only consistency checks for the web-creator plugin repository.
 // Usage: node scripts/check-plugin.mjs [plugin-root] [--json]
-// Exit codes: 0 = no errors, 1 = errors found, 2 = the folder is not a plugin.
+// Exit codes: 0 = no errors, 1 = errors found, 2 = the folder is not a plugin, 3 = the check could not run
+// (an unknown option, or a file it could not read).
 // Uses only the Node.js standard library (Node 18 or newer). Writes nothing.
 
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, relative, dirname, resolve } from 'node:path';
+import { cliArgs, exitOnCrash, isMap } from './lib/cli.mjs';
 
-const args = process.argv.slice(2);
-const asJson = args.includes('--json');
-const root = resolve(args.find((a) => !a.startsWith('--')) ?? '.');
+exitOnCrash('check-plugin');
+const { values: opts, positionals } = cliArgs('check-plugin', process.argv.slice(2), { booleans: ['json'] });
+const asJson = opts.json === true;
+const root = resolve(positionals[0] ?? '.');
 const errors = [];
 const add = (file, line, message, fix) => errors.push({ file: relative(root, file) || '.', line, message, fix });
 
@@ -86,6 +89,13 @@ function anchorsOf(text) {
 let plugin;
 try { plugin = JSON.parse(read(join(root, '.claude-plugin', 'plugin.json'))); }
 catch (e) { add(join(root, '.claude-plugin', 'plugin.json'), 1, `invalid JSON: ${e.message}`, 'fix the JSON syntax'); }
+if (plugin !== undefined && !isMap(plugin)) {
+  add(join(root, '.claude-plugin', 'plugin.json'), 1, `the manifest is ${plugin === null ? 'null' : Array.isArray(plugin) ? 'a list' : 'a single value'}, not an object`, 'write a JSON object with name, version, and description');
+  plugin = undefined;
+}
+if (plugin && (typeof plugin.name !== 'string' || !/^[a-z0-9-]+$/.test(plugin.name))) {
+  add(join(root, '.claude-plugin', 'plugin.json'), 1, `name ${JSON.stringify(plugin.name)} is not a kebab-case string`, 'set "name" to the plugin name, for example "web-creator"');
+}
 if (plugin && !/^\d+\.\d+\.\d+$/.test(plugin.version ?? '')) {
   add(join(root, '.claude-plugin', 'plugin.json'), 1, `version "${plugin.version}" is not MAJOR.MINOR.PATCH`, 'set a semantic version');
 }
@@ -93,8 +103,9 @@ const mpPath = join(root, '.claude-plugin', 'marketplace.json');
 if (existsSync(mpPath)) {
   try {
     const mp = JSON.parse(read(mpPath));
-    const names = (mp.plugins ?? []).map((p) => p.name);
-    if (plugin && !names.includes(plugin.name)) add(mpPath, 1, `no marketplace entry named "${plugin.name}"`, 'add the plugin to the plugins list');
+    if (!isMap(mp)) add(mpPath, 1, `the marketplace file is ${mp === null ? 'null' : Array.isArray(mp) ? 'a list' : 'a single value'}, not an object`, 'write a JSON object with name, owner, and plugins');
+    else if (!Array.isArray(mp.plugins) || mp.plugins.some((p) => !isMap(p))) add(mpPath, 1, '"plugins" is not a list of objects', 'write "plugins": [{ "name": ..., "source": ... }]');
+    else if (plugin && !mp.plugins.map((p) => p.name).includes(plugin.name)) add(mpPath, 1, `no marketplace entry named "${plugin.name}"`, 'add the plugin to the plugins list');
   } catch (e) { add(mpPath, 1, `invalid JSON: ${e.message}`, 'fix the JSON syntax'); }
 }
 

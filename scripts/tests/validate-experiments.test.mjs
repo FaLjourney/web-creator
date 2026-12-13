@@ -144,3 +144,17 @@ test('two running experiments on the same page and unit collide unless a note ke
     assert.equal(run(dir).code, 0);
   });
 });
+
+test('a number as hypothesis, an impossible date, a bad --today, and an unknown option are refused (#30)', () => {
+  const firstHypothesis = TEMPLATE.match(/^ {4}hypothesis: .*$/m)[0];
+  breaks(firstHypothesis, '    hypothesis: 0', /has no hypothesis/);
+  breaks('    cleanup_by: "2027-01-11"', '    cleanup_by: "2027-02-30"', /cleanup_by "2027-02-30" is not a real date/);
+  withDoc(TEMPLATE, (dir) => {
+    const bad = run(dir, '--today=2026-13-01');
+    assert.equal(bad.code, 3, bad.out);
+    assert.match(bad.out, /--today "2026-13-01" is not a real date/);
+    const typo = run(dir, '--todya=2026-12-12');
+    assert.equal(typo.code, 3, typo.out);
+    assert.match(typo.out, /Known options: --json, --today/);
+  });
+});

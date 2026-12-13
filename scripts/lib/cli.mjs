@@ -7,8 +7,9 @@
 // A crash never exits with 1, so "errors found" always means the check ran to the end.
 
 import { parseArgs } from 'node:util';
-import { existsSync, realpathSync } from 'node:fs';
-import { resolve, relative, isAbsolute, sep } from 'node:path';
+import { existsSync, realpathSync, readdirSync, lstatSync, statSync } from 'node:fs';
+import { resolve, relative, isAbsolute, sep, join } from 'node:path';
+import { spawnSync } from 'node:child_process';
 
 export const EXIT_COULD_NOT_RUN = 3;
 
@@ -77,6 +78,18 @@ export function exitOnCrash(name) {
   });
 }
 
+// Patterns of keys that must never sit in project files, with a label for each finding.
+export const SECRETS = [
+  [/sk_live_[A-Za-z0-9]{10,}/, 'Stripe live secret key'],
+  [/rk_live_[A-Za-z0-9]{10,}/, 'Stripe live restricted key'],
+  [/whsec_[A-Za-z0-9]{16,}/, 'Stripe webhook signing secret'],
+  [/xnd_production_[A-Za-z0-9]{10,}/, 'Xendit production key'],
+  [/sb_secret_[A-Za-z0-9_-]{10,}/, 'Supabase secret key'],
+  [/-----BEGIN (?:RSA |EC |OPENSSH |DSA |)PRIVATE KEY-----/, 'private key'],
+  [/AKIA[0-9A-Z]{16}/, 'AWS access key ID'],
+  [/gh[pousr]_[A-Za-z0-9]{36,}/, 'GitHub token'],
+];
+
 // Masks anything in a text excerpt that looks like a secret, keeping only its first few characters.
 export function redact(text, patterns) {
   let out = String(text ?? '');
@@ -104,4 +117,37 @@ export function projectPath(root, written) {
   } catch {
     return { path, inside: false };
   }
+}
+
+// The files of a project to scan for markers and secrets. In a Git repository: the files Git tracks or would
+// track (`git ls-files`); otherwise a walk of the folder. Symbolic links are never followed while walking, so
+// a link loop cannot hang the check and a link cannot pull in files from outside the project; a link that Git
+// lists is kept only when it points to a regular file inside the project. skipDirs are folder names to leave out.
+export function listProjectFiles(root, skipDirs = new Set()) {
+  const base = resolve(root);
+  const skipped = (p) => relative(base, p).split(/[\\/]/).some((part) => skipDirs.has(part));
+  const regularInside = (p) => {
+    let st;
+    try { st = lstatSync(p); } catch { return false; }
+    if (!st.isSymbolicLink()) return st.isFile();
+    if (!projectPath(base, relative(base, p)).inside) return false;
+    try { return statSync(p).isFile(); } catch { return false; }
+  };
+  if (existsSync(join(base, '.git'))) {
+    const git = spawnSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: base, encoding: 'utf8' });
+    if (git.status === 0) return { files: git.stdout.split('\0').filter(Boolean).map((f) => join(base, f)).filter((p) => !skipped(p) && regularInside(p)), git: true };
+  }
+  const out = [];
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      if (skipDirs.has(name)) continue;
+      const p = join(dir, name);
+      let st;
+      try { st = lstatSync(p); } catch { continue; }
+      if (st.isSymbolicLink()) continue;
+      if (st.isDirectory()) walk(p); else if (st.isFile()) out.push(p);
+    }
+  };
+  walk(base);
+  return { files: out, git: false };
 }

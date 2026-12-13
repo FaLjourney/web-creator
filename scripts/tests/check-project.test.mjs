@@ -3,7 +3,7 @@
 // thing, and checks that the script reports it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, statSync, rmSync, cpSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, statSync, rmSync, cpSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -691,5 +691,32 @@ test('Operate is optional in an older brief, but a ticked Operate needs docs/ope
     assert.equal(code, 1, out);
     assert.match(out, /ERROR docs\/site-brief\.md:\d+: Operate is ticked but docs\/operations\.md is missing/);
     assert.match(out, /WARN docs\/site-brief\.md:\d+: Operate is ticked but Deploy is not/);
+  });
+});
+
+test('a symlink loop does not hang the scan and a link out of the project is not read (#34)', { skip: process.platform === 'win32' && 'symlinks need extra rights on Windows' }, () => {
+  const outside = mkdtempSync(join(tmpdir(), 'wc-outside-'));
+  writeFileSync(join(outside, 'secret.js'), 'const k = "sk_live_abcdefghijklmnop1234";\n// TODO(content): from outside\n');
+  try {
+    withProject({}, (dir) => {
+      mkdirSync(join(dir, 'src'));
+      symlinkSync(join(dir, 'src'), join(dir, 'src', 'loop'));
+      symlinkSync(outside, join(dir, 'linked-outside'));
+      const r = spawnSync(process.execPath, [script, dir], { encoding: 'utf8', timeout: 20_000 });
+      assert.equal(r.error, undefined, 'the check did not finish');
+      const out = r.stdout + r.stderr;
+      assert.equal(r.status, 0, out);
+      assert.doesNotMatch(out, /from outside|Stripe live secret key/);
+    });
+  } finally { rmSync(outside, { recursive: true, force: true }); }
+});
+
+test('a TODO excerpt masks a key, and an unknown option stops the check (#30, #34)', () => {
+  withProject({ 'index.html': '<h1>Studio Napas</h1>\n<!-- TODO(content): use key sk_live_abcdefghijklmnop1234 later -->\n' }, (dir) => {
+    const { out } = run(dir);
+    assert.match(out, /TODO\(content\): use key sk_liv…\[redacted\]/);
+    assert.doesNotMatch(out, /abcdefghijklmnop1234/);
+    const r = spawnSync(process.execPath, [script, dir, '--jsno'], { encoding: 'utf8' });
+    assert.equal(r.status, 3, r.stdout + r.stderr);
   });
 });

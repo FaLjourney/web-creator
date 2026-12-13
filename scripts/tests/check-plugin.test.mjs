@@ -293,3 +293,17 @@ test('an index without provenance or attribution is an error', () => {
     assert.match(r.out, /ERROR references\/stylekit\/index\.md:1: the StyleKit index header does not record the MIT license/);
   });
 });
+
+test('a manifest that is null or a list is an error, not a crash, and an unknown option stops the check (#30)', () => {
+  withCopy((dir) => {
+    writeFileSync(join(dir, '.claude-plugin', 'plugin.json'), 'null\n');
+    writeFileSync(join(dir, '.claude-plugin', 'marketplace.json'), '[]\n');
+    const r = run(dir);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /plugin\.json:1: the manifest is null, not an object/);
+    assert.match(r.out, /marketplace\.json:1: the marketplace file is a list, not an object/);
+    assert.doesNotMatch(r.out, /Cannot read properties/);
+  });
+  const typo = spawnSync(process.execPath, [script, repo, '--jsn'], { encoding: 'utf8' });
+  assert.equal(typo.status, 3, typo.stdout + typo.stderr);
+});

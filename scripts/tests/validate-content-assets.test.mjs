@@ -3,7 +3,7 @@
 // temporary project with the files it names, breaks one rule, and checks that the validator reports it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, statSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, statSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -288,5 +288,35 @@ test('the script changes no files', () => {
     run(dir);
     run(dir, '--production', '--json');
     assert.equal(snapshot(), before);
+  });
+});
+
+test('alt: false, an impossible review date, and a path out of the project are errors (#30, #34)', () => {
+  breaks(`    alt: "Roti Kenanga's storefront at 6 am, with the morning bread in the window"`, '    alt: false', /ERROR [^\n]*has no alt text|WARN [^\n]*has no alt text/);
+  breaks('    review_by: "2027-06-12"', '    review_by: "2027-99-99"', /review_by "2027-99-99" is not a real date/);
+  breaks('    file: public/images/storefront.webp', '    file: ../outside.webp', /file "\.\.\/outside\.webp" is outside the project/);
+});
+
+test('an asset that links out of the project is never read (#34)', { skip: process.platform === 'win32' && 'symlinks need extra rights on Windows' }, () => {
+  const outside = mkdtempSync(join(tmpdir(), 'wc-outside-'));
+  writeFileSync(join(outside, 'big.webp'), 'x'.repeat(4096));
+  try {
+    withProject(TEMPLATE, { 'public/images/storefront.webp': null }, (dir) => {
+      symlinkSync(join(outside, 'big.webp'), join(dir, 'public/images/storefront.webp'));
+      const { code, out } = run(dir);
+      assert.equal(code, 1, out);
+      assert.match(out, /file "public\/images\/storefront\.webp" is outside the project/);
+    });
+  } finally { rmSync(outside, { recursive: true, force: true }); }
+});
+
+test('a TODO(content) excerpt never prints a key, and an unknown option stops the check (#30, #34)', () => {
+  withProject(TEMPLATE, { 'src/index.html': '<p>TODO(content) ask owner, test key sk_live_abcdefghijklmnop1234</p>\n' }, (dir) => {
+    const { out } = run(dir, '--production');
+    assert.match(out, /TODO\(content\) ask owner/);
+    assert.doesNotMatch(out, /sk_live_abcdefghijklmnop1234/);
+    const typo = run(dir, '--productionn');
+    assert.equal(typo.code, 3, typo.out);
+    assert.match(typo.out, /Known options: --json, --production/);
   });
 });

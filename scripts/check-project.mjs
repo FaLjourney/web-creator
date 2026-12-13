@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 // Read-only checks for the documents of a website project built with web-creator.
 // Usage: node check-project.mjs [project-root] [--json]
-// Exit codes: 0 = no errors, 1 = errors found, 2 = not a web-creator project (no docs/site-brief.md).
+// Exit codes: 0 = no errors, 1 = errors found, 2 = not a web-creator project (no docs/site-brief.md),
+// 3 = the check could not run (an unknown option, or a file it could not read).
+// Symbolic links are not followed while scanning files, and excerpts of TODO lines are shown with anything that
+// looks like a secret masked.
 // Uses only the Node.js standard library (Node 18 or newer). Writes nothing and changes nothing;
 // in a Git repository it runs `git ls-files`, which only reads.
 // When docs/content-assets.md (or .yaml) exists, it also runs the checks of validate-content-assets.mjs;
@@ -20,10 +23,12 @@ import { checkContentAssets } from './validate-content-assets.mjs';
 import { checkDataMigration } from './validate-data-migration.mjs';
 import { checkExperiments } from './validate-experiments.mjs';
 import { checkExecution } from './validate-execution-contract.mjs';
+import { cliArgs, exitOnCrash, listProjectFiles, redact, SECRETS } from './lib/cli.mjs';
 
-const args = process.argv.slice(2);
-const asJson = args.includes('--json');
-const root = resolve(args.find((a) => !a.startsWith('--')) ?? '.');
+exitOnCrash('check-project');
+const { values: opts, positionals } = cliArgs('check-project', process.argv.slice(2), { booleans: ['json'] });
+const asJson = opts.json === true;
+const root = resolve(positionals[0] ?? '.');
 const findings = [];
 const rel = (p) => relative(root, p).split('\\').join('/') || '.';
 const add = (level, file, line, message, fix) => findings.push({ level, file: rel(file), line, message, fix });
@@ -295,42 +300,23 @@ if (existsSync(opsPath)) {
 const SKIP_DIRS = new Set(['.git', 'node_modules', '.next', '.nuxt', '.svelte-kit', '.astro', '.vercel', '.turbo', '.cache',
   'dist', 'build', 'out', 'coverage', 'vendor', 'target', '.venv', 'venv', '__pycache__']);
 const BINARY = /\.(png|jpe?g|gif|webp|avif|ico|svgz|woff2?|ttf|otf|eot|mp4|webm|mp3|wav|pdf|zip|gz|glb|gltf|bin|hdr|ktx2|lock)$/i;
-function walk(dir, out = []) {
-  for (const name of readdirSync(dir)) {
-    if (SKIP_DIRS.has(name)) continue;
-    const p = join(dir, name);
-    const st = statSync(p);
-    if (st.isDirectory()) walk(p, out); else out.push(p);
-  }
-  return out;
-}
-let files;
-const git = existsSync(join(root, '.git')) ? spawnSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' }) : null;
-if (git && git.status === 0) {
-  files = git.stdout.split('\0').filter(Boolean).map((f) => join(root, f)).filter((p) => existsSync(p) && !p.split(/[\\/]/).some((part) => SKIP_DIRS.has(part)));
+const listed = listProjectFiles(root, SKIP_DIRS);
+let files = listed.files;
+const tracked = (f) => spawnSync('git', ['ls-files', '--error-unmatch', '--', rel(f)], { cwd: root }).status === 0;
+if (listed.git) {
   for (const f of files) {
     const base = f.split(/[\\/]/).pop();
-    if (/^\.env(\..+)?$/.test(base) && base !== '.env.example' && spawnSync('git', ['ls-files', '--error-unmatch', rel(f)], { cwd: root }).status === 0) {
+    if (/^\.env(\..+)?$/.test(base) && base !== '.env.example' && tracked(f)) {
       add('ERROR', f, 1, 'an environment file is committed to Git', 'remove it from Git, add it to .gitignore, and rotate every key it held');
     }
     if (rel(f).startsWith('backups/')) {
-      const committed = spawnSync('git', ['ls-files', '--error-unmatch', rel(f)], { cwd: root }).status === 0;
+      const committed = tracked(f);
       add('ERROR', f, 1, committed ? 'a backup file is committed to Git' : 'a backup file is not ignored by Git', 'backups hold personal data: add backups/ to .gitignore, remove the file from Git, and keep backups in an access-controlled place');
     }
   }
 } else {
-  files = walk(root).filter((p) => { const b = p.split(/[\\/]/).pop(); return !/^\.env(\..+)?$/.test(b) || b === '.env.example'; });
+  files = files.filter((p) => { const b = p.split(/[\\/]/).pop(); return !/^\.env(\..+)?$/.test(b) || b === '.env.example'; });
 }
-const SECRETS = [
-  [/sk_live_[A-Za-z0-9]{10,}/, 'Stripe live secret key'],
-  [/rk_live_[A-Za-z0-9]{10,}/, 'Stripe live restricted key'],
-  [/whsec_[A-Za-z0-9]{16,}/, 'Stripe webhook signing secret'],
-  [/xnd_production_[A-Za-z0-9]{10,}/, 'Xendit production key'],
-  [/sb_secret_[A-Za-z0-9_-]{10,}/, 'Supabase secret key'],
-  [/-----BEGIN (?:RSA |EC |OPENSSH |DSA |)PRIVATE KEY-----/, 'private key'],
-  [/AKIA[0-9A-Z]{16}/, 'AWS access key ID'],
-  [/gh[pousr]_[A-Za-z0-9]{36,}/, 'GitHub token'],
-];
 const todo = { content: 0, shortcut: 0 };
 // Media and fonts loaded from another host: each host should be mentioned in a project document.
 const REMOTE_MEDIA = /https?:\/\/([a-z0-9.-]+\.[a-z]{2,})\/[^\s"'()<>]*?\.(?:png|jpe?g|gif|webp|avif|svg|mp4|webm|mov|mp3|wav|ogg|woff2?|ttf|otf|glb|gltf|riv|lottie)\b|https?:\/\/(fonts\.googleapis\.com|fonts\.bunny\.net|use\.typekit\.net|api\.fontshare\.com)\b/gi;
@@ -349,7 +335,7 @@ for (const f of files) {
       if (!t.includes(`TODO(${kind})`) || inDocs) continue;
       todo[kind]++;
       const live = kind === 'content' && ticked('Review');
-      add(live ? 'WARN' : 'INFO', f, i + 1, `TODO(${kind})${t.split(`TODO(${kind})`)[1]?.slice(0, 80) ?? ''}`.trim(), live ? 'replace the draft before release' : 'listed for the report');
+      add(live ? 'WARN' : 'INFO', f, i + 1, redact(`TODO(${kind})${t.split(`TODO(${kind})`)[1]?.slice(0, 80) ?? ''}`.trim(), SECRETS), live ? 'replace the draft before release' : 'listed for the report');
     }
     if (!inDocs) {
       if (/\blorem ipsum\b/i.test(t)) add('WARN', f, i + 1, 'lorem ipsum', 'write a realistic draft marked TODO(content) instead; lorem ipsum never goes live');
@@ -591,7 +577,7 @@ if (ticked('Design system') && existsSync(designPath)) {
 }
 
 // 10. Links in project documents
-const docFiles = [join(root, 'README.md'), ...(existsSync(join(root, 'docs')) ? walk(join(root, 'docs')) : [])].filter((p) => p.endsWith('.md') && existsSync(p));
+const docFiles = [join(root, 'README.md'), ...(existsSync(join(root, 'docs')) ? listProjectFiles(join(root, 'docs'), SKIP_DIRS).files : [])].filter((p) => p.endsWith('.md') && existsSync(p));
 for (const f of docFiles) {
   const inFence = fenceTracker();
   read(f).split(/\r?\n/).forEach((t, i) => {
