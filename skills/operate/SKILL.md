@@ -19,7 +19,7 @@ Read `docs/site-brief.md` (Depth, Measure of success, Stack, Other integrations,
 5. **Propose the scheduled files** (when the repository is on GitHub): `.github/dependabot.yml` for each package manager in the stack, and `.github/workflows/scheduled-checks.yml` with `lighthouserc.json`, adapted from the reference to the stack's install and audit commands and the production URL. Show what each file runs and when, then write them with the Write tool only after the user says yes. They take effect when the user commits and pushes them.
 6. **Guide the sign-ups the user does themselves**: the uptime monitor (and a test alert that the owner confirms arrived), error tracking when the depth needs it, automatic backups on the database host. The user signs in and pastes any key into the host's environment settings, never into the chat.
 7. **First restore test** for sites with a database (`full` depth): follow the restore test under "Backups" in the reference and drill 2 of `${CLAUDE_PLUGIN_ROOT}/references/recovery.md`, into a copy, with the user's approval for anything created or removed on the host. Record the result. A site whose data cannot be restored yet gets that as the first Finding, Severity Critical.
-8. **Check and report** (see Check).
+8. **Check and report** (see Check). When the check passes, tick **Operate** in the brief's Progress section (add the line under **Deploy** when an older brief has none).
 
 ## Run
 

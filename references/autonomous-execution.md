@@ -22,7 +22,7 @@ Depth stays separate from the mode. `quick`, `standard`, and `full` still decide
 
 ## The contract
 
-The contract is the `## Execution` section of `docs/site-brief.md`, written in step 5 of `site-brief` and approved together with the brief. Field names and the keywords in the Values column stay in English because the validator reads them; the details after them are written in the user's language. "The autonomous modes" below means `autonomous-preview` and `autonomous-production`.
+The contract is the `## Execution` section of `docs/site-brief.md`, written in "Choose how Claude works" in `site-brief` and approved together with the brief. Field names and the keywords in the Values column stay in English because the validator reads them; the details after them are written in the user's language. "The autonomous modes" below means `autonomous-preview` and `autonomous-production`.
 
 | Field | Values | Rule |
 |---|---|---|

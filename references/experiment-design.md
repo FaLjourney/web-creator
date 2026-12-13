@@ -2,7 +2,7 @@
 
 In this file, `<plugin>` is the web-creator plugin folder, the one that holds `references/`, `skills/`, and `scripts/`. Put that folder's full path in its place before reading a file or running a command.
 
-Reference for steps 3 to 5 of the `growth-experiments` skill: metrics, sample size and duration, assignment, building variants, the checks before launch, and the format of `docs/experiments.md` that `scripts/validate-experiments.mjs` reads. The workflow is in `growth-experiments.md`, the analysis in `experiment-analysis.md`.
+Reference for the "Prioritize hypotheses", "Design one experiment", and "Build and verify variants" steps of the `growth-experiments` skill: metrics, sample size and duration, assignment, building variants, the checks before launch, and the format of `docs/experiments.md` that `scripts/validate-experiments.mjs` reads. The workflow is in `growth-experiments.md`, the analysis in `experiment-analysis.md`.
 
 ## Metrics
 

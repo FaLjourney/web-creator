@@ -233,6 +233,7 @@ Choose the **Depth** from the answers: `full` when there is any sign-in, payment
 - [ ] Pages and features
 - [ ] Review
 - [ ] Deploy
+- [ ] Operate
 ~~~
 
 ## 7. Check and confirm

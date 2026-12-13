@@ -2,7 +2,7 @@
 
 In this file, `<plugin>` is the web-creator plugin folder, the one that holds `references/`, `skills/`, and `scripts/`. Put that folder's full path in its place before reading a file or running a command.
 
-Reference for steps 6 to 8 of the `growth-experiments` skill. The design rules and the document format are in `experiment-design.md`, the workflow in `growth-experiments.md`.
+Reference for the "Launch and monitor guardrails", "Analyze and decide", and "Clean up and record lessons" steps of the `growth-experiments` skill. The design rules and the document format are in `experiment-design.md`, the workflow in `growth-experiments.md`.
 
 ## While it runs
 

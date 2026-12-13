@@ -107,9 +107,11 @@ Right after the brief, Claude sets a depth from the risk of the site and writes 
 
 | Depth | For | Approvals |
 |---|---|---|
-| `quick` | Content only, about 3 pages or fewer, no sign-in, no payments, no personal data stored by the site | Three: brief and stack, the first page after its visual check, and the review result. Architecture is skipped |
-| `standard` | Still no sign-in, payments, or stored personal data, but more pages, a blog, or a CMS | After the brief, after the design system with the first page, and after the review |
+| `quick` | Content only, about 3 pages or fewer, no sign-in, no payments, no personal data stored by the site | Three stage approvals: brief and stack, the first page after its visual check, and the review result. Architecture is skipped |
+| `standard` | Still no sign-in, payments, or stored personal data, but more pages, a blog, or a CMS | After the brief, the architecture when there is one, the first page (which also approves the design system plan Claude showed you before it), the motion plan when the site has motion, and the review |
 | `full` | Any sign-in, payments, or personal data stored by the site | After every stage, plus plan approval before features that touch money, personal data, or sign-in |
+
+In every depth, Claude also asks before fixing review findings, before the first parallel batch, and for each operate setup item, and you run the deploy. The full table is "Approval points" in the `new-site` skill.
 
 You can ask for a deeper mode at any time. You cannot get a lighter one than the risk allows: a site with accounts or money is always `full`. Every depth keeps the checks that matter: evidence before "done", the secret search, the visual check of the first page, a review with no Critical findings, and a production deploy only when you run it or ask for it.
 

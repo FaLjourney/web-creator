@@ -51,7 +51,7 @@ Record the provider's sending limits (per second, per day, per month on the plan
 
 - In development: every email is caught locally (Mailpit, or the provider's test mode); a test checks that the right template is queued once per action.
 - In staging: send to the team's real inboxes at Gmail and Outlook and check the headers for PASS.
-- After deploy: sign up and reset a password with a real address; `deploy` step 4 already asks for this.
+- After deploy: sign up and reset a password with a real address; "Verify after deploy" in `deploy` already asks for this.
 
 ## Version notes
 

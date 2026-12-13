@@ -36,22 +36,31 @@ Launch every sub-agent of a batch in **one message** with several agent calls. I
 - The item to build and its entry in the brief or `docs/architecture.md`.
 - The list of files it may create or change.
 - The components and migrations the main session has prepared for this item, and the plan the user approved when there is one.
-- Completion criteria: the lint, type check, and test commands for the item from `docs/stack.md`, and whether tests that use the local database are safe to run.
+- Completion criteria: what must be true of the item, and the lint, type check, and test commands from `docs/stack.md` that the main session will run on it after the batch (the builders have no shell).
 - A request for a report in the format given in the agent file.
 
 ## Rules for sub-agents
 
 - Change only the files on their list. Needs outside it are written in the report, not done.
-- Do not install packages, do not run a full build, a dev server, a browser, or migrations, and do not run git commands that change anything. All of these can clash between sub-agents.
-- Tests that use the same local database can interfere with each other when run at the same time. Unless the stack's tests are isolated (for example each test inside a transaction that is rolled back), sub-agents only write such tests and the main session runs them.
+- The builders have no shell: their tools are Read, Write, Edit, Glob, and Grep. They cannot install packages, build, run tests or migrations, start a server, or run git, so nothing they do can clash in the shell or reach the network through it. They write tests; the main session runs them after the batch.
+- Never open `.env` files or other files that hold secrets.
 - Do not change `docs/` and do not tick Progress.
 - Cannot ask the user. Unclear points are decided from the project documents and recorded as assumptions; unclear points involving money, permissions, or personal data stop the work and are reported.
 
+## What is enforced, and what is only asked
+
+Removing the shell is enforced by the agent definitions: a builder cannot run a command. The rest is not enforced by the agents themselves. Write and Edit can still reach a file outside the list, and Read can open a file such as `.env`, because Claude Code's tool list has no per-path limit for an agent, and a plugin agent's own hooks and permission mode are ignored. The prose rules above are instructions, not a security boundary. Two things close most of the gap:
+
+- **The file list is checked after the batch** (step 1 below). A change outside the list is found by the main session's `git status`, not trusted from the report.
+- **Secret files are denied to every session**, the builders included, by a permission rule in the project's `.claude/settings.json`: `"permissions": { "deny": ["Read(./.env)", "Read(./.env.local)", "Read(./.env.*.local)", "Read(./.env.production)", "Edit(./.env)", "Edit(./.env.local)", "Edit(./.env.*.local)", "Edit(./.env.production)"] }`, plus any other secret file the stack uses. The patterns name files one by one so that `.env.example` stays readable; a wildcard such as `.env.*` would hide it too. `scaffold` and `existing-site` offer to add it, and it is added only after the user's yes because it changes their settings. Without it, a secret file is protected only by the instruction.
+
+A worktree per builder (`isolation: worktree`) would keep writes out of the main folder, but it branches from the last commit, so the uncommitted shared components a batch depends on would be missing, and every batch would need a merge. It is not used for that reason.
+
 ## After the batch
 
-1. Check every sub-agent's changes through the diff (for example `git status` and `git diff`), not only their reports. Files outside the list that changed are reverted or checked again.
+1. Check every sub-agent's changes through the diff (for example `git status --porcelain` and `git diff`), not only their reports. Compare the changed paths with the union of the batch's file lists: a file outside every list that changed is reverted (`git checkout -- <file>`, or the user's copy when it was never committed) and the item is redone sequentially.
 2. Handle the reported shared needs (components, dependencies, environment variables, seeders) in the main session.
-3. Run build, lint, type check, and the full test suite. When a browser tool is available, open every new page and flow at mobile and desktop widths, as in "After the page is done" in `build-page` and step 4 of `build-feature`.
+3. Run build, lint, type check, and the full test suite, including the tests the builders wrote; their completion criteria are judged from these runs. When a browser tool is available, open every new page and flow at mobile and desktop widths, as in "After the page is done" in `build-page` and "Verify and record" in `build-feature`.
 4. For features that touch sign-in, permissions, money, or personal data, run `audit-backend` scoped to that feature.
 5. Update the item statuses and Evidence columns in the build plan from the checks the main session ran (not from the sub-agents' reports), record new components in `docs/design-system.md`, then report to the user: what is done, what was skipped, and the problems found while merging.
 

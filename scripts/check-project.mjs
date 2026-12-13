@@ -156,15 +156,16 @@ if (depth && depth !== 'full') {
 
 // 3. Progress
 const progress = findSection(briefSecs, 'Progress');
+// Operate came after the first briefs were written, so it is checked on its own and a brief without the line is still valid.
+const ORDER = ['Brief', 'Architecture', 'Scaffold', 'Design system', 'Pages and features', 'Review', 'Deploy'];
 const stages = {};
 for (const l of progress?.lines ?? []) {
   const m = l.text.match(/^\s*-\s*\[( |x|X)\]\s*(.+)$/);
   if (!m) continue;
   const label = m[2].trim();
-  const key = ['Brief', 'Architecture', 'Scaffold', 'Design system', 'Pages and features', 'Review', 'Deploy'].find((k) => label.toLowerCase().startsWith(k.toLowerCase()));
+  const key = [...ORDER, 'Operate'].find((k) => label.toLowerCase().startsWith(k.toLowerCase()));
   if (key) stages[key] = { ticked: m[1] !== ' ', label, n: l.n };
 }
-const ORDER = ['Brief', 'Architecture', 'Scaffold', 'Design system', 'Pages and features', 'Review', 'Deploy'];
 for (const k of ORDER) if (!stages[k]) add('ERROR', briefPath, progress?.line ?? 1, `Progress has no "${k}" line`, 'restore the Progress checklist from the template');
 const ticked = (k) => stages[k]?.ticked;
 const archNotNeeded = ticked('Architecture') && /not needed/i.test(stages.Architecture.label) && !/\(or: not needed\)/i.test(stages.Architecture.label);
@@ -182,13 +183,13 @@ ORDER.forEach((k, i) => {
   }
   add('WARN', briefPath, stages[k].n, `"${k}" is ticked but the earlier stage "${gap}" is not`, 'tick stages in order, or write why one was skipped');
 });
-if (ticked('Brief') && !existsSync(stackPath)) add('ERROR', briefPath, stages.Brief.n, 'Brief is ticked but docs/stack.md is missing', 'write docs/stack.md (site-brief skill, step 4d)');
+if (ticked('Brief') && !existsSync(stackPath)) add('ERROR', briefPath, stages.Brief.n, 'Brief is ticked but docs/stack.md is missing', 'write docs/stack.md (site-brief skill, "Write docs/stack.md")');
 if (ticked('Architecture') && !archNotNeeded && !existsSync(archPath)) add('ERROR', briefPath, stages.Architecture.n, 'Architecture is ticked but docs/architecture.md is missing', 'write it, or tick "Architecture: not needed" for a site without a backend');
 if (ticked('Scaffold')) {
   for (const f of ['CLAUDE.md', '.gitignore']) {
     if (!existsSync(join(root, f))) add('ERROR', briefPath, stages.Scaffold.n, `Scaffold is ticked but ${f} is missing`, 'create it with the file tools (scaffold skill), then confirm it exists before reporting');
   }
-  if (!existsSync(join(root, '.git'))) add('WARN', briefPath, stages.Scaffold.n, 'Scaffold is ticked but the folder is not a Git repository', 'run git init (scaffold skill, step 9); the first commit still waits for the user');
+  if (!existsSync(join(root, '.git'))) add('WARN', briefPath, stages.Scaffold.n, 'Scaffold is ticked but the folder is not a Git repository', 'run git init (scaffold skill, the .gitignore and Git step); the first commit still waits for the user');
 }
 if (ticked('Design system') && !existsSync(join(root, 'docs', 'design-system.md'))) add('ERROR', briefPath, stages['Design system'].n, 'Design system is ticked but docs/design-system.md is missing', 'write docs/design-system.md');
 if (ticked('Review')) {
@@ -268,6 +269,8 @@ if (existsSync(decisionsPath)) {
 // 7. Operations after release (operate skill): the plan exists once the site is live, and no check is overdue
 const opsPath = join(root, 'docs', 'operations.md');
 if (ticked('Deploy') && !existsSync(opsPath)) add('WARN', briefPath, stages.Deploy.n, 'Deploy is ticked but docs/operations.md is missing', 'run the operate skill (setup): monitoring, backups, and scheduled checks');
+if (ticked('Operate') && !existsSync(opsPath)) add('ERROR', briefPath, stages.Operate.n, 'Operate is ticked but docs/operations.md is missing', 'run the operate skill (setup), or untick Operate');
+if (ticked('Operate') && !ticked('Deploy')) add('WARN', briefPath, stages.Operate.n, 'Operate is ticked but Deploy is not', 'operations start after the first production deploy');
 if (existsSync(opsPath)) {
   const opsSecs = sections(read(opsPath));
   const schedule = findSection(opsSecs, 'Schedule');
@@ -402,7 +405,7 @@ if (existsSync(join(root, 'docs', 'experiments.md'))) {
 if (findSection(briefSecs, 'Execution')) {
   findings.push(...checkExecution(root, { scanSecrets: false }).findings);
 } else if (existsSync(join(root, 'docs', 'run-log.md'))) {
-  add('WARN', join(root, 'docs', 'run-log.md'), 1, 'docs/run-log.md exists but the brief has no "## Execution" section', 'add the contract the user approved (site-brief skill, step 5), or keep the run log as notes only');
+  add('WARN', join(root, 'docs', 'run-log.md'), 1, 'docs/run-log.md exists but the brief has no "## Execution" section', 'add the contract the user approved (site-brief skill, "Choose how Claude works"), or keep the run log as notes only');
 }
 
 // 9d. Style direction (StyleKit selection record; only once the Design system stage is ticked)

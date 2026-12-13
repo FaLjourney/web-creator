@@ -6,7 +6,8 @@
 // backups, cutover, rollback), open quarantine rows, and secrets or personal data written into the documents.
 // It checks the plan and the recorded evidence; it cannot check the data itself.
 // Usage: node validate-data-migration.mjs [project-root] [--json]
-// Exit codes: 0 = no errors, 1 = errors found, 2 = nothing to check (no docs/data-migration.md or .yaml).
+// Exit codes: 0 = no errors, 1 = errors found, 2 = nothing to check (no docs/data-migration.md or .yaml),
+// 3 = could not run (unknown option, unreadable input).
 // Uses only the Node.js standard library (Node 18 or newer). Writes nothing and changes nothing.
 // The YAML subset is the one in references/migration-mapping.md ("Manifest format").
 
@@ -14,6 +15,7 @@ import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, resolve, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseYaml, yamlBlocks } from './validate-experience-plan.mjs';
+import { filled, isMap, cliArgs, runCli, projectPath } from './lib/cli.mjs';
 
 // Must match the tables in references/migration-mapping.md (a test checks this).
 export const PHASES = ['planned', 'dry-run', 'cutover', 'done', 'rolled-back'];
@@ -27,7 +29,10 @@ export const COUNT_KEYS = ['source', 'created', 'updated', 'unchanged', 'skipped
 export const HEADINGS = ['Source and target', 'Inventory', 'Mapping', 'Transform rules', 'Dry-run results', 'Quarantine', 'Cutover plan', 'Verification', 'Rollback', 'Result'];
 const TOP_KEYS = ['version', 'phase', 'source', 'target', 'old_urls', 'redirects', 'entities', 'dry_run', 'backup', 'cutover', 'rollback', 'exports'];
 const ENTITY_KEYS = ['id', 'kind', 'source', 'target', 'source_id', 'natural_key', 'upsert_on', 'statuses', 'unknown_status', 'missing', 'personal_data',
-  'passwords', 'hash_algorithm', 'roles', 'money', 'reconcile', 'timezone', 'asset_ids', 'counts', 'verification', 'notes'];
+  'passwords', 'hash_algorithm', 'roles', 'money', 'currency', 'reconcile', 'timezone', 'asset_ids', 'counts', 'verification', 'notes'];
+// Currencies stored with factor 1: IDR has no minor unit in practice, the others have none at all.
+export const FACTOR_ONE = ['IDR', 'JPY', 'KRW', 'VND', 'CLP', 'PYG', 'UGX', 'ISK', 'XAF', 'XOF'];
+const TIMES_100 = /(?:times|×|\bx|\*)\s*100\b|\b100\s*(?:times|×|x\b)|\bcents?\b|\bsen\b/i;
 const REDIRECT_CODES = [301, 302, 307, 308, 404, 410];
 const ID = /^[a-z0-9][a-z0-9-]*$/;
 const SECRETS = [
@@ -44,8 +49,6 @@ const SECRETS = [
 const EMAIL = /\b[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})\b/g;
 const EXAMPLE_DOMAIN = /(^|\.)(example\.(com|org|net)|test|invalid|localhost)$/i;
 
-const filled = (v) => (typeof v === 'string' ? v.trim() !== '' : v !== null && v !== undefined);
-const isMap = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const read = (p) => readFileSync(p, 'utf8');
 
 // Fenced code blocks: a fence closes only with the same character and at least the same length.
@@ -149,7 +152,10 @@ export function checkDataMigration(root) {
   for (const e of m.errors) add('ERROR', file, e.n, e.message, 'keep to the YAML subset in references/migration-mapping.md');
   const v = m.value;
   const at = (path) => m.lines.get(path) ?? m.lines.get(path.split('.').slice(0, 2).join('.')) ?? m.lines.get(path.split('.')[0]) ?? m.firstLine;
-  if (!isMap(v)) return out;
+  if (!isMap(v)) {
+    add('ERROR', file, m.firstLine, `the manifest is ${Array.isArray(v) ? 'a list' : v === null || v === undefined ? 'empty' : 'a single value'}, not a map`, 'start it with "version: 1", "phase", and "entities:" (references/migration-mapping.md)');
+    return out;
+  }
 
   for (const k of Object.keys(v)) if (!TOP_KEYS.includes(k)) add('WARN', file, at(k), `unknown field "${k}"`, `use ${TOP_KEYS.join(', ')}`);
   if (v.version !== 1) add('ERROR', file, at('version'), 'version must be 1', 'write "version: 1"');
@@ -217,6 +223,14 @@ export function checkDataMigration(root) {
     } else if (Object.hasOwn(e, 'passwords') && e.passwords !== 'none') add('WARN', file, eat('passwords'), `${name} is not users but has a passwords rule`, 'move password rules to the users entity');
     if (['orders', 'payments'].includes(e.kind) && e.money !== true) add('ERROR', file, eat(Object.hasOwn(e, 'money') ? 'money' : undefined), `${name} is ${e.kind} but money is not true`, 'set money: true and write what is reconciled');
     if (e.money === true && !filled(e.reconcile)) add('ERROR', file, eat('money'), `${name} holds money but has no reconcile rule`, 'write what is compared, per record and in total; equal row counts are not enough');
+    if (e.money === true) {
+      const cur = filled(e.currency) ? String(e.currency).trim().toUpperCase() : null;
+      const text = `${e.reconcile ?? ''} ${e.notes ?? ''}`;
+      const factorOne = cur ? FACTOR_ONE.includes(cur) : /\b(?:IDR|rupiah|Rp)\b/i.test(text);
+      if (!cur) add('WARN', file, eat('money'), `${name} holds money but names no currency`, 'write currency: <ISO code>, for example IDR or USD, so the minor-unit factor can be checked');
+      else if (!/^[A-Z]{3}$/.test(cur)) add('ERROR', file, eat('currency'), `${name}: currency "${e.currency}" is not an ISO 4217 code`, 'write three letters, for example IDR or USD');
+      if (factorOne && TIMES_100.test(String(e.reconcile ?? ''))) add('ERROR', file, eat('reconcile'), `${name}: the reconcile rule multiplies a ${cur ?? 'rupiah'} amount by 100`, `${cur ?? 'IDR'} is stored with factor 1 (450.000 rupiah is 450000); a factor of 100 makes every amount 100 times too large or every reconciliation fail. Convert for a provider that wants another unit in its adapter`);
+    }
     if (e.kind === 'bookings' && !filled(e.timezone)) add('ERROR', file, eat(), `${name} is bookings but has no timezone`, 'write the IANA time zone of the source dates, for example Asia/Jakarta');
     if (e.kind === 'media') {
       if (!Array.isArray(e.asset_ids) || !e.asset_ids.length) add('WARN', file, eat(), `${name} lists no asset_ids`, 'register the important media in docs/content-assets.md and list their IDs here');
@@ -262,8 +276,9 @@ export function checkDataMigration(root) {
     let list = null;
     if (Array.isArray(v.redirects)) list = v.redirects.map((r, i) => ({ r, n: at(`redirects.${i}`), f: file }));
     else if (filled(v.redirects) && typeof v.redirects === 'string') {
-      const p = join(root, v.redirects);
-      if (!existsSync(p)) add('ERROR', file, at('redirects'), `redirect map ${v.redirects} does not exist`, 'write it with the header old,new,code, or list the redirects in the manifest');
+      const { path: p, inside } = projectPath(root, v.redirects);
+      if (!inside) add('ERROR', file, at('redirects'), `redirect map ${v.redirects} is outside the project`, 'keep the redirect map inside the project folder, for example docs/redirects.csv; a path outside it is never read');
+      else if (!existsSync(p)) add('ERROR', file, at('redirects'), `redirect map ${v.redirects} does not exist`, 'write it with the header old,new,code, or list the redirects in the manifest');
       else {
         const rows = csvRows(read(p));
         const head = (rows.shift()?.cells ?? []).map((c) => c.toLowerCase());
@@ -320,7 +335,7 @@ export function checkDataMigration(root) {
 
   // Secrets and personal data in the documents
   const docs = [mdPath, yamlPath];
-  if (typeof v.redirects === 'string' && filled(v.redirects)) docs.push(join(root, v.redirects));
+  if (typeof v.redirects === 'string' && filled(v.redirects) && projectPath(root, v.redirects).inside) docs.push(projectPath(root, v.redirects).path);
   for (const p of docs.filter((d) => existsSync(d) && statSync(d).isFile())) {
     read(p).split(/\r?\n/).forEach((line, i) => {
       for (const [re, label] of SECRETS) if (re.test(line)) add('ERROR', p, i + 1, `possible ${label} in a migration document`, 'remove it, keep access in environment variables the user fills, and rotate it if it was ever committed');
@@ -333,9 +348,9 @@ export function checkDataMigration(root) {
 // ---------- CLI ----------
 
 function main() {
-  const args = process.argv.slice(2);
-  const asJson = args.includes('--json');
-  const root = resolve(args.find((a) => !a.startsWith('--')) ?? '.');
+  const { values, positionals } = cliArgs('validate-data-migration', process.argv.slice(2), { booleans: ['json'] });
+  const asJson = values.json === true;
+  const root = resolve(positionals[0] ?? '.');
   if (!existsSync(root) || !statSync(root).isDirectory()) { console.error(`Not a folder: ${root}`); process.exit(2); }
   const r = checkDataMigration(root);
   if (!r.found) {
@@ -352,4 +367,4 @@ function main() {
   process.exit(errors ? 1 : 0);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main();
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) runCli('validate-data-migration', main);

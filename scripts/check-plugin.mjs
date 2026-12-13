@@ -172,6 +172,15 @@ for (const file of mdFiles) {
     if ((isBody || readFromDisk) && /\bnode\s+(?:\$\{CLAUDE_PLUGIN_ROOT\}|<plugin>)\//.test(line)) {
       add(file, i + 1, 'plugin script path without quotes', 'write node "<path>": a plugin folder with a space in its path breaks the command');
     }
+    // Step numbers change when a skill changes; another file names the step instead (page-builder once skipped two steps).
+    for (const m of line.matchAll(/[Ss]teps? \d+[a-z]?(?: (?:to|and|or) \d+[a-z]?)? (?:of|in) (?:the )?`(?:web-creator:)?([a-z0-9-]+)`|`(?:web-creator:)?([a-z0-9-]+)`(?: skill)?,? steps? \d+/g)) {
+      const target = m[1] ?? m[2];
+      if (skills.includes(target) && target !== skill) add(file, i + 1, `refers to a step of ${target} by its number: "${m[0]}"`, `name the step instead, for example "Run the existing checks" in \`${target}\``);
+    }
+    // A secret search that prints patches puts key values into the conversation (audit-backend, secret search).
+    if (/\bgit\s+(?:log|show)\b[^`\n]*\s(?:-p|--patch|-u)\b/.test(line) || /\bgit\s+log\s+-[a-zA-Z]*p[a-zA-Z]*\s+-G\b/.test(line)) {
+      add(file, i + 1, 'a git command that prints patches', 'search for locations only (git grep -l, git log --name-only -G); a patch can print a secret value');
+    }
     if (skill && !SINGLE_MODE_SKILLS.includes(skill) && line.includes('autonomous-preview') && !line.includes('autonomous-production')) {
       add(file, i + 1, 'names autonomous-preview without autonomous-production', 'a rule for an autonomous run names both modes');
     }

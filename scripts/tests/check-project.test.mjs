@@ -679,3 +679,17 @@ test('the paper-costume gate demands artefact proof with two structural borrowin
     assert.match(out, /lists 1 structural borrowing\(s\); the paper-costume gate needs at least two/);
   });
 });
+
+test('Operate is optional in an older brief, but a ticked Operate needs docs/operations.md', () => {
+  withProject({}, (dir) => {
+    const { out } = run(dir);
+    assert.doesNotMatch(out, /Progress has no "Operate" line/);
+  });
+  const operated = BRIEF.replace('- [ ] Deploy', '- [ ] Deploy\n- [x] Operate');
+  withProject({ 'docs/site-brief.md': operated, 'docs/operations.md': null }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /ERROR docs\/site-brief\.md:\d+: Operate is ticked but docs\/operations\.md is missing/);
+    assert.match(out, /WARN docs\/site-brief\.md:\d+: Operate is ticked but Deploy is not/);
+  });
+});

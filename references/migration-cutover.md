@@ -1,6 +1,6 @@
 # Migration dry run, cutover, verification, and rollback
 
-Reference for steps 4 to 8 of the `data-migration` skill. The workflow is in `data-migration.md`, the manifest in `migration-mapping.md`. Restoring a backup into a copy and rolling back a release follow `recovery.md`.
+Reference for the steps of the `data-migration` skill from "Dry run" to "Report and clean up". The workflow is in `data-migration.md`, the manifest in `migration-mapping.md`. Restoring a backup into a copy and rolling back a release follow `recovery.md`.
 
 ## Import scripts
 
