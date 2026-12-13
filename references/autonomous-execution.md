@@ -245,7 +245,7 @@ What never counts: the mode or the contract itself, "keep going" or "lanjut teru
 Before the deploy, all of these hold:
 
 - the contract is approved, `Production deploy` is `on request: <host, project, and domain>`, and `Backup` and `Rollback` are written;
-- the review has no Critical finding, and the preview was checked;
+- the review has no open Critical finding, or the user decided to release anyway and `docs/decisions.md` records it with an `- Accepted risk:` line (item 1 of "The production gate" in `deploy`), and the preview was checked;
 - `validate-content-assets.mjs --production` passes (the production content gate of `deploy` applies in full);
 - the user is signed in to the host and has set the production secrets and keys themselves;
 - the domain is already connected to the host project, or the user sets the DNS records Claude shows (Claude never changes DNS or buys a domain);
@@ -258,8 +258,9 @@ Procedure:
 
 1. Write the request under `## Production` in the run log: the time and the user's words.
 2. Make the backup the contract names, and check that it exists (for example the ID of the deploy now in production, or the database backup file). On the first production deploy, write that nothing was in production.
-3. Read `<plugin>/skills/deploy/SKILL.md` and follow its production steps for the contract's target only: the checks of section 1, the production command of section 2, HTTPS in section 3 (DNS records are shown to the user, never changed), and the checks of section 4.
-4. When a Critical check fails after the deploy, run the contract's `Rollback` right away (it is part of the deploy the user asked for), check that the previous version is back, and report. Fixing and deploying again needs a new request.
+3. Show the final confirmation of "The production gate" in `<plugin>/skills/deploy/SKILL.md` (environment, host and project, domain, commit, migrations, the backup from step 2) and wait for the user's yes; no answer, or anything other than a yes, deploys nothing.
+4. Read `<plugin>/skills/deploy/SKILL.md` and follow its production steps for the contract's target only: the checks of section 1, the production command of section 2, HTTPS in section 3 (DNS records are shown to the user, never changed), and the checks of section 4.
+5. When a Critical check fails after the deploy, run the contract's `Rollback` right away (it is part of the deploy the user asked for), check that the previous version is back, and report. Fixing and deploying again needs a new request.
 5. Record the URL, the command, the backup, each check with its result, and the rollback result (or "not needed") under `## Production`. Write the production URL in the brief, tick **Deploy**, and tell the user that `operate` comes next.
 
 ## Run log

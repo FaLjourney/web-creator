@@ -113,7 +113,7 @@ Right after the brief, Claude sets a depth from the risk of the site and writes 
 
 In every depth, Claude also asks before fixing review findings, before the first parallel batch, and for each operate setup item, and you run the deploy. The full table is "Approval points" in the `new-site` skill.
 
-You can ask for a deeper mode at any time. You cannot get a lighter one than the risk allows: a site with accounts or money is always `full`. Every depth keeps the checks that matter: evidence before "done", the secret search, the visual check of the first page, a review with no Critical findings, and a production deploy only when you run it or ask for it.
+You can ask for a deeper mode at any time. You cannot get a lighter one than the risk allows: a site with accounts or money is always `full`. Every depth keeps the checks that matter: evidence before "done", the secret search, the visual check of the first page, a review with no Critical findings (unless you decide to release anyway, which is written in `docs/decisions.md` as an accepted risk), and a production deploy only when you run it or ask for it, after Claude shows the target, the migrations, and the backup and you confirm.
 
 ### Autonomous to a preview
 
