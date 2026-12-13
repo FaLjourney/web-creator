@@ -35,12 +35,15 @@ Written by `architecture` (or by `build-feature` for the first feature that coll
 # Privacy: <site name>
 
 ## Data we collect
-| Data | From whom | Why | Where it is stored (service, region) | Who can see it | Kept for | How it is deleted |
-|---|---|---|---|---|---|---|
+| Data | From whom | Why | Legal basis | Where it is stored (service, region) | Who can see it | Kept for | How it is deleted |
+|---|---|---|---|---|---|---|---|
 
 ## Services that process the data
 | Service | Purpose | Data it receives | Region | Terms or data processing agreement |
 |---|---|---|---|---|
+
+## Transfers outside the users' country
+- Service, destination country, and what makes the transfer allowed (for example an adequacy decision or standard contractual clauses):
 
 ## Cookies and trackers
 | Name or tool | Purpose | Essential? | Consent needed? |
@@ -58,6 +61,7 @@ Written by `architecture` (or by `build-feature` for the first feature that coll
 
 ## Laws considered
 - Countries of users, laws, and the date checked:
+- Children: the minimum age for the site's own consent in each country, and how a parent's consent is collected below it:
 - Reviewed by an expert: not yet | yes (who, date)
 ~~~
 
@@ -78,9 +82,24 @@ Written by `architecture` (or by `build-feature` for the first feature that coll
 - **Terms of service**: needed for accounts, sales, marketplaces, and user-posted content: what the service is, payment and refund rules, prohibited use, and who is responsible for what.
 - Both are drafted from the facts and marked `TODO(content): review by a legal adviser` until the user confirms a review or accepts the risk in `docs/decisions.md`. Never copy another site's policy text.
 
+## Legal basis, transfers, and children
+
+Every row of "Data we collect" names its legal basis, because the privacy notice must state it and because consent is not the only one, nor always the right one. Under the GDPR (Article 6) the bases are consent, a contract with the person, a legal obligation, vital interests, a public task, and legitimate interests; an order form usually rests on the contract, invoices kept for tax on a legal obligation, and a newsletter on consent. The UU PDP has a similar list. Choosing the basis is the adviser's call; the plugin records the proposal and marks it for review.
+
+A transfer happens whenever a service in another country receives the data, which includes most hosting, email, and analytics providers. The GDPR (Chapter V) allows a transfer outside the EEA only to a country with an adequacy decision, under safeguards such as standard contractual clauses, or under a narrow exception; the UU PDP also restricts transfers abroad. Record each one in "Transfers outside the users' country".
+
+Children: under the GDPR (Article 8) a child's own consent to an online service counts from 16, or from a lower age a member state sets, never below 13; below it a parent consents. The UU PDP requires the consent of a parent or guardian for children's data. A site whose audience includes children goes to an adviser before launch (see "When to involve an expert").
+
+**Verify against the regulation text before launch.** The facts in this section and the two below come from the GDPR text and, for Indonesia, from summaries; the adviser confirms them for the user's case.
+
 ## Data breach
 
-When personal data may have leaked: stop the leak (rotate keys, close the hole), find out what data and whose, then notify as the law requires, with the user and their adviser deciding the wording. Deadlines checked on 2026-12-11: Indonesia's implementing regulation for the PDP Law sets 3 × 24 hours to notify the data subjects and the agency; the GDPR sets 72 hours to notify the supervisory authority. Record the incident in Findings in `docs/operations.md`.
+When personal data may have leaked: stop the leak (rotate keys, close the hole), find out what data and whose, then notify as the law requires, with the user and their adviser deciding the wording. Deadlines as recorded on 2026-12-11, to verify against the regulation text before launch:
+
+- Indonesia: the implementing regulation for the PDP Law (GR 33/2026) sets 3 × 24 hours to notify the data subjects and the agency, according to law-firm summaries; the regulation's own text was not read.
+- GDPR: 72 hours to notify the supervisory authority, unless the breach is unlikely to put people at risk (Article 33), and, when it is likely to put them at high risk, the affected people themselves without undue delay (Article 34).
+
+Record the incident in Findings in `docs/operations.md`.
 
 ## Laws by region
 
@@ -88,8 +107,8 @@ Examples to tell the user which law likely applies; not a complete list.
 
 | Users in | Main rules | Notes (checked 2026-12-11) |
 |---|---|---|
-| Indonesia | Law No. 27 of 2022 on Personal Data Protection (UU PDP) and Government Regulation 33 of 2026 | GR 33/2026 was issued on 16 July 2026 and takes effect on 16 January 2027: consent must be informed and can be withdrawn at any time, a privacy notice is required for every legal basis, breach notification within 3 × 24 hours, and a data protection officer only for some activities. The supervising agency had not yet been set up when this was checked. |
-| EU and EEA | GDPR, and the ePrivacy rules on cookies | Consent for non-essential cookies; 72-hour breach notification to the authority; rights of access, correction, deletion, and portability. |
+| Indonesia | Law No. 27 of 2022 on Personal Data Protection (UU PDP) and Government Regulation 33 of 2026 | From law-firm summaries, to verify against the regulation text before launch: GR 33/2026 was issued on 16 July 2026 and takes effect on 16 January 2027; consent must be informed and can be withdrawn at any time, a privacy notice is required for every legal basis, breach notification within 3 × 24 hours, and a data protection officer only for some activities. The supervising agency had not yet been set up when this was checked. |
+| EU and EEA | GDPR, and the ePrivacy rules on cookies | A legal basis for every use of data; consent for storing or reading anything on the device that is not strictly necessary, cookie or not; 72-hour breach notification to the authority, and to the people affected when the risk to them is high; transfers outside the EEA only with an adequacy decision or safeguards; a child's own consent from 13 to 16 depending on the country; rights of access, correction, deletion, and portability. |
 | United Kingdom | UK GDPR and PECR | Close to the EU rules for websites; cookie consent applies. |
 | California, United States | CCPA as amended by the CPRA | Applies to businesses above size or data thresholds; check whether the user's business meets them. |
 | Elsewhere | The local data protection law | Look up the current law and mark the item for an expert. |
@@ -97,3 +116,5 @@ Examples to tell the user which law likely applies; not a complete list.
 ## Version notes
 
 Last checked: 2026-12-11. Indonesian facts come from law-firm summaries of GR 33/2026 (Rödl & Partner, November 2026; RSM Indonesia, September 2026), not from the regulation's text; an adviser should confirm them. GDPR deadlines and cookie rules are long-standing.
+
+2026-12-13, v0.29.3: added legal bases, transfers, and children's consent (GDPR Articles 6, 8, 33, 34 and Chapter V, which are stable text), the data-subject notification at high risk, a "Legal basis" column and a transfers section in the `docs/privacy.md` template, and "verify against the regulation text before launch" on every deadline that comes from a summary. The Indonesian children and transfer statements are general UU PDP rules taken from memory of the law, not re-read on that date; they carry the same verify label.

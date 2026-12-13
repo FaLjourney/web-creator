@@ -159,25 +159,27 @@ web-creator uses skills from other plugins when they happen to be installed, and
 
 ## Patterns taken from other plugins
 
-These patterns were rewritten for web-creator, not copied:
+These patterns were rewritten for web-creator, not copied. No source text or code is included, so the sources' license files and `NOTICE` files are not redistributed; the license column records what each source is published under, for attribution and for anyone who later wants to copy more than an idea. Licenses and links were checked on 2026-12-13.
 
-| Pattern | Source | Used in |
-|---|---|---|
-| Two-step visual plan and a list of generic-looking design tells | frontend-design | `design-system` |
-| Copy rules (buttons, errors, empty states) | frontend-design | `build-page` |
-| Check every state, look at the rendered result, never claim something was checked from code alone | ui-design-review | `build-page`, `audit-frontend` |
-| Evidence before claiming something is done | superpowers (verification-before-completion) | `new-site` |
-| Find the root cause, stop after three failed fixes | superpowers (systematic-debugging) | `new-site` |
-| Tests first for risky features | superpowers (test-driven-development) | `build-feature` |
-| Multiple-choice questions, a few per message | superpowers (brainstorming) | `site-brief` |
-| Explore existing code and ask about gaps before designing | feature-dev | `architecture`, `build-feature` |
-| A project `CLAUDE.md` that points to the reference documents | claude-md-management | `scaffold` |
-| The official steps for reading a Figma design | figma (figma-design-to-code) | `references/integrations/figma.md` |
-| Turning everyday visual feedback into token changes, and a list of real-world conditions a page must survive | impeccable (Apache-2.0) | `design-system`, `build-page`, `audit-frontend` |
-| Just enough code, a list of what must never be cut, shortcut notes, and reporting what was skipped | ponytail (MIT) | `references/lean-code.md`, `build-page`, `build-feature`, audits |
-| Launching sub-agents for independent tasks in one message, complete delegation prompts, and checking results before merging | superpowers (dispatching-parallel-agents) | `references/parallel.md`, `site-review` |
-| Skill format: a "Not for ... (use X)" clause in every description, one Gotchas section written as symptom, cause, fix, a self-run check with a pass condition at the end of each workflow, and dated Version notes | awesome-gamedev-agent-skills, `docs/SKILL-FORMAT.md` (Apache-2.0) | every skill, `references/companions.md`, `references/stacks/_template.md` |
-| Inspect a model before writing code, `optimize` flags that keep named parts, `validate` after optimizing, one shared decoder loader, the pixel-ratio budget, render on demand, GPU disposal, a browser smoke test with draw calls, triangles, and context loss, the order for diagnosing a black model, sRGB only for color textures, environment lighting and tone mapping, the Blender export checklist, and treating generated models like any other mesh | awesome-gamedev-agent-skills: `threejs-gltf-loading`, `threejs-scene-setup`, `threejs-materials-lighting`, `create-game-assets` (Apache-2.0) | `references/integrations/3d.md`, `add-3d`, `audit-frontend` |
+| Pattern | Source | License | Used in |
+|---|---|---|---|
+| Two-step visual plan and a list of generic-looking design tells | frontend-design, in [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) | Apache-2.0 (repository license) | `design-system` |
+| Copy rules (buttons, errors, empty states) | frontend-design, as above | Apache-2.0 (repository license) | `build-page` |
+| Check every state, look at the rendered result, never claim something was checked from code alone | ui-design-review | Unknown: the plugin was used from a Claude Code session, and its source repository was not found on 2026-12-13 | `build-page`, `audit-frontend` |
+| Evidence before claiming something is done | superpowers (verification-before-completion), [obra/superpowers](https://github.com/obra/superpowers) | MIT | `new-site` |
+| Find the root cause, stop after three failed fixes | superpowers (systematic-debugging), as above | MIT | `new-site` |
+| Tests first for risky features | superpowers (test-driven-development), as above | MIT | `build-feature` |
+| Multiple-choice questions, a few per message | superpowers (brainstorming), as above | MIT | `site-brief` |
+| Explore existing code and ask about gaps before designing | feature-dev, in [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) | Apache-2.0 (repository license) | `architecture`, `build-feature` |
+| A project `CLAUDE.md` that points to the reference documents | claude-md-management, in [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) | Apache-2.0 (repository license) | `scaffold` |
+| The official steps for reading a Figma design | figma (figma-design-to-code), [figma/mcp-server-guide](https://github.com/figma/mcp-server-guide) | No license file; use of the Figma MCP server is under the Figma Developer Terms | `references/integrations/figma.md` |
+| Turning everyday visual feedback into token changes, and a list of real-world conditions a page must survive | impeccable, [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Apache-2.0 | `design-system`, `build-page`, `audit-frontend` |
+| Just enough code, a list of what must never be cut, shortcut notes, and reporting what was skipped | ponytail, [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | MIT | `references/lean-code.md`, `build-page`, `build-feature`, audits |
+| Launching sub-agents for independent tasks in one message, complete delegation prompts, and checking results before merging | superpowers (dispatching-parallel-agents), [obra/superpowers](https://github.com/obra/superpowers) | MIT | `references/parallel.md`, `site-review` |
+| Skill format: a "Not for ... (use X)" clause in every description, one Gotchas section written as symptom, cause, fix, a self-run check with a pass condition at the end of each workflow, and dated Version notes | awesome-gamedev-agent-skills, `docs/SKILL-FORMAT.md`, [gamedev-skills/awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Apache-2.0 (with a `NOTICE` file) | every skill, `references/companions.md`, `references/stacks/_template.md` |
+| Inspect a model before writing code, `optimize` flags that keep named parts, `validate` after optimizing, one shared decoder loader, the pixel-ratio budget, render on demand, GPU disposal, a browser smoke test with draw calls, triangles, and context loss, the order for diagnosing a black model, sRGB only for color textures, environment lighting and tone mapping, the Blender export checklist, and treating generated models like any other mesh | awesome-gamedev-agent-skills: `threejs-gltf-loading`, `threejs-scene-setup`, `threejs-materials-lighting`, `create-game-assets`, as above | Apache-2.0 (with a `NOTICE` file) | `references/integrations/3d.md`, `add-3d`, `audit-frontend` |
+
+"Repository license" means the license at the root of the marketplace repository; the plugin folders were not checked for a license of their own. Vendored data that is included as-is, the StyleKit catalog, is listed in [NOTICE](NOTICE) with its own license.
 
 Deliberately not taken: hooks that run when a session starts (they fail easily on Windows when a shell or Node is missing, and `new-site` already resumes from Progress), a `commands/` folder (skills can already be called as commands), a bundled LSP server (better installed as a separate LSP plugin), brightdata (web data collection is not needed to build a website), and from ponytail: the hook that injects rules into every session and edits `~/.claude/settings.json`, the lite, full, and ultra levels, and the benchmark scoreboard (web-creator's rules only need to apply inside its own skills, without changing global settings). From impeccable: its design detector and hooks (they download their own binary into the home folder, and the hook keeps running even when a command is refused), the `live` mode (it can run agent CLIs with approvals turned off), fetching the visual direction catalog from its website, and its critique, audit, and polish commands, which are already covered by frontend-design, ui-design-review, unslop, and the web-creator audits. From awesome-gamedev-agent-skills: its scripts (skill validator and trigger-eval runner), the router skill, `agents/openai.yaml` files, and all game-specific content. Its code examples target three.js r187, so web-creator keeps them as patterns with version notes instead of copying them, and the package is not used as a companion plugin.
 
@@ -203,6 +205,6 @@ How the plugin itself is evaluated (20 fixed scenarios, a scoring rubric, and sk
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). Third-party material that keeps its own license is listed in [NOTICE](NOTICE).
 
 The StyleKit catalog rows in `references/stylekit/index.md` are copied from StyleKit by AnxForever under its MIT license, kept with its copyright notice in [references/stylekit/LICENSE](references/stylekit/LICENSE). The six extension styles in that index take only names and facts from Kittl and UX Planet, whose texts are not MIT; their definitions and all the annotations are web-creator's own.
