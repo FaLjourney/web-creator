@@ -15,7 +15,8 @@ const { values: opts, positionals } = cliArgs('check-plugin', process.argv.slice
 const asJson = opts.json === true;
 const root = resolve(positionals[0] ?? '.');
 const errors = [];
-const add = (file, line, message, fix) => errors.push({ file: relative(root, file) || '.', line, message, fix });
+// Paths are shown with forward slashes on every OS, so reports and tests read the same on Windows.
+const add = (file, line, message, fix) => errors.push({ file: relative(root, file).split('\\').join('/') || '.', line, message, fix });
 
 if (!existsSync(join(root, '.claude-plugin', 'plugin.json'))) {
   console.error(`Not a plugin: ${join(root, '.claude-plugin', 'plugin.json')} is missing.`);
