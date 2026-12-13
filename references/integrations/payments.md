@@ -19,11 +19,11 @@ Create one `payments/` module in the server logic location from `docs/stack.md`.
 
 | Function | Job |
 |---|---|
-| `createPayment(checkout)` | Creates a session or payment page, returns the payment URL and the transaction ID at the provider |
-| `getPaymentStatus(providerPaymentId)` | Checks the status directly with the provider's API, as a fallback when a webhook is late |
+| `createPayment(checkout)` | Creates a session or payment page with an idempotency key, returns the payment URL and the transaction ID at the provider |
+| `getPaymentStatus(providerPaymentId)` | Checks the status, amount, and currency directly with the provider's API, as a fallback when a webhook is late; the caller compares amount and currency with the order |
 | `verifyWebhook(request)` | Makes sure a webhook really comes from the provider |
 | `parseWebhook(request)` | Turns the provider's payload into a standard event |
-| `refund(payment, amount)` | Full or partial refund |
+| `refund(payment, amount, idempotencyKey)` | Full or partial refund with an idempotency key; returns the refund's ID and status |
 | `onboardSeller`, `createPayout` | Marketplaces only, depending on the flow-of-funds model |
 
 Standard events used by the order logic: `payment.succeeded`, `payment.failed`, `payment.expired`, `refund.succeeded`, `payout.succeeded`, `payout.failed`. Order logic never reads a provider's raw payload.
@@ -37,18 +37,37 @@ interface PaymentProvider {
   name: Provider
   createPayment(input: {
     checkoutId: string
+    idempotencyKey: string // stable per checkout attempt, for example `pay_${checkoutId}_${attempt}`
     amount: number        // smallest unit, see the currency note
     currency: string      // ISO 4217, for example 'IDR' or 'USD'
     customer: { email: string; name?: string }
     successUrl: string
     failureUrl: string
   }): Promise<{ providerPaymentId: string; paymentUrl: string }>
-  getPaymentStatus(providerPaymentId: string): Promise<'pending' | 'succeeded' | 'failed' | 'expired'>
+  getPaymentStatus(providerPaymentId: string): Promise<{
+    status: 'pending' | 'succeeded' | 'failed' | 'expired'
+    amount: number        // as the provider charged it, converted back to the stored format
+    currency: string
+  }>
   verifyWebhook(rawBody: string, headers: Headers): Promise<boolean>
   parseWebhook(rawBody: string): StandardEvent
-  refund(providerPaymentId: string, amount?: number): Promise<void>
+  refund(input: {
+    providerPaymentId: string
+    amount?: number       // omitted for a full refund
+    idempotencyKey: string // stable per refund request, stored before the call, for example the refunds row ID
+  }): Promise<{ providerRefundId: string; status: 'pending' | 'succeeded' | 'failed'; amount: number; currency: string }>
 }
 ```
+
+### Idempotency: one payment and one refund per request
+
+A network error after the request was sent does not mean the provider did nothing. Retrying `createPayment` without a key can open two payment sessions for one order, and retrying `refund` can return the money twice.
+
+- Store the request first (a `payments` or `refunds` row with its idempotency key and status `requested`), then call the provider with that key, then store the provider's ID. A retry reuses the same key, never a new one.
+- **Stripe**: send the key in the `Idempotency-Key` header (the official SDKs take it as an option, for example `{ idempotencyKey }` in Node.js). Stripe returns the first result for a repeated key; keys can be removed after 24 hours, so a retry after that first looks the object up.
+- **Xendit**: the payment request and refund pages read on 2026-12-13 name no idempotency header for those calls, so send a unique `reference_id` (the order or refund row ID) and, before any retry, look the payment or refund up by that reference; retry only when it does not exist. Check the current documentation of the API you use, because some Xendit APIs take an idempotency header.
+- A refund is final only when the provider reports it as succeeded (`refund.succeeded` from a verified webhook, or the status returned by `refund`); store `pending` until then.
+- When `getPaymentStatus` is used as the fallback, an order is marked paid only when the status is `succeeded` and the amount and currency equal the order's. A difference is a finding for reconciliation, not a paid order.
 
 ### Choosing the provider
 
@@ -56,11 +75,12 @@ One `pickProvider(checkout)` function decides the provider, for example from the
 
 ### Data
 
-- `payments`: `id`, `checkout_id`, `provider`, `provider_payment_id` (unique per provider), `amount`, `currency`, `status`, `paid_at`, `created_at`.
+- `payments`: `id`, `checkout_id`, `provider`, `provider_payment_id` (unique per provider), `idempotency_key` (unique), `amount`, `currency`, `status`, `paid_at`, `created_at`.
+- `refunds`: `id`, `payment_id`, `provider_refund_id` (unique per provider), `idempotency_key` (unique), `amount`, `currency`, `status`, `requested_by`, `created_at`.
 - `payment_events`: `provider`, `provider_event_id`, `type`, `payload`, `received_at`, `processed_at`, with a unique constraint on (`provider`, `provider_event_id`) for idempotency.
 - Marketplaces with split: `seller_payment_accounts` with `store_id`, `provider`, `provider_account_id` (a Xendit sub-account ID or a Stripe connected account ID), `status`.
 
-Currency note: each provider has its own rule for the smallest unit. Store amounts in the database in one consistent format, then convert inside the adapter according to the provider's documentation.
+Currency note: each provider has its own rule for the smallest unit. Store amounts in the database in one consistent format, then convert inside the adapter according to the provider's documentation. Rupiah is the usual trap: stored as whole rupiah (factor 1, as in `migration-mapping.md`), Stripe still wants IDR as a two-decimal currency, so the Stripe adapter multiplies by 100 (Rp 150.000 is sent as 15000000), while Xendit takes whole rupiah. Convert back the same way when reading amounts from the provider.
 
 ### Webhooks
 
@@ -103,6 +123,8 @@ Recommendation: the MVP uses one provider (the one the user chose) with the inte
 - Test every adapter with sample payloads from the provider's documentation.
 - Webhooks with a wrong signature or token are rejected.
 - The same event sent twice is processed only once.
+- `createPayment` and `refund` retried with the same key after a simulated timeout create one payment and one refund.
+- `getPaymentStatus` with an amount or currency that differs from the order does not mark it paid.
 - Events arriving in the wrong order do not corrupt the status.
 - End-to-end tests in each provider's sandbox before deploying.
 
@@ -110,6 +132,12 @@ Recommendation: the MVP uses one provider (the one the user chose) with the inte
 
 - [ ] Order logic uses only standard events and never reads provider payloads directly.
 - [ ] The total is recalculated on the server before `createPayment`.
-- [ ] The paid status comes only from a verified webhook or `getPaymentStatus`.
+- [ ] The paid status comes only from a verified webhook or `getPaymentStatus`, and the fallback compares amount and currency with the order.
+- [ ] `createPayment` and `refund` send an idempotency key (or, where the provider has none, a unique reference that is looked up before a retry), stored before the call.
+- [ ] Refunds are stored with the provider's refund ID and status; a refund is final only when the provider says it succeeded.
 - [ ] API keys and webhook tokens live only in server environment variables.
 - [ ] Production keys are set only at deploy time, with the user's approval.
+
+## Version notes
+
+First written on 2026-12-11 for v0.11.0; the idempotency, refund result, status fallback, and rupiah sections were added on 2026-12-13 for v0.29.3 after the audit of v0.29.2. Checked on that date in the providers' documentation: Stripe's `Idempotency-Key` header and its list of zero-decimal currencies (IDR is not in it, so Stripe amounts in IDR are multiplied by 100), and Xendit's payment request and refund pages, which name a `reference_id` but no idempotency header. Nothing here has been run against a provider's sandbox in this repository. API names, versions, and features change often: read the provider's current documentation before writing code.
