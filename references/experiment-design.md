@@ -29,7 +29,7 @@ A click on the call to action is rarely enough as the primary metric when the re
 
 Before the start, record the baseline rate, the minimum effect worth acting on (`mde`, relative), the significance level (`alpha`, default 0.05, two-sided) and power (default 0.8), the sample per variant, the eligible traffic per day, the minimum duration in whole weeks, and the stop rule.
 
-Units per variant for two proportions, two-sided, with baseline rate `p1` and `p2 = p1 × (1 + mde)`:
+Units per variant for two proportions, two-sided, with baseline rate `p1` and the target rate `p2 = p1 × (1 + mde)` for `direction: increase`, or `p2 = p1 × (1 − mde)` for `direction: decrease` (refunds, errors). The target must stay between 0 and 1, so a decrease is always below 100 %:
 
 ```text
 n = ( z(1 − alpha/2) × √(2 × p̄ × (1 − p̄)) + z(power) × √(p1 × (1 − p1) + p2 × (1 − p2)) )² / (p2 − p1)²
@@ -41,6 +41,10 @@ Compute it with the validator's function instead of by hand:
 ```bash
 node --input-type=module -e "import { pathToFileURL } from 'node:url'; const { sampleSizePerVariant } = await import(pathToFileURL('<plugin>/scripts/validate-experiments.mjs').href); console.log(sampleSizePerVariant(0.042, 0.15))"
 ```
+
+The arguments are `(baseline, mde, alpha, power, direction)`; for a decrease pass `'decrease'` last, for example `sampleSizePerVariant(0.05, 0.2, 0.05, 0.8, 'decrease')` gives 6,745 per variant for refunds falling from 5 % to 4 %.
+
+**More than one variant.** Each variant is compared with the control, so with two or more variants the chance of a false win grows. Use `alpha` divided by the number of comparisons (Bonferroni) for the sample size and for every interval: with a control and two variants, 0.05 becomes 0.025. The validator applies this when it checks `sample_per_variant` and when it recomputes the intervals. Prefer one variant against the control; a second one needs the traffic for it.
 
 Worked example: a baseline of 4.2 % and a minimum effect of 15 % (to 4.83 %) need 17,050 users per variant. With 2,600 eligible visitors a day split 50/50, that is 14 days. A baseline of 5 % and a minimum effect of 20 % need 8,158 per variant. Both numbers, the function, and the interval and sample ratio functions in `experiment-analysis.md` were checked against SciPy 1.18.1 on 2026-12-12.
 
@@ -122,9 +126,9 @@ Rules:
 | `direction` | `increase`, `decrease` | Default `increase` (use `decrease` for refunds or errors) |
 | `guardrails` | List of metrics | Required from `ready` |
 | `diagnostics`, `segments` | Lists | Segments are chosen before the start |
-| `variants` | List of `id` and `change` | From `ready`; the first is the control |
+| `variants` | List of `id` and `change` | From `ready`; the first is the control; every `id` is different |
 | `unit` | `user`, `account`, `session`, `device` | From `ready` |
-| `split` | List of percentages | One per variant, adding up to 100 |
+| `split` | List of percentages | One per variant, each more than 0 and less than 100, adding up to 100 |
 | `baseline_rate` | Rate between 0 and 1 | From `ready` |
 | `mde` | Relative effect, for example `0.15` | From `ready` |
 | `alpha`, `power` | Numbers | Default 0.05 and 0.8 |
@@ -150,6 +154,7 @@ Rules:
 | `rates` | Map of variant ID to rate | Between 0 and 1 |
 | `comparisons` | List of `variant`, `difference`, `ci_low`, `ci_high` | Absolute difference against the control, with its interval |
 | `outcome` | `ok`, `harmed`, `not-measured` | One entry per planned guardrail under `guardrails`, as `metric` and `outcome` |
+| `method` | Text | Only when the primary metric is not a rate (revenue per visitor): the method used for the interval (t-test, bootstrap). Without it, the validator recomputes every difference and interval from `units` and `rates` |
 | `notes` | Text | Context: campaigns, holidays, outages |
 
 ## Version notes

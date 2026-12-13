@@ -32,7 +32,7 @@ The report under `## Results` contains:
 - the outside context during the run;
 - the decision and its reason.
 
-For a rate, the 95 % interval of the difference (variant minus control) is:
+For a rate, the 95 % interval of the difference (variant minus control) is (with more than one variant, replace 1.96 with z(1 − alpha / (2 × comparisons)), see "More than one variant" in `experiment-design.md`):
 
 ```text
 difference = p2 − p1
@@ -48,6 +48,8 @@ node --input-type=module -e "import { pathToFileURL } from 'node:url'; const { d
 
 For 719 of 17,120 against 830 of 17,085, the difference is +0.66 points (4.20 % to 4.86 %, +15.7 % relative), with an interval from +0.22 to +1.10 points: a win, because the whole interval is above zero. For revenue per visitor, use the analytics tool's or the data team's method (a t-test on revenue per user, or a bootstrap); record the method in `notes`.
 
+The validator recomputes every difference and interval from `result.units` and `result.rates` and refuses one that does not match: an interval narrower than the data supports, or a difference the rates do not give. When the primary metric is not a rate, write the method in `result.method`; the interval is then not recomputed, and the person who reads the report checks the method.
+
 Segments found after looking at the results are new hypotheses, not proof of a win. A result that is not significant is never written as "almost won": it means the evidence is not enough for the planned decision.
 
 ## Decisions
@@ -60,6 +62,12 @@ Segments found after looking at the results are new hypotheses, not proof of a w
 | **inconclusive** | The data or the instrumentation is not enough to decide |
 
 The validator refuses `ship` when no interval excludes zero, when a guardrail was harmed or not measured, or when a variant has fewer units than planned.
+
+Three more rules for `ship`:
+
+- **A meaningful effect, not only a non-zero one.** The `mde` written before the start is the smallest change worth acting on. When the measured effect is smaller than that, the validator warns, and `decision_reason` says why the smaller effect still pays for the code and the attention it keeps.
+- **Guardrails have limits written before the start.** Each guardrail says how much harm stops the experiment or blocks shipping, in the guardrail text or the `stop_rule` (for example "refunds within 14 days: no rise above 0.3 points"). `harmed` means a limit was crossed; a guardrail without a limit is judged by the owner before the result is read, never after. The validator checks the outcomes, not the numbers in the limits.
+- **More than one variant.** Every interval uses the corrected alpha from `experiment-design.md`, and only a variant whose corrected interval excludes zero can ship.
 
 After the decision:
 

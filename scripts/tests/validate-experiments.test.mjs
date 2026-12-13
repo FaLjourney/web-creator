@@ -98,7 +98,7 @@ test('one primary metric, and a click is rarely the outcome', () => {
 });
 
 test('the sample must fit the baseline and the minimum effect, and the duration must be feasible', () => {
-  breaks('    sample_per_variant: 23507\n', '    sample_per_variant: 12000\n', /12000 per variant is too few to detect a 20 % change from 0\.018 \(about 23507 needed\)/);
+  breaks('    sample_per_variant: 23507\n', '    sample_per_variant: 12000\n', /12000 per variant is too few to detect a 20 % increase from 0\.018 \(about 23507 needed\)/);
   breaks('    eligible_daily: 4200\n', '    eligible_daily: 400\n', /experiment EXP-002 needs about 118 days to reach its sample, more than 42/);
   breaks('    analysis_date: "2026-12-21"\n    flag: exp_pricing', '    analysis_date: "2026-12-14"\n    flag: exp_pricing', /the analysis is 7 days after the start, but the plan needs 14/);
   breaks('    min_days: 14\n    stop_rule: "Analyze on 2026-12-21', '    min_days: 5\n    stop_rule: "Analyze on 2026-12-21', /runs for 5 days/, 'WARN');
@@ -119,8 +119,11 @@ test('ship needs an interval above zero, safe guardrails, and the planned sample
   breaks('          outcome: ok\n        - metric: "spam sign-ups"', '          outcome: harmed\n        - metric: "spam sign-ups"', /experiment EXP-001 ships although a guardrail was harmed/);
   breaks('        control: 17120\n        no-card: 17085\n', '        control: 9120\n        no-card: 9085\n', /experiment EXP-001 ships before every variant reached 17050 units/);
   breaks('          difference: 0.0066\n', '          difference: 0.02\n', /comparison no-card has its difference outside its interval/);
-  // The same numbers with decision inconclusive are allowed.
-  withDoc(edit('          ci_low: 0.0022\n', '          ci_low: -0.0004\n').replace('    decision: ship\n', '    decision: inconclusive\n'), (dir) => assert.equal(run(dir).code, 0));
+  // An honest interval that includes zero is allowed with decision inconclusive.
+  const flat = edit('        no-card: 0.0486\n', '        no-card: 0.0432\n')
+    .replace('          difference: 0.0066\n          ci_low: 0.0022\n          ci_high: 0.011\n', '          difference: 0.0012\n          ci_low: -0.0031\n          ci_high: 0.0055\n')
+    .replace('    decision: ship\n', '    decision: inconclusive\n');
+  withDoc(flat, (dir) => { const { code, out } = run(dir); assert.equal(code, 0, out); });
 });
 
 test('a sample ratio mismatch blocks the result', () => {
@@ -157,4 +160,18 @@ test('a number as hypothesis, an impossible date, a bad --today, and an unknown 
     assert.equal(typo.code, 3, typo.out);
     assert.match(typo.out, /Known options: --json, --today/);
   });
+});
+
+test('the result is recomputed from units and rates, and the design follows direction, split, and variant ids (#37)', () => {
+  // A fabricated narrow interval, and a difference that the rates do not give.
+  breaks('          ci_low: 0.0022\n          ci_high: 0.011\n', '          ci_low: 0.006\n          ci_high: 0.0072\n', /comparison no-card has the interval 0\.006 to 0\.0072, but the units and rates give 0\.0066 \(0\.0022 to 0\.011\)/);
+  breaks('          difference: 0.0066\n          ci_low: 0.0022\n', '          difference: 0.0099\n          ci_low: 0.0022\n', /comparison no-card says 0\.0099, but the units and rates give 0\.0066/);
+  // A negative share, and two variants with the same id.
+  breaks('      - 50\n      - 50\n    baseline_rate: 0.018', '      - 150\n      - -50\n    baseline_rate: 0.018', /split 150\/-50 has a share that is not between 0 and 100/);
+  breaks('      - id: yearly-first\n', '      - id: monthly-first\n', /variant id "monthly-first" is used twice/);
+  // A decrease is sized for the lower target rate, and a decrease of 100 % or more is impossible.
+  const down = (n, mde = '0.2') => edit('    baseline_rate: 0.018\n    mde: 0.2\n', `    direction: decrease\n    baseline_rate: 0.05\n    mde: ${mde}\n`).replace('    sample_per_variant: 23507\n', `    sample_per_variant: ${n}\n`);
+  withDoc(down(6745), (dir) => { const { out } = run(dir); assert.doesNotMatch(out, /too few to detect/); });
+  withDoc(down(6000), (dir) => { const { out } = run(dir); assert.match(out, /6000 per variant is too few to detect a 20 % decrease from 0\.05 \(about 6745 needed\)/); });
+  withDoc(down(6745, '1.2'), (dir) => { const { out } = run(dir); assert.match(out, /a 120 % decrease from 0\.05 aims at a rate of -0\.01, which is not between 0 and 1/); });
 });

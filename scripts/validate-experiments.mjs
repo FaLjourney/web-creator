@@ -56,9 +56,12 @@ export function normInv(p) {
   return x;
 }
 
-// Units per variant for a two-sided test of two proportions: baseline rate p1, relative minimum effect mde.
-export function sampleSizePerVariant(p1, mde, alpha = 0.05, power = 0.8) {
-  const p2 = p1 * (1 + mde);
+// Units per variant for a two-sided test of two proportions: baseline rate p1, relative minimum effect mde, in the
+// wanted direction (a decrease of 20 % from 0.05 aims at 0.04). NaN when the target rate is not between 0 and 1.
+export const targetRate = (p1, mde, direction = 'increase') => p1 * (direction === 'decrease' ? 1 - mde : 1 + mde);
+export function sampleSizePerVariant(p1, mde, alpha = 0.05, power = 0.8, direction = 'increase') {
+  const p2 = targetRate(p1, mde, direction);
+  if (!(p2 > 0 && p2 < 1) || !(p1 > 0 && p1 < 1)) return NaN;
   const pBar = (p1 + p2) / 2;
   const za = normInv(1 - alpha / 2);
   const zb = normInv(power);
@@ -206,6 +209,11 @@ export function checkExperiments(root, { today } = {}) {
     const variants = Array.isArray(e.variants) ? e.variants.filter(isMap) : [];
     if (variants.length < 2) add('ERROR', path, at('variants'), `${name} needs a control and at least one variant`, 'list variants with id and change; the first is the control');
     const vids = variants.map((x) => String(x.id ?? ''));
+    const dupes = [...new Set(vids.filter((id, i) => id && vids.indexOf(id) !== i))];
+    if (dupes.length) add('ERROR', path, at('variants'), `${name}: variant id ${dupes.map((d) => `"${d}"`).join(', ')} is used twice`, 'give each variant its own id; results are keyed by it');
+    // More than one variant against the control: each comparison uses alpha divided by their number (Bonferroni).
+    const comparisons = Math.max(1, variants.length - 1);
+    const direction = e.direction === 'decrease' ? 'decrease' : 'increase';
     if (variants.some((x) => !filled(x.id) || !filled(x.change))) add('ERROR', path, at('variants'), `${name}: every variant needs id and change`, 'describe the one idea each variant changes');
     if (!Array.isArray(e.guardrails) || !e.guardrails.filter(filled).length) add('ERROR', path, at(), `${name} (${e.status}) has no guardrails`, 'name the harm that must not happen (refunds, activation, complaints, errors)');
     if (!UNITS.includes(e.unit)) add('ERROR', path, at('unit'), `${name}: unit ${filled(e.unit) ? `"${e.unit}" is not known` : 'is missing'}`, `use ${UNITS.join(', ')}`);
@@ -214,6 +222,7 @@ export function checkExperiments(root, { today } = {}) {
     if (filled(e.cleanup_by) && !isDate(e.cleanup_by)) add('ERROR', path, at('cleanup_by'), `${name}: cleanup_by "${e.cleanup_by}" is not a real date`, 'write YYYY-MM-DD');
     const split = Array.isArray(e.split) ? e.split : null;
     if (!split || !split.every(num) || split.length !== variants.length) add('ERROR', path, at('split'), `${name}: split must list one share per variant`, 'for example 50 and 50, in the order of the variants');
+    else if (split.some((x) => x <= 0 || x >= 100)) add('ERROR', path, at('split'), `${name}: split ${split.join('/')} has a share that is not between 0 and 100`, 'give every variant a positive share; the shares add up to 100');
     else if (Math.abs(split.reduce((s, x) => s + x, 0) - 100) > 0.001) add('ERROR', path, at('split'), `${name}: split adds up to ${split.reduce((s, x) => s + x, 0)}, not 100`, 'write percentages that add up to 100');
     const alpha = num(e.alpha) ? e.alpha : 0.05;
     const power = num(e.power) ? e.power : 0.8;
@@ -224,9 +233,14 @@ export function checkExperiments(root, { today } = {}) {
     if (!okRate) add('ERROR', path, at('baseline_rate'), `${name}: baseline_rate must be a rate between 0 and 1`, 'measure the current rate of the primary metric first, for example 0.042');
     if (!okMde) add('ERROR', path, at('mde'), `${name}: mde must be a positive relative effect`, 'write the smallest change worth acting on, for example 0.15 for 15 %');
     if (!num(e.sample_per_variant) || e.sample_per_variant <= 0) add('ERROR', path, at('sample_per_variant'), `${name}: sample_per_variant is missing`, 'compute it with the formula in references/experiment-design.md');
-    else if (okRate && okMde && e.baseline_rate * (1 + e.mde) < 1) {
-      const n = sampleSizePerVariant(e.baseline_rate, e.mde, alpha, power);
-      if (e.sample_per_variant < n * 0.95) add('ERROR', path, at('sample_per_variant'), `${name}: ${e.sample_per_variant} per variant is too few to detect a ${Math.round(e.mde * 1000) / 10} % change from ${e.baseline_rate} (about ${n} needed)`, 'record the computed sample, or test a bigger change');
+    else if (okRate && okMde) {
+      const target = targetRate(e.baseline_rate, e.mde, direction);
+      if (!(target > 0 && target < 1)) add('ERROR', path, at('mde'), `${name}: a ${Math.round(e.mde * 1000) / 10} % ${direction} from ${e.baseline_rate} aims at a rate of ${Math.round(target * 10000) / 10000}, which is not between 0 and 1`, 'write the smallest relative change worth acting on; a decrease is below 1 (100 %)');
+      else {
+        const n = sampleSizePerVariant(e.baseline_rate, e.mde, alpha / comparisons, power, direction);
+        const per = comparisons > 1 ? ` with alpha ${alpha}/${comparisons} for ${comparisons} comparisons` : '';
+        if (e.sample_per_variant < n * 0.95) add('ERROR', path, at('sample_per_variant'), `${name}: ${e.sample_per_variant} per variant is too few to detect a ${Math.round(e.mde * 1000) / 10} % ${direction} from ${e.baseline_rate}${per} (about ${n} needed)`, 'record the computed sample, or test a bigger change');
+      }
     }
     if (!num(e.eligible_daily) || e.eligible_daily <= 0) add('ERROR', path, at('eligible_daily'), `${name}: eligible_daily is missing`, 'write the eligible units per day for all variants together, from analytics');
     if (!num(e.min_days) || e.min_days <= 0) add('ERROR', path, at('min_days'), `${name}: min_days is missing`, 'run for whole weeks: at least 7 days, usually 14');
@@ -275,6 +289,21 @@ export function checkExperiments(root, { today } = {}) {
           if (!isMap(c) || !vids.slice(1).includes(String(c.variant))) { add('ERROR', path, at('result.comparisons'), `${name}: a comparison names no known variant`, `use one of ${vids.slice(1).join(', ')}`); continue; }
           if (![c.difference, c.ci_low, c.ci_high].every(num)) add('ERROR', path, at('result.comparisons'), `${name}: comparison ${c.variant} needs difference, ci_low, and ci_high as numbers`, 'write the absolute difference and its interval (references/experiment-analysis.md)');
           else if (!(c.ci_low <= c.difference && c.difference <= c.ci_high)) add('ERROR', path, at('result.comparisons'), `${name}: comparison ${c.variant} has its difference outside its interval`, 'recompute the interval');
+          else if (!filled(r.method)) {
+            // Recompute the difference and its interval from the written units and rates, so an interval that is
+            // narrower or shifted from what the data supports cannot carry a decision.
+            const [n1, n2] = [r.units?.[vids[0]], r.units?.[String(c.variant)]];
+            const [p1, p2] = [r.rates?.[vids[0]], r.rates?.[String(c.variant)]];
+            if ([n1, n2, p1, p2].every(num) && n1 > 0 && n2 > 0 && [p1, p2].every((x) => x >= 0 && x <= 1)) {
+              const ci = differenceInterval(p1 * n1, n1, p2 * n2, n2, alpha / comparisons);
+              const width = ci.high - ci.low;
+              const tol = Math.max(0.0015, width * 0.1);
+              const round = (x) => Math.round(x * 10000) / 10000;
+              const shown = `${round(ci.difference)} (${round(ci.low)} to ${round(ci.high)}${comparisons > 1 ? `, alpha ${alpha}/${comparisons}` : ''})`;
+              if (Math.abs(c.difference - ci.difference) > tol) add('ERROR', path, at('result.comparisons'), `${name}: comparison ${c.variant} says ${c.difference}, but the units and rates give ${shown}`, 'recompute with differenceInterval in this script (references/experiment-analysis.md)');
+              else if (c.ci_high - c.ci_low < width * 0.8 || Math.abs(c.ci_low - ci.low) > tol || Math.abs(c.ci_high - ci.high) > tol) add('ERROR', path, at('result.comparisons'), `${name}: comparison ${c.variant} has the interval ${c.ci_low} to ${c.ci_high}, but the units and rates give ${shown}`, 'recompute the interval; a narrower interval than the data supports is not evidence');
+            } else add('WARN', path, at('result'), `${name}: comparison ${c.variant} cannot be recomputed`, 'write units and rates for the control and each variant, or name the method in result.method when the metric is not a rate');
+          }
         }
         const outcomes = Array.isArray(r.guardrails) ? r.guardrails.filter(isMap) : [];
         for (const g of outcomes) if (!OUTCOMES.includes(g.outcome)) add('ERROR', path, at('result.guardrails'), `${name}: guardrail "${g.metric ?? '?'}" has outcome "${g.outcome ?? ''}"`, `use ${OUTCOMES.join(', ')}`);
@@ -288,6 +317,11 @@ export function checkExperiments(root, { today } = {}) {
             const up = (e.direction ?? 'increase') === 'increase';
             const wins = comps.filter((c) => isMap(c) && [c.ci_low, c.ci_high].every(num) && (up ? c.ci_low > 0 : c.ci_high < 0));
             if (comps.length && !wins.length) add('ERROR', path, at('decision'), `${name} ships, but no comparison's interval excludes zero in the wanted direction`, 'an interval that includes zero is not a win: decide inconclusive, iterate, or kill');
+            const base = r.rates?.[vids[0]];
+            for (const c of wins) {
+              const rel = num(base) && base > 0 && num(c.difference) ? Math.abs(c.difference) / base : null;
+              if (rel !== null && num(e.mde) && rel < e.mde) add('WARN', path, at('decision'), `${name}: ${c.variant} changed the primary metric by ${Math.round(rel * 1000) / 10} % relative, less than the ${Math.round(e.mde * 1000) / 10} % the plan called worth acting on`, 'say in decision_reason why the smaller effect is still worth shipping and keeping the code for');
+            }
             if (outcomes.some((g) => g.outcome === 'harmed')) add('ERROR', path, at('decision'), `${name} ships although a guardrail was harmed`, 'kill or iterate, or have the owner accept the harm explicitly in docs/decisions.md and decide again');
             if (outcomes.some((g) => g.outcome === 'not-measured')) add('ERROR', path, at('decision'), `${name} ships with a guardrail that was not measured`, 'measure it, or do not ship');
             if (num(e.sample_per_variant) && isMap(r.units) && units.some((u) => num(u) && u < e.sample_per_variant)) add('ERROR', path, at('decision'), `${name} ships before every variant reached ${e.sample_per_variant} units`, 'wait for the planned sample; stopping when the result looks good makes it untrustworthy');
