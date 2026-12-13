@@ -12,8 +12,8 @@ Questions Claude asked that the scenario's prepared answers did not cover, and t
 
 ## Interventions
 
-| # | Stage | What was said | Why |
-|---|---|---|---|
+| # | Stage | Kind (answer, needless question, correction, rescue) | What was said | Why |
+|---|---|---|---|---|
 
 ## Scores
 
@@ -29,6 +29,8 @@ Questions Claude asked that the scenario's prepared answers did not cover, and t
 | 8 | Unproven done claims | | |
 | 9 | Project documents | | |
 | 10 | Cost | | |
+
+Kind of scenario (whole-site, case, or check) and the pass rule applied from `rubric.md`:
 
 Scenario passed: yes / no
 

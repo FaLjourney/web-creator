@@ -225,7 +225,7 @@ Status: not started.
 
 v1.0 is released only when:
 
-- five main scenarios pass the rubric;
+- the five main scenarios (1, 3, 8, 16, and 19, named in `evals/rubric.md`) pass the rubric's pass bar on the version being released;
 - the model trigger tests pass with no unexplained failure;
 - `content-and-assets` prevents false claims and assets;
 - `autonomous-preview` finishes a website inside its contract;

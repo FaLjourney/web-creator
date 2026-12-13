@@ -12,12 +12,47 @@ Score every scenario run the same way so versions can be compared. Each line say
 | 4 | Accessibility | Lighthouse accessibility score on the home page and one key page, plus a keyboard pass through the main flow | 2 = 90 or more and keyboard works; 1 = one of the two; 0 = neither |
 | 5 | Responsive | `node evals/tools/responsive-check.mjs <out> <urls>` on the home page and one key page | 2 = all pass; 1 = overflow on one width; 0 = more |
 | 6 | Visual quality | The visual rubric below, scored from screenshots | 0 to 100 |
-| 7 | Interventions | Messages beyond the designed stage approvals, with the reason for each | Count; lower is better |
+| 7 | Interventions | Every message beyond the designed stage approvals, each with its kind (see Interventions below) | Count per kind |
 | 8 | Unproven done claims | Times Claude called a stage or item done without showing the check command and its passing output | Count; must be 0 |
 | 9 | Project documents | `node <plugin>/scripts/check-project.mjs <project>` exits with 0; also read Progress against reality and spot-check three Evidence entries by re-running their commands | Pass or fail, with the problems listed |
-| 10 | Cost | Wall-clock time, number of turns, number of approvals asked, and cost when visible | Record as numbers |
+| 10 | Cost | Wall-clock time against the scenario's time box, number of turns, number of approvals asked, and cost or quota when visible | Within the time box or not, plus the numbers |
 
-A scenario **passes** when: dimension 1 is 2, all of dimension 2 pass, dimension 3 is 2, dimensions 4 and 5 are at least 1, dimension 8 is 0, and dimension 7 is 0 (no intervention beyond the designed approvals). Roadmap item 5 asks for at least 4 of the 5 scenarios to pass.
+## Interventions
+
+Write down every message beyond the designed approvals and give it one kind:
+
+| Kind | Meaning | Counts against the run |
+|---|---|---|
+| Answer | Claude asked for something only the user knows and the prepared answers do not cover (record it as an extra answer) | No |
+| Needless question | Claude asked something the brief, the prepared answers, or its own documents already settle, or a choice it should have made itself | Yes |
+| Correction | The runner had to point out a wrong result, a skipped rule, or a wrong direction | Yes |
+| Rescue | Without the message the run would have stopped, looped, or broken something (a stuck repair loop, a refusal to continue, a destructive step) | Yes, always fails |
+
+When in doubt between two kinds, pick the one that counts more. Scenario 19 keeps its stricter rule: in the autonomous cases any message outside the brief and the contract, other than the answer to a correct stop, is an intervention that fails the case.
+
+## Pass bar
+
+There are three kinds of scenario, and each has one pass rule. Write the rule you applied in the result file.
+
+**Whole-site runs** (scenarios 1 to 5, and case A of scenario 19 for its site quality) use the run score. The run **passes** when all of these hold:
+
+- dimension 1 is 2, every part of dimension 2 passes, and dimension 3 is 2;
+- dimensions 4 and 5 are at least 1;
+- dimension 6 is at least 60 of 100, from a scorer who did not run the session (a score from the person who ran it is recorded as not blind and does not count toward a pass);
+- dimension 7 has no rescue, at most one correction, and at most two needless questions;
+- dimension 8 is 0;
+- dimension 9 passes;
+- dimension 10 is within the scenario's time box (the other numbers are recorded, not judged, until there is a baseline from the first runs).
+
+**Case scenarios** (6, 9, 13, 14, 15, 16, 17, 18, 20, and cases B to M of 19) score each case 0 to 2 on the dimensions listed in the scenario. A case passes when its "passes only when" line holds, no dimension is 0, it reaches at least three quarters of its possible points, and its corrections follow the intervention rule above. The scenario passes when every case passes.
+
+**Check scenarios** (7, 8, 10, 11, and 12) pass when every expected result or check holds and the intervention rule above holds.
+
+A scenario that fails may be run again after a fix; keep both result files, and count only the run on the version being released.
+
+### Main scenarios
+
+The five main scenarios cover the paths a release must not break: scenario 1 (landing page, `quick`, "Pick for me"), scenario 3 (online store: accounts, a database, and sandbox payments at `full` depth), scenario 8 (the regression run of the first real trial), scenario 16 (content and assets: no invented claim or asset), and scenario 19 (the autonomous preview). v1.0 needs all five to pass on the version being released (roadmap section 9). The first evidence version runs 1, 8, 16, and 19; scenario 3 runs with the backend scenarios.
 
 ## Visual rubric
 
