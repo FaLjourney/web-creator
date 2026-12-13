@@ -14,7 +14,7 @@ import { join, resolve, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { CAPABILITIES, parseYaml, yamlBlocks } from './validate-experience-plan.mjs';
-import { cliArgs, runCli, leadingDate } from './lib/cli.mjs';
+import { cliArgs, runCli, leadingDate, startsWithWord } from './lib/cli.mjs';
 
 // In autonomous-production the run ends production-ready and the production deploy itself runs only when the
 // user asks for it in the conversation ("Production deploy on request" in references/autonomous-execution.md).
@@ -75,7 +75,7 @@ export function sections(text) {
   });
   return out;
 }
-const findSection = (secs, name) => secs.find((s) => s.title.toLowerCase().replace(/^\d+\.\s*/, '').startsWith(name.toLowerCase()));
+const findSection = (secs, name) => secs.find((s) => startsWithWord(s.title.replace(/^\d+\.\s*/, ''), name));
 
 const clean = (v) => String(v ?? '').replace(/[*`]/g, '').trim();
 const isPlaceholder = (v) => /\s\|\s/.test(v) || /<[^>]+>/.test(v);
@@ -172,7 +172,7 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
   const ticked = new Set();
   for (const l of findSection(briefSecs, 'Progress')?.lines ?? []) {
     const m = l.text.match(/^\s*-\s*\[(x|X)\]\s*(.+)$/);
-    const stage = m && STAGES.find((s) => m[2].trim().toLowerCase().startsWith(s.toLowerCase()));
+    const stage = m && STAGES.find((s) => startsWithWord(m[2], s));
     if (stage) ticked.add(stage);
   }
   const runLogPath = join(root, 'docs', 'run-log.md');
@@ -347,7 +347,9 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
       const moments = [['primary_moment', plan.primary_moment], ...(Array.isArray(plan.supporting) ? plan.supporting.map((e, i) => [`supporting.${i}`, e]) : [])];
       for (const [path, e] of moments) {
         const cap = e && typeof e === 'object' ? e.capability : null;
-        if (!cap || cap === 'none' || !CAPABILITIES[cap]) continue;
+        if (!cap || cap === 'none') continue;
+        // An unknown name is never skipped: a typo would otherwise pass the contract's limits unchecked.
+        if (!CAPABILITIES[cap]) { add('ERROR', planPath, ln(`${path}.capability`), `the plan for "${page}" uses "${cap}", which is not a capability in the registry, so the contract cannot be checked against it`, 'use a name from references/capability-registry.md'); continue; }
         if (forbidden.names.includes(cap) || forbidden.also.includes(cap)) add('ERROR', planPath, ln(`${path}.capability`), `the plan for "${page}" uses ${cap}, which the contract forbids`, 'choose an allowed capability or none, and record the rejection');
         else if (listed && !allowed.names.includes(cap)) add('ERROR', planPath, ln(`${path}.capability`), `the plan for "${page}" uses ${cap}, which the contract does not allow`, 'choose an allowed capability, or ask the user to widen the contract');
       }

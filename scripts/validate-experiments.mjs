@@ -15,7 +15,7 @@ import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, resolve, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseYaml, yamlBlocks } from './validate-experience-plan.mjs';
-import { filled, filledText, isDate, cliArgs, runCli, EXIT_COULD_NOT_RUN } from './lib/cli.mjs';
+import { filled, filledText, isDate, cliArgs, runCli, EXIT_COULD_NOT_RUN, startsWithWord } from './lib/cli.mjs';
 
 // Must match the tables in references/experiment-design.md (a test checks this).
 export const STATUSES = ['idea', 'ready', 'running', 'analyzing', 'decided', 'stopped'];
@@ -138,7 +138,7 @@ export function checkExperiments(root, { today } = {}) {
   const text = read(path);
   const inFence = fenceTracker();
   const titles = text.split(/\r?\n/).filter((t) => !inFence(t)).map((t) => t.match(/^##\s+(.*?)\s*$/)?.[1]).filter(Boolean).map((h) => h.toLowerCase());
-  for (const h of HEADINGS) if (!titles.some((t) => t.startsWith(h.toLowerCase()))) add('ERROR', path, 1, `heading "## ${h}" is missing`, 'restore it from references/experiments-template.md; the text under it may be in any language');
+  for (const h of HEADINGS) if (!titles.some((t) => startsWithWord(t, h))) add('ERROR', path, 1, `heading "## ${h}" is missing`, 'restore it from references/experiments-template.md; the text under it may be in any language');
 
   let eligibility = null; let funnel = null;
   const exps = [];

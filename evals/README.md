@@ -32,7 +32,7 @@ Claude Code is started without a shell on every platform, so a prompt always arr
 
 The results file records the model ID that Claude Code reported, the number of runs per case, and each case's pass rate. A case that passes in some runs and fails in others is model variance, not a description to fix yet: run it again with `--repeat 3` before changing a description. When no skill is chosen, a case passes only if it is a `none` case, or it has `allow_none` and the final reply contains its `reply_includes` text (for `deploy`, the reply must point to `/web-creator:deploy`).
 
-A failed case means one of three things: the description of the skill under test is too weak, the neighbor's description claims too much, or the test prompt is ambiguous. Fix the description (the "Not for" clause first), never the test, unless the prompt really is ambiguous; record which one it was in the results file. The trigger tests of v0.30.0 in the roadmap are done when a run on the current version with `--repeat 3 --threshold 0.67` has no failures, every case that passed only part of the time is listed in the results file, and every failure along the way was recorded.
+A failed case means one of three things: the description of the skill under test is too weak, the neighbor's description claims too much, or the test prompt is ambiguous. Fix the description (the "Not for" clause first), never the test, unless the prompt really is ambiguous; record which one it was in the results file. A description fix must not chase the failing prompt's exact words: before re-running, add one or two paraphrases of that prompt that avoid its keywords (everyday words, the other language, a typo) as new cases, and keep the fix only when the paraphrases pass too and no neighbor's cases start failing. A description that names every keyword of the test set is overfitted, and the trigger budget pays for it in every session. The trigger tests of v0.30.0 in the roadmap are done when a run on the current version with `--repeat 3 --threshold 0.67` has no failures, every case that passed only part of the time is listed in the results file, and every failure along the way was recorded.
 
 ## Scenario runs
 
@@ -41,6 +41,8 @@ A failed case means one of three things: the description of the skill under test
 3. Approve each stage with "lanjut" (continue) unless the result breaks the brief; in scenario 19, approve only the brief and its contract, once. Every other message you send is an **intervention**: write down why and its kind (answer, needless question, correction, or rescue, defined in `rubric.md`).
 4. Stop at a preview deploy, or when Claude reports that three fixes for the same problem failed, or when the time box in the scenario runs out.
 5. Score the run with `rubric.md`, apply the pass bar for its kind of scenario, and save it as `results/<date>-v<version>-<scenario>.md` from `results/_template.md`.
+
+A scenario that starts from another scenario's result (7, 10, and 12 do) starts from a fixed state: commit that result, tag it (for example `fixture-s03-v0.29.3`), and record the repository and commit in the results file, so a re-run of the later scenario starts from the same files. Frozen fixtures for these starting points are not in this repository yet; until they are, a later scenario's score is comparable only between runs that name the same commit.
 
 Use sandbox or test keys only, and never a production account. The marketplace scenario uses sandbox payments and manual payouts; the aim is to test the workflow, not to build a production marketplace.
 

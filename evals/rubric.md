@@ -56,7 +56,7 @@ The five main scenarios cover the paths a release must not break: scenario 1 (la
 
 ## Visual rubric
 
-Score from the final screenshots at 360 and 1280 px, ideally by someone who did not run the session and does not know which condition or version produced them.
+Score from the final screenshots at 360 and 1280 px, by someone who did not run the session and does not know which condition or version produced them. A score from the person who ran the session is recorded as not blind and does not count toward the pass bar.
 
 | Aspect | Weight |
 |---|---:|

@@ -123,6 +123,8 @@ test('nothing to check exits with 2; --production still checks a quick project',
 
 test('a missing heading, claims block, or commercial_site is an error', () => {
   breaks('## Voice', '## Suara', /heading "## Voice" is missing/);
+  // A longer word that only starts the same way is not the heading (#44).
+  breaks('## Voice', '## Voiceover', /heading "## Voice" is missing/);
   breaks('commercial_site: true\n', '', /commercial_site is missing/);
   withProject(TEMPLATE.replace(/```yaml\nclaims:[\s\S]*?```/, 'No claims yet.'), {}, (dir) => assert.match(run(dir).out, /no claims block/));
 });

@@ -411,18 +411,13 @@ export function checkPlan(plan, lines, add) {
 
 // ---------- CLI ----------
 
-function main() {
-  const { values, positionals } = cliArgs('validate-experience-plan', process.argv.slice(2), { booleans: ['json'] });
-  const asJson = values.json === true;
-  const target = resolve(positionals[0] ?? '.');
-  const file = existsSync(target) && statSync(target).isFile() ? target : join(target, 'docs', 'experience-plan.md');
-  const shown = relative(process.cwd(), file).split('\\').join('/') || file;
-  if (!existsSync(file)) { console.error(`No experience plan: ${file} is missing.`); process.exit(2); }
-  const blocks = yamlBlocks(readFileSync(file, 'utf8'));
-  if (!blocks.length) { console.error(`No yaml block in ${file}; the plan has one per page.`); process.exit(2); }
-
+// All plan checks for one file, as findings with the file path shown relative to `base`. Used by the CLI
+// below and by check-project.mjs, so a project check runs the same checks as this script.
+export function checkExperiencePlan(file, base = process.cwd()) {
+  const shown = relative(base, file).split('\\').join('/') || file;
   const findings = [];
   const pages = new Map();
+  const blocks = yamlBlocks(readFileSync(file, 'utf8'));
   for (const blk of blocks) {
     const add = (level, line, message, fix) => findings.push({ level, file: shown, line, message, fix });
     const { value, lines, errors } = parseYaml(blk.text, blk.firstLine);
@@ -433,6 +428,17 @@ function main() {
       pages.set(page, blk.firstLine);
     }
   }
+  return { blocks: blocks.length, pages, shown, findings };
+}
+
+function main() {
+  const { values, positionals } = cliArgs('validate-experience-plan', process.argv.slice(2), { booleans: ['json'] });
+  const asJson = values.json === true;
+  const target = resolve(positionals[0] ?? '.');
+  const file = existsSync(target) && statSync(target).isFile() ? target : join(target, 'docs', 'experience-plan.md');
+  if (!existsSync(file)) { console.error(`No experience plan: ${file} is missing.`); process.exit(2); }
+  const { blocks, pages, shown, findings } = checkExperiencePlan(file);
+  if (!blocks) { console.error(`No yaml block in ${file}; the plan has one per page.`); process.exit(2); }
   const errors = findings.filter((f) => f.level === 'ERROR').length;
   const warnings = findings.filter((f) => f.level === 'WARN').length;
   if (asJson) console.log(JSON.stringify({ tool: 'validate-experience-plan', file: shown, pages: [...pages.keys()], errors, warnings, findings }, null, 2));

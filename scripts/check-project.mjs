@@ -10,7 +10,8 @@
 // When docs/content-assets.md (or .yaml) exists, it also runs the checks of validate-content-assets.mjs;
 // when docs/data-migration.md (or .yaml) exists, those of validate-data-migration.mjs; and when
 // docs/experiments.md exists, those of validate-experiments.mjs; and when the brief has an "## Execution"
-// section, those of validate-execution-contract.mjs (the contract, the run log, and the experience plan's mode).
+// section, those of validate-execution-contract.mjs (the contract, the run log, and the experience plan's mode);
+// and when docs/experience-plan.md exists, all the checks of validate-experience-plan.mjs.
 // When the Design system stage is ticked, it also checks the "## Style direction" section of
 // docs/design-system.md against the vendored StyleKit index and annotations that sit next to this
 // script (../references/stylekit/; the contract is references/stylekit.md).
@@ -23,7 +24,8 @@ import { checkContentAssets } from './validate-content-assets.mjs';
 import { checkDataMigration } from './validate-data-migration.mjs';
 import { checkExperiments } from './validate-experiments.mjs';
 import { checkExecution } from './validate-execution-contract.mjs';
-import { cliArgs, exitOnCrash, listProjectFiles, redact, SECRETS } from './lib/cli.mjs';
+import { checkExperiencePlan } from './validate-experience-plan.mjs';
+import { cliArgs, exitOnCrash, listProjectFiles, redact, SECRETS, startsWithWord, tableCells } from './lib/cli.mjs';
 
 exitOnCrash('check-project');
 const { values: opts, positionals } = cliArgs('check-project', process.argv.slice(2), { booleans: ['json'] });
@@ -65,14 +67,15 @@ function sections(text) {
   });
   return out;
 }
-const findSection = (secs, name) => secs.find((s) => s.title.toLowerCase().replace(/^\d+\.\s*/, '').startsWith(name.toLowerCase()));
+// A heading matches its name as a whole word: "## Voice and tone" is Voice, "## Voiceover" is not.
+const findSection = (secs, name) => secs.find((s) => startsWithWord(s.title.replace(/^\d+\.\s*/, ''), name));
 
 // First Markdown table in a section: { header: [..], rows: [{ cells: [..], n }] }.
 function table(sec) {
   if (!sec) return null;
   const rows = sec.lines.filter((l) => /^\s*\|/.test(l.text));
   if (rows.length < 2) return null;
-  const cells = (t) => t.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+  const cells = (t) => tableCells(t);
   return { header: cells(rows[0].text).map((h) => h.toLowerCase()), rows: rows.slice(2).map((r) => ({ cells: cells(r.text), n: r.n })) };
 }
 const DONE = /^(done|selesai|complete|completed|finished)$/i;
@@ -85,7 +88,7 @@ const empty = (v) => !v || /^(-|—|tbd|todo)?$/i.test(v.replace(/[*_`]/g, '').t
 const stylekitDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'references', 'stylekit');
 function stylekitIndex(text) {
   const styles = new Map();
-  const cells = (t) => t.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+  const cells = (t) => tableCells(t);
   let header = null;
   text.split(/\r?\n/).forEach((line, i) => {
     if (!header) {
@@ -168,8 +171,10 @@ for (const l of progress?.lines ?? []) {
   const m = l.text.match(/^\s*-\s*\[( |x|X)\]\s*(.+)$/);
   if (!m) continue;
   const label = m[2].trim();
-  const key = [...ORDER, 'Operate'].find((k) => label.toLowerCase().startsWith(k.toLowerCase()));
-  if (key) stages[key] = { ticked: m[1] !== ' ', label, n: l.n };
+  const key = [...ORDER, 'Operate'].find((k) => startsWithWord(label, k));
+  if (!key) continue;
+  if (stages[key]) { add('ERROR', briefPath, l.n, `Progress has two "${key}" lines (also line ${stages[key].n})`, 'keep one line per stage; the checker cannot tell which one is true'); continue; }
+  stages[key] = { ticked: m[1] !== ' ', label, n: l.n };
 }
 for (const k of ORDER) if (!stages[k]) add('ERROR', briefPath, progress?.line ?? 1, `Progress has no "${k}" line`, 'restore the Progress checklist from the template');
 const ticked = (k) => stages[k]?.ticked;
@@ -200,7 +205,12 @@ if (ticked('Design system') && !existsSync(join(root, 'docs', 'design-system.md'
 if (ticked('Review')) {
   const audits = existsSync(join(root, 'docs', 'audit')) ? readdirSync(join(root, 'docs', 'audit')) : [];
   for (const side of ['frontend', 'backend']) {
-    const reports = audits.filter((f) => f.startsWith(`${side}-`) && f.endsWith('.md')).sort();
+    // Newest by the date in the name, then by modification time for two reports of one day
+    // ("frontend-2026-12-12.md" and "frontend-2026-12-12-fixes.md"); a plain name sort would pick the first.
+    const dateOf = (f) => f.slice(side.length + 1).match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)?.slice(1).map((x) => x.padStart(2, '0')).join('-') ?? '';
+    const mtime = (f) => statSync(join(root, 'docs', 'audit', f)).mtimeMs;
+    const reports = audits.filter((f) => f.startsWith(`${side}-`) && f.endsWith('.md'))
+      .sort((a, b) => (dateOf(a) < dateOf(b) ? -1 : dateOf(a) > dateOf(b) ? 1 : mtime(a) - mtime(b)));
     if (!reports.length) { add('ERROR', briefPath, stages.Review.n, `Review is ticked but there is no docs/audit/${side}-<date>.md`, `run the audit-${side} skill`); continue; }
     // The newest report says how many Critical findings are still open; site-review updates the line after its fixes.
     const reportPath = join(root, 'docs', 'audit', reports[reports.length - 1]);
@@ -387,6 +397,10 @@ if (existsSync(join(root, 'docs', 'experiments.md'))) {
   findings.push(...checkExperiments(root).findings);
 }
 
+// 9b2. Experience plan: the full plan checks, the same as validate-experience-plan.mjs, whenever the plan exists.
+const planPath = join(root, 'docs', 'experience-plan.md');
+if (existsSync(planPath)) findings.push(...checkExperiencePlan(planPath, root).findings);
+
 // 9c. Execution contract and run log (autonomous runs; only when the brief has an Execution section)
 if (findSection(briefSecs, 'Execution')) {
   findings.push(...checkExecution(root, { scanSecrets: false }).findings);
@@ -494,7 +508,7 @@ if (ticked('Design system') && existsSync(designPath)) {
         if (/^\s*\|/.test(l.text)) { (rows ??= []).push(l); } else if (rows) { tables.push(rows); rows = null; }
       }
       if (rows) tables.push(rows);
-      const cellsOf = (t) => t.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+      const cellsOf = (t) => tableCells(t);
       const deviation = tables
         .map((t) => ({ header: cellsOf(t[0].text).map((h) => h.toLowerCase()), rows: t.slice(2).map((r) => ({ cells: cellsOf(r.text), n: r.n })), n: t[0].n }))
         .find((t) => t.header.includes('aspect') && t.header.includes('decision'));
@@ -562,6 +576,10 @@ if (ticked('Design system') && existsSync(designPath)) {
           }
         }
         if (selected && annotations.get(selected)?.kind === 'brand-inspired') {
+          // A brand look borrows from someone's trade dress: the record must say what was kept away from it.
+          const aspectCol = deviation?.header.indexOf('aspect') ?? -1;
+          const tmRow = deviation?.rows.find((r) => /trademark|trade dress|\bbrand\b|merek/i.test(r.cells[aspectCol] ?? ''));
+          if (deviation && !tmRow) add('ERROR', designPath, deviation.n, `selected style "${selected}" is brand-inspired, but the deviation table has no Trademark row`, 'add a row with Aspect "Trademark" that says which of the brand\'s logo, name, typeface, signature colors, and layouts were left out, and why what remains is a general look, not the brand\'s identity');
           const briefLines = brief.split(/\r?\n/);
           const gateAt = briefLines.findIndex((l) => /^\s*-\s*Brand-inspired styles:/i.test(l));
           const gate = gateAt >= 0 ? briefLines[gateAt].match(/^\s*-\s*Brand-inspired styles:\s*(.*)$/i)[1].trim() : null;

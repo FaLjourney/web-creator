@@ -240,9 +240,9 @@ Done (written, not yet proven): the Execution contract in the brief, the contrac
 2. Run scenarios 1, 8, 16, and 19, then scenario 3.
 3. Build one small real project to a preview.
 4. Fix foundation failures.
-5. Run scenarios 6, 9, 13, 14, 15, 17, 18, and 20.
+5. Run scenarios 6, 9, 13, 14, 15, 17, 18, and 20, and decide which coverage gaps named in audit issue #44 get a scenario of their own: `add-3d` end to end, the courses and events profiles, the search, subscriptions, and notifications modules on their own, Stripe, shipping, CMS, email, file storage, and the Laravel, Django, SvelteKit, and Nuxt stacks, with frozen starting fixtures for the scenarios that build on another one.
 6. Prove real projects, `existing-site`, and `operate`.
-7. Harden the backend and the release documentation; remove the remaining duplicated rule blocks (the autonomy paragraph repeated in the stage skills, and the checklists shared by the audit skills and their agents) in favor of one source each.
+7. Harden the backend and the release documentation: parser edge cases still open from issue #44 (reference-style links and link titles in the link check, Setext headings, sections with more than one table) with property tests for the parsers; mechanical limits for `data-migration`, `growth-experiments`, `operate`, and the audit skills once the trigger results show what making them user-only would cost; and remove the remaining duplicated rule blocks (the autonomy paragraph repeated in the stage skills, and the checklists shared by the audit skills and their agents) in favor of one source each.
 8. Assess the v1.0 conditions.
 
 ## 11. Deliberately not added

@@ -3,7 +3,7 @@
 // thing, and checks that the script reports it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, statSync, rmSync, cpSync, symlinkSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, statSync, rmSync, cpSync, symlinkSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -509,6 +509,30 @@ test('Review cannot be ticked while the newest audit report has open Critical fi
   });
 });
 
+test('parser edges: a duplicate Progress line, two reports of one day, and the plan checks run in full (#44)', () => {
+  withProject({ 'docs/site-brief.md': BRIEF.replace('- [x] Scaffold', '- [x] Scaffold\n- [ ] Scaffold') }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /ERROR docs\/site-brief\.md:\d+: Progress has two "Scaffold" lines/);
+  });
+  const reviewed = BRIEF.replace('- [ ] Review', '- [x] Review');
+  const report = (n) => `# Audit\n\n## Summary\n- Open Critical findings: ${n}\n`;
+  withProject({ 'docs/site-brief.md': reviewed, 'docs/audit/frontend-2026-12-12.md': report(1), 'docs/audit/frontend-2026-12-12-fixes.md': report(0), 'docs/audit/backend-2026-12-12.md': report(0) }, (dir) => {
+    // The fixes report was written after the first one on the same day; a name sort would pick the first.
+    const older = new Date('2026-12-12T08:00:00Z');
+    utimesSync(join(dir, 'docs', 'audit', 'frontend-2026-12-12.md'), older, older);
+    const { code, out } = run(dir);
+    assert.equal(code, 0, out);
+    assert.doesNotMatch(out, /open Critical finding/);
+  });
+  const plan = readFileSync(join(dirname(script), '..', 'references', 'experience-plans', 'local-service.md'), 'utf8').replace('capability: motion-graphics', 'capability: motion-graphix');
+  withProject({ 'docs/experience-plan.md': plan }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /ERROR docs\/experience-plan\.md:\d+: capability "motion-graphix" is not in the registry/);
+  });
+});
+
 test('a valid Style direction section passes', () => {
   withProject({}, (dir) => {
     const { code, out } = run(dir);
@@ -581,7 +605,14 @@ test('a brand-inspired selection needs the brief to allow and name it', () => {
     assert.match(out, /allowed names do not name it/);
   });
   const allowed = notAllowed.replace('not allowed', 'allowed: Stripe Style');
+  // Allowed, but a brand look needs a Trademark row in the deviation table (#44).
   withProject({ 'docs/site-brief.md': allowed, 'docs/design-system.md': design }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /selected style "stripe-style" is brand-inspired, but the deviation table has no Trademark row/);
+  });
+  const withTrademark = design.trimEnd() + '\n| Trademark | Stripe gradients and wordmark | No logo, name, or signature gradient | Rejected | Only the general calm precision is kept; the brand identity is not |\n';
+  withProject({ 'docs/site-brief.md': allowed, 'docs/design-system.md': withTrademark }, (dir) => {
     const { code, out } = run(dir);
     assert.equal(code, 0, out);
     assert.doesNotMatch(out, /brand-inspired/);

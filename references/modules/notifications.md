@@ -11,7 +11,7 @@ Tell people that something happened: an order was paid, a booking is tomorrow, a
 
 ## Data model
 
-- `notifications`: recipient, kind (for example `order.paid`), the data needed to render it (IDs, not copies of personal data), created at, read at, and a unique key (kind plus object ID) so the same event never creates two.
+- `notifications`: recipient, kind (for example `order.paid`), the data needed to render it (IDs, not copies of personal data), created at, read at, and a unique key so the same event never creates two. The key names the event, not only the object: kind plus object ID plus whatever makes a later, legitimate event different, for example `booking.reminder:<booking ID>:<start time>` so a reminder after a reschedule is a new notification, or `order.status:<order ID>:<new status>`. Kind plus object ID alone is right only for an event that can happen once per object (`order.paid`).
 - `notification_deliveries`: one row per channel attempt, with status (`queued`, `sent`, `failed`, `skipped`), provider message ID, error, and attempts.
 - `notification_preferences`: per user and kind, which channels are on. Transactional and security kinds cannot be turned off; marketing kinds need opt-in.
 
@@ -34,6 +34,7 @@ Tell people that something happened: an order was paid, a booking is tomorrow, a
 ## Tests that prove it
 
 - The same event processed twice creates one notification and one email.
+- A booking rescheduled after its reminder was sent gets a new reminder for the new time.
 - A failed email delivery is retried up to the limit and recorded, and the order stays paid.
 - A user cannot read or mark another user's notifications.
 - A turned-off optional kind is skipped; a security kind is sent anyway.
@@ -50,3 +51,8 @@ Tell people that something happened: an order was paid, a booking is tomorrow, a
 - Sending the email inside the request, so a slow provider makes checkout fail.
 - One table row per channel created by the event, so a retry duplicates some channels.
 - Asking for push permission on the first visit, which most visitors refuse for good.
+- A unique key of kind plus object ID for an event that can repeat, so the reminder for a rescheduled booking is swallowed as a duplicate of the old one.
+
+## Version notes
+
+2026-12-13, v0.29.3: the unique key names the event, not only the object, after an audit found that kind plus object ID swallows a legitimate reminder after a reschedule. Written from reasoning, not run.

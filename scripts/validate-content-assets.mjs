@@ -16,7 +16,7 @@ import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, resolve, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseYaml, yamlBlocks } from './validate-experience-plan.mjs';
-import { filled, filledText, isDate, cliArgs, runCli, projectPath, listProjectFiles, redact, SECRETS } from './lib/cli.mjs';
+import { filled, filledText, isDate, cliArgs, runCli, projectPath, listProjectFiles, redact, SECRETS, startsWithWord, tableCells } from './lib/cli.mjs';
 
 // Must match the tables in references/asset-registry.md and references/content-claims.md (a test checks this).
 export const KINDS = ['photo', 'screenshot', 'illustration', 'icon', 'logo', 'video', 'audio', 'font', 'motion', 'anatomy', 'model-3d', 'document'];
@@ -103,7 +103,7 @@ export function checkContentAssets(root, { production = false, gateLevel, today 
     const inFence = fenceTracker();
     const headings = text.split(/\r?\n/).filter((t) => !inFence(t)).map((t) => t.match(/^##\s+(.*?)\s*$/)?.[1]).filter(Boolean).map((h) => h.toLowerCase());
     for (const h of HEADINGS) {
-      if (!headings.some((x) => x.startsWith(h.toLowerCase()))) add('ERROR', mdPath, 1, `heading "## ${h}" is missing`, 'restore it from references/content-assets-template.md; the text under it may be in any language');
+      if (!headings.some((x) => startsWithWord(x, h))) add('ERROR', mdPath, 1, `heading "## ${h}" is missing`, 'restore it from references/content-assets-template.md; the text under it may be in any language');
     }
     for (const blk of yamlBlocks(text)) sources.push({ file: mdPath, firstLine: blk.firstLine, ...parseYaml(blk.text, blk.firstLine) });
   }
@@ -319,7 +319,7 @@ export function checkContentAssets(root, { production = false, gateLevel, today 
       let col = -1;
       read(p3d).split(/\r?\n/).forEach((t, i) => {
         if (!/^\s*\|/.test(t)) { col = -1; return; }
-        const cells = t.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+        const cells = tableCells(t);
         const h = cells.findIndex((c) => /^asset ids?$/i.test(c));
         if (h >= 0) { col = h; return; }
         if (col < 0 || /^[-:\s|]+$/.test(t.trim())) return;

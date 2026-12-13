@@ -265,6 +265,8 @@ test('every experience plan follows the contract mode and its capabilities', () 
   breaks({ 'docs/site-brief.md': brief(forbid), 'docs/experience-plan.md': plan }, new RegExp(`uses ${caps[0]}, which the contract forbids`));
   const notAllowed = edit('- Allowed capabilities: background-system, scroll-motion, motion-graphics', '- Allowed capabilities: none');
   breaks({ 'docs/site-brief.md': brief(notAllowed), 'docs/experience-plan.md': plan }, /which the contract does not allow/);
+  // A typo in the plan is not skipped: the contract cannot be checked against a name it does not know (#44).
+  breaks({ 'docs/site-brief.md': brief(EXAMPLE), 'docs/experience-plan.md': plan.replace(`capability: ${caps[0]}`, 'capability: motion-graphix') }, /uses "motion-graphix", which is not a capability in the registry/);
   const guided = TEMPLATE.replace(TEMPLATE_MODE, '- Mode: guided');
   breaks({ 'docs/site-brief.md': brief(guided), 'docs/experience-plan.md': plan }, /is autonomous-preview but the contract is guided/);
   breaks({ 'docs/site-brief.md': brief(guided), 'docs/experience-plan.md': plan.replace('execution_mode: autonomous-preview', 'execution_mode: autonomous-production') }, /is autonomous-production but the contract is guided/);

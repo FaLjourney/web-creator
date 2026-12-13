@@ -15,7 +15,7 @@ import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, resolve, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseYaml, yamlBlocks } from './validate-experience-plan.mjs';
-import { filled, isMap, cliArgs, runCli, projectPath } from './lib/cli.mjs';
+import { filled, isMap, cliArgs, runCli, projectPath, startsWithWord, tableCells } from './lib/cli.mjs';
 
 // Must match the tables in references/migration-mapping.md (a test checks this).
 export const PHASES = ['planned', 'dry-run', 'cutover', 'done', 'rolled-back'];
@@ -79,7 +79,7 @@ function sections(text) {
 function tableRows(sec) {
   const rows = sec.lines.filter((l) => !l.fenced && /^\s*\|/.test(l.text));
   if (rows.length < 2) return null;
-  const cells = (t) => t.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+  const cells = (t) => tableCells(t);
   return { header: cells(rows[0].text).map((h) => h.toLowerCase()), rows: rows.slice(2).map((r) => ({ cells: cells(r.text), n: r.n })) };
 }
 
@@ -132,7 +132,7 @@ export function checkDataMigration(root) {
     secs = sections(text);
     const titles = secs.map((s) => s.title.toLowerCase());
     for (const h of HEADINGS) {
-      if (!titles.some((t) => t.startsWith(h.toLowerCase()))) add('ERROR', mdPath, 1, `heading "## ${h}" is missing`, 'restore it from references/data-migration-template.md; the text under it may be in any language');
+      if (!titles.some((t) => startsWithWord(t, h))) add('ERROR', mdPath, 1, `heading "## ${h}" is missing`, 'restore it from references/data-migration-template.md; the text under it may be in any language');
     }
     for (const b of yamlBlocks(text)) {
       const p = parseYaml(b.text, b.firstLine);
@@ -307,7 +307,7 @@ export function checkDataMigration(root) {
   }
 
   // Quarantine table
-  const qsec = secs.find((s) => s.title.toLowerCase().startsWith('quarantine'));
+  const qsec = secs.find((s) => startsWithWord(s.title, 'quarantine'));
   const t = qsec && tableRows(qsec);
   if (t) {
     const sCol = t.header.findIndex((h) => h.startsWith('status'));
@@ -328,7 +328,7 @@ export function checkDataMigration(root) {
 
   // Result when done
   if (phase === 'done' && existsSync(mdPath)) {
-    const res = secs.find((s) => s.title.toLowerCase().startsWith('result'));
+    const res = secs.find((s) => startsWithWord(s.title, 'result'));
     const body = (res?.lines ?? []).filter((l) => !l.fenced).map((l) => l.text).join('\n').trim();
     if (res && (!body || /not run yet/i.test(body))) add('ERROR', mdPath, res.line, 'phase is done but ## Result is empty', 'write the counts, the verification, the quarantine fates, the time taken, and when the exports are deleted');
   }

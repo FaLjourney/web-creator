@@ -151,3 +151,19 @@ export function listProjectFiles(root, skipDirs = new Set()) {
   walk(base);
   return { files: out, git: false };
 }
+
+// True when `text` starts with `word` as a whole word, ignoring case: "Voice and tone" starts with
+// "Voice", "Voiceover" does not. Used for headings and Progress lines, which may carry extra words.
+export function startsWithWord(text, word) {
+  const escaped = String(word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`^${escaped}(?![\\p{L}\\p{N}_-])`, 'iu').test(String(text).trim());
+}
+
+// The cells of one Markdown table row. "\|" inside a cell is a literal pipe, as in GitHub Markdown, so
+// it neither splits the cell nor shifts the columns after it.
+export function tableCells(line) {
+  let t = String(line).trim();
+  if (t.startsWith('|')) t = t.slice(1);
+  if (t.endsWith('|') && !t.endsWith('\\|')) t = t.slice(0, -1);
+  return t.split(/(?<!\\)\|/).map((c) => c.replace(/\\\|/g, '|').trim());
+}

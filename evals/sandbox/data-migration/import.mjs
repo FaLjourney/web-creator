@@ -19,13 +19,20 @@ create table if not exists orders (id integer primary key, source_id text unique
 create table if not exists order_items (id integer primary key, source_id text unique not null, order_id integer not null references orders(id),
   product_id integer references products(id), name text, qty integer not null, price_minor integer not null);
 create table if not exists migration_quarantine (entity text, source_id text, reason text, run_id text, primary key (entity, source_id));
-create table if not exists migration_checkpoints (entity text, run_id text, last_index integer, primary key (entity, run_id));
+create table if not exists migration_checkpoints (entity text, run_id text, last_source_id text, primary key (entity, run_id));
 `;
 
 const PRODUCT_STATUS = { publish: 'active', draft: 'draft', private: 'draft', trash: 'skip' };
 const ORDER_STATUS = { 'wc-completed': 'fulfilled', 'wc-processing': 'paid', 'wc-on-hold': 'awaiting_payment', 'wc-cancelled': 'cancelled', 'wc-refunded': 'refunded', 'wc-failed': 'skip', 'wc-pending': 'skip' };
 const ROLES = { customer: 'buyer', shop_manager: 'staff', administrator: 'skip' };
 export const ENTITIES = ['categories', 'products', 'customers', 'orders'];
+const TABLE = { categories: 'collections', products: 'products', customers: 'customers', orders: 'orders' };
+// Records are processed in source-ID order, not export order, so a checkpoint means the same thing when the
+// export is produced again in another order.
+const bySourceId = (a, b) => {
+  const [x, y] = [String(a.sid), String(b.sid)];
+  return /^\d+$/.test(x) && /^\d+$/.test(y) ? Number(x) - Number(y) : (x < y ? -1 : x > y ? 1 : 0);
+};
 
 // "450.000" (rupiah with thousand dots) -> 450000. Anything else is not guessed.
 export function rupiah(text) {
@@ -116,6 +123,7 @@ function plans(src) {
 // Runs the migration. Options: dryRun (write nothing), runId (checkpoints belong to a run), batchSize,
 // failAfterBatches (throw in the middle of the next batch, after that many batches were committed: a crash).
 export function migrate(db, src, { dryRun = false, runId = 'run-1', batchSize = 2, failAfterBatches = Infinity } = {}) {
+  if (!Number.isInteger(batchSize) || batchSize < 1) throw new Error(`batchSize must be a whole number of 1 or more, not ${batchSize}`);
   const counts = {};
   const quarantine = [];
   const all = plans(src);
@@ -123,11 +131,22 @@ export function migrate(db, src, { dryRun = false, runId = 'run-1', batchSize = 
   if (dryRun) db.exec('begin');
   try {
     for (const entity of ENTITIES) {
-      const items = all[entity];
+      const items = [...all[entity]].sort(bySourceId);
       const c = { source: items.length, created: 0, updated: 0, unchanged: 0, skipped: 0, quarantined: 0 };
       counts[entity] = c;
-      const done = dryRun ? -1 : (db.prepare('select last_index from migration_checkpoints where entity = ? and run_id = ?').get(entity, runId)?.last_index ?? -1);
-      c.unchanged += done + 1; // committed by an earlier, interrupted run with the same run ID
+      const last = dryRun ? null : (db.prepare('select last_source_id from migration_checkpoints where entity = ? and run_id = ?').get(entity, runId)?.last_source_id ?? null);
+      const done = last === null ? -1 : items.findIndex((item) => String(item.sid) === last);
+      if (last !== null && done < 0) throw new Error(`the checkpoint for ${entity} names source ID ${last}, which is not in this export: the source changed since the interrupted run, so start a new run ID`);
+      // Records up to the checkpoint were committed by an earlier, interrupted run with the same run ID. They are
+      // classified again (read-only) and looked up, not assumed: a skipped or quarantined record keeps its
+      // category, and a written one counts as unchanged only when its row is really in the target.
+      for (const item of items.slice(0, done + 1)) {
+        const plan = item.run(db);
+        if (plan.skip) c.skipped++;
+        else if (plan.quarantine) { c.quarantined++; quarantine.push({ entity, source_id: String(item.sid), reason: plan.quarantine }); }
+        else if (idOf(db, TABLE[entity], item.sid) !== null) c.unchanged++;
+        else throw new Error(`the checkpoint for ${entity} covers source ID ${item.sid}, but the target has no row for it: the target changed since the interrupted run, so start a new run ID`);
+      }
       for (let start = done + 1; start < items.length; start += batchSize) {
         if (!dryRun) db.exec('begin');
         try {
@@ -144,8 +163,8 @@ export function migrate(db, src, { dryRun = false, runId = 'run-1', batchSize = 
             } else c[plan.write(db)]++;
           });
           if (!dryRun) {
-            db.prepare('insert into migration_checkpoints (entity, run_id, last_index) values (?, ?, ?) on conflict (entity, run_id) do update set last_index = excluded.last_index')
-              .run(entity, runId, start + batch.length - 1);
+            db.prepare('insert into migration_checkpoints (entity, run_id, last_source_id) values (?, ?, ?) on conflict (entity, run_id) do update set last_source_id = excluded.last_source_id')
+              .run(entity, runId, String(batch[batch.length - 1].sid));
             db.exec('commit');
             committed++;
           }
