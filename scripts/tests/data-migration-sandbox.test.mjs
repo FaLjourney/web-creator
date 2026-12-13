@@ -118,7 +118,10 @@ test('a changed source record is updated, and a restore from the backup copy bri
 }));
 
 test('the checkpoint survives an export in another order, a bad batch size stops, and earlier records are looked up, not assumed (#44)', opts, () => withDb((dir, open) => {
-  assert.throws(() => lib.migrate(open('zero.db'), SOURCE, { batchSize: 0 }), /batchSize must be a whole number of 1 or more/);
+  // Every database is closed before the folder is removed: Windows cannot delete an open file.
+  const zero = open('zero.db');
+  assert.throws(() => lib.migrate(zero, SOURCE, { batchSize: 0 }), /batchSize must be a whole number of 1 or more/);
+  zero.close();
   const clean = open('clean.db');
   const cleanRun = lib.migrate(clean, SOURCE, { runId: 'r1' });
   const expected = lib.snapshot(clean);
