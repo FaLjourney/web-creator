@@ -220,7 +220,7 @@ function withStylekitPlugin(changes, fn) {
   try {
     const files = {
       '.claude-plugin/plugin.json': JSON.stringify({ name: 'web-creator', version: '0.1.0' }),
-      'README.md': '# web-creator\n\n## What is in the plugin\n\n| Component | What it does |\n|---|---|\n',
+      'README.md': '# web-creator\n\nVersion: 0.1.0.\n\n## What is in the plugin\n\n| Component | What it does |\n|---|---|\n',
       'references/stylekit/index.md': STYLEKIT_INDEX,
       'references/stylekit/annotations.yaml': STYLEKIT_ANNOTATIONS,
       ...changes,
@@ -303,6 +303,36 @@ test('an index without provenance or attribution is an error', () => {
     const r = run(dir);
     assert.equal(r.code, 1, r.out);
     assert.match(r.out, /ERROR references\/stylekit\/index\.md:1: the StyleKit index header does not record the MIT license/);
+  });
+});
+
+test('argument-hint, the marketplace description and version, and the README version must agree with the manifest (#43)', () => {
+  withCopy((dir) => {
+    const skill = join(dir, 'skills', 'site-review', 'SKILL.md');
+    writeFileSync(skill, readFileSync(skill, 'utf8').replace(/^argument-hint: .*\r?\n/m, ''));
+    const mp = join(dir, '.claude-plugin', 'marketplace.json');
+    const market = JSON.parse(readFileSync(mp, 'utf8'));
+    market.plugins[0].description = 'A shorter, different promise.';
+    market.plugins[0].version = '0.0.1';
+    writeFileSync(mp, JSON.stringify(market, null, 2));
+    const readme = join(dir, 'README.md');
+    writeFileSync(readme, readFileSync(readme, 'utf8').replace(/^Version: \d+\.\d+\.\d+/m, 'Version: 0.0.9'));
+    const r = run(dir);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /skills\/site-review\/SKILL\.md:3: no argument-hint/);
+    assert.match(r.out, /the marketplace description of "web-creator" differs from the description in plugin\.json/);
+    assert.match(r.out, /the marketplace version of "web-creator" is 0\.0\.1/);
+    assert.match(r.out, /README\.md:1: the README says version 0\.0\.9/);
+  });
+});
+
+test('every top-level reference file is listed in the references index (#43)', () => {
+  withCopy((dir) => {
+    const index = join(dir, 'references', 'README.md');
+    writeFileSync(index, readFileSync(index, 'utf8').replace(/^\| [^|]*\| `load-testing\.md` .*\r?\n/m, ''));
+    const r = run(dir);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /references\/README\.md:1: reference file "load-testing\.md" exists but is not listed/);
   });
 });
 

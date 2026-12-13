@@ -51,4 +51,4 @@ Loads very fast (hero image prioritized, minimal JavaScript), title and descript
 
 ## Suitable stacks
 
-Static HTML for a single page or up to about 3 pages; Astro when there are more pages or regular content; Next.js only when app features are planned or the user already works with React. The rule is in "Sites without a backend" in `../stacks/README.md`.
+Static HTML for a single page or up to about 3 pages; Astro when there are more pages or regular content; Next.js only when app features are planned or the user already works with React. The rule is in "Sites without a backend" in `<plugin>/references/stacks/README.md`.

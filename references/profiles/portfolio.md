@@ -1,5 +1,7 @@
 # Profile: Portfolio
 
+In this file, `<plugin>` is the web-creator plugin folder, the one that holds `references/`, `skills/`, and `scripts/`. Put that folder's full path in its place before reading a file or running a command.
+
 A personal or studio site to show work and win clients or jobs.
 
 ## Additional brief questions
@@ -37,4 +39,4 @@ ProjectCard, ProjectGrid, CaseStudyLayout, ImageGallery with a keyboard-usable l
 
 ## Suitable stacks
 
-Static HTML for a few pages; Astro when there are many projects or a blog; Next.js only when app features are planned or the user already works with React. The rule is in "Sites without a backend" in `../stacks/README.md`.
+Static HTML for a few pages; Astro when there are many projects or a blog; Next.js only when app features are planned or the user already works with React. The rule is in "Sites without a backend" in `<plugin>/references/stacks/README.md`.

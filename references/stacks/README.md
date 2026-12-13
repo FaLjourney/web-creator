@@ -53,7 +53,7 @@ When the brief describes a business, write the hosting choice with its plan and 
 | Static HTML, CSS, JS | `static-html.md` | Small landing pages and portfolios. **Default for 3 pages or fewer without a backend** |
 | Rust service | `rust-service.md` | An extra service for heavy computation, not the whole website |
 
-Cross-stack integrations in `../integrations/`: `payments.md`, `shipping.md`, `maps.md`, `file-storage.md`, `email.md`, `analytics.md`, `cms.md`, `3d.md`, and `figma.md` and `figcraft.md` for building from designs. Capabilities shared by many profiles (booking, subscriptions, search, notifications) are in `../modules/`, and multilingual sites follow `../i18n.md`.
+Cross-stack integrations in `../integrations/`: `payments.md` with `reconciliation.md` for matching payments against the provider's records, `shipping.md`, `maps.md`, `file-storage.md`, `email.md`, `analytics.md`, `cms.md`, `3d.md`, and `figma.md` and `figcraft.md` for building from designs. Capabilities shared by many profiles (booking, subscriptions, search, notifications) are in `../modules/`, and multilingual sites follow `../i18n.md`.
 
 ## Hosted store builders and WordPress
 

@@ -1,26 +1,19 @@
 # web-creator roadmap
 
-Baseline: version 0.28.0, `main` commit `b7d3dc7`, 12 December 2026. This roadmap replaces the one written at v0.26.0, which placed the autonomous preview at v0.31.0, after the first evidence and its fixes; that roadmap is kept in the Git history ([docs/roadmap.md at b7d3dc7](https://github.com/FaLjourney/web-creator/blob/b7d3dc7810ceaacab52964eb5d80e9dcd1b28932/docs/roadmap.md)).
+Current version: 0.29.3, 13 December 2026. This roadmap was written from version 0.28.0 on 12 December 2026; that starting point is kept, dated, in the appendix at the end, so the sections below can say what is true now.
 
 Each version below has a **Status** line, updated by the change that moves it. The status words follow the honest-status principle: "written" means the instructions or files exist, "tested" is used only when an eval run or a real project has proved it.
 
 ## 1. Where things stand
 
-The new skills are on `main`:
+At v0.29.3:
 
-- v0.27.0: `content-and-assets`;
-- v0.28.0: `data-migration` and `growth-experiments`;
-- the plugin has **20 skills**;
-- the evals have **18 scenarios** and **96 trigger cases**;
-- validators exist for content and assets, data migration, and growth experiments;
-- data migration and growth experiments have sandbox evidence;
-- there are still no model eval results;
-- the main scenarios and the trigger tests have still not been run;
-- there is no end-to-end autonomy contract and no preview deploy by the agent yet.
-
-The previous roadmap placed the autonomous preview at v0.31.0, after the first evidence and its fixes. This roadmap moves it to v0.29.0, because autonomy is the main aim of the workflow: the user approves the brief and the contract once, and the agent builds to a preview.
-
-After v0.29.0: still 20 skills (the autonomous mode is a mode of `new-site`, not a new skill), 19 eval scenarios, 101 trigger cases, and a validator for the execution contract and the run log. After v0.29.2: still 20 skills (the StyleKit catalog is reference data inside `design-system`, not a skill), 20 eval scenarios, and 102 trigger cases. The rest of this list has not changed.
+- the plugin has **20 skills**; the autonomous modes are modes of `new-site`, not skills, and the StyleKit catalog is reference data inside `design-system`;
+- the evals have **20 scenarios** and **103 trigger cases**, and the rubric names five main scenarios (1, 3, 8, 16, and 19) and a pass bar;
+- validators exist for the execution contract and run log, content and assets, the experience plan, data migration, and growth experiments, with `check-project.mjs` and `check-plugin.mjs` above them, and CI runs their tests on Linux and Windows with Node 18 and 22;
+- data migration and growth experiments have sandbox evidence, and the booking capacity rule was run on PostgreSQL 16.15;
+- **no model eval result is recorded yet**: the trigger tests and the main scenarios have not been run to a saved result, so every skill's status is still "written";
+- the autonomous preview is written (v0.29.0) and has not run end to end.
 
 ## 2. Direction
 
@@ -241,23 +234,16 @@ v1.0 is released only when:
 
 ## 10. Next issues, in order
 
-1. Add the Execution contract to the brief.
-2. Add the contract validator and the run log.
-3. Unify the stop conditions of the 20 skills.
-4. Implement `autonomous-preview` without stage approvals.
-5. Separate the agent's preview deploy from the manual production deploy.
-6. Add scenario 19.
-7. Freeze new scope.
-8. Run the trigger tests for the 20 skills.
-9. Run scenarios 1, 8, 16, and 19.
-10. Build one small real project to a preview.
-11. Fix foundation failures.
-12. Run scenarios 6, 9, 13, 14, 15, 17, and 18.
-13. Prove real projects, `existing-site`, and `operate`.
-14. Harden the backend and the release documentation.
-15. Assess the v1.0 conditions.
+Done (written, not yet proven): the Execution contract in the brief, the contract validator and the run log, unified stop conditions, `autonomous-preview` without stage approvals, the agent's preview deploy separated from the production deploy, scenario 19, and the scope freeze (all v0.29.0); the audit fixes of v0.29.1 and v0.29.3. They become proven only through issue 2 below.
 
-Issues 1 to 6 are written in v0.29.0 (see its Status); they become proven only through issue 9.
+1. Run the trigger tests for the 20 skills, three runs per case, with v0.29.3 or later.
+2. Run scenarios 1, 8, 16, and 19, then scenario 3.
+3. Build one small real project to a preview.
+4. Fix foundation failures.
+5. Run scenarios 6, 9, 13, 14, 15, 17, 18, and 20.
+6. Prove real projects, `existing-site`, and `operate`.
+7. Harden the backend and the release documentation; remove the remaining duplicated rule blocks (the autonomy paragraph repeated in the stage skills, and the checklists shared by the audit skills and their agents) in favor of one source each.
+8. Assess the v1.0 conditions.
 
 ## 11. Deliberately not added
 
@@ -305,3 +291,27 @@ Brief and contract approved
 ```
 
 In this order, autonomy becomes a core ability that is proven, not a marketing promise.
+
+## Appendix: baseline at v0.28.0 (12 December 2026)
+
+This is the starting point the roadmap was written from, kept as it was so the plan's reasons stay readable. It is history, not the current state (see section 1).
+
+Baseline: version 0.28.0, `main` commit `b7d3dc7`, 12 December 2026. This roadmap replaced the one written at v0.26.0, which placed the autonomous preview at v0.31.0, after the first evidence and its fixes; that roadmap is kept in the Git history ([docs/roadmap.md at b7d3dc7](https://github.com/FaLjourney/web-creator/blob/b7d3dc7810ceaacab52964eb5d80e9dcd1b28932/docs/roadmap.md)).
+
+### Where things stood
+
+The new skills are on `main`:
+
+- v0.27.0: `content-and-assets`;
+- v0.28.0: `data-migration` and `growth-experiments`;
+- the plugin has **20 skills**;
+- the evals have **18 scenarios** and **96 trigger cases**;
+- validators exist for content and assets, data migration, and growth experiments;
+- data migration and growth experiments have sandbox evidence;
+- there are still no model eval results;
+- the main scenarios and the trigger tests have still not been run;
+- there is no end-to-end autonomy contract and no preview deploy by the agent yet.
+
+The previous roadmap placed the autonomous preview at v0.31.0, after the first evidence and its fixes. This roadmap moves it to v0.29.0, because autonomy is the main aim of the workflow: the user approves the brief and the contract once, and the agent builds to a preview.
+
+After v0.29.0: still 20 skills (the autonomous mode is a mode of `new-site`, not a new skill), 19 eval scenarios, 101 trigger cases, and a validator for the execution contract and the run log. After v0.29.2: still 20 skills (the StyleKit catalog is reference data inside `design-system`, not a skill), 20 eval scenarios, and 102 trigger cases. The rest of this list has not changed.

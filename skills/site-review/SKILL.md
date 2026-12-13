@@ -1,6 +1,7 @@
 ---
 name: site-review
 description: Pre-release review of the whole site, front end and back end, with fixes for the Critical and Important findings after the user agrees. Use before deploy or going live, after big changes, or when the user asks to check the quality of the whole site. Not for checking only one side (use audit-frontend or audit-backend) or for the deploy itself (use deploy).
+argument-hint: "[area to review, empty = whole site]"
 ---
 
 # Pre-release review

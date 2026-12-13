@@ -100,6 +100,13 @@ if (plugin && (typeof plugin.name !== 'string' || !/^[a-z0-9-]+$/.test(plugin.na
 if (plugin && !/^\d+\.\d+\.\d+$/.test(plugin.version ?? '')) {
   add(join(root, '.claude-plugin', 'plugin.json'), 1, `version "${plugin.version}" is not MAJOR.MINOR.PATCH`, 'set a semantic version');
 }
+// The README states the version users are reading about; it must be the manifest's.
+const readmePath = join(root, 'README.md');
+if (plugin?.version && existsSync(readmePath)) {
+  const stated = read(readmePath).match(/^Version: (\d+\.\d+\.\d+)/m)?.[1];
+  if (!stated) add(readmePath, 1, 'the README does not state the plugin version (a line "Version: X.Y.Z.")', `add "Version: ${plugin.version}." under the title`);
+  else if (stated !== plugin.version) add(readmePath, 1, `the README says version ${stated}, plugin.json says ${plugin.version}`, 'update both at a release');
+}
 const mpPath = join(root, '.claude-plugin', 'marketplace.json');
 if (existsSync(mpPath)) {
   try {
@@ -107,6 +114,13 @@ if (existsSync(mpPath)) {
     if (!isMap(mp)) add(mpPath, 1, `the marketplace file is ${mp === null ? 'null' : Array.isArray(mp) ? 'a list' : 'a single value'}, not an object`, 'write a JSON object with name, owner, and plugins');
     else if (!Array.isArray(mp.plugins) || mp.plugins.some((p) => !isMap(p))) add(mpPath, 1, '"plugins" is not a list of objects', 'write "plugins": [{ "name": ..., "source": ... }]');
     else if (plugin && !mp.plugins.map((p) => p.name).includes(plugin.name)) add(mpPath, 1, `no marketplace entry named "${plugin.name}"`, 'add the plugin to the plugins list');
+    else if (plugin) {
+      // One description everywhere: a shorter marketplace text sets different expectations from the
+      // manifest's, and two texts drift apart at every release.
+      const entry = mp.plugins.find((p) => p.name === plugin.name);
+      if ('description' in entry && entry.description !== plugin.description) add(mpPath, 1, `the marketplace description of "${plugin.name}" differs from the description in plugin.json`, 'copy the plugin.json description into the marketplace entry, or leave the entry without a description');
+      if ('version' in entry && entry.version !== plugin.version) add(mpPath, 1, `the marketplace version of "${plugin.name}" is ${entry.version}, plugin.json says ${plugin.version}`, 'keep one version; update both at a release');
+    }
   } catch (e) { add(mpPath, 1, `invalid JSON: ${e.message}`, 'fix the JSON syntax'); }
 }
 
@@ -132,6 +146,7 @@ for (const name of skills) {
     add(file, 3, 'description has a colon followed by a space but is not quoted', 'reword it without ": ", or put the description in double quotes');
   }
   if (d && !/Not for /.test(d)) add(file, 3, 'description has no "Not for ... (use X)" clause', 'name the neighboring skill that owns nearby work');
+  if (fm.data['disable-model-invocation'] !== 'true' && !fm.data['argument-hint']) add(file, 3, 'no argument-hint', 'say in brackets what the user may type after the command, for example "[page or path, empty = whole site]"');
   if (!/^## Gotchas\s*$/m.test(text)) add(file, 1, 'no "## Gotchas" section', 'add one Gotchas section written as symptom, cause, fix');
   const lines = text.split('\n').length;
   if (lines >= 500) add(file, 1, `${lines} lines (keep SKILL.md under 500)`, 'move long material to a reference file');
@@ -243,6 +258,8 @@ const stacksReadme = join(root, 'references', 'stacks', 'README.md');
 compare(stacksReadme, 'stack guide', tableNames(stacksReadme, '## Available guides', /^\|[^|]*\| `([\w-]+\.md)`/gm), filesIn(join(root, 'references', 'stacks')));
 const modulesReadme = join(root, 'references', 'modules', 'README.md');
 compare(modulesReadme, 'module', tableNames(modulesReadme, '## Module list', /^\|[^|]*\| `([\w-]+\.md)`/gm), filesIn(join(root, 'references', 'modules')));
+const referencesReadme = join(root, 'references', 'README.md');
+compare(referencesReadme, 'reference file', tableNames(referencesReadme, '## Files by stage', /^\|[^|]*\| `([\w-]+\.md)`/gm), filesIn(join(root, 'references')));
 
 // Counts written as words, for example "all twelve skills" or "the four web-creator agents".
 for (const file of [readme, join(root, 'docs', 'user-guide.md')].filter(existsSync)) {

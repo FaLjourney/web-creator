@@ -46,7 +46,7 @@ A store owned by one business that sells its own products. For many sellers, use
 
 | Need | Example services | Notes |
 |---|---|---|
-| Payments | Xendit (local), Stripe (international), or others | Follow `../integrations/payments.md`; the paid status comes only from webhooks |
+| Payments | Xendit (local), Stripe (international), or others | Follow `<plugin>/references/integrations/payments.md`; the paid status comes only from webhooks |
 | Shipping cost | RajaOngkir, Biteship, or flat rate | Calculated on the server |
 | Email | A transactional email service | Sent through a queue (`<plugin>/references/integrations/email.md`) |
 | Images | Object storage | Not on the server's disk |

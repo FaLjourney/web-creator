@@ -1,5 +1,7 @@
 # Website profiles
 
+In this file, `<plugin>` is the web-creator plugin folder, the one that holds `references/`, `skills/`, and `scripts/`. Put that folder's full path in its place before reading a file or running a command.
+
 A profile holds the decisions that are usually right for one kind of website: additional brief questions, user roles, pages, core features, data model, integrations, characteristic UI components, and an additional review checklist. The `site-brief` skill chooses the profile, and the other skills read it.
 
 ## Profile list
@@ -30,7 +32,7 @@ A profile holds the decisions that are usually right for one kind of website: ad
 
 ## Capability modules
 
-Booking, subscriptions, search and filters, and notifications are modules in `../modules/` that can be added to any profile that needs them, recorded on the brief's `- Modules:` line. Use a module before inventing a new profile: a dental practice whose site is mostly information is a company profile plus the booking module; when booking is the main purpose of the site, use the booking profile, which already includes the module.
+Booking, subscriptions, search and filters, and notifications are modules in `<plugin>/references/modules/` that can be added to any profile that needs them, recorded on the brief's `- Modules:` line. Use a module before inventing a new profile: a dental practice whose site is mostly information is a company profile plus the booking module; when booking is the main purpose of the site, use the booking profile, which already includes the module.
 
 ## Combining profiles
 

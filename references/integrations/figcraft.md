@@ -20,7 +20,7 @@ This path needs the FigCraft MCP connected in the Claude Code session. How to in
 - **Window mode** (recommended): the MCP drives the FigCraft window the user has open, so the user sees every change. The user must turn on **Preferences › AI agents… › Let AI agents use this window** (off by default).
 - **Headless mode**: the MCP opens files itself without a window.
 - The MCP may only read files inside the read root and write inside the write root registered at install time. The `.figcraft` file to be read must be inside that folder.
-- If the FigCraft tools are not available, explain two options to the user: install the FigCraft MCP (see the README), or export a PNG image of every frame from FigCraft into the project folder. The second option is treated like the "images" design source.
+- If the FigCraft tools are not available, explain two options to the user: install the FigCraft MCP ("FigCraft" under "Optional MCP servers" in `<plugin>/docs/user-guide.md`), or export a PNG image of every frame from FigCraft into the project folder. The second option is treated like the "images" design source.
 
 ## Information needed
 

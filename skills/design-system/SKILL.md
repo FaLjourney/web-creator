@@ -1,6 +1,7 @@
 ---
 name: design-system
 description: Sets up the site's design system (color, typography, and spacing tokens, the background system, and shared components). Use after the scaffold and before building pages, when the user asks to change colors, fonts, or shared components such as a product card, or when the look feels inconsistent or the backgrounds generic. Not for building whole pages (use build-page) or for reviewing a finished site's look (use audit-frontend).
+argument-hint: "[design source or direction, optional]"
 ---
 
 # Design system

@@ -1,5 +1,7 @@
 # Profile: Services and requests marketplace (two-sided)
 
+In this file, `<plugin>` is the web-creator plugin folder, the one that holds `references/`, `skills/`, and `scripts/`. Put that folder's full path in its place before reading a file or running a command.
+
 A marketplace that connects **service providers** with **service seekers**, where what is traded is work or a service, not products with stock. Examples are freelancing, private tutoring, home services, personal shopping services, hiring experts, or consulting.
 
 This profile is a variant of `marketplace.md`. Parts not covered here (general security, SEO, notifications, common mistakes) follow `marketplace.md`. Every example below is only an illustration; adapt terms and flows to the user's answers in the brief.
@@ -125,7 +127,7 @@ Adapt the names and number of statuses to the flow in the brief. For example, se
 
 ## Payments and held funds
 
-- The user chooses the payment providers in the brief; design following `../integrations/payments.md`.
+- The user chooses the payment providers in the brief; design following `<plugin>/references/integrations/payments.md`.
 - When funds are held until the work is accepted: the payment goes into the platform's account or the payment provider's marketplace feature, then is disbursed to the service provider after the order completes. Balances are recorded in a ledger.
 - **Always remind the user**: holding other people's funds may be an activity regulated by payment regulators in the country of operation. Before production, the user needs to ask their payment provider for the right product and check the licensing.
 - Price changes after the order is created apply only after there is evidence and the seeker's approval, and are then charged or refunded as a separate transaction.
