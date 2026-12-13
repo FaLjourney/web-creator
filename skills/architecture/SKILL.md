@@ -1,6 +1,7 @@
 ---
 name: architecture
 description: Designs the back end of a website and saves it to docs/architecture.md. Use after the brief for an online store, marketplace, web app, or any site with sign-in, payments, or a database, or when the user asks for the data model, roles and permissions, status flows, API routes, or the build order. Not for choosing the stack, pages, or look (use site-brief) or for writing feature code (use build-feature).
+argument-hint: "[area or feature to design, empty = whole back end]"
 ---
 
 # Architecture

@@ -12,6 +12,7 @@ Used by `architecture`, `site-review`, and `operate`. A light load test sends a 
 - **Never against production without the user's explicit yes.** Run against a local production build, or a preview or staging deploy with its own database. Read the host's rules about load testing first; some hosts treat heavy traffic as an attack, bill for it, or ask to be told before a test.
 - **Test data only.** Load tests that create orders, bookings, or emails use test accounts and sandbox providers, and the test cleans up after itself. Turn off real email and payment calls on the target.
 - **Start small, step up.** Begin with 5 to 10 connections for 10 to 30 seconds, then double until the target number or until latency or errors cross the limits below. Stop at the first sign of trouble.
+- **Sign-in and other protected endpoints lock things.** Failed sign-ins can lock an account, block the testing IP at the host's firewall or the auth provider, or send alert emails. Aim them only at a throwaway test account that exists solely for the test (never a real or admin account), on a target where lockouts and blocks can be reset, and say beforehand how to unlock it. A managed auth provider's sign-in endpoint is its service, not the site's: do not load-test it; test the site's own rate limit in front of it instead.
 - **Measure, then decide with numbers.** Record requests per second, the 50th and 97.5th or 99th percentile latency, error count, and non-2xx responses for each step.
 
 ## Picking the target
@@ -32,7 +33,8 @@ Pass limits for a light test (adjust in the architecture document):
 # a read endpoint: 10 connections for 20 seconds
 npx autocannon -c 10 -d 20 --renderStatusCodes https://<preview-url>/api/products
 
-# a fixed rate of 50 requests per second against sign-in, to check the rate limit
+# a fixed rate of 50 requests per second against the site's own sign-in route, to check the rate limit;
+# load-test@example.test is a throwaway account on a preview, never a real one (see Rules)
 npx autocannon -c 5 -d 10 -R 50 -m POST -H content-type=application/json \
   -b '{"email":"load-test@example.test","password":"wrong"}' --renderStatusCodes https://<preview-url>/api/sign-in
 
@@ -54,5 +56,7 @@ For a flow with several steps (sign in, add to cart, pay in sandbox), a scripted
 Record each run in `docs/operations.md` (or the release notes): date, target URL (preview, never a secret), tool and command, steps, results per step, the limit found, and what was changed.
 
 ## Version notes
+
+2026-12-13, v0.29.3: added the lockout rule for sign-in and other protected endpoints; nothing was re-run.
 
 Last checked: 2026-12-11 with `autocannon` 9.0.0 from npm, against a small local Node.js server. What ran: a read endpoint with a 15 ms simulated query served about 630 requests per second at 10 connections with a 97.5th percentile of 17 ms and only 200 responses; a sign-in endpoint limited to 20 attempts per second per IP, hit at 50 requests per second for 4 seconds, answered 77 times with 401 and 123 times with 429; the `-j` summary had the fields listed above. k6, Artillery, and `pgbench` were not run.

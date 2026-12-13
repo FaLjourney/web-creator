@@ -1,6 +1,6 @@
 # Migration inventory and mapping
 
-Reference for steps 1 to 3 of the `data-migration` skill: what to count before writing any script, how to map each entity, which transforms are allowed, and the manifest that `scripts/validate-data-migration.mjs` reads. The workflow is in `data-migration.md`, the dry run and cutover in `migration-cutover.md`.
+Reference for the "Inventory source and target", "Map entities, fields, relations, and status", and "Transform and quarantine" steps of the `data-migration` skill: what to count before writing any script, how to map each entity, which transforms are allowed, and the manifest that `scripts/validate-data-migration.mjs` reads. The workflow is in `data-migration.md`, the dry run and cutover in `migration-cutover.md`.
 
 ## Inventory
 
@@ -33,7 +33,7 @@ Counts come from the source. A count that could not be taken is written as unkno
 
 - The source ID is kept on the target record (a `source_id` or `legacy_id` column, or a mapping table), even when the target makes new IDs. Re-runs, verification, and rollback depend on it.
 - A natural key (SKU, slug, email, order number) is not assumed unique: check it on the source first (`GROUP BY key HAVING count(*) > 1`) and put duplicates in quarantine.
-- Money becomes an integer in minor units (or a decimal type), never a float. Rounding rules are written down and counted.
+- Money becomes an integer in minor units (or a decimal type), never a float. Rounding rules are written down and counted. The factor follows the currency's real number of decimals, and the entity names the currency (`currency: IDR`) so the validator can check it: IDR, JPY, and KRW use factor 1 (IDR has no minor unit in practice, so 450.000 rupiah is stored as 450000); USD and EUR use 100 (10.99 USD is 1099). A payment provider that wants another unit gets it from the adapter, not from the stored amount (`integrations/payments.md`, currency note).
 - Dates and times carry an explicit time zone. A source that stores local time without a zone gets the zone named in the mapping.
 - Every source status is mapped one by one. A status the mapping does not name goes to quarantine.
 - A missing value is never filled with an invented one. The record goes to quarantine, or the field stays empty when it is optional.
@@ -116,6 +116,7 @@ The manifest is one `yaml` block under `## Mapping` in `docs/data-migration.md` 
 | `roles` | Map of source role to target role | Required for kind `users` |
 | `money` | `true`, `false` | `true` for anything with prices, totals, or balances |
 | `reconcile` | Text | Required when `money` is `true`: what is compared, per record and in total |
+| `currency` | ISO 4217 code, for example `IDR` or `USD` | Expected when `money` is `true`: the validator checks the minor-unit factor in `reconcile` against it (a factor of 100 for IDR is an error) |
 | `timezone` | IANA zone, for example `Asia/Jakarta` | Required for kind `bookings` |
 | `asset_ids` | List of asset IDs | For kind `media`: the important media, each in the asset registry of `docs/content-assets.md` |
 | `counts` | Map with `source`, `created`, `updated`, `unchanged`, `skipped`, `quarantined` | Required from phase `dry-run`; the parts add up to `source` |
@@ -147,7 +148,8 @@ entities:
       short_description: leave-empty
     personal_data: false
     money: true
-    reconcile: "price_minor equals regular_price times 100 for every product; count of active products equals count of published"
+    currency: IDR
+    reconcile: "price_minor equals regular_price in whole rupiah (IDR factor 1) for every product; count of active products equals count of published"
 ```
 
 ## Version notes

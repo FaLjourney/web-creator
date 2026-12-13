@@ -265,6 +265,8 @@ test('every experience plan follows the contract mode and its capabilities', () 
   breaks({ 'docs/site-brief.md': brief(forbid), 'docs/experience-plan.md': plan }, new RegExp(`uses ${caps[0]}, which the contract forbids`));
   const notAllowed = edit('- Allowed capabilities: background-system, scroll-motion, motion-graphics', '- Allowed capabilities: none');
   breaks({ 'docs/site-brief.md': brief(notAllowed), 'docs/experience-plan.md': plan }, /which the contract does not allow/);
+  // A typo in the plan is not skipped: the contract cannot be checked against a name it does not know (#44).
+  breaks({ 'docs/site-brief.md': brief(EXAMPLE), 'docs/experience-plan.md': plan.replace(`capability: ${caps[0]}`, 'capability: motion-graphix') }, /uses "motion-graphix", which is not a capability in the registry/);
   const guided = TEMPLATE.replace(TEMPLATE_MODE, '- Mode: guided');
   breaks({ 'docs/site-brief.md': brief(guided), 'docs/experience-plan.md': plan }, /is autonomous-preview but the contract is guided/);
   breaks({ 'docs/site-brief.md': brief(guided), 'docs/experience-plan.md': plan.replace('execution_mode: autonomous-preview', 'execution_mode: autonomous-production') }, /is autonomous-production but the contract is guided/);
@@ -286,4 +288,62 @@ test('check-project runs the contract checks and accepts the Execution heading',
   project({ 'docs/site-brief.md': brief(''), 'docs/run-log.md': RUN_LOG_TEMPLATE }, (dir) => {
     assert.match(run(dir, checkProject).out, /WARN [^\n]*run-log.md exists but the brief has no "## Execution" section/);
   });
+});
+
+test('"none" followed by a capability name is a contradiction, never "none"', () => {
+  assert.deepEqual(capabilityList('none; add-3d').also, ['add-3d']);
+  assert.deepEqual(capabilityList('none; the owner wants no effects').also, []);
+  breaks({ 'docs/site-brief.md': brief(edit('- Forbidden capabilities: add-3d, anatomy, video-motion', '- Forbidden capabilities: none; add-3d')) }, /"Forbidden capabilities" says none but also names add-3d/);
+  // In the plan check the safer reading wins: a capability named after "none" in the forbidden list stays forbidden.
+  const plan = PLAN_TEMPLATE;
+  const cap = [...plan.matchAll(/^\s*capability: ([a-z0-9-]+)/gm)].map((m) => m[1]).find((c) => c !== 'none');
+  const contract = edit('- Forbidden capabilities: add-3d, anatomy, video-motion', `- Forbidden capabilities: none, ${cap}`);
+  breaks({ 'docs/site-brief.md': brief(contract), 'docs/experience-plan.md': plan }, new RegExp(`uses ${cap}, which the contract forbids`));
+});
+
+test('the approval date must be a real calendar date', () => {
+  breaks({ 'docs/site-brief.md': brief(edit('- Approved: 2026-12-12', '- Approved: 2026-99-99')) }, /"2026-99-99" is not a real date/);
+  breaks({ 'docs/site-brief.md': brief(edit('- Approved: 2026-12-12', '- Approved: 2026-02-30')) }, /"2026-02-30" is not a real date/);
+});
+
+test('the run log records the contract fingerprint, and a contract edited after the run started is an error', () => {
+  project(started(EXAMPLE), (dir) => {
+    const r = spawnSync(process.execPath, [script, dir, '--json'], { encoding: 'utf8' });
+    const fp = JSON.parse(r.stdout).fingerprint;
+    assert.match(fp, /^[0-9a-f]{12}$/);
+    assert.match(r.stdout, /does not record the contract fingerprint/);
+    const log = RUN_LOG_TEMPLATE.replace('- Fingerprint:', `- Fingerprint: ${fp}`);
+    writeFileSync(join(dir, 'docs', 'run-log.md'), log);
+    const ok = run(dir);
+    assert.equal(ok.code, 0, ok.out);
+    assert.doesNotMatch(ok.out, /WARN [^\n]*fingerprint/);
+    // Re-approving the same contract on another day keeps the fingerprint.
+    writeFileSync(join(dir, 'docs', 'site-brief.md'), brief(edit('- Approved: 2026-12-12', '- Approved: 2026-12-13'), { ticked: ['Brief', 'Architecture', 'Scaffold'] }));
+    assert.equal(run(dir).code, 0);
+    // A budget raised after the approval changes it.
+    writeFileSync(join(dir, 'docs', 'site-brief.md'), brief(edit('- Time budget: 3 hours of work', '- Time budget: 30 hours of work'), { ticked: ['Brief', 'Architecture', 'Scaffold'] }));
+    const changed = run(dir);
+    assert.equal(changed.code, 1, changed.out);
+    assert.match(changed.out, /ERROR [^\n]*the contract changed after the run started/);
+  });
+});
+
+test('an unknown option stops the check instead of being ignored', () => {
+  project({ 'docs/site-brief.md': brief(EXAMPLE) }, (dir) => {
+    const r = spawnSync(process.execPath, [script, dir, '--jsonn'], { encoding: 'utf8' });
+    assert.equal(r.status, 3, r.stdout + r.stderr);
+    assert.match(r.stderr, /Unknown option '--jsonn'/);
+  });
+});
+
+test('fetching is its own permission on the Network line, separate from installing (#40)', () => {
+  const withNet = (v) => edit('- Companions: installed only', `- Companions: installed only\n- Network: ${v}`);
+  breaks({ 'docs/site-brief.md': brief(withNet('whatever is needed')) }, /"Network" is "whatever is needed"/);
+  breaks({ 'docs/site-brief.md': brief(withNet('fetch: stylekit.top')) }, /"Network" entry "stylekit.top" does not name a host and a purpose/);
+  for (const ok of ['none', "fetch: stylekit.top for the chosen style's design.md", 'fetch: stylekit.top for design.md; fonts.google.com for the chosen font files']) {
+    project({ 'docs/site-brief.md': brief(withNet(ok)) }, (dir) => {
+      const { out } = run(dir);
+      assert.doesNotMatch(out, /"Network"/, ok);
+    });
+  }
 });

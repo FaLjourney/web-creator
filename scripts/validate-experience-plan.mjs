@@ -2,7 +2,8 @@
 // Read-only check of a project's experience plan (docs/experience-plan.md), written by the
 // visual-director skill. It checks the structure of the decisions, not their beauty.
 // Usage: node validate-experience-plan.mjs [project-root | plan.md] [--json]
-// Exit codes: 0 = no errors, 1 = errors found, 2 = no plan to check (file missing or no yaml block).
+// Exit codes: 0 = no errors, 1 = errors found, 2 = no plan to check (file missing or no yaml block),
+// 3 = the check could not run (an unknown option, or a file it could not read).
 // Uses only the Node.js standard library (Node 18 or newer). Writes nothing and changes nothing.
 // The YAML is a simple subset described in references/visual-director.md ("Experience plan format").
 // The optional style_constraints field (references/stylekit.md) bounds the catalog-style choice
@@ -10,6 +11,7 @@
 
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, resolve, relative } from 'node:path';
+import { filled, isMap, cliArgs, runCli } from './lib/cli.mjs';
 import { pathToFileURL } from 'node:url';
 
 // Must match the headings in references/capability-registry.md (a test checks this).
@@ -183,8 +185,6 @@ export function yamlBlocks(markdown) {
 
 // ---------- Checks ----------
 
-const filled = (v) => (typeof v === 'string' ? v.trim() !== '' : v !== null && v !== undefined);
-const isMap = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const mgId = (r) => (String(r ?? '').match(/^MG-(\d\d)\b/) || [])[1];
 const bgId = (r) => (String(r ?? '').match(/^BG-(\d\d)\b/) || [])[1];
 const norm = (cap, r) => {
@@ -411,18 +411,13 @@ export function checkPlan(plan, lines, add) {
 
 // ---------- CLI ----------
 
-function main() {
-  const args = process.argv.slice(2);
-  const asJson = args.includes('--json');
-  const target = resolve(args.find((a) => !a.startsWith('--')) ?? '.');
-  const file = existsSync(target) && statSync(target).isFile() ? target : join(target, 'docs', 'experience-plan.md');
-  const shown = relative(process.cwd(), file).split('\\').join('/') || file;
-  if (!existsSync(file)) { console.error(`No experience plan: ${file} is missing.`); process.exit(2); }
-  const blocks = yamlBlocks(readFileSync(file, 'utf8'));
-  if (!blocks.length) { console.error(`No yaml block in ${file}; the plan has one per page.`); process.exit(2); }
-
+// All plan checks for one file, as findings with the file path shown relative to `base`. Used by the CLI
+// below and by check-project.mjs, so a project check runs the same checks as this script.
+export function checkExperiencePlan(file, base = process.cwd()) {
+  const shown = relative(base, file).split('\\').join('/') || file;
   const findings = [];
   const pages = new Map();
+  const blocks = yamlBlocks(readFileSync(file, 'utf8'));
   for (const blk of blocks) {
     const add = (level, line, message, fix) => findings.push({ level, file: shown, line, message, fix });
     const { value, lines, errors } = parseYaml(blk.text, blk.firstLine);
@@ -433,6 +428,17 @@ function main() {
       pages.set(page, blk.firstLine);
     }
   }
+  return { blocks: blocks.length, pages, shown, findings };
+}
+
+function main() {
+  const { values, positionals } = cliArgs('validate-experience-plan', process.argv.slice(2), { booleans: ['json'] });
+  const asJson = values.json === true;
+  const target = resolve(positionals[0] ?? '.');
+  const file = existsSync(target) && statSync(target).isFile() ? target : join(target, 'docs', 'experience-plan.md');
+  if (!existsSync(file)) { console.error(`No experience plan: ${file} is missing.`); process.exit(2); }
+  const { blocks, pages, shown, findings } = checkExperiencePlan(file);
+  if (!blocks) { console.error(`No yaml block in ${file}; the plan has one per page.`); process.exit(2); }
   const errors = findings.filter((f) => f.level === 'ERROR').length;
   const warnings = findings.filter((f) => f.level === 'WARN').length;
   if (asJson) console.log(JSON.stringify({ tool: 'validate-experience-plan', file: shown, pages: [...pages.keys()], errors, warnings, findings }, null, 2));
@@ -443,4 +449,4 @@ function main() {
   process.exit(errors ? 1 : 0);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main();
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) runCli('validate-experience-plan', main);

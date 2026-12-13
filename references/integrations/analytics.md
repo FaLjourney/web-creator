@@ -17,8 +17,8 @@ Write the measure of success as a number, a period, and the event that counts it
 
 | Need | Choice | Notes |
 |---|---|---|
-| Visits and top pages only, no consent banner | Cloudflare Web Analytics, or the host's analytics | Cloudflare's is free and uses no cookies, but has no custom events (its FAQ, December 2026), so it cannot count CTA clicks |
-| CTA events and a funnel, privacy-friendly | Plausible or Umami (cookieless, custom events; hosted as a paid service or self-hosted), or Vercel Web Analytics on a Pro or Enterprise plan | Cookieless tools are usually used without a consent banner; the privacy notice still names them |
+| Visits and top pages only, no cookies | Cloudflare Web Analytics, or the host's analytics | Cloudflare's is free and uses no cookies, but has no custom events (its FAQ, December 2026), so it cannot count CTA clicks |
+| CTA events and a funnel, privacy-friendly | Plausible or Umami (cookieless, custom events; hosted as a paid service or self-hosted), or Vercel Web Analytics on a Pro or Enterprise plan | Cookieless is not the same as consent-free. Under the EU and UK rules, consent depends on whether the tool stores or reads anything on the visitor's device (cookies, local storage, fingerprinting), not on the word "cookie". Check what the chosen tool actually does, record the result in `docs/privacy.md`, and leave the banner out only when that check says no consent is needed; the privacy notice names the tool either way |
 | Ads, remarketing, or a marketing team already on Google | Google Analytics 4 | Sets cookies: in the EU, the UK, and other places with consent rules it loads only after consent, and Google requires Consent Mode for EEA traffic in its ads features |
 
 Default for a small business site: a cookieless tool with custom events. Choose GA4 only for a reason the user names. The user creates the account and the site; only the public site ID goes into the code or a public environment variable.
@@ -56,4 +56,5 @@ Last checked: 2026-12-11.
 - Cloudflare Web Analytics: free, no cookies or local storage, a JavaScript beacon works without proxying the site; custom events "not yet" supported (Cloudflare analytics FAQ).
 - Vercel Web Analytics: custom events with `track()` from `@vercel/analytics` 1.1.0 or later, on Pro and Enterprise plans.
 - Plausible: cookie-free, open source and self-hostable (its cookieless analytics page).
+- 2026-12-13, v0.29.3: the cookieless row no longer says such tools usually need no banner; the consent question is what the tool stores or reads on the device, checked per tool and recorded, and the final call belongs to the user's adviser.
 - Google Consent Mode for EEA traffic: Google's consent settings help pages; rules for Google ads data changed again in June 2026, so read the current page before setting up GA4 with ads features.

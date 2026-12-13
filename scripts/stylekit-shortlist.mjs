@@ -12,7 +12,8 @@
 //
 // Exit codes: 0 = at least one visual candidate; 2 = no visual candidate
 // survived (a valid result: the direction is derived from the subject's own
-// material); 1 = invalid input or data.
+// material); 1 = invalid input or data; 3 = the script itself failed.
+// --validate-data checks only the index and annotations: 0 = sound, 1 = not.
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -237,18 +238,20 @@ function validateConstraints(c, sourceName) {
   for (const f of Object.keys(c)) {
     if (!CONSTRAINT_FIELDS.includes(f)) fail(`${where}: unknown constraints field "${f}"`);
   }
-  // Every field is explicit: unknown brief facts are written as empty/false by
-  // the agent, never omitted, so no gate silently loosens. Only limit may be
-  // omitted (default 12, --limit overrides).
+  // Every field a gate or score reads is explicit: unknown brief facts are
+  // written as empty/false by the agent, never omitted, so no gate silently
+  // loosens. limit (default 12, --limit overrides) and the audit-only stack and
+  // depth may be omitted; when present they are still validated.
+  const OPTIONAL = ['limit', 'stack', 'depth'];
   for (const f of CONSTRAINT_FIELDS) {
-    if (f !== 'limit' && !(f in c)) fail(`${where}: missing constraints field "${f}" (write it explicitly, empty/false if unknown)`);
+    if (!OPTIONAL.includes(f) && !(f in c)) fail(`${where}: missing constraints field "${f}" (write it explicitly, empty/false if unknown)`);
   }
   if (!PROFILES.includes(c.profile)) {
     fail(`${where}: profile "${c.profile}" is not known (known: ${PROFILES.join(', ')})`);
   }
   if (!ENUMS.energy.includes(c.energy)) fail(`${where}: energy "${c.energy}" is not known`);
   if (!MODES.includes(c.mode)) fail(`${where}: mode "${c.mode}" is not known`);
-  if (!DEPTHS.includes(c.depth)) fail(`${where}: depth "${c.depth}" is not known`);
+  if ('depth' in c && !DEPTHS.includes(c.depth)) fail(`${where}: depth "${c.depth}" is not known`);
   const listOf = (f, allowed) => {
     if (!Array.isArray(c[f]) || c[f].some((v) => typeof v !== 'string')) {
       fail(`${where}: ${f} must be a list of strings`);
@@ -284,8 +287,8 @@ function validateConstraints(c, sourceName) {
       if (!ENUMS[axis].includes(v)) fail(`${where}: do_not_want_axes.${axis} value "${v}" is not known`);
     }
   }
-  if (typeof c.stack !== 'object' || c.stack === null
-      || typeof c.stack.tailwind !== 'boolean' || typeof c.stack.shadcn !== 'boolean') {
+  if ('stack' in c && (typeof c.stack !== 'object' || c.stack === null
+      || typeof c.stack.tailwind !== 'boolean' || typeof c.stack.shadcn !== 'boolean')) {
     fail(`${where}: stack must be {"tailwind": bool, "shadcn": bool}`);
   }
   if ('limit' in c && (!Number.isInteger(c.limit) || c.limit < 1)) {
@@ -444,6 +447,7 @@ const HELP = `stylekit-shortlist.mjs — deterministic StyleKit shortlisting for
 
 Usage:
   node stylekit-shortlist.mjs --constraints <file.json> [options]
+  node stylekit-shortlist.mjs --validate-data [--index <file>] [--annotations <file>]
 
 Options:
   --constraints <file>  Brief constraints JSON (required; see README for the format).
@@ -451,6 +455,8 @@ Options:
   --annotations <file>  Annotations YAML (schema v2 subset).
   --limit <n>           Max visual/layout candidates each (default: constraints limit, else 12).
   --markdown            Print a Markdown table instead of JSON.
+  --validate-data       Only check the index and annotations against the schema
+                        and print one line; no constraints needed.
   --help                This text.
 
 Default data, relative to this script (scripts/ in the plugin layout):
@@ -459,7 +465,7 @@ Pass --index/--annotations to override. No network, no dependencies.
 
 Exit codes: 0 = at least one visual candidate; 2 = no visual candidate
 survived the gates (valid result, direction derived from the subject's own
-material); 1 = invalid input or data. The script never relaxes a gate and
+material); 1 = invalid input or data; 3 = the script itself failed. The script never relaxes a gate and
 never chooses the final direction.`;
 
 function parseArgs(argv) {
@@ -468,6 +474,7 @@ function parseArgs(argv) {
     const a = argv[i];
     if (a === '--help' || a === '-h') args.help = true;
     else if (a === '--markdown') args.markdown = true;
+    else if (a === '--validate-data') args.validateData = true;
     else if (['--constraints', '--index', '--annotations', '--limit'].includes(a)) {
       if (i + 1 >= argv.length) fail(`option ${a} needs a value`);
       args[a.slice(2)] = argv[++i];
@@ -492,6 +499,15 @@ function readFileOrFail(path, what) {
 function run(argv) {
   const args = parseArgs(argv);
   if (args.help) { console.log(HELP); return 0; }
+  if (args.validateData) {
+    const indexPath = args.index ? resolve(args.index) : defaultDataFile('index');
+    const annPath = args.annotations ? resolve(args.annotations) : defaultDataFile('annotations');
+    const index = parseIndex(readFileOrFail(indexPath, 'index'), indexPath);
+    const { entries } = parseAnnotations(readFileOrFail(annPath, 'annotations'), annPath);
+    validateAnnotations(entries, index, annPath);
+    console.log(`StyleKit data OK: ${index.size} styles in the index, ${entries.length} annotated.`);
+    return 0;
+  }
   if (!args.constraints) fail('--constraints <file.json> is required (see --help)');
   const indexPath = args.index ? resolve(args.index) : defaultDataFile('index');
   const annPath = args.annotations ? resolve(args.annotations) : defaultDataFile('annotations');
@@ -577,7 +593,7 @@ function run(argv) {
     unannotated_count: index.size - entries.length,
     profile: c.profile,
     mode: c.mode,
-    depth: c.depth,
+    depth: c.depth ?? null,
     candidates: visual.slice(0, limit).map((r) => candidateOut(r.e, r.indexEntry, r.s, r.candWarnings)),
     layout_candidates: layout.slice(0, limit).map((r) => candidateOut(r.e, r.indexEntry, r.s, r.candWarnings)),
     rejected,
@@ -633,5 +649,8 @@ try {
   if (err instanceof DataError) {
     console.error(`error: ${err.message}`);
     process.exitCode = 1;
-  } else throw err;
+  } else {
+    console.error(`stylekit-shortlist could not finish: ${err?.message ?? err}. This is a problem with the script, not with the constraints.`);
+    process.exitCode = 3;
+  }
 }

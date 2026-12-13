@@ -1,0 +1,15 @@
+web-creator
+Copyright (c) 2026 Naufal Maulana Fiqri
+Licensed under the MIT License; see LICENSE.
+
+This plugin includes third-party material that keeps its own license:
+
+- references/stylekit/index.md: the 151 StyleKit catalog rows are copied from
+  StyleKit by AnxForever (https://www.stylekit.top,
+  https://github.com/AnxForever/stylekit), under the MIT License. The license
+  text and its copyright notice are in references/stylekit/LICENSE. The 6
+  extension rows at the end of that table and references/stylekit/annotations.yaml
+  are web-creator's own work, under the plugin's license.
+
+Patterns taken from other plugins were rewritten, not copied; their sources
+and licenses are listed in README.md under "Patterns taken from other plugins".

@@ -100,7 +100,7 @@ test('admin rights from a role mapping are a warning, and users are always perso
 });
 
 test('money needs a reconcile rule, and bookings need a time zone', () => {
-  breaks('    money: true\n    reconcile: "Per order', '    money: true\n    notes: "Per order', /entity "orders" holds money but has no reconcile rule/);
+  breaks('    money: true\n    currency: IDR\n    reconcile: "Per order', '    money: true\n    currency: IDR\n    notes: "Per order', /entity "orders" holds money but has no reconcile rule/);
   breaks('  - id: posts\n    kind: content\n', '  - id: posts\n    kind: bookings\n', /entity "posts" is bookings but has no timezone/);
 });
 
@@ -165,4 +165,53 @@ test('media asset IDs must be in the asset registry and not rejected', () => {
 test('secrets are errors and email addresses are warnings in migration documents', () => {
   breaks('  export: "MySQL dump', '  export: "postgres://shop:hunter2@db.example.net/shop and MySQL dump', /possible connection string with a password/);
   breaks('| 2210 | products | No price |', '| 2210 | products | No price, asked budi.santoso@gmail.com |', /an email address in a migration document \(b\*\*\*@gmail\.com\)/, 'WARN');
+});
+
+test('an IDR amount is never multiplied by 100 (IDR has no minor unit in practice)', () => {
+  const idr = 'price_minor equals regular_price in whole rupiah (IDR factor 1: no minor unit in practice) for every product';
+  breaks(idr, 'price_minor equals regular_price times 100 for every product', /entity "products": the reconcile rule multiplies a IDR amount by 100/);
+  // Without a currency line, rupiah named in the rule is enough to catch it, and the missing currency is a warning.
+  const noCurrency = edit('    currency: IDR\n    reconcile: "price_minor', '    reconcile: "price_minor');
+  breaks(idr, 'price_minor equals regular_price (rupiah) times 100 for every product', /multiplies a rupiah amount by 100/, 'ERROR', noCurrency);
+  breaks('    currency: IDR\n    reconcile: "price_minor', '    reconcile: "price_minor', /entity "products" holds money but names no currency/, 'WARN');
+  // USD keeps factor 100.
+  withProject({ 'docs/data-migration.md': edit(idr, 'price_minor equals regular_price times 100 for every product', edit('    currency: IDR\n    reconcile: "price_minor', '    currency: USD\n    reconcile: "price_minor')) }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 0, out);
+    assert.doesNotMatch(out, /multiplies/);
+  });
+  breaks('    currency: IDR\n    reconcile: "price_minor', '    currency: rupiah\n    reconcile: "price_minor', /currency "rupiah" is not an ISO 4217 code/);
+});
+
+test('a restore that was not tested is not filled in', () => {
+  const line = TEMPLATE.match(/  restore_tested: .*\n/)[0];
+  breaks(line, '  restore_tested: false\n', /backup.restore_tested is missing/);
+});
+
+test('a manifest that is not a map is an error, not a silent pass', () => {
+  withProject({ 'docs/data-migration.md': null, 'docs/data-migration.yaml': '- version: 1\n- phase: planned\n' }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /ERROR [^\n]*the manifest is a list, not a map/);
+  });
+});
+
+test('a redirect map outside the project is never read', () => {
+  const withCsv = (path) => TEMPLATE.replace(/redirects:\n(?: {2}- old:.*\n(?: {4}\w+:.*\n)*)+/, `redirects: ${path}\n`);
+  assert.notEqual(withCsv('x'), TEMPLATE, 'the fixture has an inline redirect list');
+  withProject({ 'outside.csv': 'old,new,code\n/a,/b,301\n' }, (outer) => {
+    withProject({ 'docs/data-migration.md': withCsv(`../${outer.split(/[\\/]/).pop()}/outside.csv`) }, (dir) => {
+      const { code, out } = run(dir);
+      assert.equal(code, 1, out);
+      assert.match(out, /ERROR [^\n]*redirect map \.\.\/\S+ is outside the project/);
+      assert.doesNotMatch(out, /\/a\b/);
+    });
+  });
+});
+
+test('an unknown option stops the check', () => {
+  withProject({ 'docs/data-migration.md': TEMPLATE }, (dir) => {
+    const r = spawnSync(process.execPath, [script, dir, '--strict'], { encoding: 'utf8' });
+    assert.equal(r.status, 3, r.stdout + r.stderr);
+  });
 });

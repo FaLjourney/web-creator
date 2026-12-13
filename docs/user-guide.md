@@ -107,11 +107,13 @@ Right after the brief, Claude sets a depth from the risk of the site and writes 
 
 | Depth | For | Approvals |
 |---|---|---|
-| `quick` | Content only, about 3 pages or fewer, no sign-in, no payments, no personal data stored by the site | Three: brief and stack, the first page after its visual check, and the review result. Architecture is skipped |
-| `standard` | Still no sign-in, payments, or stored personal data, but more pages, a blog, or a CMS | After the brief, after the design system with the first page, and after the review |
+| `quick` | Content only, about 3 pages or fewer, no sign-in, no payments, no personal data stored by the site | Three stage approvals: brief and stack, the first page after its visual check, and the review result. Architecture is skipped |
+| `standard` | Still no sign-in, payments, or stored personal data, but more pages, a blog, or a CMS | After the brief, the architecture when there is one, the first page (which also approves the design system plan Claude showed you before it), the motion plan when the site has motion, and the review |
 | `full` | Any sign-in, payments, or personal data stored by the site | After every stage, plus plan approval before features that touch money, personal data, or sign-in |
 
-You can ask for a deeper mode at any time. You cannot get a lighter one than the risk allows: a site with accounts or money is always `full`. Every depth keeps the checks that matter: evidence before "done", the secret search, the visual check of the first page, a review with no Critical findings, and a production deploy only when you run it or ask for it.
+In every depth, Claude also asks before fixing review findings, before the first parallel batch, and for each operate setup item, and you run the deploy. The full table is "Approval points" in the `new-site` skill.
+
+You can ask for a deeper mode at any time. You cannot get a lighter one than the risk allows: a site with accounts or money is always `full`. Every depth keeps the checks that matter: evidence before "done", the secret search, the visual check of the first page, a review with no Critical findings (unless you decide to release anyway, which is written in `docs/decisions.md` as an accepted risk), and a production deploy only when you run it or ask for it, after Claude shows the target, the migrations, and the backup and you confirm.
 
 ### Autonomous to a preview
 
@@ -125,7 +127,7 @@ During the run, Claude stops and asks only when it would need a password or key,
 
 Everything is written to `docs/run-log.md`: each stage with its time, the decisions and why, every check with its command and result, each stop, the costs, and the preview URL with its checks. The final report starts with the outcome and the preview link, then what was built and left out, the evidence, the decisions, the stops, time and money against the budget, the placeholders still visible, and what is left. Review the preview, then run `/web-creator:deploy production` yourself when you are happy.
 
-Words such as "finish it" or "keep going" never make Claude deploy production. If you stop in the middle, running `/web-creator:new-site` again reads the run log and the Progress section and continues from the first unfinished stage. `node <path-to-web-creator>/scripts/validate-execution-contract.mjs` checks the contract and the run log. This mode is new in v0.29.0 and has not been tested in an eval or a real project yet (see [Limitations](#11-limitations)).
+Words such as "finish it" or "keep going" never make Claude deploy production. If you stop in the middle, running `/web-creator:new-site` again reads the run log and the Progress section, shows you the contract once more and asks whether to continue with it (a new session cannot know that you, and not someone who wrote the file, approved it), and then continues from the first unfinished stage. The same happens with a project you cloned or copied that already has an approved contract. If a contract line was changed after you approved it, the check reports a changed fingerprint and the run waits for your new approval. `node <path-to-web-creator>/scripts/validate-execution-contract.mjs` checks the contract and the run log. This mode is new in v0.29.0 and has not been tested in an eval or a real project yet (see [Limitations](#11-limitations)).
 
 ### Production on request
 
@@ -289,7 +291,7 @@ The design system stage can draw candidate directions from StyleKit, a catalog o
 
 Whatever is chosen is adapted, not copied: your brand colors and fonts win, the components are rebuilt in your stack, and `docs/design-system.md` records what was kept, changed, or rejected and why. The direction also has to pass the **paper-costume gate**: it names a specific thing from your business that it borrows from (the card a mechanic fills in, a printed timetable) and at least two ways that thing shapes the page's structure, not only its colors or fonts. A page that shows two or more of the usual AI tells together (cream paper with a serif and monospace numbers, decorative ruled lines, a row of identical cards, pill shapes everywhere, hard black shadows) is sent back before more pages are built. Without screenshots of the rendered page, the direction is reported as unproven.
 
-To steer it, say in the brief which styles you want or never want, whether a brand look may be copied ("premium like Apple" counts only when you say it), and which styles your previous projects used, so the next one does not repeat them. A Figma, FigCraft, or images design source skips the catalog, and so does an existing site unless you ask for a new look. With an execution contract whose `Companions` line says `may install: stylekit`, Claude may also fetch the full specification of the chosen style from stylekit.top; otherwise it works from the installed list only.
+To steer it, say in the brief which styles you want or never want, whether a brand look may be copied ("premium like Apple" counts only when you say it), and which styles your previous projects used, so the next one does not repeat them. A Figma, FigCraft, or images design source skips the catalog, and so does an existing site unless you ask for a new look. Claude may also fetch the full specification of the chosen style from stylekit.top when you say yes at the design approval, or, in an autonomous run, when the execution contract's `Network` line allows that fetch; otherwise it works from the installed list only. Allowing the fetch does not allow installing StyleKit's own tools, which is the `Companions` line's job.
 
 ### Moving data from an old site
 

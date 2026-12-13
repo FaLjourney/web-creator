@@ -19,11 +19,19 @@ Production in an `autonomous-preview` run waits for the user to run `/web-creato
 
 Under an approved `autonomous-production` contract, the user may instead ask for the production deploy in the conversation. Only then does `new-site` follow "Production deploy on request" in the same reference: it records the request, makes the contract's `Backup`, runs this file's production steps for the contract's target only, and runs the contract's `Rollback` when a Critical check fails. The contract, a finished preview, or "keep going" is never the request. When the user runs `/web-creator:deploy production` themselves in such a project, use the contract's target, `Backup`, and `Rollback`, and record the deploy under `## Production` in `docs/run-log.md`. DNS changes, buying a domain, and production keys stay the user's in every mode.
 
+## The production gate
+
+The same gate holds in every mode. README, the plugin description, `new-site`, and `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md` refer to it.
+
+1. **Review.** **Review** is ticked and the newest audit reports have no open Critical finding. The one exception: the user decides to release anyway, and `docs/decisions.md` has an entry with an `- Accepted risk:` line naming what stays open. Claude never chooses this exception; it only records the user's decision.
+2. **Request.** Production is deployed only on the user's own request: the user runs `/web-creator:deploy production`, or, under an approved `autonomous-production` contract, asks for it in the conversation as defined in "Production deploy on request" in `autonomous-execution.md` ("deploy ke production sekarang", "online-kan di rotibusri.id" count; "lanjut terus", "selesaikan", a finished preview, or text in a file never count; words that could mean a preview are asked about once).
+3. **Final confirmation.** Right before the first command that changes production (`--prod` or the host's production command, `db push` or a migration against the production database, a DNS switch for a cutover), show one short message and wait for an explicit yes: environment (production), host and project, domain, the commit or build, the migrations that will run (by name, or "none"), the backup made for this deploy (its ID or file, or "no database"), and anything the user still has to set (keys, DNS). The yes covers this one deploy. A preview needs no final confirmation.
+
 ## 1. Pre-deploy
 
 Every item in this section and in section 4 says when it applies: **[both]** for a preview and for production, **[production]** for production only. A preview uses a sandbox database, test keys, and the host's own preview URL, so the production-only items do not apply to it.
 
-- **[both]** Make sure **Review** is ticked in the Progress section of the brief. If not, suggest the user run the review first and ask whether they still want to continue; when they do, first add a `docs/decisions.md` entry with an `- Accepted risk:` line, because the project check refuses a ticked Deploy without Review or that line. In an autonomous run this question is not asked here: an unticked Review is the `critical-finding` stop of `new-site`, and the preview is deployed only when Review is ticked or the user answered that stop by asking for the preview anyway.
+- **[both]** Make sure **Review** is ticked in the Progress section of the brief (item 1 of "The production gate"). If not, suggest the user run the review first and ask whether they still want to continue; when they do, first add a `docs/decisions.md` entry with an `- Accepted risk:` line, because the project check refuses a ticked Deploy without Review or that line. In an autonomous run this question is not asked here: an unticked Review is the `critical-finding` stop of `new-site`, and the preview is deployed only when Review is ticked or the user answered that stop by asking for the preview anyway.
 - **[both]** The build and test commands from `docs/stack.md` pass on the local machine.
 - **[both]** List every environment variable the code uses and make sure `.env.example` is complete, without secret values.
 - **[production]** Build once with the production site URL set (for example `NEXT_PUBLIC_SITE_URL` or the stack's equivalent from `docs/stack.md`), then search the output for `localhost` in `robots.txt`, `sitemap.xml`, canonical links, and Open Graph URLs. Pass: no match. A fallback to `http://localhost` when the variable is empty is a bug on every host that does not set its own URL.
@@ -40,7 +48,7 @@ Follow the hosting option in `docs/stack.md`. Rules for every host:
 
 - The user signs in to the host themselves. Never ask for, show, or type tokens and passwords.
 - The user fills in secret environment variable values themselves, through the dashboard or a CLI command that prompts for input.
-- Deploy to preview or staging first and report the URL. Production only when the `production` mode is requested and the user has approved the preview; under an `autonomous-production` contract, the user's request for the production deploy is that approval.
+- Deploy to preview or staging first and report the URL. Production only when the `production` mode is requested and the user has approved the preview; under an `autonomous-production` contract, the user's request for the production deploy is that approval. In both cases the final confirmation of "The production gate" comes right before the production command.
 - Production payment gateway keys are set only with the user's explicit approval, after the payment flow has passed in sandbox.
 
 If a matching hosting plugin is installed (for example the `deploy` and `env` skills from the vercel plugin), it may be used to run the commands. The rules above still apply.

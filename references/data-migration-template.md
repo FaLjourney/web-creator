@@ -96,7 +96,8 @@ entities:
       short_description: leave-empty
     personal_data: false
     money: true
-    reconcile: "price_minor equals regular_price times 100 for every product, and the sum of price_minor matches the source"
+    currency: IDR
+    reconcile: "price_minor equals regular_price in whole rupiah (IDR factor 1: no minor unit in practice) for every product, and the sum of price_minor matches the source"
     counts:
       source: 412
       created: 405
@@ -146,6 +147,7 @@ entities:
     unknown_status: quarantine
     personal_data: true
     money: true
+    currency: IDR
     reconcile: "Per order: sum of items plus shipping plus tax minus discount equals the total. In total: sum of paid and fulfilled totals per month equals the WooCommerce sales report. Refunds equal the refunds report."
     counts:
       source: 5904

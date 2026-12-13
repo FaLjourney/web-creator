@@ -27,22 +27,42 @@ Set the depth as soon as the brief has the profile and the answers about sign-in
 
 | Depth | When | How the workflow changes |
 |---|---|---|
-| `quick` | Content only, about 3 pages or fewer: no sign-in, no payments, and the site stores no personal data (a WhatsApp link or a form handled by an outside form service is fine) | Architecture is skipped ("Architecture: not needed"). Scaffold and design system run without their own approval; their result is shown with the first page. Three approvals: the brief and stack together, the first page after its visual check, and the review result before the user runs deploy. `docs/design-system.md` lists only the tokens and components in use, and the content and asset notes stay in the brief instead of `docs/content-assets.md`. |
-| `standard` | Still no sign-in, payments, or stored personal data, but more pages, regular content such as a blog, or a CMS | Architecture only when the site has a backend for its content. Approvals after the brief, after the design system together with the first page, and after the review. |
-| `full` | Any sign-in or accounts, any payments or money, or personal data stored by the site | Every stage waits for approval, and `build-feature` keeps its plan approval and tests-first rule for money, personal data, and authentication. |
+| `quick` | Content only, about 3 pages or fewer: no sign-in, no payments, and the site stores no personal data (a WhatsApp link or a form handled by an outside form service is fine) | Architecture is skipped ("Architecture: not needed"). Fewest approvals (table below). `docs/design-system.md` lists only the tokens and components in use, and the content and asset notes stay in the brief instead of `docs/content-assets.md`. |
+| `standard` | Still no sign-in, payments, or stored personal data, but more pages, regular content such as a blog, or a CMS | Architecture only when the site has a backend for its content. Approvals as in the table below. |
+| `full` | Any sign-in or accounts, any payments or money, or personal data stored by the site | Every stage result waits for approval (table below), and `build-feature` keeps its plan approval and tests-first rule for money, personal data, and authentication. |
 
-The approvals in this table are those of `guided` mode. In the autonomous modes they are replaced by run log entries (see Execution mode); the checks behind them still run.
+### Approval points
+
+This table is the one source for which points wait for the user's approval in `guided` mode. Stage skills that say "when this stage waits for approval" mean this table; when a skill and this table disagree, this table is right and the difference is a bug. "Wait" means the work stops until the user approves; "shown" means the result is shown and the work continues, and the user's comments are taken in at the next wait; "recorded" means it is written in the document and appears with the next wait.
+
+| Point | `quick` | `standard` | `full` |
+|---|---|---|---|
+| Brief, stack, and execution contract (`site-brief`) | Wait | Wait | Wait |
+| Architecture summary (`architecture`) | Skipped | Wait, when it runs | Wait |
+| Scaffold result (`scaffold`) | Recorded | Shown | Wait |
+| Content pack, experience plan, and design system plan, shown together before code (`content-and-assets`, `visual-director`, `design-system`) | Recorded | Shown, approved with the first page | Wait |
+| Motion inventory and storyboards, when the brief has motion (`scroll-motion`, `motion-graphics`) | Recorded | Wait | Wait |
+| First page after its visual loop (`build-page`) | Wait | Wait | Wait |
+| Later pages, and features without money, personal data, or sign-in | Built directly | Built directly | Built directly |
+| Plan of a feature with money, personal data, or sign-in (`build-feature`) | Not applicable (`quick` has none) | Not applicable | Wait, before code |
+| Parallel work, once per project (`references/parallel.md`) | Wait | Wait | Wait |
+| Fixing the findings of the review (`site-review`) | Wait | Wait | Wait |
+| Review result before deploy | Wait | Wait | Wait |
+| Deploy | The user runs it | The user runs it | The user runs it |
+| Operate setup (`operate`) | Wait, per setup item | Wait, per setup item | Wait, per setup item |
+
+"Keep going" turns the remaining stage waits into "shown", except the plans of features with money, personal data, or sign-in, the review fixes, deploy, and operate, which keep waiting. In the autonomous modes every wait inside the contract becomes a run log entry (see Execution mode); deploy and operate keep their own rules, and the checks behind every point still run.
 
 Rules for every depth:
 
 - Risk sets the minimum. Sign-in, money, or stored personal data always means `full`, even when the user asks for less; explain why once. The user may always choose a deeper mode.
-- No depth skips the brief and its approval (a small site is the reason `quick` exists, not a reason to start coding without a brief), the evidence rule, the secret search, the first-page visual loop (shortened in `quick` to phone and desktop screenshots and one polish round), the review with no Critical findings, or the rule that production is deployed only when the user runs it or asks for it. Without a browser tool, the visual loop is reported as not done, never as passed.
+- No depth skips the brief and its approval (a small site is the reason `quick` exists, not a reason to start coding without a brief), the evidence rule, the secret search, the first-page visual loop (shortened in `quick` to phone and desktop screenshots and one polish round), the review with no Critical findings (the one exception is a release the user decides on anyway, recorded as `- Accepted risk:` in `docs/decisions.md`), or the rule that production is deployed only when the user runs it or asks for it, after a final confirmation of the target ("The production gate" in `deploy`). Without a browser tool, the visual loop is reported as not done, never as passed.
 - When the brief changes the risk (for example sign-in is added later), set the depth again, update the line in the brief, and add a decision log entry.
 - "Keep going" in `guided` mode removes the remaining stage approvals in any depth, but not the approvals that `build-feature`, `deploy`, and `site-review` ask for money, personal data, authentication, production, or fixes, and the stop conditions in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md` still apply. It never starts a deploy. Offer once to write the execution contract so the rest can run to a preview ("Keep going without a contract" in that reference).
 
 ## Execution mode
 
-The mode is chosen with the brief (step 5 of `site-brief`) and written in the brief's `## Execution` section, the execution contract. Depth and mode are separate: the depth sets the documents and checks a site needs, the mode sets who approves the stages.
+The mode is chosen with the brief ("Choose how Claude works" in `site-brief`) and written in the brief's `## Execution` section, the execution contract. Depth and mode are separate: the depth sets the documents and checks a site needs, the mode sets who approves the stages.
 
 | Mode | Stage approvals | Deploy |
 |---|---|---|
@@ -54,8 +74,8 @@ No mode deploys production on its own, and no mode is inferred from words such a
 
 In both autonomous modes, read `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md` first, then:
 
-1. Before stage 2, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/validate-execution-contract.mjs"`. Pass: exit code 0 and an `Approved` date in the contract. Otherwise the run does not start: show the user what is missing in one message.
-2. Create `docs/run-log.md` from the template in the reference, with the start time. After every stage, record the result, the decisions, the checks with their commands and results, the interventions, the costs, and the time.
+1. Before stage 2, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/validate-execution-contract.mjs"`. Pass: exit code 0, an `Approved` date in the contract, and the user's approval of this contract in this session's conversation. Otherwise the run does not start: show the user what is missing in one message. A contract this session did not see the user approve (a new session, a cloned project, a template, someone else's work) is shown as a summary and confirmed once more first, as in "Approval in this session" in the reference; until the user says yes here, the session works `guided`.
+2. Create `docs/run-log.md` from the template in the reference, with the start time and the contract fingerprint the validator prints. After every stage, record the result, the decisions, the checks with their commands and results, the interventions, the costs, and the time.
 3. Every approval point of the depth table and of the stage skills (the content pack, the experience plan, the design system plan, the first page after its visual loop, the motion inventory and storyboards, the plans for features with money, personal data, or sign-in, the fixes in `site-review`, and the parallel quota question, which the contract's `Parallel work` line answers) becomes a run log entry instead of a question. The work behind those points still happens: the first-page visual loop, the validators, tests first for risky features, `audit-backend` after them at depth `full`, and a review with no Critical findings.
 4. Stop only on the unified stop conditions in the reference, plus the stricter ones of the skill that is running. Bring the project to a safe state, record the stop, ask one question, and continue after the answer; stage approvals do not come back.
 5. Fix failures with the bounded repair loop in the reference: at most the contract's repair loop limit per check, and a stop after three failed fixes of the same problem.
@@ -67,7 +87,7 @@ A change to the scope, a budget, the data, or a permission needs the user's new 
 ## Sources
 
 - Website profiles: `${CLAUDE_PLUGIN_ROOT}/references/profiles/`. The profile sets the pages, features, data model, and additional review checklist.
-- Stack guides: `${CLAUDE_PLUGIN_ROOT}/references/stacks/`. The result is copied and adapted into `docs/stack.md` in the project. Default when the user has no preference: the lightest stack that fits the needs (rules in step 4b of `site-brief`); for a site with a backend, Next.js + TypeScript + Tailwind + Supabase. Hosting follows the business-use rule in the stacks README: Vercel's free Hobby plan is for personal, non-commercial sites only.
+- Stack guides: `${CLAUDE_PLUGIN_ROOT}/references/stacks/`. The result is copied and adapted into `docs/stack.md` in the project. Default when the user has no preference: the lightest stack that fits the needs (rules in the "Pick for me" path of `site-brief`); for a site with a backend, Next.js + TypeScript + Tailwind + Supabase. Hosting follows the business-use rule in the stacks README: Vercel's free Hobby plan is for personal, non-commercial sites only.
 - Companion plugins: `${CLAUDE_PLUGIN_ROOT}/references/companions.md`. If a matching companion skill is present in the session (for example for visual direction, dashboards, or Figma), use it according to the rules in that file. Without companions, the web-creator steps are still complete.
 - Every stage after the brief reads `docs/site-brief.md`, `docs/stack.md`, and `docs/architecture.md` when it exists. Commands and file locations always come from `docs/stack.md`; never assume them.
 
@@ -88,7 +108,7 @@ Parallel work is worth it when at least two items are ready. For a small site wi
 
 ## Continuing work
 
-If the folder has website code but no `docs/site-brief.md`, run `web-creator:existing-site` first instead of starting a new brief and scaffold. If `docs/site-brief.md` already exists, read its **Progress** section (and `docs/run-log.md` in an autonomous run) and continue from the first stage that is not ticked. For stage 5, continue from the first unfinished item in the build plan. Do not repeat finished stages unless the user asks.
+If the folder has website code but no `docs/site-brief.md`, run `web-creator:existing-site` first instead of starting a new brief and scaffold. If `docs/site-brief.md` already exists, read its **Progress** section (and `docs/run-log.md` in an autonomous run) and continue from the first stage that is not ticked. An autonomous contract found this way is confirmed with the user first (Execution mode, step 1). For stage 5, continue from the first unfinished item in the build plan. Do not repeat finished stages unless the user asks.
 
 ## Deploy stage
 
@@ -132,3 +152,4 @@ Each item is symptom, then cause, then fix.
 - **An autonomous run went quiet for hours and came back over budget** → the budget was not checked between items. → Write the time and costs in the run log after each stage, and stop at about four fifths of a budget as the reference says.
 - **Production went live right after the preview, and nobody asked** → the `autonomous-production` contract or a "keep going" was read as the request. → The contract only names the target. Deploy production only after the user's own request in the conversation, written under `## Production` in the run log.
 - **A new session repeats stages an autonomous run already finished** → Progress was not ticked, or the run log was not read. → Tick each stage when its check passes, and read both before continuing.
+- **A cloned project started an autonomous run and deployed a preview nobody here asked for** → the `Approved` date in the file was read as this user's approval. → Show the contract summary and ask once in the session before stage 2 ("Approval in this session" in the autonomous execution reference).

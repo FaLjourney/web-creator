@@ -86,7 +86,7 @@ test('a run stopped in the middle of a batch resumes from its checkpoint and end
   const db = open('resumed.db');
   assert.throws(() => lib.migrate(db, SOURCE, { runId: 'r1', failAfterBatches: 3 }), /simulated failure in products after 3 committed batch\(es\)/);
   assert.equal(db.prepare('select count(*) n from products').get().n, 3, 'only the committed batches are in the target');
-  assert.equal(db.prepare("select last_index from migration_checkpoints where entity = 'products' and run_id = 'r1'").get().last_index, 3);
+  assert.equal(db.prepare("select last_source_id from migration_checkpoints where entity = 'products' and run_id = 'r1'").get().last_source_id, '104');
   const resumed = lib.migrate(db, SOURCE, { runId: 'r1' });
   for (const [entity, c] of Object.entries(resumed.counts)) {
     assert.equal(c.created + c.updated + c.unchanged + c.skipped + c.quarantined, c.source, entity);
@@ -117,6 +117,36 @@ test('a changed source record is updated, and a restore from the backup copy bri
   restored.close();
 }));
 
+test('the checkpoint survives an export in another order, a bad batch size stops, and earlier records are looked up, not assumed (#44)', opts, () => withDb((dir, open) => {
+  // Every database is closed before the folder is removed: Windows cannot delete an open file.
+  const zero = open('zero.db');
+  assert.throws(() => lib.migrate(zero, SOURCE, { batchSize: 0 }), /batchSize must be a whole number of 1 or more/);
+  zero.close();
+  const clean = open('clean.db');
+  const cleanRun = lib.migrate(clean, SOURCE, { runId: 'r1' });
+  const expected = lib.snapshot(clean);
+  clean.close();
+  const db = open('reordered.db');
+  assert.throws(() => lib.migrate(db, SOURCE, { runId: 'r1', failAfterBatches: 3 }), /simulated failure/);
+  // The same export produced again in reverse order: resuming by position would skip records.
+  const reversed = clone();
+  for (const k of Object.keys(reversed)) if (Array.isArray(reversed[k])) reversed[k].reverse();
+  const resumed = lib.migrate(db, reversed, { runId: 'r1' });
+  assert.equal(lib.snapshot(db), expected);
+  for (const entity of Object.keys(resumed.counts)) {
+    const [a, b] = [resumed.counts[entity], cleanRun.counts[entity]];
+    // Skipped and quarantined records keep their category on resume; only written ones become unchanged.
+    assert.equal(a.skipped, b.skipped, entity);
+    assert.equal(a.quarantined, b.quarantined, entity);
+    assert.equal(a.created + a.unchanged, b.created, entity);
+  }
+  db.prepare("delete from order_items").run();
+  db.prepare("delete from orders").run();
+  db.prepare("delete from products where source_id = '101'").run();
+  assert.throws(() => lib.migrate(db, SOURCE, { runId: 'r1' }), /covers source ID 101, but the target has no row for it/);
+  db.close();
+}));
+
 test('amounts that are not whole rupiah are not guessed', opts, () => {
   assert.equal(lib.rupiah('1.010.000'), 1010000);
   assert.equal(lib.rupiah('450000'), 450000);
@@ -144,6 +174,17 @@ test('a blog export moves with counts that add up and a quarantine for what cann
   ]);
   assert.equal(r.posts.find((p) => p.source_id === '16').status, 'draft');
   assert.deepEqual(r.media.filter((m) => m.needs_alt).map((m) => m.source_id), ['202']);
+});
+
+test('a gallery naming media that did not move is quarantined, and the redirect CSV quotes what needs quoting (#44)', () => {
+  const src = JSON.parse(JSON.stringify(BLOG));
+  const post = src.posts.find((p) => p.status === 'publish' && !/\[/.test(p.content));
+  post.content += '\n[gallery ids="201,999"]';
+  const r = blog.migrateBlog(src);
+  assert.ok(r.quarantine.some((q) => q.source_id === String(post.id) && /gallery names media 999, which was not migrated/.test(q.reason)), JSON.stringify(r.quarantine));
+  assert.ok(!r.posts.some((p) => /undefined/.test(p.body)));
+  const csv = blog.redirectsCsv([{ old: '/a,b/', new: '/say-"hi"/', code: 301 }]);
+  assert.equal(csv, 'old,new,code\n"/a,b/","/say-""hi""/",301\n');
 });
 
 test('every old public URL gets one decision, old slugs go straight to the final URL, and the map passes the validator', () => {

@@ -1,8 +1,10 @@
 # Profile: online courses
 
+In this file, `<plugin>` is the web-creator plugin folder, the one that holds `references/`, `skills/`, and `scripts/`. Put that folder's full path in its place before reading a file or running a command.
+
 A site that teaches through lessons people buy or subscribe to: video or text lessons grouped into courses, progress tracking, and sometimes quizzes and certificates. For one teacher or a small school, not a marketplace of many instructors (that is the goods marketplace profile with courses as products).
 
-Uses the subscriptions module (`../modules/subscriptions.md`) when access is recurring, and the notifications module (`../modules/notifications.md`).
+Uses the subscriptions module (`<plugin>/references/modules/subscriptions.md`) when access is recurring, and the notifications module (`<plugin>/references/modules/notifications.md`).
 
 ## Additional brief questions
 
@@ -49,8 +51,8 @@ Enrollment: active, completed, or revoked (refund or lapsed subscription). Subsc
 | Need | Example services | Notes |
 |---|---|---|
 | Video hosting | A video platform with private playback (for example Mux, Cloudflare Stream, Bunny Stream, or Vimeo with domain privacy) | Never public video links for paid lessons |
-| Payments | From `../integrations/payments.md` | One-time or recurring |
-| Email | From `../integrations/email.md` | Welcome, receipts, progress nudges |
+| Payments | From `<plugin>/references/integrations/payments.md` | One-time or recurring |
+| Email | From `<plugin>/references/integrations/email.md` | Welcome, receipts, progress nudges |
 
 ## Characteristic UI components
 
@@ -62,7 +64,7 @@ Enrollment: active, completed, or revoked (refund or lapsed subscription). Subsc
 ## Security and compliance
 
 - Paid lessons, files, and videos are served only after an entitlement check on the server, with signed, expiring URLs.
-- Learners' progress and quiz answers are personal data (`../privacy.md`); children as learners need an expert's review.
+- Learners' progress and quiz answers are personal data (`<plugin>/references/privacy.md`); children as learners need an expert's review.
 
 ## SEO and performance
 

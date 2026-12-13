@@ -1,8 +1,10 @@
 # Profile: booking and appointments
 
+In this file, `<plugin>` is the web-creator plugin folder, the one that holds `references/`, `skills/`, and `scripts/`. Put that folder's full path in its place before reading a file or running a command.
+
 A site where customers book time with a business: a clinic, salon, studio, tutor, consultant, sports court, or rental. The booking flow is the product; the rest of the site supports it.
 
-Uses the booking module (`../modules/booking.md`) and usually the notifications module (`../modules/notifications.md`); read both.
+Uses the booking module (`<plugin>/references/modules/booking.md`) and usually the notifications module (`<plugin>/references/modules/notifications.md`); read both.
 
 ## Additional brief questions
 
@@ -24,7 +26,7 @@ Uses the booking module (`../modules/booking.md`) and usually the notifications 
 
 ### Public
 
-- Home with the main services and a clear "Book" action, services and prices, about, location with a map (`../integrations/maps.md`), FAQ with the cancellation rules, contact, privacy notice, terms.
+- Home with the main services and a clear "Book" action, services and prices, about, location with a map (`<plugin>/references/integrations/maps.md`), FAQ with the cancellation rules, contact, privacy notice, terms.
 - Booking flow: service, staff or resource, day, time, details, payment or confirmation, confirmation page.
 
 ### Signed-in area (when there is one)
@@ -49,9 +51,9 @@ The booking module's flow: held, confirmed, then completed, cancelled, no-show, 
 
 | Need | Example services | Notes |
 |---|---|---|
-| Payments and deposits | From `../integrations/payments.md` | Confirm the booking from the payment webhook |
+| Payments and deposits | From `<plugin>/references/integrations/payments.md` | Confirm the booking from the payment webhook |
 | Messages | Email provider, WhatsApp Business Platform | Notifications module; reminders by a scheduled job |
-| Map | From `../integrations/maps.md` | A static map or an embed is enough for one location |
+| Map | From `<plugin>/references/integrations/maps.md` | A static map or an embed is enough for one location |
 
 ## Characteristic UI components
 
@@ -63,7 +65,7 @@ The booking module's flow: held, confirmed, then completed, cancelled, no-show, 
 ## Security and compliance
 
 - Cancel and reschedule links are signed tokens; booking references are not guessable.
-- Health or personal notes in bookings are sensitive data (`../privacy.md`).
+- Health or personal notes in bookings are sensitive data (`<plugin>/references/privacy.md`).
 - Staff see only the bookings they need.
 
 ## SEO and performance

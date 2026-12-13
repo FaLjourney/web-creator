@@ -1,17 +1,22 @@
 #!/usr/bin/env node
 // Read-only consistency checks for the web-creator plugin repository.
 // Usage: node scripts/check-plugin.mjs [plugin-root] [--json]
-// Exit codes: 0 = no errors, 1 = errors found, 2 = the folder is not a plugin.
+// Exit codes: 0 = no errors, 1 = errors found, 2 = the folder is not a plugin, 3 = the check could not run
+// (an unknown option, or a file it could not read).
 // Uses only the Node.js standard library (Node 18 or newer). Writes nothing.
 
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { join, relative, dirname, resolve } from 'node:path';
+import { cliArgs, exitOnCrash, isMap } from './lib/cli.mjs';
 
-const args = process.argv.slice(2);
-const asJson = args.includes('--json');
-const root = resolve(args.find((a) => !a.startsWith('--')) ?? '.');
+exitOnCrash('check-plugin');
+const { values: opts, positionals } = cliArgs('check-plugin', process.argv.slice(2), { booleans: ['json'] });
+const asJson = opts.json === true;
+const root = resolve(positionals[0] ?? '.');
 const errors = [];
-const add = (file, line, message, fix) => errors.push({ file: relative(root, file) || '.', line, message, fix });
+// Paths are shown with forward slashes on every OS, so reports and tests read the same on Windows.
+const add = (file, line, message, fix) => errors.push({ file: relative(root, file).split('\\').join('/') || '.', line, message, fix });
 
 if (!existsSync(join(root, '.claude-plugin', 'plugin.json'))) {
   console.error(`Not a plugin: ${join(root, '.claude-plugin', 'plugin.json')} is missing.`);
@@ -86,15 +91,37 @@ function anchorsOf(text) {
 let plugin;
 try { plugin = JSON.parse(read(join(root, '.claude-plugin', 'plugin.json'))); }
 catch (e) { add(join(root, '.claude-plugin', 'plugin.json'), 1, `invalid JSON: ${e.message}`, 'fix the JSON syntax'); }
+if (plugin !== undefined && !isMap(plugin)) {
+  add(join(root, '.claude-plugin', 'plugin.json'), 1, `the manifest is ${plugin === null ? 'null' : Array.isArray(plugin) ? 'a list' : 'a single value'}, not an object`, 'write a JSON object with name, version, and description');
+  plugin = undefined;
+}
+if (plugin && (typeof plugin.name !== 'string' || !/^[a-z0-9-]+$/.test(plugin.name))) {
+  add(join(root, '.claude-plugin', 'plugin.json'), 1, `name ${JSON.stringify(plugin.name)} is not a kebab-case string`, 'set "name" to the plugin name, for example "web-creator"');
+}
 if (plugin && !/^\d+\.\d+\.\d+$/.test(plugin.version ?? '')) {
   add(join(root, '.claude-plugin', 'plugin.json'), 1, `version "${plugin.version}" is not MAJOR.MINOR.PATCH`, 'set a semantic version');
+}
+// The README states the version users are reading about; it must be the manifest's.
+const readmePath = join(root, 'README.md');
+if (plugin?.version && existsSync(readmePath)) {
+  const stated = read(readmePath).match(/^Version: (\d+\.\d+\.\d+)/m)?.[1];
+  if (!stated) add(readmePath, 1, 'the README does not state the plugin version (a line "Version: X.Y.Z.")', `add "Version: ${plugin.version}." under the title`);
+  else if (stated !== plugin.version) add(readmePath, 1, `the README says version ${stated}, plugin.json says ${plugin.version}`, 'update both at a release');
 }
 const mpPath = join(root, '.claude-plugin', 'marketplace.json');
 if (existsSync(mpPath)) {
   try {
     const mp = JSON.parse(read(mpPath));
-    const names = (mp.plugins ?? []).map((p) => p.name);
-    if (plugin && !names.includes(plugin.name)) add(mpPath, 1, `no marketplace entry named "${plugin.name}"`, 'add the plugin to the plugins list');
+    if (!isMap(mp)) add(mpPath, 1, `the marketplace file is ${mp === null ? 'null' : Array.isArray(mp) ? 'a list' : 'a single value'}, not an object`, 'write a JSON object with name, owner, and plugins');
+    else if (!Array.isArray(mp.plugins) || mp.plugins.some((p) => !isMap(p))) add(mpPath, 1, '"plugins" is not a list of objects', 'write "plugins": [{ "name": ..., "source": ... }]');
+    else if (plugin && !mp.plugins.map((p) => p.name).includes(plugin.name)) add(mpPath, 1, `no marketplace entry named "${plugin.name}"`, 'add the plugin to the plugins list');
+    else if (plugin) {
+      // One description everywhere: a shorter marketplace text sets different expectations from the
+      // manifest's, and two texts drift apart at every release.
+      const entry = mp.plugins.find((p) => p.name === plugin.name);
+      if ('description' in entry && entry.description !== plugin.description) add(mpPath, 1, `the marketplace description of "${plugin.name}" differs from the description in plugin.json`, 'copy the plugin.json description into the marketplace entry, or leave the entry without a description');
+      if ('version' in entry && entry.version !== plugin.version) add(mpPath, 1, `the marketplace version of "${plugin.name}" is ${entry.version}, plugin.json says ${plugin.version}`, 'keep one version; update both at a release');
+    }
   } catch (e) { add(mpPath, 1, `invalid JSON: ${e.message}`, 'fix the JSON syntax'); }
 }
 
@@ -120,6 +147,7 @@ for (const name of skills) {
     add(file, 3, 'description has a colon followed by a space but is not quoted', 'reword it without ": ", or put the description in double quotes');
   }
   if (d && !/Not for /.test(d)) add(file, 3, 'description has no "Not for ... (use X)" clause', 'name the neighboring skill that owns nearby work');
+  if (fm.data['disable-model-invocation'] !== 'true' && !fm.data['argument-hint']) add(file, 3, 'no argument-hint', 'say in brackets what the user may type after the command, for example "[page or path, empty = whole site]"');
   if (!/^## Gotchas\s*$/m.test(text)) add(file, 1, 'no "## Gotchas" section', 'add one Gotchas section written as symptom, cause, fix');
   const lines = text.split('\n').length;
   if (lines >= 500) add(file, 1, `${lines} lines (keep SKILL.md under 500)`, 'move long material to a reference file');
@@ -172,6 +200,15 @@ for (const file of mdFiles) {
     if ((isBody || readFromDisk) && /\bnode\s+(?:\$\{CLAUDE_PLUGIN_ROOT\}|<plugin>)\//.test(line)) {
       add(file, i + 1, 'plugin script path without quotes', 'write node "<path>": a plugin folder with a space in its path breaks the command');
     }
+    // Step numbers change when a skill changes; another file names the step instead (page-builder once skipped two steps).
+    for (const m of line.matchAll(/[Ss]teps? \d+[a-z]?(?: (?:to|and|or) \d+[a-z]?)? (?:of|in) (?:the )?`(?:web-creator:)?([a-z0-9-]+)`|`(?:web-creator:)?([a-z0-9-]+)`(?: skill)?,? steps? \d+/g)) {
+      const target = m[1] ?? m[2];
+      if (skills.includes(target) && target !== skill) add(file, i + 1, `refers to a step of ${target} by its number: "${m[0]}"`, `name the step instead, for example "Run the existing checks" in \`${target}\``);
+    }
+    // A secret search that prints patches puts key values into the conversation (audit-backend, secret search).
+    if (/\bgit\s+(?:log|show)\b[^`\n]*\s(?:-p|--patch|-u)\b/.test(line) || /\bgit\s+log\s+-[a-zA-Z]*p[a-zA-Z]*\s+-G\b/.test(line)) {
+      add(file, i + 1, 'a git command that prints patches', 'search for locations only (git grep -l, git log --name-only -G); a patch can print a secret value');
+    }
     if (skill && !SINGLE_MODE_SKILLS.includes(skill) && line.includes('autonomous-preview') && !line.includes('autonomous-production')) {
       add(file, i + 1, 'names autonomous-preview without autonomous-production', 'a rule for an autonomous run names both modes');
     }
@@ -222,6 +259,8 @@ const stacksReadme = join(root, 'references', 'stacks', 'README.md');
 compare(stacksReadme, 'stack guide', tableNames(stacksReadme, '## Available guides', /^\|[^|]*\| `([\w-]+\.md)`/gm), filesIn(join(root, 'references', 'stacks')));
 const modulesReadme = join(root, 'references', 'modules', 'README.md');
 compare(modulesReadme, 'module', tableNames(modulesReadme, '## Module list', /^\|[^|]*\| `([\w-]+\.md)`/gm), filesIn(join(root, 'references', 'modules')));
+const referencesReadme = join(root, 'references', 'README.md');
+compare(referencesReadme, 'reference file', tableNames(referencesReadme, '## Files by stage', /^\|[^|]*\| `([\w-]+\.md)`/gm), filesIn(join(root, 'references')));
 
 // Counts written as words, for example "all twelve skills" or "the four web-creator agents".
 for (const file of [readme, join(root, 'docs', 'user-guide.md')].filter(existsSync)) {
@@ -372,6 +411,17 @@ if (existsSync(stylekitDir)) {
       else if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(String(family.value))) add(annotationsPath, family.n, `annotation "${e.slug}" family "${family.value}" is not a slug-like token`, 'variants of one family share the token; every other style uses its own slug');
       const notes = e.fields.get('notes');
       if (!notes || typeof notes.value !== 'string' || !notes.value.trim()) add(annotationsPath, notes?.n ?? e.line, `annotation "${e.slug}" has no notes sentence`, 'an annotation without a judgement sentence is only a label; say when the style is right and when it lies');
+    }
+  }
+  // The shortlist script is the real reader of this data, and its schema is the full one (list
+  // vocabularies, field order, layout-only fields). Run it in validate-only mode so the plugin
+  // cannot pass this check while the script refuses the same files.
+  const script = join(root, 'scripts', 'stylekit-shortlist.mjs');
+  if (existsSync(indexPath) && existsSync(annotationsPath) && existsSync(script)) {
+    const r = spawnSync(process.execPath, [script, '--validate-data', '--index', indexPath, '--annotations', annotationsPath], { encoding: 'utf8', timeout: 60000 });
+    if (r.status !== 0) {
+      const why = (r.stderr || r.stdout || r.error?.message || `exit ${r.status}`).trim().replace(/^error:\s*/, '').split(/\r?\n/)[0];
+      add(annotationsPath, 1, `the shortlist script rejects the StyleKit data: ${why}`, 'fix the data the script names; check-plugin and the script must accept the same files');
     }
   }
 }

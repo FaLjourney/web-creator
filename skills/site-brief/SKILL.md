@@ -211,6 +211,7 @@ Choose the **Depth** from the answers: `full` when there is any sign-in, payment
 - Allowed capabilities:
 - Forbidden capabilities:
 - Companions: none | installed only | may install: <names>
+- Network: none | fetch: <host> for <purpose>
 - Assets: <allowed sources>; buying: not allowed | allowed within the cost budget
 - Data: none | sandbox only | production read-only
 - Parallel work: not allowed | allowed
@@ -233,6 +234,7 @@ Choose the **Depth** from the answers: `full` when there is any sign-in, payment
 - [ ] Pages and features
 - [ ] Review
 - [ ] Deploy
+- [ ] Operate
 ~~~
 
 ## 7. Check and confirm

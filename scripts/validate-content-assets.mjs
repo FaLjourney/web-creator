@@ -7,15 +7,16 @@
 // With --production the production gate is strict: pending, missing, and placeholder assets, claims that are
 // not verified or user-approved, and TODO(content) or lorem ipsum in the project files are errors.
 // Exit codes: 0 = no errors, 1 = errors found, 2 = nothing to check (the folder does not exist, or it has no
-// docs/content-assets.md or .yaml and --production was not given).
+// docs/content-assets.md or .yaml and --production was not given), 3 = the check could not run (an unknown
+// option, or input it could not read). Paths in the registry that leave the project are errors and are never read.
 // Uses only the Node.js standard library (Node 18 or newer). Writes nothing and changes nothing; in a Git
 // repository it runs `git ls-files`, which only reads. The YAML subset is the one in references/asset-registry.md.
 
-import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, resolve, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { spawnSync } from 'node:child_process';
 import { parseYaml, yamlBlocks } from './validate-experience-plan.mjs';
+import { filled, filledText, isDate, cliArgs, runCli, projectPath, listProjectFiles, redact, SECRETS, startsWithWord, tableCells } from './lib/cli.mjs';
 
 // Must match the tables in references/asset-registry.md and references/content-claims.md (a test checks this).
 export const KINDS = ['photo', 'screenshot', 'illustration', 'icon', 'logo', 'video', 'audio', 'font', 'motion', 'anatomy', 'model-3d', 'document'];
@@ -36,13 +37,11 @@ const UNCLEAR = /^(unknown|unclear|tbd|todo|\?+|n\/?a|none|-)$/i;
 const NON_COMMERCIAL = /\bNC\b|non-?commercial|personal use only|editorial use only/i;
 const ID = /^[a-z0-9][a-z0-9-]*$/;
 const PATHLIKE = /^[\w@./-]+\.[A-Za-z0-9]{2,5}$/;
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const SKIP_DIRS = new Set(['.git', 'node_modules', '.next', '.nuxt', '.svelte-kit', '.astro', '.vercel', '.turbo', '.cache',
   'dist', 'build', 'out', 'coverage', 'vendor', 'target', '.venv', 'venv', '__pycache__']);
 const BINARY = /\.(png|jpe?g|gif|webp|avif|ico|svgz|woff2?|ttf|otf|eot|mp4|webm|mp3|wav|pdf|zip|gz|glb|gltf|bin|hdr|ktx2|lock)$/i;
 const ROOT_DOCS = new Set(['CLAUDE.md', 'README.md', 'AGENTS.md', 'CHANGELOG.md']);
 
-const filled = (v) => (typeof v === 'string' ? v.trim() !== '' : v !== null && v !== undefined);
 const isMap = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const read = (p) => readFileSync(p, 'utf8');
 
@@ -64,22 +63,7 @@ export function readDepth(root) {
   return read(brief).match(/^\s*-\s*Depth\s*:\s*\**\s*(quick|standard|full)\b/im)?.[1]?.toLowerCase() ?? null;
 }
 
-function projectFiles(root) {
-  if (existsSync(join(root, '.git'))) {
-    const git = spawnSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' });
-    if (git.status === 0) return git.stdout.split('\0').filter(Boolean).map((f) => join(root, f)).filter((p) => existsSync(p) && !p.split(/[\\/]/).some((part) => SKIP_DIRS.has(part)));
-  }
-  const out = [];
-  const walk = (dir) => {
-    for (const name of readdirSync(dir)) {
-      if (SKIP_DIRS.has(name)) continue;
-      const p = join(dir, name);
-      if (statSync(p).isDirectory()) walk(p); else out.push(p);
-    }
-  };
-  walk(root);
-  return out;
-}
+const projectFiles = (root) => listProjectFiles(root, SKIP_DIRS).files;
 
 // Returns { found, claims, assets, findings }. Each finding is { level, file, line, message, fix } with file
 // relative to the project root. gateLevel is the level of production-gate findings when production is false.
@@ -119,7 +103,7 @@ export function checkContentAssets(root, { production = false, gateLevel, today 
     const inFence = fenceTracker();
     const headings = text.split(/\r?\n/).filter((t) => !inFence(t)).map((t) => t.match(/^##\s+(.*?)\s*$/)?.[1]).filter(Boolean).map((h) => h.toLowerCase());
     for (const h of HEADINGS) {
-      if (!headings.some((x) => x.startsWith(h.toLowerCase()))) add('ERROR', mdPath, 1, `heading "## ${h}" is missing`, 'restore it from references/content-assets-template.md; the text under it may be in any language');
+      if (!headings.some((x) => startsWithWord(x, h))) add('ERROR', mdPath, 1, `heading "## ${h}" is missing`, 'restore it from references/content-assets-template.md; the text under it may be in any language');
     }
     for (const blk of yamlBlocks(text)) sources.push({ file: mdPath, firstLine: blk.firstLine, ...parseYaml(blk.text, blk.firstLine) });
   }
@@ -169,7 +153,9 @@ export function checkContentAssets(root, { production = false, gateLevel, today 
 
   const pathCheck = (file, line, label, p, level) => {
     if (!filled(p) || /^https?:\/\//.test(String(p))) return;
-    if (!existsSync(join(root, String(p)))) add(level, file, line, `${label} "${p}" does not exist`, 'fix the path from the project root, or set the status to missing');
+    const { path, inside } = projectPath(root, String(p));
+    if (!inside) add('ERROR', file, line, `${label} "${p}" is outside the project`, 'keep assets inside the project folder; the check never reads files outside it');
+    else if (!existsSync(path)) add(level, file, line, `${label} "${p}" does not exist`, 'fix the path from the project root, or set the status to missing');
   };
 
   // Assets
@@ -189,7 +175,8 @@ export function checkContentAssets(root, { production = false, gateLevel, today 
     const status = e.status;
     const approved = status === 'approved';
     const soon = approved ? 'ERROR' : 'WARN';
-    if (filled(e.review_by) && DATE.test(String(e.review_by)) && String(e.review_by) < day) add('WARN', file, at('review_by'), `${name} was due for review on ${e.review_by}`, 'check its license and whether it is still right, then move the date');
+    if (filled(e.review_by) && !isDate(e.review_by)) add('ERROR', file, at('review_by'), `${name}: review_by "${e.review_by}" is not a real date`, 'write YYYY-MM-DD');
+    if (filled(e.review_by) && isDate(e.review_by) && String(e.review_by) < day) add('WARN', file, at('review_by'), `${name} was due for review on ${e.review_by}`, 'check its license and whether it is still right, then move the date');
     if (status === 'rejected') { if (!filled(e.notes)) add('WARN', file, line, `${name} is rejected without a reason`, 'write the reason in notes'); continue; }
     if (status === 'missing') { placeholder(e.id, file, line, `${name} is missing${filled(e.notes) ? `: ${String(e.notes).slice(0, 80)}` : ''}`); continue; }
 
@@ -206,15 +193,15 @@ export function checkContentAssets(root, { production = false, gateLevel, today 
       else if (unclear) add(gate, file, line, `${name} has no clear license yet`, `record the license or replace the asset; ${NO_EXCEPTION}`);
       if (commercial === true && NON_COMMERCIAL.test(`${e.license ?? ''} ${restrictions}`)) add('ERROR', file, at('license'), `${name} has a non-commercial license on a commercial site`, 'replace it with an asset whose license allows commercial web use');
     }
-    if (e.attribution_required === true && !filled(e.attribution_text)) add('ERROR', file, at('attribution_required'), `${name} requires attribution but has no attribution_text`, 'write the exact credit line and where it is shown');
+    if (e.attribution_required === true && !filledText(e.attribution_text)) add('ERROR', file, at('attribution_required'), `${name} requires attribution but has no attribution_text`, 'write the exact credit line and where it is shown');
     if (e.purpose === 'evidence' && NOT_PROOF.includes(e.source)) add('ERROR', file, at('purpose'), `${name} is ${e.source} but used as evidence`, 'use the user\'s own or custom material as proof, or change the purpose and the copy so nothing implies proof');
-    if (e.source === 'third-party' && !filled(e.permission)) add(approved ? 'ERROR' : gate, file, line, `${name} belongs to someone else and has no permission recorded`, 'write where the owner\'s permission is kept, with its date');
-    if (e.shows_people === true && !filled(e.permission)) add(approved ? 'ERROR' : gate, file, line, `${name} shows people and has no permission recorded`, 'write where their consent is kept, with its date');
+    if (e.source === 'third-party' && !filledText(e.permission)) add(approved ? 'ERROR' : gate, file, line, `${name} belongs to someone else and has no permission recorded`, 'write where the owner\'s permission is kept, with its date');
+    if (e.shows_people === true && !filledText(e.permission)) add(approved ? 'ERROR' : gate, file, line, `${name} shows people and has no permission recorded`, 'write where their consent is kept, with its date');
     if (e.source === 'generated') {
       if (!filled(e.creator)) add('ERROR', file, line, `${name} is generated but has no creator`, 'write the tool and its version in creator');
-      if (approved && !filled(e.similarity_check)) add('ERROR', file, line, `${name} is generated and approved without a similarity_check`, 'check it for likeness to real people, other brands, and other people\'s work, and write the result');
+      if (approved && !filledText(e.similarity_check)) add('ERROR', file, line, `${name} is generated and approved without a similarity_check`, 'check it for likeness to real people, other brands, and other people\'s work, and write the result');
     }
-    if (VISUAL.includes(e.kind) && INFORMATIVE.includes(e.purpose) && !filled(e.alt)) add(soon, file, line, `${name} is informative but has no alt text`, 'write what the visitor needs to know from it');
+    if (VISUAL.includes(e.kind) && INFORMATIVE.includes(e.purpose) && !filledText(e.alt)) add(soon, file, line, `${name} is informative but has no alt text`, 'write what the visitor needs to know from it');
     if (VISUAL.includes(e.kind) && e.purpose === 'decoration' && filled(e.alt)) add('WARN', file, at('alt'), `${name} is decorative but has alt text`, 'decorative images take alt: ""');
 
     const need = (k, why) => { if (!filled(e[k])) add(soon, file, line, `${name} (${e.kind}) has no ${k}`, why); };
@@ -251,9 +238,9 @@ export function checkContentAssets(root, { production = false, gateLevel, today 
     if (e.kind === 'document') for (const k of ['version', 'date', 'owner']) need(k, 'record it so the linked file is known to be the latest');
 
     if (filled(e.file) && !/^https?:\/\//.test(String(e.file))) {
-      const p = join(root, String(e.file));
+      const { path: p, inside } = projectPath(root, String(e.file));
       const budget = typeof e.budget_kb === 'number' ? e.budget_kb : budgets[e.kind];
-      if (budget && existsSync(p) && statSync(p).isFile()) {
+      if (budget && inside && existsSync(p) && statSync(p).isFile()) {
         const kb = statSync(p).size / 1024;
         if (kb > budget && !filled(e.budget_exception)) add('ERROR', file, at('file'), `${name} is ${Math.ceil(kb)} KB, over its ${budget} KB budget`, 'optimize it, or record budget_exception with the reason and the user\'s approval');
       }
@@ -275,8 +262,9 @@ export function checkContentAssets(root, { production = false, gateLevel, today 
       if (!filled(e[k])) add('ERROR', file, line, `${name} has no ${k}`, `use one of ${list.join(', ')}`);
       else if (!list.includes(e[k])) add('ERROR', file, at(k), `${name} has unknown ${k} "${e[k]}"`, `use one of ${list.join(', ')}`);
     }
-    if (!filled(e.text)) add('ERROR', file, line, `${name} has no text`, 'write the claim as it appears on the page');
-    if (filled(e.review_by) && DATE.test(String(e.review_by)) && String(e.review_by) < day) add('WARN', file, at('review_by'), `${name} was due for review on ${e.review_by}`, 'check it is still true, then move the date');
+    if (!filledText(e.text)) add('ERROR', file, line, `${name} has no text`, 'write the claim as it appears on the page');
+    if (filled(e.review_by) && !isDate(e.review_by)) add('ERROR', file, at('review_by'), `${name}: review_by "${e.review_by}" is not a real date`, 'write YYYY-MM-DD');
+    if (filled(e.review_by) && isDate(e.review_by) && String(e.review_by) < day) add('WARN', file, at('review_by'), `${name} was due for review on ${e.review_by}`, 'check it is still true, then move the date');
     const pages = Array.isArray(e.pages) ? e.pages.filter(filled) : [];
     if (e.status === 'rejected') {
       if (pages.length) add('WARN', file, at('pages'), `${name} is rejected but still lists pages`, 'remove it from the pages, or change its status');
@@ -285,9 +273,9 @@ export function checkContentAssets(root, { production = false, gateLevel, today 
     }
     if (!pages.length) add('ERROR', file, line, `${name} has no pages`, 'list the pages or sections that show it');
     if (e.status === 'verified' || e.status === 'user-approved') {
-      if (!filled(e.source)) add('ERROR', file, line, `${name} is ${e.status} but has no source`, 'write where the proof is, or "the user, <how and when>"');
+      if (!filledText(e.source)) add('ERROR', file, line, `${name} is ${e.status} but has no source`, 'write where the proof is, or "the user, <how and when>"');
       if (NEED_DATE.includes(e.kind) && !filled(e.date)) add('ERROR', file, line, `${name} (${e.kind}) has no date`, 'write the date of its source');
-      if (NEED_PERMISSION.includes(e.kind) && !filled(e.permission)) add('ERROR', file, line, `${name} (${e.kind}) has no permission recorded`, 'write where the permission is kept, with its date');
+      if (NEED_PERMISSION.includes(e.kind) && !filledText(e.permission)) add('ERROR', file, line, `${name} (${e.kind}) has no permission recorded`, 'write where the permission is kept, with its date');
       if (depth === 'full' && RISKY.includes(e.kind) && !filled(e.approved_by)) add(gate, file, line, `${name} (${e.kind}) has no approved_by at depth full`, `ask the user to approve publishing it and write who and when; ${NO_EXCEPTION}`);
     }
     if (e.status === 'draft') add(gate, file, line, `${name} is a draft`, `confirm it with the user or a source, narrow it, or take it off the page; ${NO_EXCEPTION}`);
@@ -331,7 +319,7 @@ export function checkContentAssets(root, { production = false, gateLevel, today 
       let col = -1;
       read(p3d).split(/\r?\n/).forEach((t, i) => {
         if (!/^\s*\|/.test(t)) { col = -1; return; }
-        const cells = t.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+        const cells = tableCells(t);
         const h = cells.findIndex((c) => /^asset ids?$/i.test(c));
         if (h >= 0) { col = h; return; }
         if (col < 0 || /^[-:\s|]+$/.test(t.trim())) return;
@@ -352,7 +340,7 @@ export function checkContentAssets(root, { production = false, gateLevel, today 
       buf.toString('utf8').split(/\r?\n/).forEach((t, i) => {
         if (t.includes('TODO(content)')) {
           // A marker that names an accepted ID belongs to a placeholder the user decided to publish.
-          const marker = `TODO(content)${t.split('TODO(content)')[1]?.slice(0, 80) ?? ''}`.trim();
+          const marker = redact(`TODO(content)${t.split('TODO(content)')[1]?.slice(0, 80) ?? ''}`.trim(), SECRETS);
           if ([...accepted].some((id) => t.includes(id))) add('WARN', f, i + 1, `${marker} (accepted placeholder)`, ACCEPTED);
           else add('ERROR', f, i + 1, marker, PLACEHOLDER);
         }
@@ -366,10 +354,10 @@ export function checkContentAssets(root, { production = false, gateLevel, today 
 // ---------- CLI ----------
 
 function main() {
-  const args = process.argv.slice(2);
-  const asJson = args.includes('--json');
-  const production = args.includes('--production');
-  const root = resolve(args.find((a) => !a.startsWith('--')) ?? '.');
+  const { values, positionals } = cliArgs('validate-content-assets', process.argv.slice(2), { booleans: ['json', 'production'] });
+  const asJson = values.json === true;
+  const production = values.production === true;
+  const root = resolve(positionals[0] ?? '.');
   if (!existsSync(root) || !statSync(root).isDirectory()) { console.error(`Not a folder: ${root}`); process.exit(2); }
   const r = checkContentAssets(root, { production });
   if (!r.found && !production) {
@@ -386,4 +374,4 @@ function main() {
   process.exit(errors ? 1 : 0);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main();
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) runCli('validate-content-assets', main);

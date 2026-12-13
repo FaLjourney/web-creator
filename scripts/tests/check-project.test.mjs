@@ -3,7 +3,7 @@
 // thing, and checks that the script reports it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, statSync, rmSync, cpSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, statSync, rmSync, cpSync, symlinkSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -509,6 +509,30 @@ test('Review cannot be ticked while the newest audit report has open Critical fi
   });
 });
 
+test('parser edges: a duplicate Progress line, two reports of one day, and the plan checks run in full (#44)', () => {
+  withProject({ 'docs/site-brief.md': BRIEF.replace('- [x] Scaffold', '- [x] Scaffold\n- [ ] Scaffold') }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /ERROR docs\/site-brief\.md:\d+: Progress has two "Scaffold" lines/);
+  });
+  const reviewed = BRIEF.replace('- [ ] Review', '- [x] Review');
+  const report = (n) => `# Audit\n\n## Summary\n- Open Critical findings: ${n}\n`;
+  withProject({ 'docs/site-brief.md': reviewed, 'docs/audit/frontend-2026-12-12.md': report(1), 'docs/audit/frontend-2026-12-12-fixes.md': report(0), 'docs/audit/backend-2026-12-12.md': report(0) }, (dir) => {
+    // The fixes report was written after the first one on the same day; a name sort would pick the first.
+    const older = new Date('2026-12-12T08:00:00Z');
+    utimesSync(join(dir, 'docs', 'audit', 'frontend-2026-12-12.md'), older, older);
+    const { code, out } = run(dir);
+    assert.equal(code, 0, out);
+    assert.doesNotMatch(out, /open Critical finding/);
+  });
+  const plan = readFileSync(join(dirname(script), '..', 'references', 'experience-plans', 'local-service.md'), 'utf8').replace('capability: motion-graphics', 'capability: motion-graphix');
+  withProject({ 'docs/experience-plan.md': plan }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /ERROR docs\/experience-plan\.md:\d+: capability "motion-graphix" is not in the registry/);
+  });
+});
+
 test('a valid Style direction section passes', () => {
   withProject({}, (dir) => {
     const { code, out } = run(dir);
@@ -581,10 +605,40 @@ test('a brand-inspired selection needs the brief to allow and name it', () => {
     assert.match(out, /allowed names do not name it/);
   });
   const allowed = notAllowed.replace('not allowed', 'allowed: Stripe Style');
+  // Allowed, but a brand look needs a Trademark row in the deviation table (#44).
   withProject({ 'docs/site-brief.md': allowed, 'docs/design-system.md': design }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /selected style "stripe-style" is brand-inspired, but the deviation table has no Trademark row/);
+  });
+  const withTrademark = design.trimEnd() + '\n| Trademark | Stripe gradients and wordmark | No logo, name, or signature gradient | Rejected | Only the general calm precision is kept; the brand identity is not |\n';
+  withProject({ 'docs/site-brief.md': allowed, 'docs/design-system.md': withTrademark }, (dir) => {
     const { code, out } = run(dir);
     assert.equal(code, 0, out);
     assert.doesNotMatch(out, /brand-inspired/);
+  });
+});
+
+test('the selected slugs must sit in the right slot, and a selection outside the shortlist is flagged (#40)', () => {
+  withProject({ 'docs/design-system.md': DESIGN.replace('- Selected: `natural-organic`', '- Selected: `bento-grid`') }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /selected visual slug "bento-grid" is a layout style/);
+  });
+  withProject({ 'docs/design-system.md': DESIGN.replace('- Selected: `natural-organic`', '- Selected: `natural-organic` + `japanese-fresh` (layout)') }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /selected layout slug "japanese-fresh" is a visual style, not a layout style/);
+  });
+  withProject({ 'docs/design-system.md': DESIGN.replace('- Selected: `natural-organic`', '- Selected: `natural-organic` + `bento-grid` (layout)') }, (dir) => {
+    const { code, out } = run(dir);
+    assert.doesNotMatch(out, /layout style|not in the shortlist/, out);
+    assert.equal(code, 0, out);
+  });
+  withProject({ 'docs/design-system.md': DESIGN.replace('`natural-organic` — score 72', '`editorial` — score 72') }, (dir) => {
+    const { out } = run(dir);
+    assert.match(out, /WARN docs\/design-system\.md:\d+: selected slug "natural-organic" is not in the shortlist/);
+    assert.doesNotMatch(out, /ERROR[^\n]*not in the shortlist/);
   });
 });
 
@@ -677,5 +731,46 @@ test('the paper-costume gate demands artefact proof with two structural borrowin
     const { code, out } = run(dir);
     assert.equal(code, 1, out);
     assert.match(out, /lists 1 structural borrowing\(s\); the paper-costume gate needs at least two/);
+  });
+});
+
+test('Operate is optional in an older brief, but a ticked Operate needs docs/operations.md', () => {
+  withProject({}, (dir) => {
+    const { out } = run(dir);
+    assert.doesNotMatch(out, /Progress has no "Operate" line/);
+  });
+  const operated = BRIEF.replace('- [ ] Deploy', '- [ ] Deploy\n- [x] Operate');
+  withProject({ 'docs/site-brief.md': operated, 'docs/operations.md': null }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /ERROR docs\/site-brief\.md:\d+: Operate is ticked but docs\/operations\.md is missing/);
+    assert.match(out, /WARN docs\/site-brief\.md:\d+: Operate is ticked but Deploy is not/);
+  });
+});
+
+test('a symlink loop does not hang the scan and a link out of the project is not read (#34)', { skip: process.platform === 'win32' && 'symlinks need extra rights on Windows' }, () => {
+  const outside = mkdtempSync(join(tmpdir(), 'wc-outside-'));
+  writeFileSync(join(outside, 'secret.js'), 'const k = "sk_live_abcdefghijklmnop1234";\n// TODO(content): from outside\n');
+  try {
+    withProject({}, (dir) => {
+      mkdirSync(join(dir, 'src'));
+      symlinkSync(join(dir, 'src'), join(dir, 'src', 'loop'));
+      symlinkSync(outside, join(dir, 'linked-outside'));
+      const r = spawnSync(process.execPath, [script, dir], { encoding: 'utf8', timeout: 20_000 });
+      assert.equal(r.error, undefined, 'the check did not finish');
+      const out = r.stdout + r.stderr;
+      assert.equal(r.status, 0, out);
+      assert.doesNotMatch(out, /from outside|Stripe live secret key/);
+    });
+  } finally { rmSync(outside, { recursive: true, force: true }); }
+});
+
+test('a TODO excerpt masks a key, and an unknown option stops the check (#30, #34)', () => {
+  withProject({ 'index.html': '<h1>Studio Napas</h1>\n<!-- TODO(content): use key sk_live_abcdefghijklmnop1234 later -->\n' }, (dir) => {
+    const { out } = run(dir);
+    assert.match(out, /TODO\(content\): use key sk_liv…\[redacted\]/);
+    assert.doesNotMatch(out, /abcdefghijklmnop1234/);
+    const r = spawnSync(process.execPath, [script, dir, '--jsno'], { encoding: 'utf8' });
+    assert.equal(r.status, 3, r.stdout + r.stderr);
   });
 });

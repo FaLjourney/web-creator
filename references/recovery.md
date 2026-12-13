@@ -17,8 +17,13 @@ Run before deploying a risky migration, on a database restored from a recent pro
 1. Record a fingerprint of the tables the migration touches: row counts and a checksum.
 
    ~~~sql
-   select 'orders' as t, count(*) as rows, md5(string_agg(o::text, ',' order by id)) as hash from orders o;
+   -- one 64-bit hash per row, summed: constant memory and independent of row order
+   select 'orders' as t, count(*) as rows,
+          sum(('x' || left(md5(o::text), 16))::bit(64)::bigint) as hash
+   from orders o;
    ~~~
+
+   Do not build one string of the whole table (`md5(string_agg(...))`): it holds every row in memory at once and fails outright once the text passes PostgreSQL's 1 GB value limit.
 
 2. Apply the migration, run the app's tests and one core flow against the copy.
 3. Run the down script or the forward fix.
@@ -59,5 +64,7 @@ What a database restore does not bring back: files in storage buckets, data held
 3. If it included a contract or data change, run the tried way back from drill 1. When there is none, restore the pre-deploy backup into a copy, compare, and only then decide with the user whether to restore production. A production restore loses everything written since the backup; say how much time that is.
 
 ## Version notes
+
+2026-12-13, v0.29.3: the fingerprint query sums per-row hashes instead of hashing one aggregated string. Run on PostgreSQL 16.15 against 100,000 rows: about 0.2 seconds, a one-cent change to one row changed the hash, and undoing it restored the original hash.
 
 Last checked: 2026-12-11 on a local PostgreSQL 16.15 server with its own `pg_dump`, `pg_restore`, and `psql`. What ran: a migration that added a column with a check and an index, then its down script, left the fingerprints of 200 customers and 1,000 orders identical; a migration whose new check failed on existing rows left no new column behind when run with `--single-transaction`; after a `drop column`, both a `pg_restore` of a custom-format dump and a `psql` restore of plain schema and data dumps with `session_replication_role = replica` into new databases matched the backup-time fingerprints, and the next inserted order got ID 1001. The Supabase restore command matches the Supabase backup and restore guide; it was not run against a Supabase project.

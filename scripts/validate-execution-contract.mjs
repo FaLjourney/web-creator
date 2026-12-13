@@ -3,13 +3,18 @@
 // written by site-brief and used by new-site (references/autonomous-execution.md). Once an autonomous
 // run has started it also checks docs/run-log.md, and it compares docs/experience-plan.md with the contract.
 // Usage: node validate-execution-contract.mjs [project-root] [--json]
-// Exit codes: 0 = no errors, 1 = errors found, 2 = nothing to check (no docs/site-brief.md or no ## Execution).
+// Exit codes: 0 = no errors, 1 = errors found, 2 = nothing to check (no docs/site-brief.md or no ## Execution),
+// 3 = could not run (unknown option, unreadable input).
+// It prints a fingerprint of the contract (a short hash of every line except Approved). The run log records it
+// when the run starts; a contract edited after that no longer matches ("Approval in this session" in the reference).
 // Uses only the Node.js standard library (Node 18 or newer). Writes nothing and changes nothing.
 
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { join, resolve, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { createHash } from 'node:crypto';
 import { CAPABILITIES, parseYaml, yamlBlocks } from './validate-experience-plan.mjs';
+import { cliArgs, runCli, leadingDate, startsWithWord } from './lib/cli.mjs';
 
 // In autonomous-production the run ends production-ready and the production deploy itself runs only when the
 // user asks for it in the conversation ("Production deploy on request" in references/autonomous-execution.md).
@@ -17,10 +22,10 @@ import { CAPABILITIES, parseYaml, yamlBlocks } from './validate-experience-plan.
 
 export const MODES = ['guided', 'autonomous-preview', 'autonomous-production'];
 export const FIELDS = ['Mode', 'Goal', 'Scope', 'Out of scope', 'Time budget', 'Cost budget', 'Performance budget',
-  'Repair loop limit', 'Visual energy', 'Allowed capabilities', 'Forbidden capabilities', 'Companions', 'Assets', 'Data',
+  'Repair loop limit', 'Visual energy', 'Allowed capabilities', 'Forbidden capabilities', 'Companions', 'Network', 'Assets', 'Data',
   'Parallel work', 'Preview deploy', 'Production deploy', 'Stop conditions', 'Report', 'Approved'];
 const PRODUCTION_FIELDS = ['Backup', 'Rollback'];
-const OPTIONAL_AUTONOMOUS = ['Repair loop limit', 'Parallel work'];
+const OPTIONAL_AUTONOMOUS = ['Repair loop limit', 'Parallel work', 'Network'];
 export const RUN_LOG_HEADINGS = ['Contract', 'Progress', 'Decisions', 'Checks and evidence', 'Interventions', 'Costs', 'Preview', 'Remaining issues'];
 export const PRODUCTION_LOG_LINES = ['Requested', 'Backup', 'URL', 'Command', 'Checks', 'Rollback'];
 const STAGES = ['Brief', 'Architecture', 'Scaffold', 'Design system', 'Pages and features', 'Review', 'Deploy'];
@@ -70,15 +75,19 @@ export function sections(text) {
   });
   return out;
 }
-const findSection = (secs, name) => secs.find((s) => s.title.toLowerCase().replace(/^\d+\.\s*/, '').startsWith(name.toLowerCase()));
+const findSection = (secs, name) => secs.find((s) => startsWithWord(s.title.replace(/^\d+\.\s*/, ''), name));
 
 const clean = (v) => String(v ?? '').replace(/[*`]/g, '').trim();
 const isPlaceholder = (v) => /\s\|\s/.test(v) || /<[^>]+>/.test(v);
 const isEmpty = (v) => { const c = clean(v); return !c || /^(-|—|tbd|todo|\.\.\.|…)$/i.test(c); };
-// "none" only when it is the whole value: "no 3D, no video" names two forbidden capabilities, it is not "none".
+// "none" is the whole value, or "none" followed by a reason ("none; the owner wants no effects"). "no 3D, no video"
+// names two forbidden capabilities and is not "none". "none; add-3d" is a contradiction, never "none": the
+// capability names after "none" are returned so the check can report them (capabilityList, "also").
+const NONE_WHOLE = /^(none|no|nothing|-|tidak ada|tidak|tanpa|nihil)[.!]?$/i;
+const NONE_LEAD = /^(none|nothing|tidak ada)\s*[,;:.]\s*/i;
 const isNone = (v) => {
   const c = clean(v).replace(/\([^)]*\)/g, '').trim();
-  return /^(none|no|nothing|-|tidak ada|tidak|tanpa|nihil)[.!]?$/i.test(c) || /^(none|nothing|tidak ada)\s*[,;:.]/i.test(c);
+  return NONE_WHOLE.test(c) || NONE_LEAD.test(c);
 };
 // A leading "no", "without", "tanpa", or "tidak ada" in front of a capability name ("no 3D", "tanpa video").
 const NEGATION = /^(?:no|not|without|tanpa|tidak ada|tidak pakai|tidak|bukan|jangan)\s+/i;
@@ -101,21 +110,38 @@ export function parseContract(sec) {
   return { fields, unknown, dupes };
 }
 
+const SPLIT = /[,;/]|\band\b|\bor\b|\bdan\b|\batau\b/;
+const capabilityName = (item) => { const k = item.toLowerCase().replace(/\s+/g, '-'); return CAPABILITIES[k] ? k : ALIASES[k]; };
+
+// A short hash of the contract lines in a fixed order, without Approved, so a changed target, budget, or
+// permission changes it while re-approving the same contract does not.
+export function contractFingerprint(fields) {
+  const lines = [...FIELDS, ...PRODUCTION_FIELDS].filter((f) => f !== 'Approved' && fields.has(f))
+    .map((f) => `${f.toLowerCase()}: ${fields.get(f).value.replace(/\s+/g, ' ').trim()}`);
+  return createHash('sha256').update(lines.join('\n')).digest('hex').slice(0, 12);
+}
+
 export function capabilityList(value) {
   const names = [];
   const unknown = [];
   const negated = [];
-  if (isEmpty(value) || isNone(value)) return { names, unknown, negated, none: isNone(value) };
-  for (const raw of clean(value).replace(/\([^)]*\)/g, '').split(/[,;/]|\band\b|\bor\b|\bdan\b|\batau\b/)) {
+  if (isNone(value)) {
+    // The words after "none" are a reason, unless they name a capability that is not negated.
+    const rest = clean(value).replace(/\([^)]*\)/g, '').trim().replace(NONE_LEAD, '');
+    const also = NONE_WHOLE.test(rest) ? [] : rest.split(SPLIT).map((r) => r.trim().replace(/[.!]+$/, ''))
+      .filter((r) => r && !NEGATION.test(r)).map(capabilityName).filter(Boolean);
+    return { names, unknown, negated, none: true, also: [...new Set(also)] };
+  }
+  if (isEmpty(value)) return { names, unknown, negated, none: false, also: [] };
+  for (const raw of clean(value).replace(/\([^)]*\)/g, '').split(SPLIT)) {
     let item = raw.trim().replace(/[.!]+$/, '');
     if (!item) continue;
     if (NEGATION.test(item)) { negated.push(item); item = item.replace(NEGATION, '').trim(); }
-    const k = item.toLowerCase().replace(/\s+/g, '-');
-    if (!k) continue;
-    const name = CAPABILITIES[k] ? k : ALIASES[k];
+    if (!item) continue;
+    const name = capabilityName(item);
     if (name) { if (!names.includes(name)) names.push(name); } else unknown.push(raw.trim());
   }
-  return { names, unknown, negated, none: false };
+  return { names, unknown, negated, none: false, also: [] };
 }
 
 // ---------- Checks ----------
@@ -131,6 +157,7 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
   if (!sec) return { found: false, mode: null, runStarted: false, findings };
 
   const { fields, unknown, dupes } = parseContract(sec);
+  const fingerprint = contractFingerprint(fields);
   const val = (f) => fields.get(f)?.value ?? '';
   const at = (f) => fields.get(f)?.n ?? sec.line;
   for (const u of unknown) add('WARN', briefPath, u.n, `unknown contract line "${u.label}"`, 'use the field names from references/autonomous-execution.md, in English');
@@ -145,7 +172,7 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
   const ticked = new Set();
   for (const l of findSection(briefSecs, 'Progress')?.lines ?? []) {
     const m = l.text.match(/^\s*-\s*\[(x|X)\]\s*(.+)$/);
-    const stage = m && STAGES.find((s) => m[2].trim().toLowerCase().startsWith(s.toLowerCase()));
+    const stage = m && STAGES.find((s) => startsWithWord(m[2], s));
     if (stage) ticked.add(stage);
   }
   const runLogPath = join(root, 'docs', 'run-log.md');
@@ -180,6 +207,16 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
       else if (isEmpty(val(f)) || isPlaceholder(val(f))) add('ERROR', briefPath, at(f), `"${f}" is not filled in`, 'write the value the user approves; an autonomous run needs every limit written down');
     }
 
+    // Network: separate from Companions, so an install permission is never read as permission to fetch.
+    const net = val('Network');
+    if (fields.has('Network') && !isEmpty(net) && !/^none\b/i.test(net)) {
+      const fetches = /^fetch\s*:\s*(.*)$/i.exec(net)?.[1] ?? null;
+      if (fetches === null) add('ERROR', briefPath, at('Network'), `"Network" is "${net}"`, 'write "none", or "fetch: <host> for <purpose>"');
+      else for (const part of fetches.split(';').map((x) => x.trim()).filter(Boolean)) {
+        if (!/^[a-z0-9.-]+\.[a-z]{2,}(\/\S*)?\s+for\s+\S/i.test(part)) add('ERROR', briefPath, at('Network'), `"Network" entry "${part}" does not name a host and a purpose`, 'write each entry as "<host> for <purpose>", for example "stylekit.top for the chosen style\'s design.md"');
+      }
+    }
+
     const loops = val('Repair loop limit');
     if (fields.has('Repair loop limit') && !isEmpty(loops)) {
       const n = Number(loops.match(/^\d+/)?.[0]);
@@ -200,6 +237,9 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
     for (const [f, list] of [['Allowed capabilities', allowed], ['Forbidden capabilities', forbidden]]) {
       // An unknown name is an error: the plan check below can only enforce limits it can read.
       for (const u of list.unknown) add('ERROR', briefPath, at(f), `"${u}" is not a capability in the registry`, 'use the names in references/capability-registry.md, for example background-system, scroll-motion, motion-graphics, add-3d, anatomy, video-motion; write none when the list is empty');
+    }
+    for (const [f, list] of [['Allowed capabilities', allowed], ['Forbidden capabilities', forbidden]]) {
+      if (list.also.length) add('ERROR', briefPath, at(f), `"${f}" says none but also names ${list.also.join(', ')}`, 'write either none or the list of capabilities, not both');
     }
     for (const n of allowed.negated) add('ERROR', briefPath, at('Allowed capabilities'), `"${n}" is a ban written in the allowed list`, 'list only what is allowed here, and move the ban to "Forbidden capabilities"');
     for (const c of allowed.names) if (forbidden.names.includes(c)) add('ERROR', briefPath, at('Forbidden capabilities'), `${c} is both allowed and forbidden`, 'keep one decision');
@@ -250,8 +290,11 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
     }
 
     // Approval and the run log
-    const approved = /^\d{4}-\d{2}-\d{2}\b/.test(val('Approved'));
-    if (fields.has('Approved') && !approved) {
+    const approvedDate = leadingDate(val('Approved'));
+    const approved = approvedDate !== null;
+    if (fields.has('Approved') && !approved && /^\d{4}-\d{2}-\d{2}/.test(val('Approved'))) {
+      add('ERROR', briefPath, at('Approved'), `"${val('Approved').slice(0, 10)}" is not a real date`, 'write the date the user approved the contract, as YYYY-MM-DD');
+    } else if (fields.has('Approved') && !approved) {
       if (runStarted) add('ERROR', briefPath, at('Approved'), 'the autonomous run has started but the contract has no approval date', 'stop, show the contract to the user, and write the date of their approval');
       else if (ticked.has('Brief')) add('ERROR', briefPath, at('Approved'), 'Brief is ticked but the contract has no approval date', 'the contract is approved together with the brief; write the date');
       else add('INFO', briefPath, at('Approved'), 'the contract is not approved yet', 'it is approved together with the brief');
@@ -260,6 +303,10 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
     if (runLogExists) {
       const logSecs = sections(readFileSync(runLogPath, 'utf8'));
       for (const h of RUN_LOG_HEADINGS) if (!findSection(logSecs, h)) add('ERROR', runLogPath, 1, `the run log has no "## ${h}" section`, 'restore the heading from the template in references/autonomous-execution.md');
+      const fpLine = findSection(logSecs, 'Contract')?.lines.find((l) => /^\s*-\s*Fingerprint\s*:/i.test(l.text));
+      const logged = clean(fpLine?.text.split(':').slice(1).join(':')).match(/^[0-9a-f]{12}\b/i)?.[0]?.toLowerCase();
+      if (!logged) add('WARN', runLogPath, fpLine?.n ?? 1, 'the run log does not record the contract fingerprint', `write "- Fingerprint: ${fingerprint}" under ## Contract once the user has approved this contract in the session`);
+      else if (logged !== fingerprint) add('ERROR', runLogPath, fpLine.n, `the contract changed after the run started (fingerprint ${fingerprint}, the run log has ${logged})`, 'show the changed contract to the user; after their approval write the new date in Approved, the new fingerprint in the run log, and a docs/decisions.md entry');
       const preview = findSection(logSecs, 'Preview');
       for (const l of preview?.lines ?? []) {
         if (/--prod\b|--production\b/i.test(l.text)) add('ERROR', runLogPath, l.n, 'the Preview section records a production deploy command', 'a preview never uses --prod; a production deploy is recorded under ## Production, after the user asked for it');
@@ -300,8 +347,10 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
       const moments = [['primary_moment', plan.primary_moment], ...(Array.isArray(plan.supporting) ? plan.supporting.map((e, i) => [`supporting.${i}`, e]) : [])];
       for (const [path, e] of moments) {
         const cap = e && typeof e === 'object' ? e.capability : null;
-        if (!cap || cap === 'none' || !CAPABILITIES[cap]) continue;
-        if (forbidden.names.includes(cap)) add('ERROR', planPath, ln(`${path}.capability`), `the plan for "${page}" uses ${cap}, which the contract forbids`, 'choose an allowed capability or none, and record the rejection');
+        if (!cap || cap === 'none') continue;
+        // An unknown name is never skipped: a typo would otherwise pass the contract's limits unchecked.
+        if (!CAPABILITIES[cap]) { add('ERROR', planPath, ln(`${path}.capability`), `the plan for "${page}" uses "${cap}", which is not a capability in the registry, so the contract cannot be checked against it`, 'use a name from references/capability-registry.md'); continue; }
+        if (forbidden.names.includes(cap) || forbidden.also.includes(cap)) add('ERROR', planPath, ln(`${path}.capability`), `the plan for "${page}" uses ${cap}, which the contract forbids`, 'choose an allowed capability or none, and record the rejection');
         else if (listed && !allowed.names.includes(cap)) add('ERROR', planPath, ln(`${path}.capability`), `the plan for "${page}" uses ${cap}, which the contract does not allow`, 'choose an allowed capability, or ask the user to widen the contract');
       }
     }
@@ -321,15 +370,15 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
     if (runLogExists) scan(runLogPath, readFileSync(runLogPath, 'utf8').split(/\r?\n/).map((text, i) => ({ text, n: i + 1 })));
   }
 
-  return { found: true, mode, depth: depth ?? null, runStarted, findings };
+  return { found: true, mode, depth: depth ?? null, runStarted, fingerprint, findings };
 }
 
 // ---------- CLI ----------
 
 function main() {
-  const args = process.argv.slice(2);
-  const asJson = args.includes('--json');
-  const root = resolve(args.find((a) => !a.startsWith('--')) ?? '.');
+  const { values, positionals } = cliArgs('validate-execution-contract', process.argv.slice(2), { booleans: ['json'] });
+  const asJson = values.json === true;
+  const root = resolve(positionals[0] ?? '.');
   if (!existsSync(root) || !statSync(root).isDirectory()) { console.error(`Not a folder: ${root}`); process.exit(2); }
   const r = checkExecution(root);
   if (!r.found) {
@@ -338,12 +387,13 @@ function main() {
   }
   const errors = r.findings.filter((f) => f.level === 'ERROR').length;
   const warnings = r.findings.filter((f) => f.level === 'WARN').length;
-  if (asJson) console.log(JSON.stringify({ tool: 'validate-execution-contract', root, mode: r.mode, run_started: r.runStarted, errors, warnings, findings: r.findings }, null, 2));
+  if (asJson) console.log(JSON.stringify({ tool: 'validate-execution-contract', root, mode: r.mode, run_started: r.runStarted, fingerprint: r.fingerprint, errors, warnings, findings: r.findings }, null, 2));
   else {
     for (const f of r.findings) console.log(`${f.level} ${f.file}:${f.line}: ${f.message}${f.level === 'INFO' ? '' : `\n  fix: ${f.fix}`}`);
+    console.log(`Contract fingerprint: ${r.fingerprint}`);
     console.log(`Summary: mode ${r.mode ?? 'unknown'}, run ${r.runStarted ? 'started' : 'not started'}, ${errors} error(s), ${warnings} warning(s).`);
   }
   process.exit(errors ? 1 : 0);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main();
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) runCli('validate-execution-contract', main);

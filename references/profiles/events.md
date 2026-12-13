@@ -1,8 +1,10 @@
 # Profile: events and tickets
 
+In this file, `<plugin>` is the web-creator plugin folder, the one that holds `references/`, `skills/`, and `scripts/`. Put that folder's full path in its place before reading a file or running a command.
+
 A site for one event or a small series (a concert, workshop, conference, run, or community meetup) where people register or buy tickets, and the organizer checks them in at the door.
 
-Uses the notifications module (`../modules/notifications.md`); paid tickets use `../integrations/payments.md`.
+Uses the notifications module (`<plugin>/references/modules/notifications.md`); paid tickets use `<plugin>/references/integrations/payments.md`.
 
 ## Additional brief questions
 
@@ -59,9 +61,9 @@ stateDiagram-v2
 
 | Need | Example services | Notes |
 |---|---|---|
-| Payments | From `../integrations/payments.md` | Tickets are issued by the webhook, never by the success page |
-| Email and WhatsApp | From `../integrations/email.md` and the notifications module | Ticket with QR code, reminder the day before |
-| Map | From `../integrations/maps.md` | Venue location and directions |
+| Payments | From `<plugin>/references/integrations/payments.md` | Tickets are issued by the webhook, never by the success page |
+| Email and WhatsApp | From `<plugin>/references/integrations/email.md` and the notifications module | Ticket with QR code, reminder the day before |
+| Map | From `<plugin>/references/integrations/maps.md` | Venue location and directions |
 | Calendar | An `.ics` file in the confirmation | Lets attendees save the date |
 
 ## Characteristic UI components
@@ -74,7 +76,7 @@ stateDiagram-v2
 ## Security and compliance
 
 - Ticket codes are random and long enough not to be guessed; a scanned code is checked on the server and can be used once.
-- Attendee data is personal data; collect only what the event needs (`../privacy.md`).
+- Attendee data is personal data; collect only what the event needs (`<plugin>/references/privacy.md`).
 - The check-in screen requires a staff account.
 
 ## SEO and performance

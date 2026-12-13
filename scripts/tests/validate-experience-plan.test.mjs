@@ -217,3 +217,10 @@ test('the parser reads nested maps, lists of maps, comments, and quotes', () => 
   assert.deepEqual(r.errors, []);
   assert.deepEqual(r.value, { a: 1, b: { c: 'x: y', d: true }, e: [{ k: 'v', n: 2 }, 'plain'], f: [] });
 });
+
+test('false is not a filled value, and an unknown option stops the check (#30)', () => {
+  breaks('physical-product-3d', '  time: "Heavy: one 3D model and three materials, estimate agreed with the user."', '  time: false', /budgets\.time is empty/);
+  const r = spawnSync(process.execPath, [script, examples, '--jsno'], { encoding: 'utf8' });
+  assert.equal(r.status, 3, r.stdout + r.stderr);
+  assert.match(r.stderr, /Known options: --json/);
+});

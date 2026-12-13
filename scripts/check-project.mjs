@@ -1,13 +1,17 @@
 #!/usr/bin/env node
 // Read-only checks for the documents of a website project built with web-creator.
 // Usage: node check-project.mjs [project-root] [--json]
-// Exit codes: 0 = no errors, 1 = errors found, 2 = not a web-creator project (no docs/site-brief.md).
+// Exit codes: 0 = no errors, 1 = errors found, 2 = not a web-creator project (no docs/site-brief.md),
+// 3 = the check could not run (an unknown option, or a file it could not read).
+// Symbolic links are not followed while scanning files, and excerpts of TODO lines are shown with anything that
+// looks like a secret masked.
 // Uses only the Node.js standard library (Node 18 or newer). Writes nothing and changes nothing;
 // in a Git repository it runs `git ls-files`, which only reads.
 // When docs/content-assets.md (or .yaml) exists, it also runs the checks of validate-content-assets.mjs;
 // when docs/data-migration.md (or .yaml) exists, those of validate-data-migration.mjs; and when
 // docs/experiments.md exists, those of validate-experiments.mjs; and when the brief has an "## Execution"
-// section, those of validate-execution-contract.mjs (the contract, the run log, and the experience plan's mode).
+// section, those of validate-execution-contract.mjs (the contract, the run log, and the experience plan's mode);
+// and when docs/experience-plan.md exists, all the checks of validate-experience-plan.mjs.
 // When the Design system stage is ticked, it also checks the "## Style direction" section of
 // docs/design-system.md against the vendored StyleKit index and annotations that sit next to this
 // script (../references/stylekit/; the contract is references/stylekit.md).
@@ -20,10 +24,13 @@ import { checkContentAssets } from './validate-content-assets.mjs';
 import { checkDataMigration } from './validate-data-migration.mjs';
 import { checkExperiments } from './validate-experiments.mjs';
 import { checkExecution } from './validate-execution-contract.mjs';
+import { checkExperiencePlan } from './validate-experience-plan.mjs';
+import { cliArgs, exitOnCrash, listProjectFiles, redact, SECRETS, startsWithWord, tableCells } from './lib/cli.mjs';
 
-const args = process.argv.slice(2);
-const asJson = args.includes('--json');
-const root = resolve(args.find((a) => !a.startsWith('--')) ?? '.');
+exitOnCrash('check-project');
+const { values: opts, positionals } = cliArgs('check-project', process.argv.slice(2), { booleans: ['json'] });
+const asJson = opts.json === true;
+const root = resolve(positionals[0] ?? '.');
 const findings = [];
 const rel = (p) => relative(root, p).split('\\').join('/') || '.';
 const add = (level, file, line, message, fix) => findings.push({ level, file: rel(file), line, message, fix });
@@ -60,14 +67,15 @@ function sections(text) {
   });
   return out;
 }
-const findSection = (secs, name) => secs.find((s) => s.title.toLowerCase().replace(/^\d+\.\s*/, '').startsWith(name.toLowerCase()));
+// A heading matches its name as a whole word: "## Voice and tone" is Voice, "## Voiceover" is not.
+const findSection = (secs, name) => secs.find((s) => startsWithWord(s.title.replace(/^\d+\.\s*/, ''), name));
 
 // First Markdown table in a section: { header: [..], rows: [{ cells: [..], n }] }.
 function table(sec) {
   if (!sec) return null;
   const rows = sec.lines.filter((l) => /^\s*\|/.test(l.text));
   if (rows.length < 2) return null;
-  const cells = (t) => t.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+  const cells = (t) => tableCells(t);
   return { header: cells(rows[0].text).map((h) => h.toLowerCase()), rows: rows.slice(2).map((r) => ({ cells: cells(r.text), n: r.n })) };
 }
 const DONE = /^(done|selesai|complete|completed|finished)$/i;
@@ -80,7 +88,7 @@ const empty = (v) => !v || /^(-|—|tbd|todo)?$/i.test(v.replace(/[*_`]/g, '').t
 const stylekitDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'references', 'stylekit');
 function stylekitIndex(text) {
   const styles = new Map();
-  const cells = (t) => t.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+  const cells = (t) => tableCells(t);
   let header = null;
   text.split(/\r?\n/).forEach((line, i) => {
     if (!header) {
@@ -156,15 +164,18 @@ if (depth && depth !== 'full') {
 
 // 3. Progress
 const progress = findSection(briefSecs, 'Progress');
+// Operate came after the first briefs were written, so it is checked on its own and a brief without the line is still valid.
+const ORDER = ['Brief', 'Architecture', 'Scaffold', 'Design system', 'Pages and features', 'Review', 'Deploy'];
 const stages = {};
 for (const l of progress?.lines ?? []) {
   const m = l.text.match(/^\s*-\s*\[( |x|X)\]\s*(.+)$/);
   if (!m) continue;
   const label = m[2].trim();
-  const key = ['Brief', 'Architecture', 'Scaffold', 'Design system', 'Pages and features', 'Review', 'Deploy'].find((k) => label.toLowerCase().startsWith(k.toLowerCase()));
-  if (key) stages[key] = { ticked: m[1] !== ' ', label, n: l.n };
+  const key = [...ORDER, 'Operate'].find((k) => startsWithWord(label, k));
+  if (!key) continue;
+  if (stages[key]) { add('ERROR', briefPath, l.n, `Progress has two "${key}" lines (also line ${stages[key].n})`, 'keep one line per stage; the checker cannot tell which one is true'); continue; }
+  stages[key] = { ticked: m[1] !== ' ', label, n: l.n };
 }
-const ORDER = ['Brief', 'Architecture', 'Scaffold', 'Design system', 'Pages and features', 'Review', 'Deploy'];
 for (const k of ORDER) if (!stages[k]) add('ERROR', briefPath, progress?.line ?? 1, `Progress has no "${k}" line`, 'restore the Progress checklist from the template');
 const ticked = (k) => stages[k]?.ticked;
 const archNotNeeded = ticked('Architecture') && /not needed/i.test(stages.Architecture.label) && !/\(or: not needed\)/i.test(stages.Architecture.label);
@@ -182,19 +193,24 @@ ORDER.forEach((k, i) => {
   }
   add('WARN', briefPath, stages[k].n, `"${k}" is ticked but the earlier stage "${gap}" is not`, 'tick stages in order, or write why one was skipped');
 });
-if (ticked('Brief') && !existsSync(stackPath)) add('ERROR', briefPath, stages.Brief.n, 'Brief is ticked but docs/stack.md is missing', 'write docs/stack.md (site-brief skill, step 4d)');
+if (ticked('Brief') && !existsSync(stackPath)) add('ERROR', briefPath, stages.Brief.n, 'Brief is ticked but docs/stack.md is missing', 'write docs/stack.md (site-brief skill, "Write docs/stack.md")');
 if (ticked('Architecture') && !archNotNeeded && !existsSync(archPath)) add('ERROR', briefPath, stages.Architecture.n, 'Architecture is ticked but docs/architecture.md is missing', 'write it, or tick "Architecture: not needed" for a site without a backend');
 if (ticked('Scaffold')) {
   for (const f of ['CLAUDE.md', '.gitignore']) {
     if (!existsSync(join(root, f))) add('ERROR', briefPath, stages.Scaffold.n, `Scaffold is ticked but ${f} is missing`, 'create it with the file tools (scaffold skill), then confirm it exists before reporting');
   }
-  if (!existsSync(join(root, '.git'))) add('WARN', briefPath, stages.Scaffold.n, 'Scaffold is ticked but the folder is not a Git repository', 'run git init (scaffold skill, step 9); the first commit still waits for the user');
+  if (!existsSync(join(root, '.git'))) add('WARN', briefPath, stages.Scaffold.n, 'Scaffold is ticked but the folder is not a Git repository', 'run git init (scaffold skill, the .gitignore and Git step); the first commit still waits for the user');
 }
 if (ticked('Design system') && !existsSync(join(root, 'docs', 'design-system.md'))) add('ERROR', briefPath, stages['Design system'].n, 'Design system is ticked but docs/design-system.md is missing', 'write docs/design-system.md');
 if (ticked('Review')) {
   const audits = existsSync(join(root, 'docs', 'audit')) ? readdirSync(join(root, 'docs', 'audit')) : [];
   for (const side of ['frontend', 'backend']) {
-    const reports = audits.filter((f) => f.startsWith(`${side}-`) && f.endsWith('.md')).sort();
+    // Newest by the date in the name, then by modification time for two reports of one day
+    // ("frontend-2026-12-12.md" and "frontend-2026-12-12-fixes.md"); a plain name sort would pick the first.
+    const dateOf = (f) => f.slice(side.length + 1).match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)?.slice(1).map((x) => x.padStart(2, '0')).join('-') ?? '';
+    const mtime = (f) => statSync(join(root, 'docs', 'audit', f)).mtimeMs;
+    const reports = audits.filter((f) => f.startsWith(`${side}-`) && f.endsWith('.md'))
+      .sort((a, b) => (dateOf(a) < dateOf(b) ? -1 : dateOf(a) > dateOf(b) ? 1 : mtime(a) - mtime(b)));
     if (!reports.length) { add('ERROR', briefPath, stages.Review.n, `Review is ticked but there is no docs/audit/${side}-<date>.md`, `run the audit-${side} skill`); continue; }
     // The newest report says how many Critical findings are still open; site-review updates the line after its fixes.
     const reportPath = join(root, 'docs', 'audit', reports[reports.length - 1]);
@@ -268,6 +284,8 @@ if (existsSync(decisionsPath)) {
 // 7. Operations after release (operate skill): the plan exists once the site is live, and no check is overdue
 const opsPath = join(root, 'docs', 'operations.md');
 if (ticked('Deploy') && !existsSync(opsPath)) add('WARN', briefPath, stages.Deploy.n, 'Deploy is ticked but docs/operations.md is missing', 'run the operate skill (setup): monitoring, backups, and scheduled checks');
+if (ticked('Operate') && !existsSync(opsPath)) add('ERROR', briefPath, stages.Operate.n, 'Operate is ticked but docs/operations.md is missing', 'run the operate skill (setup), or untick Operate');
+if (ticked('Operate') && !ticked('Deploy')) add('WARN', briefPath, stages.Operate.n, 'Operate is ticked but Deploy is not', 'operations start after the first production deploy');
 if (existsSync(opsPath)) {
   const opsSecs = sections(read(opsPath));
   const schedule = findSection(opsSecs, 'Schedule');
@@ -292,42 +310,23 @@ if (existsSync(opsPath)) {
 const SKIP_DIRS = new Set(['.git', 'node_modules', '.next', '.nuxt', '.svelte-kit', '.astro', '.vercel', '.turbo', '.cache',
   'dist', 'build', 'out', 'coverage', 'vendor', 'target', '.venv', 'venv', '__pycache__']);
 const BINARY = /\.(png|jpe?g|gif|webp|avif|ico|svgz|woff2?|ttf|otf|eot|mp4|webm|mp3|wav|pdf|zip|gz|glb|gltf|bin|hdr|ktx2|lock)$/i;
-function walk(dir, out = []) {
-  for (const name of readdirSync(dir)) {
-    if (SKIP_DIRS.has(name)) continue;
-    const p = join(dir, name);
-    const st = statSync(p);
-    if (st.isDirectory()) walk(p, out); else out.push(p);
-  }
-  return out;
-}
-let files;
-const git = existsSync(join(root, '.git')) ? spawnSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' }) : null;
-if (git && git.status === 0) {
-  files = git.stdout.split('\0').filter(Boolean).map((f) => join(root, f)).filter((p) => existsSync(p) && !p.split(/[\\/]/).some((part) => SKIP_DIRS.has(part)));
+const listed = listProjectFiles(root, SKIP_DIRS);
+let files = listed.files;
+const tracked = (f) => spawnSync('git', ['ls-files', '--error-unmatch', '--', rel(f)], { cwd: root }).status === 0;
+if (listed.git) {
   for (const f of files) {
     const base = f.split(/[\\/]/).pop();
-    if (/^\.env(\..+)?$/.test(base) && base !== '.env.example' && spawnSync('git', ['ls-files', '--error-unmatch', rel(f)], { cwd: root }).status === 0) {
+    if (/^\.env(\..+)?$/.test(base) && base !== '.env.example' && tracked(f)) {
       add('ERROR', f, 1, 'an environment file is committed to Git', 'remove it from Git, add it to .gitignore, and rotate every key it held');
     }
     if (rel(f).startsWith('backups/')) {
-      const committed = spawnSync('git', ['ls-files', '--error-unmatch', rel(f)], { cwd: root }).status === 0;
+      const committed = tracked(f);
       add('ERROR', f, 1, committed ? 'a backup file is committed to Git' : 'a backup file is not ignored by Git', 'backups hold personal data: add backups/ to .gitignore, remove the file from Git, and keep backups in an access-controlled place');
     }
   }
 } else {
-  files = walk(root).filter((p) => { const b = p.split(/[\\/]/).pop(); return !/^\.env(\..+)?$/.test(b) || b === '.env.example'; });
+  files = files.filter((p) => { const b = p.split(/[\\/]/).pop(); return !/^\.env(\..+)?$/.test(b) || b === '.env.example'; });
 }
-const SECRETS = [
-  [/sk_live_[A-Za-z0-9]{10,}/, 'Stripe live secret key'],
-  [/rk_live_[A-Za-z0-9]{10,}/, 'Stripe live restricted key'],
-  [/whsec_[A-Za-z0-9]{16,}/, 'Stripe webhook signing secret'],
-  [/xnd_production_[A-Za-z0-9]{10,}/, 'Xendit production key'],
-  [/sb_secret_[A-Za-z0-9_-]{10,}/, 'Supabase secret key'],
-  [/-----BEGIN (?:RSA |EC |OPENSSH |DSA |)PRIVATE KEY-----/, 'private key'],
-  [/AKIA[0-9A-Z]{16}/, 'AWS access key ID'],
-  [/gh[pousr]_[A-Za-z0-9]{36,}/, 'GitHub token'],
-];
 const todo = { content: 0, shortcut: 0 };
 // Media and fonts loaded from another host: each host should be mentioned in a project document.
 const REMOTE_MEDIA = /https?:\/\/([a-z0-9.-]+\.[a-z]{2,})\/[^\s"'()<>]*?\.(?:png|jpe?g|gif|webp|avif|svg|mp4|webm|mov|mp3|wav|ogg|woff2?|ttf|otf|glb|gltf|riv|lottie)\b|https?:\/\/(fonts\.googleapis\.com|fonts\.bunny\.net|use\.typekit\.net|api\.fontshare\.com)\b/gi;
@@ -346,7 +345,7 @@ for (const f of files) {
       if (!t.includes(`TODO(${kind})`) || inDocs) continue;
       todo[kind]++;
       const live = kind === 'content' && ticked('Review');
-      add(live ? 'WARN' : 'INFO', f, i + 1, `TODO(${kind})${t.split(`TODO(${kind})`)[1]?.slice(0, 80) ?? ''}`.trim(), live ? 'replace the draft before release' : 'listed for the report');
+      add(live ? 'WARN' : 'INFO', f, i + 1, redact(`TODO(${kind})${t.split(`TODO(${kind})`)[1]?.slice(0, 80) ?? ''}`.trim(), SECRETS), live ? 'replace the draft before release' : 'listed for the report');
     }
     if (!inDocs) {
       if (/\blorem ipsum\b/i.test(t)) add('WARN', f, i + 1, 'lorem ipsum', 'write a realistic draft marked TODO(content) instead; lorem ipsum never goes live');
@@ -398,11 +397,15 @@ if (existsSync(join(root, 'docs', 'experiments.md'))) {
   findings.push(...checkExperiments(root).findings);
 }
 
+// 9b2. Experience plan: the full plan checks, the same as validate-experience-plan.mjs, whenever the plan exists.
+const planPath = join(root, 'docs', 'experience-plan.md');
+if (existsSync(planPath)) findings.push(...checkExperiencePlan(planPath, root).findings);
+
 // 9c. Execution contract and run log (autonomous runs; only when the brief has an Execution section)
 if (findSection(briefSecs, 'Execution')) {
   findings.push(...checkExecution(root, { scanSecrets: false }).findings);
 } else if (existsSync(join(root, 'docs', 'run-log.md'))) {
-  add('WARN', join(root, 'docs', 'run-log.md'), 1, 'docs/run-log.md exists but the brief has no "## Execution" section', 'add the contract the user approved (site-brief skill, step 5), or keep the run log as notes only');
+  add('WARN', join(root, 'docs', 'run-log.md'), 1, 'docs/run-log.md exists but the brief has no "## Execution" section', 'add the contract the user approved (site-brief skill, "Choose how Claude works"), or keep the run log as notes only');
 }
 
 // 9d. Style direction (StyleKit selection record; only once the Design system stage is ticked)
@@ -505,7 +508,7 @@ if (ticked('Design system') && existsSync(designPath)) {
         if (/^\s*\|/.test(l.text)) { (rows ??= []).push(l); } else if (rows) { tables.push(rows); rows = null; }
       }
       if (rows) tables.push(rows);
-      const cellsOf = (t) => t.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+      const cellsOf = (t) => tableCells(t);
       const deviation = tables
         .map((t) => ({ header: cellsOf(t[0].text).map((h) => h.toLowerCase()), rows: t.slice(2).map((r) => ({ cells: cellsOf(r.text), n: r.n })), n: t[0].n }))
         .find((t) => t.header.includes('aspect') && t.header.includes('decision'));
@@ -548,6 +551,11 @@ if (ticked('Design system') && existsSync(designPath)) {
           if (!index.has(slug)) add('ERROR', designPath, n, `${role} slug "${slug}" is not in the StyleKit index`, 'use a slug from references/stylekit/index.md, or none (derived from <motif source>)');
           else if (!annotations.has(slug)) add('ERROR', designPath, n, `${role} slug "${slug}" has no StyleKit annotation, so diversity and the brand-inspired gate cannot be checked`, 'annotate it in references/stylekit/annotations.yaml before choosing it');
         }
+        // The chosen slugs against the shortlist: the right kind in the right place, and the selection among the candidates.
+        const kindOf = (slug) => annotations.get(slug)?.kind;
+        if (selected && kindOf(selected) === 'layout') add('ERROR', designPath, sel.n, `selected visual slug "${selected}" is a layout style`, 'put the visual slug first; a layout slug goes after it as "+ `slug` (layout)"');
+        if (layout && kindOf(layout) && kindOf(layout) !== 'layout') add('ERROR', designPath, sel.n, `selected layout slug "${layout}" is a ${kindOf(layout)} style, not a layout style`, 'name a layout style after the visual one, or drop it');
+        if (selected && shortlist.length && !shortlist.some((e) => e.slug === selected)) add('WARN', designPath, sel.n, `selected slug "${selected}" is not in the shortlist`, 'list it in the shortlist with its score, or say in the deviation table that the user asked for a style outside the candidates');
         const axes = ['temperature', 'density', 'typography', 'color_behavior', 'shape', 'texture'];
         const axisValue = (e, axis) => (Array.isArray(e[axis]) ? [...e[axis]].sort().join(',') : String(e[axis] ?? ''));
         for (let i = 0; i < shortlist.length; i++) {
@@ -568,6 +576,10 @@ if (ticked('Design system') && existsSync(designPath)) {
           }
         }
         if (selected && annotations.get(selected)?.kind === 'brand-inspired') {
+          // A brand look borrows from someone's trade dress: the record must say what was kept away from it.
+          const aspectCol = deviation?.header.indexOf('aspect') ?? -1;
+          const tmRow = deviation?.rows.find((r) => /trademark|trade dress|\bbrand\b|merek/i.test(r.cells[aspectCol] ?? ''));
+          if (deviation && !tmRow) add('ERROR', designPath, deviation.n, `selected style "${selected}" is brand-inspired, but the deviation table has no Trademark row`, 'add a row with Aspect "Trademark" that says which of the brand\'s logo, name, typeface, signature colors, and layouts were left out, and why what remains is a general look, not the brand\'s identity');
           const briefLines = brief.split(/\r?\n/);
           const gateAt = briefLines.findIndex((l) => /^\s*-\s*Brand-inspired styles:/i.test(l));
           const gate = gateAt >= 0 ? briefLines[gateAt].match(/^\s*-\s*Brand-inspired styles:\s*(.*)$/i)[1].trim() : null;
@@ -588,7 +600,7 @@ if (ticked('Design system') && existsSync(designPath)) {
 }
 
 // 10. Links in project documents
-const docFiles = [join(root, 'README.md'), ...(existsSync(join(root, 'docs')) ? walk(join(root, 'docs')) : [])].filter((p) => p.endsWith('.md') && existsSync(p));
+const docFiles = [join(root, 'README.md'), ...(existsSync(join(root, 'docs')) ? listProjectFiles(join(root, 'docs'), SKIP_DIRS).files : [])].filter((p) => p.endsWith('.md') && existsSync(p));
 for (const f of docFiles) {
   const inFence = fenceTracker();
   read(f).split(/\r?\n/).forEach((t, i) => {

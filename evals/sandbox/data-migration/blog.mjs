@@ -76,7 +76,9 @@ export function migrateBlog(src) {
     }
     const unknown = [...p.content.matchAll(/\[([a-z0-9_-]+)[^\]]*\]/gi)].map((m) => m[1]).filter((s) => !KNOWN_SHORTCODES.has(s));
     const missing = [...p.content.matchAll(/src="([^"]+)"/g)].map((m) => m[1]).filter((u) => brokenMedia.has(u) || (u.includes('/wp-content/uploads/') && !mediaByUrl.has(u)));
-    const reason = unknown.length ? `unknown shortcode [${unknown[0]}]` : missing.length ? `media file missing: ${missing[0]}` : null;
+    // A gallery that names a media ID that was not migrated would otherwise write the text "undefined" into the body.
+    const missingGallery = [...p.content.matchAll(/\[gallery ids="([\d,]+)"\]/g)].flatMap((m) => m[1].split(',')).filter((id) => !mediaById.get(Number(id))?.path);
+    const reason = unknown.length ? `unknown shortcode [${unknown[0]}]` : missing.length ? `media file missing: ${missing[0]}` : missingGallery.length ? `gallery names media ${missingGallery[0]}, which was not migrated` : null;
     if (reason) {
       counts.posts.quarantined++;
       quarantine.push({ entity: 'posts', source_id: String(p.id), reason });
@@ -98,6 +100,8 @@ export function migrateBlog(src) {
 }
 
 // The redirect map as CSV with the header old,new,code (the format validate-data-migration.mjs reads).
+// A field with a comma, a double quote, or a line break is quoted, and its quotes doubled (RFC 4180).
+const csvField = (v) => (/[",\r\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
 export function redirectsCsv(redirects) {
-  return ['old,new,code', ...redirects.map((r) => `${r.old},${r.new},${r.code}`)].join('\n') + '\n';
+  return ['old,new,code', ...redirects.map((r) => [r.old, r.new, r.code].map(csvField).join(','))].join('\n') + '\n';
 }
