@@ -189,7 +189,7 @@ claude --plugin-dir <path-to-web-creator>
 
 The first command should print `Validation passed`. The second loads the plugin for one session; after editing plugin files in a running session, run `/reload-plugins`. More testing steps are in the [user guide](docs/user-guide.md#10-testing-the-plugin).
 
-Repository checks, which CI runs on every pull request (`.github/workflows/check.yml`) and which need only Node.js 18 or newer:
+Repository checks, which CI runs on every pull request (`.github/workflows/check.yml`; the script tests on Node.js 18 and 22, on Ubuntu and Windows) and which need only Node.js 18 or newer (the browser check in `evals/tools/responsive-check.mjs` needs Node.js 20 for Playwright). The check scripts exit with 0 when there is no error, 1 when they found errors, 2 when there is nothing to check, and 3 when they could not run (an unknown option, or input they could not read):
 
 ```shell
 node scripts/check-plugin.mjs            # frontmatter, description length and trigger, links, anchors, plugin paths, inventories

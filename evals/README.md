@@ -8,7 +8,7 @@ How web-creator is tested, so results can be compared between plugin versions. N
 | `rubric.md` | How a scenario run is scored, the pass bar for each kind of scenario, the five main scenarios (1, 3, 8, 16, and 19), and the visual design comparison | Scoring is partly by script, partly by a person |
 | `triggers.json` and `run-triggers.mjs` | Skill trigger tests: requests that must pick each skill, and near misses that must pick its neighbor | `--check` does; the real run uses the signed-in Claude Code CLI |
 | `sandbox/data-migration/` | Made-up WooCommerce-style and WordPress-style exports with an import into SQLite and a redirect transform, run by `scripts/tests/data-migration-sandbox.test.mjs` | Yes (the store part needs Node 22.13 or newer for `node:sqlite`) |
-| `tools/responsive-check.mjs` | Overflow, console, and failed-request check at 360, 768, and 1280 px with screenshots | Yes (needs Playwright) |
+| `tools/responsive-check.mjs` | Overflow, console, failed-request, and HTTP error (400 and above) check at 360, 768, and 1280 px with screenshots. It opens the pages like a visitor, so use it on a local or preview site only | Yes (needs Playwright and Node.js 20) |
 | `results/` | One file per run, from `results/_template.md` or written by `run-triggers.mjs` | Not applicable |
 
 ## Status
