@@ -31,7 +31,7 @@ The contract is the `## Execution` section of `docs/site-brief.md`, written in "
 | `Scope` | The pages and features of the sitemap or build plan | Required |
 | `Out of scope` | What this run does not build, or `none` | Required in the autonomous modes |
 | `Time budget` | Hours of work, or a date | Required in the autonomous modes |
-| `Cost budget` | An amount and what it may pay for, or `0` | Required in the autonomous modes. Covers money paid to hosting, services, assets, and fonts. Claude cannot see its own quota use, so model quota is not part of it |
+| `Cost budget` | An amount and what it may pay for, or `0` | Required in the autonomous modes. Covers money paid to hosting, services, assets, and fonts. Claude cannot see its own quota use, so model quota is not part of it; the contract summary and the final report give the reference figure in [Budgets](#budgets) instead |
 | `Performance budget` | The page targets, for example LCP, CLS, added JavaScript | Required in the autonomous modes; the experience plan and `docs/stack.md` refine it per page |
 | `Repair loop limit` | A whole number, default 3 | Rounds of fix and re-check per failing check before it becomes a stop |
 | `Visual energy` | `calm`, `lively`, or `cinematic` | Required in the autonomous modes; the same word as Energy under Visual direction |
@@ -142,12 +142,12 @@ Skills keep their own stricter stops on top of this list and never loosen it:
 | `build-feature` | Live payment keys, real payments, or production personal data, even in a test |
 | `data-migration` | The explicit-yes list in [Conditional skills](#conditional-skills) |
 | `growth-experiments` | The explicit-yes list in [Conditional skills](#conditional-skills) |
-| `deploy` | Any production step outside [Production deploy on request](#production-deploy-on-request); a host command that is not clearly a preview or the requested production deploy |
+| `deploy` | Any production step outside [Production deploy on request](#production-deploy-on-request); a host command that is not clearly a preview or the requested production deploy; a preview whose URL shows a host or project other than the contract's `Preview deploy` line |
 | `architecture` | A decision about money, personal data, sign-in, or security that the approved brief does not settle (`undecided`) |
 | `scaffold` | A missing prerequisite the user has to install; a Git commit the contract's Scope does not name is not made |
 | `operate` | Outside the contract: every setup approval is asked as usual |
 
-Three things are not stops, and are never reported as done either: a missing browser tool (the visual checks are written as "not done" in the run log and come first in the final report), a load test the contract's Scope does not name (recorded as "not run"), and a visual regression difference (a baseline is updated only for a difference that a fix recorded in this run explains; any other difference is a finding for the repair loop).
+Three things are not stops, and are never reported as done either: a missing browser tool (the visual checks are written as "not done" in the run log, and the run's outcome is "not seen" instead of finished, as in [Final report](#final-report)), a load test the contract's Scope does not name (recorded as "not run"), and a visual regression difference (a baseline is updated only for a difference that a fix recorded in this run explains; any other difference is a finding for the repair loop).
 
 When a stop happens:
 
@@ -211,6 +211,7 @@ The contract can limit time, cost, repair loops, page and media size, companions
 - Time is measured from the run log's start time; write the time with each stage.
 - Cost is the money paid to others. Free plans and test modes cost 0; anything else is a `cost` stop unless the contract's Cost budget covers it.
 - Performance is checked on the built pages with the commands in `docs/stack.md` and the experience plan's verification list.
+- Model quota is outside the contract because Claude can neither see nor count it reliably, and with a cost budget of 0 it is the only cost of a run. So the contract summary the user approves, and the final report, give the one measured reference: scenario 1 on v0.29.2, a guided two-page static site, took 22 minutes, 196 turns, and 5.02 USD at list price. A larger site or parallel work uses more. The report asks the user to compare that figure with the usage Claude Code shows them; Claude does not claim a number of its own.
 
 When about four fifths of a budget is used, finish the current item to a safe state, write the progress and what is left in the run log, report, and stop. Safety and correctness are never traded for more of the feature list.
 
@@ -230,7 +231,7 @@ Procedure:
 
 1. Read `<plugin>/skills/deploy/SKILL.md`. Run the items of its section 1 marked **[both]**, then deploy with the preview form of the host's command from its section 2 (for example `npx vercel` without `--prod`, or `npx netlify-cli deploy` without `--prod`). When it is not clear that a command creates a preview and not a production deploy, do not run it: stop and ask.
 2. Open the preview URL and run the items of its section 4 marked **[both]**. Check the home page, the 404 page, every page in the scope, the main call to action, and forms in sandbox mode, with screenshots at 360 and 1280 px when a browser tool is available. Check that the preview is not indexed.
-3. Write the URL, the command, and each check with its result under `## Preview` in the run log.
+3. Write the URL, the command, and each check with its result under `## Preview` in the run log. Compare the URL the host printed with the contract's `Preview deploy` line: the host and the project or site name must be the ones it names (a Vercel preview URL carries the project name, a Netlify draft URL the site name). When the URL does not show the project, read it from the deploy command's output. When they differ, deploy nothing more: it is a `deploy` stop, reported with both values.
 
 The content gate of `deploy` does not block a preview, but every visible placeholder and `missing` item goes into the report.
 
@@ -320,11 +321,11 @@ The `## Production` section stays empty outside `autonomous-production`. The bri
 
 The last message of a run, in the user's language, built from the run log:
 
-1. The outcome first: preview URL (or why there is none), whether the run finished inside the contract, and in `autonomous-production` whether production is ready and what the user still has to set.
+1. The outcome first: preview URL (or why there is none), whether the run finished inside the contract, and in `autonomous-production` whether production is ready and what the user still has to set. When the rendered pages were never looked at (no screenshots at the widths the first-page visual loop and the preview checks ask for), the outcome is **not seen**, not finished, in the user's language ("belum dilihat"), with the pages that nobody has looked at; validators passing do not change that.
 2. What was built, and what was left out on purpose.
 3. The checks with their results, and anything not checked.
 4. The decisions Claude took, and every intervention with its kind.
-5. Time used and money spent against the budgets.
+5. Time used and money spent against the budgets, and the quota reference from [Budgets](#budgets) for the user to compare with their own usage.
 6. Placeholders and missing content still visible on the preview.
 7. Remaining issues, each with its severity.
 8. The next step: review the preview, then run `/web-creator:deploy production` yourself; in `autonomous-production`, review the preview and tell Claude when to deploy production to the contract's target.
@@ -416,3 +417,5 @@ Written on 2026-12-12 for v0.29.0. `autonomous-production` follows the plugin ow
 v0.29.1 (2026-12-12) followed an audit of v0.29.0, before any run: "When rules disagree" was added, the stricter stops now cover `architecture`, `scaffold`, and `operate`, "keep going" no longer changes a plan's `execution_mode`, and the validator treats a capability name it cannot read, and a ban written in the allowed list, as errors. These rules are also written, not tested.
 
 v0.29.3 (2026-12-13) followed an audit of v0.29.2, before any run: the contract has an optional `Network` line (`none`, or `fetch: <host> for <purpose>` entries), separate from `Companions` (installing is not fetching); the production procedure ends with a final confirmation that names the environment, host or project, domain, commit, migrations, backup, and what is left to set, in every mode; and the accepted risk written in `docs/decisions.md` is named in "Before the deploy". A contract without a `Network` line keeps its fingerprint and means no fetch.
+
+v0.29.6 (2026-12-13) followed an audit of the autonomous modes at v0.29.5, before any run, and changes only how existing rules are reported and checked: a run whose rendered pages nobody looked at ends **not seen**, not finished; the contract summary and the final report give the measured quota reference from scenario 1, because the contract cannot hold quota; and after a preview deploy the URL is compared with the contract's `Preview deploy` line, a different host or project being a `deploy` stop. No contract field, stop kind, or approval point was added. Two of the audit's proposals were left for the owner: a project-check warning when `## Decisions` stays empty on a long run, and an approval kept at depth `full` (or the money, privacy, and security decisions listed one by one in the contract).

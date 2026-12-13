@@ -129,14 +129,16 @@ Status: **written and script-tested, not tested in an eval.** A static audit of 
 
 What ran: the script tests, `check-plugin.mjs`, the trigger case check, Markdown lint, and `claude plugin validate`. No scenario or trigger test ran, so the findings these answer stay open until scenario 1 or 8 runs again; findings that only an eval can close (one model, one scenario, the freeze exceptions, Inspo unproven) are unchanged.
 
-### v0.29.6: the freeze closed, status documents, and the trigger runner
+### v0.29.6: the freeze closed, status documents, the trigger runner, and the autonomous report
 
-Status: **written and script-tested, not tested in an eval.** From the fix plan written after the audit of v0.29.5 on 2026-12-13 (its first two steps; the others need eval runs). Each finding was checked against this version first. The changes add no skill, stage, catalog, gate, approval point, or contract field:
+Status: **written and script-tested, not tested in an eval.** From the fix plan written after the audit of v0.29.5 on 2026-12-13 (its first two steps; the others need eval runs), and from the fixes by writing in an audit of the autonomous modes on the same day. Each finding was checked against this version first. The changes add no skill, stage, catalog, gate, approval point, contract field, or stop kind:
 
 - The freeze covers scope in any form, reference data, catalogs, and indexes included, with no third exception and a v0.31.0 queue for requests (section 2 and section 11). StyleKit has a written removal condition like Inspo's: a loss to the no-catalog arm on both required briefs of scenario 21 removes or narrows it.
 - The user guide's Limitations say that the trigger cases of `content-and-assets`, `data-migration`, `growth-experiments`, and the autonomous modes ran once on v0.29.2, and that their scenarios (16 to 19) have not; Inspo has its own limit.
 - The trigger runner has no default model: `--model` is required, so a results file always names the model it measured, and a Haiku run stays a separate score. A `deploy` call that Claude Code refuses because of `disable-model-invocation` is recorded as `refused` and the case is scored on what came next, so the gate holding and the reply pointing to `/web-creator:deploy` passes; it still fails a `none` case and a near miss of `deploy`.
 - The conflict order and the visual order live in one file, `references/precedence.md`; `companions.md`, `stylekit.md`, and `inspo.md` point to it and keep no copy. No level was added or moved.
+- Autonomous runs: a run whose rendered pages nobody looked at ends **not seen**, not finished; the contract summary and the final report give the measured quota reference from scenario 1, since the contract cannot hold quota; after a preview deploy, a URL on another host or project than the contract's `Preview deploy` line is a `deploy` stop. The README and the user guide say that the contract is instructions Claude follows, not a lock. Scenario 19 runs A, I, M, and J first as the minimum proof, and `autonomous-production` is not recommended until B, F, K, and L pass.
+- Left for the owner from that audit: a project-check warning when `## Decisions` stays empty on a long run, and keeping one approval at depth `full` (or listing the money, privacy, and security decisions one by one in the contract). Both would add a check or an approval point.
 
 What ran: the script tests, `check-plugin.mjs`, the trigger case check, and `claude plugin validate`. No scenario or trigger test ran. The v0.29.2 trigger report is kept as it was, with its two refused `deploy` calls counted as failures.
 
@@ -158,7 +160,7 @@ Status: started on 2026-12-13 with v0.29.2. Items 1 and 2 have run once; scenari
 2. Run scenario 1, the landing page.
 3. Run scenario 8, the trial regression.
 4. Run scenario 16, content and assets.
-5. Run scenario 19, the autonomous preview.
+5. Run scenario 19, the autonomous preview: cases A, I, M, and J first, in that order, as the minimum proof; then B, F, K, and L, which `autonomous-production` needs before it is recommended.
 6. Build one small real project to a preview.
 7. Record the time, turns, cost or quota, interventions, and failures.
 8. Save the results in `evals/results/`.
@@ -279,7 +281,7 @@ v1.0 is released only when:
 Done (written, not yet proven): the Execution contract in the brief, the contract validator and the run log, unified stop conditions, `autonomous-preview` without stage approvals, the agent's preview deploy separated from the production deploy, scenario 19, and the scope freeze (all v0.29.0); the audit fixes of v0.29.1 and v0.29.3. They become proven only through issue 2 below.
 
 1. Run the trigger tests for the 20 skills, three runs per case, with v0.29.6 or later.
-2. Run scenarios 1, 8, 16, and 19, then scenario 3.
+2. Run scenarios 1, 8, 16, and 19 (its cases A, I, M, and J first), then scenario 3.
 3. Build one small real project to a preview.
 4. Fix foundation failures.
 5. Run scenarios 6, 9, 13, 14, 15, 17, 18, 20, and 21, and decide which coverage gaps named in audit issue #44 get a scenario of their own: `add-3d` end to end, the courses and events profiles, the search, subscriptions, and notifications modules on their own, Stripe, shipping, CMS, email, file storage, and the Laravel, Django, SvelteKit, and Nuxt stacks, with frozen starting fixtures for the scenarios that build on another one.
