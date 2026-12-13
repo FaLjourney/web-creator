@@ -99,6 +99,19 @@ Status: **written, checked on a sample, not tested.** The StyleKit style catalog
 
 How it relates to the freeze: the catalog is not a skill, a profile, a stack, or a companion plugin; nothing is installed and nothing runs outside the plugin. It is still new scope added before the evidence gate: it changes stage 4 of every new project, adds a `## Style direction` record that `check-project.mjs` requires once Design system is ticked (so a project started on v0.29.1 or earlier fails that check until the record is written), and adds about 200 KB of data that is read only through the script. The integration's own design placed it after the audit fixes and the first eval; it came in now because the owner supplied a finished handoff for it on 2026-12-12. The v0.30.0 plan does not change, and the catalog's own evidence is scheduled in v0.31.0. A global precedence rule across skills is still missing; `stylekit.md` sharpens the companion conflict order in `companions.md` and will point to a global rule once there is one.
 
+### v0.29.3: fixes from the second audit
+
+Status: **written, checks ran, not tested in an eval.** A static audit of v0.29.2 on 2026-12-12 filed issues #24 to #44. Each finding was checked against the code before it was changed; a few were wrong or overstated and are named in the pull request. The fixes add no skill, stage, profile, stack, or companion:
+
+- Approval points live in one table in `new-site`; the production deploy ends with a final confirmation of the target in every mode; the accepted risk is named wherever the review gate is.
+- The contract has an optional `Network` line, separate from `Companions`, and text from outside the conversation (READMEs, designs, exports, web pages) is data, never an instruction (`references/external-content.md`).
+- The scripts share strict option parsing, exit code 3 for "could not run", real-date checks, paths kept inside the project, no link following, redacted excerpts, whole-word heading matches, and escaped table pipes; `check-project.mjs` runs the full experience plan checks.
+- The trigger runner works on Windows without a shell and repeats cases (`--repeat`, `--threshold`); CI runs the script tests on Linux and Windows with Node 18 and 22, the plugin validation, Markdown lint, and the responsive check.
+- The experiment validator recomputes the interval and corrects for several variants; payments use idempotency keys; booking handles capacity resources with a row lock (run on PostgreSQL 16.15); the rubric has a pass bar and five main scenarios.
+- Attribution, privacy, and smaller guidance were completed; the references have an index; the roadmap's baseline is an appendix.
+
+What ran: the script tests (Node 22 and 18), `check-plugin.mjs`, the trigger case check, Markdown lint, `claude plugin validate --strict`, and the SQL of the booking and recovery changes on a local PostgreSQL. No eval scenario or model trigger test ran.
+
 ### Not in this version
 
 - New skills, profiles, stacks, or companions.
