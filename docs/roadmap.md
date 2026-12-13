@@ -1,12 +1,12 @@
 # web-creator roadmap
 
-Current version: 0.29.4, 13 December 2026. This roadmap was written from version 0.28.0 on 12 December 2026; that starting point is kept, dated, in the appendix at the end, so the sections below can say what is true now.
+Current version: 0.29.5, 13 December 2026. This roadmap was written from version 0.28.0 on 12 December 2026; that starting point is kept, dated, in the appendix at the end, so the sections below can say what is true now.
 
 Each version below has a **Status** line, updated by the change that moves it. The status words follow the honest-status principle: "written" means the instructions or files exist, "tested" is used only when an eval run or a real project has proved it.
 
 ## 1. Where things stand
 
-At v0.29.4:
+At v0.29.5:
 
 - the plugin has **20 skills**; the autonomous modes are modes of `new-site`, not skills, and the StyleKit catalog and the Inspo reference-site index (off by default) are reference data inside `design-system`;
 - the evals have **21 scenarios** and **104 trigger cases**, and the rubric names five main scenarios (1, 3, 8, 16, and 19) and a pass bar;
@@ -118,6 +118,17 @@ Status: **written and script-tested, not tested in an eval; off by default.** Th
 
 How it relates to the freeze: like StyleKit, it is reference data, not a skill, a profile, a stack, or a companion plugin, and it is off unless a brief turns it on, so no existing project gains a required record. It came in now because the first eval has run (v0.29.3, 13 December 2026) and the owner supplied the review that sets its conditions. Its evidence is scenario 21, scheduled with scenario 20 in v0.31.0; until then the switch stays off by default, and a loss to the no-catalog arm on both briefs is recorded as evidence to remove it.
 
+### v0.29.5: fixes from the first eval and the third audit
+
+Status: **written and script-tested, not tested in an eval.** A static audit of v0.29.4 on 2026-12-13 read the first eval reports and named what they showed. Each finding was checked against the repository and the reports before anything changed. The fixes add no skill, stage, catalog, gate, approval point, or contract field, and change no default:
+
+- The style shortlist is checked before a direction is chosen: `stylekit-shortlist.mjs --check-shortlist` applies the diversity rule that `check-project.mjs` applies afterwards, from one shared function in `scripts/lib/stylekit.mjs`. The project check no longer tells the agent to replace an entry after the choice (in scenario 1 that fix text led to a record of a comparison that did not happen); it accepts a `- Shortlist not compliant:` line with a reason as a warning, and `new-site` adds the rule that a record says what happened and is never rewritten to pass a check.
+- `site-brief` compares the facts each planned section shows with the answers before the summary, and checks that every such fact is in the brief or listed as still needed (scenario 1 never asked the regular price).
+- `new-site`, `build-page`, and `site-review` say what to use instead of a shell replacement for the same change in several files, and that servers and browsers a stage started are stopped before its report. The rubric records these house rules as broken or kept, without a score yet.
+- The README, the user guide, and the eval README state that skill choice depends on the model (Haiku 76 of 102; Opus 16 of the 17 hard cases; Sonnet not measured), advise naming the skill, and keep the Haiku and target-model trigger scores apart.
+
+What ran: the script tests, `check-plugin.mjs`, the trigger case check, Markdown lint, and `claude plugin validate`. No scenario or trigger test ran, so the findings these answer stay open until scenario 1 or 8 runs again; findings that only an eval can close (one model, one scenario, the freeze exceptions, Inspo unproven) are unchanged.
+
 ### Not in this version
 
 - New skills, profiles, stacks, or companions.
@@ -128,11 +139,11 @@ How it relates to the freeze: like StyleKit, it is reference data, not a skill, 
 
 Goal: prove the triggers, the basic workflow, content, and autonomy.
 
-Status: started on 2026-12-13 with v0.29.2. Items 1 and 2 have run once; scenario 1 stopped before the preview deploy on purpose, and the trigger tests still have failures. Reports: [trigger tests](../evals/results/2026-12-13-v0.29.2-triggers.md) and [scenario 1](../evals/results/2026-12-13-v0.29.2-01-landing-page.md). Items 3 to 6 have not run, and the failures do not have issues yet.
+Status: started on 2026-12-13 with v0.29.2. Items 1 and 2 have run once; scenario 1 stopped before the preview deploy on purpose, and the trigger tests still have failures. Reports: [trigger tests](../evals/results/2026-12-13-v0.29.2-triggers.md) and [scenario 1](../evals/results/2026-12-13-v0.29.2-01-landing-page.md). Items 3 to 6 have not run, and the failures do not have issues yet. v0.29.5 answers four findings of these reports in writing (the brief's facts, the shortlist record, file edits and leftover processes, and the model limit); they count as fixed only when a scenario runs again.
 
 ### Work
 
-1. Run the model trigger tests for the 20 skills, three runs per case (`--repeat 3 --threshold 0.67`), on a machine that has v0.29.3 or later (older runners cut prompts on Windows).
+1. Run the model trigger tests for the 20 skills, three runs per case (`--repeat 3 --threshold 0.67`), on a machine that has v0.29.3 or later (older runners cut prompts on Windows), with the model the scenarios run with, and again with Haiku as a separate, stricter score.
 2. Run scenario 1, the landing page.
 3. Run scenario 8, the trial regression.
 4. Run scenario 16, content and assets.
@@ -298,6 +309,8 @@ Two exceptions were made before the gate: the StyleKit catalog in v0.29.2 and th
 | Claims go beyond the evidence | Ability status and the v1.0 gate |
 | A style catalog becomes a library of costumes | Gates, the no-catalog option that may win, the paper-costume gate, the rendered costume test, and scenario 20 |
 | Real reference sites turn the archive's average into the design | Off by default, candidates that never decide, material first, the scroll plan, the rendered check, and the blind comparison in scenario 21 |
+| A record is rewritten after the fact so a check passes | Checks run before the decision they check (`--check-shortlist`), fix texts that never ask for a rewrite, an honest not-compliant line, and "A record says what happened" in `new-site` |
+| A plain request picks no skill on a smaller model | Stated as a limit in the README and the user guide, the advice to name the skill, and trigger scores per model |
 
 ## 13. Summary
 
