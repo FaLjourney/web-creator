@@ -12,7 +12,7 @@ At v0.29.3:
 - the evals have **20 scenarios** and **103 trigger cases**, and the rubric names five main scenarios (1, 3, 8, 16, and 19) and a pass bar;
 - validators exist for the execution contract and run log, content and assets, the experience plan, data migration, and growth experiments, with `check-project.mjs` and `check-plugin.mjs` above them, and CI runs their tests on Linux and Windows with Node 18 and 22;
 - data migration and growth experiments have sandbox evidence, and the booking capacity rule was run on PostgreSQL 16.15;
-- **no model eval result is recorded yet**: the trigger tests and the main scenarios have not been run to a saved result, so every skill's status is still "written";
+- **the first model eval results are recorded** (v0.29.2, 13 December 2026): the trigger tests ran once and passed 76 of 102 cases with Haiku, and scenario 1 was built and reviewed but stopped before the preview deploy; the other main scenarios have not run, so every skill's status is still "written";
 - the autonomous preview is written (v0.29.0) and has not run end to end.
 
 ## 2. Direction
