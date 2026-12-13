@@ -120,7 +120,7 @@ Status: not started.
 
 ### Work
 
-1. Run the model trigger tests for the 20 skills.
+1. Run the model trigger tests for the 20 skills, three runs per case (`--repeat 3 --threshold 0.67`), on a machine that has v0.29.3 or later (older runners cut prompts on Windows).
 2. Run scenario 1, the landing page.
 3. Run scenario 8, the trial regression.
 4. Run scenario 16, content and assets.

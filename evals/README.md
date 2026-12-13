@@ -22,11 +22,17 @@ node evals/run-triggers.mjs --check                 # validate the test file (CI
 node evals/run-triggers.mjs --dry-run --limit 3     # show the commands without running them
 node evals/run-triggers.mjs --model haiku           # run every case with your signed-in Claude Code
 node evals/run-triggers.mjs --only build-page       # run one skill's cases
+node evals/run-triggers.mjs --repeat 3 --threshold 0.67   # three runs per case; a case passes at 2 of 3
+node evals/run-triggers.mjs --claude "C:\path\to\claude.exe"   # when claude is not found on PATH
 ```
 
 Each case starts a fresh `claude -p` session in an empty temporary folder with this plugin loaded and only the Skill tool available, so Claude can choose a skill but cannot change files. Your user settings and other plugins are not loaded unless you pass `--with-user-settings`, so the result reflects web-creator's own descriptions. A full run is one short session per case (four to seven per skill) and uses your Claude quota; `--budget` caps the spend per case (default 0.30 USD on API billing).
 
-A failed case means one of three things: the description of the skill under test is too weak, the neighbor's description claims too much, or the test prompt is ambiguous. Fix the description (the "Not for" clause first), never the test, unless the prompt really is ambiguous; record which one it was in the results file. The trigger tests of v0.30.0 in the roadmap are done when a run on the current version has no failures, and every failure along the way was recorded.
+Claude Code is started without a shell on every platform, so a prompt always arrives as one argument. On Windows the script finds `claude.exe` on PATH, or reads the npm shim `claude.cmd` to find the program it starts; if neither works, pass `--claude` or set `CLAUDE_BIN`. Before v0.29.3 the runner went through `cmd.exe` on Windows, which cut every prompt at its first space, so trigger results from Windows runs of older versions are not valid.
+
+The results file records the model ID that Claude Code reported, the number of runs per case, and each case's pass rate. A case that passes in some runs and fails in others is model variance, not a description to fix yet: run it again with `--repeat 3` before changing a description. When no skill is chosen, a case passes only if it is a `none` case, or it has `allow_none` and the final reply contains its `reply_includes` text (for `deploy`, the reply must point to `/web-creator:deploy`).
+
+A failed case means one of three things: the description of the skill under test is too weak, the neighbor's description claims too much, or the test prompt is ambiguous. Fix the description (the "Not for" clause first), never the test, unless the prompt really is ambiguous; record which one it was in the results file. The trigger tests of v0.30.0 in the roadmap are done when a run on the current version with `--repeat 3 --threshold 0.67` has no failures, every case that passed only part of the time is listed in the results file, and every failure along the way was recorded.
 
 ## Scenario runs
 
