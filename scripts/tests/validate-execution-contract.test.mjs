@@ -476,3 +476,14 @@ test('a freshly approved brief with "Architecture: not needed" ticked has not st
     assert.match(run(dir).out, /ERROR [^\n]*the autonomous run has started but docs\/run-log\.md is missing/);
   });
 });
+
+test('a preview before Review is ticked needs the accepted risk on record, as production does (#62)', () => {
+  const log = RUN_LOG_TEMPLATE.replace('- URL:', '- URL: https://abc--roti-bu-sri.netlify.app');
+  breaks(started(EXAMPLE, { 'docs/run-log.md': log }), /a preview is recorded before Review is ticked, and docs\/decisions\.md has no accepted risk/);
+  project(started(EXAMPLE, { 'docs/run-log.md': log, 'docs/decisions.md': '# Decisions\n\n## 2026-12-14 Preview with an open finding\n- Accepted risk: F-3 (contrast on the menu) stays open on the preview only\n' }), (dir) => {
+    assert.doesNotMatch(run(dir).out, /accepted risk/);
+  });
+  project({ ...started(EXAMPLE, { 'docs/run-log.md': log }, { ticked: ['Brief', 'Architecture', 'Scaffold', 'Design system', 'Pages and features', 'Review'] }) }, (dir) => {
+    assert.doesNotMatch(run(dir).out, /accepted risk/);
+  });
+});

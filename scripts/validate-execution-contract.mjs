@@ -473,9 +473,17 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
         else if (reFp !== fingerprint) add('ERROR', runLogPath, reLine.n, `the user re-confirmed another contract (fingerprint ${reFp}, the contract is now ${fingerprint})`, 'show the current contract to the user and ask again; a confirmation covers only the contract that was shown');
       }
       const preview = findSection(logSecs, 'Preview');
+      // A preview before Review is ticked needs the user's accepted risk on record, as production does.
+      const decisionsPath = join(root, 'docs', 'decisions.md');
+      const acceptedRisk = existsSync(decisionsPath) && /^\s*-\s*Accepted risk\s*:\s*\S/im.test(readFileSync(decisionsPath, 'utf8'));
+      let riskReported = false;
       for (const l of preview?.lines ?? []) {
         if (/--prod\b|--production\b/i.test(l.text)) add('ERROR', runLogPath, l.n, 'the Preview section records a production deploy command', 'a preview never uses --prod; a production deploy is recorded under ## Production, after the user asked for it');
         else if (/https?:\/\/\S+/.test(l.text) && !previewAllowed) add('WARN', runLogPath, l.n, 'a preview URL is recorded but the contract does not allow Claude to deploy a preview', 'check that the user deployed it, or ask for the contract to allow it');
+        else if (/https?:\/\/\S+/.test(l.text) && autonomous && !ticked.has('Review') && !acceptedRisk && !riskReported) {
+          riskReported = true;
+          add('ERROR', runLogPath, l.n, 'a preview is recorded before Review is ticked, and docs/decisions.md has no accepted risk', 'deploy a preview after the review, or, when the user asked for it anyway at a critical-finding stop, add a docs/decisions.md entry with an "- Accepted risk:" line naming the open findings');
+        }
       }
       const production = findSection(logSecs, 'Production');
       const logLine = (name) => production?.lines.find((l) => new RegExp(`^\\s*-\\s*${name}\\s*:`, 'i').test(l.text));
