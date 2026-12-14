@@ -131,7 +131,7 @@ Rules:
 | `split` | List of percentages | One per variant, each more than 0 and less than 100, adding up to 100 |
 | `baseline_rate` | Rate between 0 and 1 | From `ready` |
 | `mde` | Relative effect, for example `0.15` | From `ready` |
-| `alpha`, `power` | Numbers | Default 0.05 and 0.8 |
+| `alpha`, `power` | Numbers | Default 0.05 and 0.8 when left out; a value that is not a number is an error |
 | `sample_per_variant` | Whole number | At least the computed sample |
 | `eligible_daily` | Whole number | Eligible units per day for all variants together |
 | `min_days` | Whole number | At least 7 |
@@ -152,9 +152,9 @@ Rules:
 |---|---|---|
 | `units` | Map of variant ID to units | Checked against the split for a sample ratio mismatch |
 | `rates` | Map of variant ID to rate | Between 0 and 1 |
-| `comparisons` | List of `variant`, `difference`, `ci_low`, `ci_high` | Absolute difference against the control, with its interval |
-| `outcome` | `ok`, `harmed`, `not-measured` | One entry per planned guardrail under `guardrails`, as `metric` and `outcome` |
-| `method` | Text | Only when the primary metric is not a rate (revenue per visitor): the method used for the interval (t-test, bootstrap). Without it, the validator recomputes every difference and interval from `units` and `rates` |
+| `comparisons` | List of `variant`, `difference`, `ci_low`, `ci_high` | Absolute difference against the control, with its interval; exactly one per variant |
+| `outcome` | `ok`, `harmed`, `not-measured` | One entry per planned guardrail under `guardrails`, as `metric` and `outcome`; a missing one is a warning, and an error when the decision is `ship` |
+| `method` | Text | The method used for the interval (t-test, bootstrap) when the primary metric is not a rate (revenue per visitor). It is a record, not a switch: the validator recomputes every difference and interval from `units` and `rates` whenever they are written, and refuses `ship` on an interval it cannot recompute |
 | `notes` | Text | Context: campaigns, holidays, outages |
 
 ## Version notes
