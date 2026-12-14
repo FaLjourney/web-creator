@@ -17,7 +17,7 @@ import { join, resolve, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { CAPABILITIES, parseYaml, yamlBlocks } from './validate-experience-plan.mjs';
-import { cliArgs, runCli, leadingDate, startsWithWord } from './lib/cli.mjs';
+import { cliArgs, runCli, leadingDate, startsWithWord, LABELLED_SECRET } from './lib/cli.mjs';
 
 // In autonomous-production the run ends production-ready and the production deploy itself runs only when the
 // user asks for it in the conversation ("Production deploy on request" in references/autonomous-execution.md).
@@ -56,7 +56,7 @@ const SECRETS = [
   [/gh[pousr]_[A-Za-z0-9]{36,}/, 'GitHub token'],
   [/AKIA[0-9A-Z]{16}/, 'AWS access key ID'],
   [/-----BEGIN (?:RSA |EC |OPENSSH |DSA |)PRIVATE KEY-----/, 'private key'],
-  [/\b(?:password|passwd|token|secret|api[ _-]?key|kata sandi)\s*[:=]\s*["']?(?=[^\s"'`]*\d)(?=[^\s"'`]*[A-Za-z])[A-Za-z0-9_\-./+=]{12,}/i, 'value after a password, token, secret, or key label'],
+  LABELLED_SECRET,
 ];
 
 // ---------- Markdown helpers ----------

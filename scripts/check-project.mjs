@@ -28,7 +28,7 @@ import { checkExperiments } from './validate-experiments.mjs';
 import { checkExecution, contractPermissions, fetchPermission } from './validate-execution-contract.mjs';
 import { checkExperiencePlan } from './validate-experience-plan.mjs';
 import { checkReferenceSites } from './validate-reference-sites.mjs';
-import { cliArgs, exitOnCrash, isDate, listProjectFiles, redact, SECRETS, startsWithWord, tableCells } from './lib/cli.mjs';
+import { cliArgs, exitOnCrash, isDate, LABELLED_SECRET, listProjectFiles, redact, SECRETS, startsWithWord, tableCells } from './lib/cli.mjs';
 import { sameDirectionReasons } from './lib/stylekit.mjs';
 
 exitOnCrash('check-project');
@@ -347,6 +347,8 @@ for (const f of files) {
   const lines = buf.toString('utf8').split(/\r?\n/);
   const isExample = f.endsWith('.env.example');
   const inDocs = rel(f).startsWith('docs/');
+  // The brief (with its contract) and the run log also get the labelled-value pattern, as in the contract validator.
+  const patterns = ['docs/site-brief.md', 'docs/run-log.md'].includes(rel(f)) ? [...SECRETS, LABELLED_SECRET] : SECRETS;
   lines.forEach((t, i) => {
     for (const kind of ['content', 'shortcut']) {
       if (!t.includes(`TODO(${kind})`) || inDocs) continue;
@@ -361,9 +363,9 @@ for (const f of files) {
         if (!remote.has(host)) remote.set(host, { f, n: i + 1 });
       }
     }
-    for (const [re, label] of SECRETS) {
+    for (const [re, label] of patterns) {
       const m = t.match(re);
-      if (m) add('ERROR', f, i + 1, `possible ${label}: ${m[0].slice(0, 8)}...`, 'move it to an environment variable that is not committed, and rotate the key if it was ever committed');
+      if (m) { add('ERROR', f, i + 1, `possible ${label}: ${m[0].slice(0, 8)}...`, 'move it to an environment variable that is not committed, and rotate the key if it was ever committed'); break; }
     }
     for (const jwt of t.matchAll(/eyJ[A-Za-z0-9_-]{8,}\.(eyJ[A-Za-z0-9_-]{8,})\.[A-Za-z0-9_-]{8,}/g)) {
       let role = '';

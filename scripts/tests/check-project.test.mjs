@@ -900,3 +900,20 @@ test('official paths pass: every stack guide copied as docs/stack.md, and existi
     assert.match(run(dir).out, /Pages and features is ticked but 1 item\(s\) are not done/);
   });
 });
+
+test('a value after a password or token label in the brief or the run log fails the routine check, and code is not scanned for it (#61)', () => {
+  const value = 'Hunter2' + 'Kopi9Pagi4';
+  withProject({ 'docs/site-brief.md': BRIEF.replace('- Photos come later', `- Photos come later\n- Admin password: ${value}`) }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /ERROR docs\/site-brief\.md:\d+: possible value after a password, token, secret, or key label/);
+    assert.ok(!out.includes(value), 'the value must not be printed');
+  });
+  withProject({ 'docs/run-log.md': `# Run log\n\n- token=${value}\n` }, (dir) => {
+    assert.match(run(dir).out, /ERROR docs\/run-log\.md:3: possible value after a password, token, secret, or key label/);
+  });
+  // In code the same shape is usually a reference to an environment variable, so only the key patterns apply there.
+  withProject({ 'src/config.js': 'const token = process.env.API_TOKEN_2;\n' }, (dir) => {
+    assert.doesNotMatch(run(dir).out, /value after a password/);
+  });
+});
