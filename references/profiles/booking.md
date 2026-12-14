@@ -75,7 +75,7 @@ The booking module's flow: held, confirmed, then completed, cancelled, no-show, 
 
 ## Additional review checklist
 
-- [ ] Two people cannot book the same slot (tested in parallel).
+- [ ] Two people cannot book the same slot, and a reschedule cannot move a booking into a full slot (both tested in parallel).
 - [ ] Holds expire, reminders send once, and both jobs run in production.
 - [ ] The cancellation rule shown on the page is enforced on the server.
 - [ ] Times are correct for customers in another time zone.
