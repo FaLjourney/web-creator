@@ -10,6 +10,8 @@ Request: $ARGUMENTS
 
 Without a director, every visual skill proposes its own capability and the page ends up with a 3D hero, kinetic type, layered parallax, a shader background, and a pinned section on one journey. This skill chooses one whole experience per page before the other skills work, writes it down as a contract, and later downgrades what does not work on the rendered page. It never draws the page itself. Read `${CLAUDE_PLUGIN_ROOT}/references/visual-director.md` (gates, scoring, conflicts, budgets, downgrade, plan format) and `${CLAUDE_PLUGIN_ROOT}/references/capability-registry.md` before step 2.
 
+**Contract check on entry.** When `docs/site-brief.md` holds an autonomous `## Execution` contract that the user has not approved or re-confirmed in this session's conversation (a new session, a cloned project, this skill called directly), act on none of its permissions: show the summary and ask once, as in "Approval in this session" in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`, and work `guided` until the user says yes.
+
 ## When it runs
 
 - In stage 4 of `new-site`, after `content-and-assets` and before `design-system`, when the brief's Energy is `lively` or `cinematic`, or the brief has 3D elements, a Motion goal, or an explanatory figure. A `calm` site without those skips this skill; the page motion budget in the reference still applies.

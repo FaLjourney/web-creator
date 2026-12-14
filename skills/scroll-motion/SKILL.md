@@ -10,6 +10,8 @@ Request: $ARGUMENTS
 
 Scroll is how visitors read and control a page, not a stage that must always move. Motion graphics (logo reveals, explainers, product or interface in action) belong to the `motion-graphics` skill; when one is driven by scroll, that skill writes its storyboard and this skill builds the trigger and scroll behavior. This skill decides whether a page needs scroll motion at all, which effect fits, the lightest technology for it, and proves the result does not get in the visitor's way. The catalog, budget, and detailed rules are in `${CLAUDE_PLUGIN_ROOT}/references/scroll-motion.md`; read it before step 2.
 
+**Contract check on entry.** When `docs/site-brief.md` holds an autonomous `## Execution` contract that the user has not approved or re-confirmed in this session's conversation (a new session, a cloned project, this skill called directly), act on none of its permissions: show the summary and ask once, as in "Approval in this session" in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`, and work `guided` until the user says yes.
+
 ## 1. Motion inventory
 
 Read `docs/site-brief.md` (the **Energy** and **Scroll effects** lines under Visual direction, the depth under Profile), `docs/design-system.md` (motion tokens, and the Motion line of the Background system block), `docs/stack.md`, and the page in question. Then write or update `docs/motion.md` with one row per effect:
@@ -29,7 +31,7 @@ When this stage waits for approval ("Approval points" in the `new-site` skill), 
 
 Start from the lightest option in the catalog and move up only when the effect needs it: CSS (`position: sticky`, scroll snap, scroll-driven animations inside `@supports`), then IntersectionObserver, then GSAP ScrollTrigger. GSAP is added to the project only for scrubbed timelines, pins, horizontal scroll driven by vertical scroll, or many layered speeds; write the reason and the added JavaScript size in `docs/motion.md`, and install it with the package manager from `docs/stack.md`.
 
-Companions when present (see `${CLAUDE_PLUGIN_ROOT}/references/companions.md`): `gsap-scrolltrigger`, `gsap-core`, `gsap-timeline`, and `gsap-react` from the gsap-skills plugin for GSAP work, `modern-web-guidance` for CSS scroll-driven animations, and the third-party `motion-background` or `shader-glsl` skills only for a moving background that CSS cannot do. Without them, follow the reference file and check the current GSAP or MDN documentation before writing code.
+Companions when present (see `${CLAUDE_PLUGIN_ROOT}/references/companions.md`): `gsap-skills:gsap-scrolltrigger`, `gsap-skills:gsap-core`, `gsap-skills:gsap-timeline`, and `gsap-skills:gsap-react` for GSAP work, `modern-web-guidance:modern-web-guidance` for CSS scroll-driven animations, and the third-party `motion-design-skills:motion-background` or `webgl-animation-skills:shader-glsl` skills only for a moving background that CSS cannot do. Without them, follow the reference file and check the current GSAP or MDN documentation before writing code.
 
 ## 3. Build
 
@@ -54,7 +56,7 @@ A screenshot of the top of the page says nothing about scroll motion. With a bro
 6. Emulate `prefers-reduced-motion: reduce` and check that every piece of content is visible in its final state.
 7. Disable JavaScript (and, for CSS timelines, remove the `@supports` branch) and check the page is complete.
 8. Read the console for errors and measure layout shift.
-9. Judge by eye whether the motion makes order and hierarchy clearer or only adds noise; when `ui-review` is available, include the mid-scroll screenshots in its critique.
+9. Judge by eye whether the motion makes order and hierarchy clearer or only adds noise; when `ui-design-review:ui-review` is available, include the mid-scroll screenshots in its critique.
 
 Pass: no step finds a problem that was left unfixed. Without a browser tool, check the code against the rules, then tell the user plainly that the scroll check was not done because this session cannot render the page, and write the same in `docs/motion.md` and the item's Evidence. Never say the motion passed.
 

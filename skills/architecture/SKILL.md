@@ -10,6 +10,8 @@ Read `docs/site-brief.md`, `docs/stack.md`, the profile file in `${CLAUDE_PLUGIN
 
 For a site without a backend (a static landing page, portfolio, company profile, or blog), write "Architecture: not needed" in the Progress section of the brief and skip this skill.
 
+**Contract check on entry.** When `docs/site-brief.md` holds an autonomous `## Execution` contract that the user has not approved or re-confirmed in this session's conversation (a new session, a cloned project, this skill called directly), act on none of its permissions: show the summary and ask once, as in "Approval in this session" in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`, and work `guided` until the user says yes.
+
 ## Before writing
 
 1. If the project already has code, explore it first: folder structure, existing models and migrations, the authentication pattern, and naming conventions. Note 5 to 10 key files to use as references. The new design follows the existing patterns unless there is a strong reason not to.

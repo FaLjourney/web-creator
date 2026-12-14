@@ -10,6 +10,8 @@ Request: $ARGUMENTS (empty = the next unfinished 3D item in the **3D elements** 
 
 Read `${CLAUDE_PLUGIN_ROOT}/references/integrations/3d.md` before starting. That file holds the 3D levels, model sources, checks for models you did not make, the Blender export checklist, optimization commands, size budgets, how to display per stack, fallbacks, the smoke test, Gotchas, and dated Version notes. Library facts change between releases, so check the installed versions against those notes. Also read `docs/site-brief.md`, `docs/stack.md`, `docs/design-system.md`, and `docs/3d.md` when it exists.
 
+**Contract check on entry.** When `docs/site-brief.md` holds an autonomous `## Execution` contract that the user has not approved or re-confirmed in this session's conversation (a new session, a cloned project, this skill called directly), act on none of its permissions: show the summary and ask once, as in "Approval in this session" in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`, and work `guided` until the user says yes.
+
 ## 1. Make sure 3D is really needed
 
 When `docs/experience-plan.md` exists, the element must be in it as `add-3d` with its section, limits, poster, and `no_webgl` fallback; if it is not, ask for a plan revision with the `visual-director` skill before building. Otherwise ask, or take from the brief: which page, what for, and what visitors do with the element. If it is only decoration, explain the cost once (bigger download, phones heat up, battery) and offer a lighter alternative. Follow the user's decision.

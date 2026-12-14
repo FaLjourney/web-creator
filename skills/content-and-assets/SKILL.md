@@ -10,6 +10,8 @@ Request: $ARGUMENTS
 
 A page built from random copy and stock photos cannot be judged, and a page built from invented testimonials and unlicensed images should not go live. This skill is the layer of truth and readiness under the visual work: it separates facts from drafts, sets the message and the voice, writes the content pack the first page is built from, registers every asset with its source and license under a stable ID, tells the visual director which capabilities have real material, and checks the content before production. It does not choose visual moments, design components, or pick a CMS. Read `${CLAUDE_PLUGIN_ROOT}/references/content-and-assets.md` first, `${CLAUDE_PLUGIN_ROOT}/references/content-claims.md` before step 2, `${CLAUDE_PLUGIN_ROOT}/references/asset-registry.md` and `${CLAUDE_PLUGIN_ROOT}/references/media-readiness.md` before step 5.
 
+**Contract check on entry.** When `docs/site-brief.md` holds an autonomous `## Execution` contract that the user has not approved or re-confirmed in this session's conversation (a new session, a cloned project, this skill called directly), act on none of its permissions: show the summary and ask once, as in "Approval in this session" in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`, and work `guided` until the user says yes.
+
 ## When it runs
 
 - In stage 4 of `new-site`, first, before `visual-director` and `design-system`. It adds no approval of its own: the content pack is shown together with the experience plan and the design system plan.

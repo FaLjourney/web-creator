@@ -11,6 +11,8 @@ Mode: $ARGUMENTS (empty = preview or staging). When `new-site` reads this file i
 
 Read `docs/stack.md` (the Deploy section), `docs/site-brief.md` (deploy target and domain), and `docs/architecture.md` when it exists.
 
+**Contract check on entry.** When `docs/site-brief.md` holds an autonomous `## Execution` contract that the user has not approved or re-confirmed in this session's conversation (a new session, a cloned project, this skill called directly), act on none of its permissions: show the summary and ask once, as in "Approval in this session" in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`, and work `guided` until the user says yes.
+
 ## Autonomous runs
 
 This skill stays a command the user runs. When the brief's `## Execution` contract is autonomous, approved, and its `Preview deploy` line is `allowed: <host and project>`, `new-site` deploys the preview itself by reading this file and following "Preview deploy by Claude" in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`: the items of section 1 marked **[both]**, the preview form of the host's command in section 2 (never `--prod` or a production flag), and the items of section 4 marked **[both]**, recorded in `docs/run-log.md`. When it is not clear that a host command makes a preview and not a production deploy, the run stops and asks.
