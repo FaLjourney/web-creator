@@ -6,7 +6,7 @@ Sub-agents do not inherit the conversation with the user. They only know the del
 
 ## Cost and approval
 
-Each sub-agent reads its own context, so parallel work uses more quota than sequential work, even though it finishes sooner. Before the first parallel work in a project, explain this to the user in one sentence and ask for approval. If the user declines, work sequentially. The approval holds for the rest of the project until the user changes it; record it in the Assumptions section of the brief. In an autonomous run, the contract's `Parallel work` line is this approval (`autonomous-execution.md`); when it is missing or `not allowed`, work sequentially.
+Each sub-agent reads its own context, so parallel work uses more quota than sequential work, even though it finishes sooner. Before the first parallel work in a project, explain this to the user in one sentence and ask for approval. Give the one measured reference with it: scenario 1 on v0.29.2, a guided two-page site built without sub-agents, used 22 minutes, 196 turns, and 5.02 USD at list price (`autonomous-execution.md`, "Budgets"). Each builder reads its own context on top of that; how much more a batch costs has not been measured, so do not give a factor. If the user declines, work sequentially. The approval holds for the rest of the project until the user changes it; record it in the Assumptions section of the brief. In an autonomous run, the contract's `Parallel work` line is this approval (`autonomous-execution.md`); when it is missing or `not allowed`, work sequentially.
 
 ## Always sequential
 

@@ -377,3 +377,35 @@ test('--no-exec runs no script from the checked folder and says so; a missing de
     assert.match(r.out, /WARN scripts\/stylekit-shortlist\.mjs:1: scripts\/stylekit-shortlist\.mjs is missing, so the StyleKit data was checked only by check-plugin's own subset/);
   });
 });
+
+test('the references index lists every folder, and only folders that exist (#66)', () => {
+  withCopy((dir) => {
+    const index = join(dir, 'references', 'README.md');
+    writeFileSync(index, readFileSync(index, 'utf8').replace(/^\| `inspo\/` .*\r?\n/m, '').replace('| `stylekit/` |', '| `catalogs/` | Not a folder |\n| `stylekit/` |'));
+    const r = run(dir);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /references\/README\.md:1: reference folder "inspo" exists but is not listed/);
+    assert.match(r.out, /references\/README\.md:1: reference folder "catalogs" is listed but does not exist/);
+  });
+});
+
+test('the roadmap states the manifest version and the real counts of skills, scenarios, and trigger cases (#66)', () => {
+  const version = JSON.parse(readFileSync(join(repo, '.claude-plugin', 'plugin.json'), 'utf8')).version;
+  withCopy((dir) => {
+    const roadmap = join(dir, 'docs', 'roadmap.md');
+    const text = readFileSync(roadmap, 'utf8');
+    writeFileSync(roadmap, text
+      .replace(`Current version: ${version}`, 'Current version: 0.0.1')
+      .replace(`At v${version}:`, 'At v0.0.2:')
+      .replace(/\*\*\d+ skills\*\*/, '**19 skills**')
+      .replace(/\*\*\d+ scenarios\*\*/, '**3 scenarios**')
+      .replace(/\*\*(\d+) trigger cases\*\*/, '**$1 trigger tests**'));
+    const r = run(dir);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, new RegExp(`docs/roadmap\\.md:\\d+: the roadmap says current version 0\\.0\\.1, plugin\\.json says ${version.replace(/\./g, '\\.')}`));
+    assert.match(r.out, /docs\/roadmap\.md:\d+: section 1 describes v0\.0\.2/);
+    assert.match(r.out, /docs\/roadmap\.md:\d+: section 1 says 19 skills, there are 20/);
+    assert.match(r.out, /docs\/roadmap\.md:\d+: section 1 says 3 scenarios, there are \d+/);
+    assert.match(r.out, /docs\/roadmap\.md:\d+: section 1 does not state the number of trigger cases in bold/);
+  });
+});

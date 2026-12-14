@@ -20,7 +20,8 @@
 //   node inspo-candidates.mjs --validate-data [--index <tsv>]
 // Exit codes: 0 = at least one candidate; 2 = no candidate (a valid result: no reference from this
 // archive); 1 = invalid query or data, the material is not registered, or the brief does not turn reference sites
-// on; 3 = the script itself failed.
+// on; 3 = the script could not run (an unknown option, an option without its value, or a failure of the
+// script itself), as in scripts/lib/cli.mjs.
 // --validate-data: 0 = the index is sound, 1 = it is not.
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -40,6 +41,7 @@ export const THIN = 15;
 const MAX_PER_LABEL = 2;
 
 class InputError extends Error {}
+export class UsageError extends Error {}
 
 // Parses the index: "# key: value" provenance lines, one header line, then tab-separated rows.
 // Returns { meta, rows, problems }; problems lists every row or header that does not fit the schema.
@@ -276,11 +278,11 @@ export function run(argv) {
     if (a === '--help') { console.log(usage()); return 0; }
     if (a === '--validate-data') { args.validateData = true; continue; }
     if (['--query', '--assets', '--brief', '--index'].includes(a)) {
-      if (i + 1 >= argv.length) throw new InputError(`option ${a} needs a value`);
+      if (i + 1 >= argv.length) throw new UsageError(`option ${a} needs a value`);
       args[a.slice(2)] = argv[++i];
       continue;
     }
-    throw new InputError(`unknown option "${a}" (see --help)`);
+    throw new UsageError(`unknown option "${a}" (see --help)`);
   }
   let text;
   try { text = readFileSync(resolve(args.index), 'utf8'); } catch (e) { throw new InputError(`cannot read the index ${args.index}: ${e.message}`); }
@@ -305,7 +307,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   try {
     process.exitCode = run(process.argv.slice(2));
   } catch (e) {
-    if (e instanceof InputError) { console.error(`error: ${e.message}`); process.exitCode = 1; } else {
+    if (e instanceof InputError) { console.error(`error: ${e.message}`); process.exitCode = 1; }
+    else if (e instanceof UsageError) { console.error(`error: ${e.message}`); process.exitCode = 3; } else {
       console.error(`inspo-candidates could not finish: ${e?.message ?? e}`);
       process.exitCode = 3;
     }

@@ -12,7 +12,8 @@
 //
 // Exit codes: 0 = at least one visual candidate; 2 = no visual candidate
 // survived (a valid result: the direction is derived from the subject's own
-// material); 1 = invalid input or data; 3 = the script itself failed.
+// material); 1 = invalid input or data; 3 = the script could not run (an unknown option, an option
+// without its value, or a failure of the script itself), as in scripts/lib/cli.mjs.
 // --validate-data checks only the index and annotations: 0 = sound, 1 = not.
 // --check-shortlist <slug,slug,...> checks the catalog directions the agent assembled, before one is
 // chosen, with the same diversity rule check-project.mjs applies to the recorded shortlist:
@@ -70,6 +71,7 @@ const MODES = ['guided', 'autonomous-preview', 'autonomous-production'];
 const DEPTHS = ['quick', 'standard', 'full'];
 
 class DataError extends Error {}
+class UsageError extends Error {}
 const fail = (msg) => { throw new DataError(msg); };
 const round1 = (n) => Math.round(n * 10) / 10;
 
@@ -477,7 +479,8 @@ Pass --index/--annotations to override. No network, no dependencies.
 
 Exit codes: 0 = at least one visual candidate; 2 = no visual candidate
 survived the gates (valid result, direction derived from the subject's own
-material); 1 = invalid input or data; 3 = the script itself failed. The script never relaxes a gate and
+material); 1 = invalid input or data; 3 = the script could not run (an unknown
+option, an option without its value, or a failure of the script itself). The script never relaxes a gate and
 never chooses the final direction.
 With --check-shortlist: 0 = the directions are genuinely different; 2 = they
 are not (replace one from the candidates, or record the shortlist as not
@@ -491,9 +494,9 @@ function parseArgs(argv) {
     else if (a === '--markdown') args.markdown = true;
     else if (a === '--validate-data') args.validateData = true;
     else if (['--constraints', '--index', '--annotations', '--limit', '--check-shortlist'].includes(a)) {
-      if (i + 1 >= argv.length) fail(`option ${a} needs a value`);
+      if (i + 1 >= argv.length) throw new UsageError(`option ${a} needs a value`);
       args[a.slice(2)] = argv[++i];
-    } else fail(`unknown option "${a}" (see --help)`);
+    } else throw new UsageError(`unknown option "${a}" (see --help)`);
   }
   return args;
 }
@@ -701,6 +704,9 @@ try {
   if (err instanceof DataError) {
     console.error(`error: ${err.message}`);
     process.exitCode = 1;
+  } else if (err instanceof UsageError) {
+    console.error(`error: ${err.message}`);
+    process.exitCode = 3;
   } else {
     console.error(`stylekit-shortlist could not finish: ${err?.message ?? err}. This is a problem with the script, not with the constraints.`);
     process.exitCode = 3;

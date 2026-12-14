@@ -8,7 +8,7 @@ argument-hint: "[short description of the website]"
 
 User request: $ARGUMENTS
 
-Run the stages below in order. Each stage has its own skill in this plugin; invoke that skill and follow its instructions. After each stage, show the result briefly. Which stages wait for the user's approval depends on the depth (next section) and the execution mode (the section after it): in `autonomous-preview` and `autonomous-production`, none do after the brief and its contract are approved.
+Run the stages below in order. Each stage has its own skill in this plugin; invoke that skill and follow its instructions. After each stage, show the result briefly. Which stages wait for the user's approval depends on the depth (next section) and the execution mode (the section after it): in `autonomous-preview` and `autonomous-production`, none do after the brief and its contract are approved, except the architecture summary at depth `full`, which still waits for the user.
 
 | # | Stage | Skill | Required result |
 |---|---|---|---|

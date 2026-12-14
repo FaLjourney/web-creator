@@ -269,6 +269,34 @@ compare(modulesReadme, 'module', tableNames(modulesReadme, '## Module list', /^\
 const referencesReadme = join(root, 'references', 'README.md');
 compare(referencesReadme, 'reference file', tableNames(referencesReadme, '## Files by stage', /^\|[^|]*\| `([\w-]+\.md)`/gm), filesIn(join(root, 'references')));
 
+// The Folders table of the references index lists every folder under references/, and nothing else.
+compare(referencesReadme, 'reference folder', tableNames(referencesReadme, '## Folders', /^\| `([\w-]+)\/` \|/gm),
+  existsSync(join(root, 'references')) ? readdirSync(join(root, 'references'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort() : []);
+
+// The roadmap states the current version and the counts a reader trusts first; both must match the plugin.
+const roadmapPath = join(root, 'docs', 'roadmap.md');
+if (existsSync(roadmapPath)) {
+  const text = read(roadmapPath);
+  const lineOf = (re) => { const i = text.split(/\r?\n/).findIndex((l) => re.test(l)); return i < 0 ? 1 : i + 1; };
+  const current = text.match(/^Current version: (\d+\.\d+\.\d+)/m)?.[1];
+  if (plugin?.version) {
+    if (!current) add(roadmapPath, 1, 'the roadmap does not state "Current version: X.Y.Z"', `add "Current version: ${plugin.version}, <date>." under the title`);
+    else if (current !== plugin.version) add(roadmapPath, lineOf(/^Current version:/), `the roadmap says current version ${current}, plugin.json says ${plugin.version}`, 'update the roadmap at every release');
+  }
+  const s1 = text.match(/\n## 1\.[^\n]*\n([\s\S]*?)(?=\n## )/)?.[1] ?? '';
+  const at = s1.match(/^At v(\d+\.\d+\.\d+):/m)?.[1];
+  if (plugin?.version && s1 && at !== plugin.version) add(roadmapPath, lineOf(/^At v\d/), `section 1 describes v${at ?? '?'}, plugin.json says ${plugin.version}`, 'update "At vX.Y.Z:" and the counts below it');
+  const scenarios = existsSync(join(root, 'evals', 'scenarios')) ? readdirSync(join(root, 'evals', 'scenarios')).filter((f) => /^\d+-.*\.md$/.test(f)).length : null;
+  let triggers = null;
+  try { const t = JSON.parse(read(join(root, 'evals', 'triggers.json'))); triggers = Array.isArray(t?.cases) ? t.cases.length : null; } catch { /* reported by run-triggers --check */ }
+  for (const [label, actual] of [['skills', skills.length], ['scenarios', scenarios], ['trigger cases', triggers]]) {
+    const stated = s1.match(new RegExp(`\\*\\*(\\d+) ${label}\\*\\*`))?.[1];
+    if (actual === null || !s1) continue;
+    if (stated === undefined) add(roadmapPath, lineOf(/^## 1\./), `section 1 does not state the number of ${label} in bold`, `write "**${actual} ${label}**"`);
+    else if (Number(stated) !== actual) add(roadmapPath, lineOf(new RegExp(`\\*\\*${stated} ${label}\\*\\*`)), `section 1 says ${stated} ${label}, there are ${actual}`, `write "**${actual} ${label}**"`);
+  }
+}
+
 // Counts written as words, for example "all twelve skills" or "the four web-creator agents".
 for (const file of [readme, join(root, 'docs', 'user-guide.md')].filter(existsSync)) {
   read(file).split(/\r?\n/).forEach((line, i) => {

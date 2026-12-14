@@ -369,3 +369,15 @@ test('--check-shortlist refuses unknown or unannotated slugs, a single slug, and
   assert.equal(both.code, 1);
   assert.match(both.err, /separate runs/);
 });
+
+test('an unknown option or an option without its value means the script could not run: exit 3, as in lib/cli.mjs (#66)', () => {
+  const unknown = spawnSync(process.execPath, [script, '--constraint', 'x.json'], { encoding: 'utf8' });
+  assert.equal(unknown.status, 3, unknown.stderr);
+  assert.match(unknown.stderr, /unknown option "--constraint"/);
+  const missing = spawnSync(process.execPath, [script, '--constraints'], { encoding: 'utf8' });
+  assert.equal(missing.status, 3, missing.stderr);
+  assert.match(missing.stderr, /option --constraints needs a value/);
+  // Broken input that was read is still 1.
+  const broken = run({ args: ['--check-shortlist', 'beta-visual,xi-loud'] });
+  assert.equal(broken.code, 1);
+});

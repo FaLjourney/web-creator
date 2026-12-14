@@ -72,7 +72,7 @@ If you would rather not approve every stage, answer "on your own to a preview" w
 | Agent `page-builder` | Called by `build-page` and `new-site` | Builds one page in a parallel batch, only in the files it is given |
 | Agent `feature-builder` | Called by `build-feature` and `new-site` | Builds one feature in a parallel batch, using migrations prepared beforehand |
 
-Every skill except `deploy` can also be picked by Claude automatically when a request fits, for example "build me a marketplace website".
+Every skill except `deploy` can also be picked by Claude automatically when a request fits, for example "build me a marketplace website". How reliably it picks depends on the model, as measured in the first trigger test above, so name the skill when it matters.
 
 ### Parallel work
 
