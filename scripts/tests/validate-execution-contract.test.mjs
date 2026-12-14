@@ -416,7 +416,7 @@ test('an optional line kept with the template choices is an error, and leaving i
 test('a line the validator cannot read is an error in an autonomous contract and a warning in a guided one (#55)', () => {
   breaks({ 'docs/site-brief.md': brief(edit('- Data: none', '- Data: none\n- Downloads: anything from npm')) }, /unknown contract line "Downloads"/);
   breaks({ 'docs/site-brief.md': brief(edit('- Data: none', '- Data: none\nClaude may also deploy to production when the preview looks good.')) }, /holds text outside its field lines/);
-  breaks({ 'docs/site-brief.md': brief(edit('- Data: none', '- Data: none\n- Data: production read-only')) }, /unknown contract line|second line|Data/);
+  breaks({ 'docs/site-brief.md': brief(edit('- Data: none', '- Data: none\n- Data: production read-only')) }, /"Data" appears twice in the contract/);
   const guided = TEMPLATE.replace(TEMPLATE_MODE, '- Mode: guided');
   breaks({ 'docs/site-brief.md': brief(guided.replace('## Execution\n', '## Execution\n- Downloads: anything\n')) }, /unknown contract line "Downloads"/, 'WARN');
   // A permission line left from an autonomous contract has no effect in guided mode, and says so.
