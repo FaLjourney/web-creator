@@ -20,7 +20,7 @@ import { join, resolve, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { cliArgs, runCli, startsWithWord, tableCells } from './lib/cli.mjs';
 import { parseIndex, DEFAULT_INDEX } from './inspo-candidates.mjs';
-import { IMAGE_BASE, SCREEN_PAGE } from './inspo-refresh.mjs';
+import { IMAGE_BASE, SCREEN_PAGE, briefSwitch } from './lib/inspo.mjs';
 import { contractPermissions, fetchPermission } from './validate-execution-contract.mjs';
 
 const read = (p) => readFileSync(p, 'utf8');
@@ -31,13 +31,8 @@ export const COLUMNS = ['site', 'role', 'decision', 'seen', 'subject reason', 'b
 export const SCREENSHOT_HOSTS = [new URL(SCREEN_PAGE).host, new URL(IMAGE_BASE).host];
 export const SCROLL = ['Sticks', 'Changes', 'Flows', 'Hero to action'];
 
-// The brief's switch: "- Reference sites (Inspo archive): off | on". Returns { value, n } or null.
-export function briefSwitch(briefText) {
-  const lines = briefText.split(/\r?\n/);
-  const at = lines.findIndex((l) => /^\s*-\s*Reference sites \(Inspo archive\):/i.test(l));
-  if (at < 0) return null;
-  return { value: strip(lines[at].replace(/^\s*-\s*Reference sites \(Inspo archive\):/i, '')).toLowerCase(), n: at + 1 };
-}
+// The brief's switch lives in scripts/lib/inspo.mjs, shared with inspo-candidates.mjs, which refuses to run while it is off.
+export { briefSwitch };
 
 function section(text, name) {
   let cur = null;

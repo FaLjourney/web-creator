@@ -1,12 +1,12 @@
 # web-creator roadmap
 
-Current version: 0.29.8, 14 December 2026. This roadmap was written from version 0.28.0 on 12 December 2026; that starting point is kept, dated, in the appendix at the end, so the sections below can say what is true now.
+Current version: 0.29.9, 14 December 2026. This roadmap was written from version 0.28.0 on 12 December 2026; that starting point is kept, dated, in the appendix at the end, so the sections below can say what is true now.
 
 Each version below has a **Status** line, updated by the change that moves it. The status words follow the honest-status principle: "written" means the instructions or files exist, "tested" is used only when an eval run or a real project has proved it.
 
 ## 1. Where things stand
 
-At v0.29.8:
+At v0.29.9:
 
 - the plugin has **20 skills**; the autonomous modes are modes of `new-site`, not skills, and the StyleKit catalog and the Inspo reference-site index (off by default) are reference data inside `design-system`;
 - the evals have **21 scenarios** and **104 trigger cases**, and the rubric names five main scenarios (1, 3, 8, 16, and 19) and a pass bar;
@@ -163,6 +163,16 @@ Status: **written and script-tested, not tested in an eval.** Issues #52, #55, a
 - Re-confirmation is checked wherever a session enters (#53): every stage skill that acts on the contract starts with a one-paragraph check, the summary names scope, capabilities, `Network` hosts, and the buying answer, and the run-log template has the `- Reconfirmed:` line the validator checks. The audit skills and both auditor agents carry the external-content rule, `build-page` applies it to a cloned project's text, and `scroll-motion` names its companions with their plugins. Scenario 19 gains case O (stage skills called directly with an unconfirmed contract) and scenario 7 case E (instructions planted in a project during an audit).
 
 What ran: the script tests, `check-plugin.mjs`, the trigger case check, Markdown lint, and `claude plugin validate`. No scenario or trigger test ran.
+
+### v0.29.9: audit of v0.29.6, batch 3 (the Inspo surface, and a checker that can run no code)
+
+Status: **written and script-tested, not tested in an eval.** Issues #54 and #60, the third batch of the owner's execution plan of 2026-12-14, on top of v0.29.8. Both findings were checked against v0.29.6 first and held.
+
+- Inspo (#54): the candidate script refuses an index that points its screenshot links anywhere but the two pinned hosts, checks the text it copies (titles at most 48 characters, font names at most 64, a plain character set, nothing written to an assistant, site addresses on a public http(s) host, quality up to 100, a real snapshot date), lists nothing unless the brief turns reference sites on, and says in its output that the copied text is data. The refresh script drops or leaves out what breaks those rules and never writes an index the candidate script would refuse. The shared rules are in `scripts/lib/inspo.mjs`; the vendored index passes unchanged.
+- `check-plugin.mjs --no-exec` (#60) checks a plugin without running any of its scripts and says in a warning that the catalog data then had only the checker's own subset; a missing delegated script is a warning instead of a silent pass. The script header and the README say that the default run executes two scripts from the checked folder.
+- Left out: the substance of the Inspo `Archive` and `Coverage` lines, and refusing a `- Skipped:` record while the switch is on (a skip with its reason is a valid result). Both would be new checks under the freeze.
+
+What ran: the script tests, `check-plugin.mjs` (with and without `--no-exec`), the trigger case check, Markdown lint, and `claude plugin validate`. No scenario or trigger test ran.
 
 ### Not in this version
 

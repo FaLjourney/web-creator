@@ -1,9 +1,13 @@
 #!/usr/bin/env node
 // Read-only consistency checks for the web-creator plugin repository.
-// Usage: node scripts/check-plugin.mjs [plugin-root] [--json]
+// Usage: node scripts/check-plugin.mjs [plugin-root] [--json] [--no-exec]
 // Exit codes: 0 = no errors, 1 = errors found, 2 = the folder is not a plugin, 3 = the check could not run
 // (an unknown option, or a file it could not read).
 // Uses only the Node.js standard library (Node 18 or newer). Writes nothing.
+// IT RUNS CODE FROM THE FOLDER IT CHECKS: to check the catalog data with the same rules as the scripts that read
+// it, it starts <plugin-root>/scripts/stylekit-shortlist.mjs and <plugin-root>/scripts/inspo-candidates.mjs with
+// --validate-data. Checking a plugin you do not trust, pass --no-exec: those two runs are skipped, the data is
+// checked only by this script's own subset, and the report says so in a warning. A missing script is a warning too.
 
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -11,10 +15,13 @@ import { join, relative, dirname, resolve } from 'node:path';
 import { cliArgs, exitOnCrash, isMap } from './lib/cli.mjs';
 
 exitOnCrash('check-plugin');
-const { values: opts, positionals } = cliArgs('check-plugin', process.argv.slice(2), { booleans: ['json'] });
+const { values: opts, positionals } = cliArgs('check-plugin', process.argv.slice(2), { booleans: ['json', 'no-exec'] });
 const asJson = opts.json === true;
+const noExec = opts['no-exec'] === true;
 const root = resolve(positionals[0] ?? '.');
 const errors = [];
+const warnings = [];
+const warn = (file, line, message, fix) => warnings.push({ file: relative(root, file).split('\\').join('/') || '.', line, message, fix });
 // Paths are shown with forward slashes on every OS, so reports and tests read the same on Windows.
 const add = (file, line, message, fix) => errors.push({ file: relative(root, file).split('\\').join('/') || '.', line, message, fix });
 
@@ -417,7 +424,11 @@ if (existsSync(stylekitDir)) {
   // vocabularies, field order, layout-only fields). Run it in validate-only mode so the plugin
   // cannot pass this check while the script refuses the same files.
   const script = join(root, 'scripts', 'stylekit-shortlist.mjs');
-  if (existsSync(indexPath) && existsSync(annotationsPath) && existsSync(script)) {
+  if (existsSync(indexPath) && existsSync(annotationsPath) && noExec) {
+    warn(script, 1, 'not run (--no-exec): the StyleKit data was checked only by check-plugin\'s own subset', 'run without --no-exec on a copy you trust, so the shortlist script checks the full schema');
+  } else if (existsSync(indexPath) && existsSync(annotationsPath) && !existsSync(script)) {
+    warn(script, 1, 'scripts/stylekit-shortlist.mjs is missing, so the StyleKit data was checked only by check-plugin\'s own subset', 'restore the script; it is the real reader of this data');
+  } else if (existsSync(indexPath) && existsSync(annotationsPath)) {
     const r = spawnSync(process.execPath, [script, '--validate-data', '--index', indexPath, '--annotations', annotationsPath], { encoding: 'utf8', timeout: 60000 });
     if (r.status !== 0) {
       const why = (r.stderr || r.stdout || r.error?.message || `exit ${r.status}`).trim().replace(/^error:\s*/, '').split(/\r?\n/)[0];
@@ -437,7 +448,11 @@ if (existsSync(inspoDir)) {
   if (!existsSync(license)) add(license, 1, 'the Inspo license text references/inspo/LICENSE is missing', 'restore the MIT license text and copyright notice of Inspo (Together AI and contributors)');
   else if (!/Together AI/.test(read(license)) || !/MIT License/.test(read(license))) add(license, 1, 'references/inspo/LICENSE is not the MIT license of Together AI and contributors', 'restore the upstream license text unchanged');
   const script = join(root, 'scripts', 'inspo-candidates.mjs');
-  if (existsSync(tsv) && existsSync(script)) {
+  if (existsSync(tsv) && noExec) {
+    warn(script, 1, 'not run (--no-exec): the Inspo index was not checked against the candidate script\'s schema, pinned hosts, or text limits', 'run without --no-exec on a copy you trust');
+  } else if (existsSync(tsv) && !existsSync(script)) {
+    warn(script, 1, 'scripts/inspo-candidates.mjs is missing, so the Inspo index was not checked against its schema, pinned hosts, or text limits', 'restore the script; it is the real reader of this index');
+  } else if (existsSync(tsv)) {
     const r = spawnSync(process.execPath, [script, '--validate-data', '--index', tsv], { encoding: 'utf8', timeout: 60000 });
     if (r.status !== 0) {
       const why = (r.stderr || r.stdout || r.error?.message || `exit ${r.status}`).trim().replace(/^error:\s*/, '').split(/\r?\n/)[0];
@@ -448,9 +463,11 @@ if (existsSync(inspoDir)) {
 
 // Report
 if (asJson) {
-  console.log(JSON.stringify({ tool: 'check-plugin', root, skills: skills.length, agents: agents.length, error_count: errors.length, errors }, null, 2));
+  console.log(JSON.stringify({ tool: 'check-plugin', root, skills: skills.length, agents: agents.length, no_exec: noExec, error_count: errors.length, errors, warning_count: warnings.length, warnings }, null, 2));
 } else {
+  if (noExec) console.log('WARN --no-exec: no script from the checked folder was run, so the catalog data had only check-plugin\'s own subset of checks.');
   for (const e of errors) console.log(`ERROR ${e.file}:${e.line}: ${e.message}\n  fix: ${e.fix}`);
-  console.log(`Summary: ${skills.length} skills, ${agents.length} agents, ${mdFiles.length} Markdown files checked, ${errors.length} error(s).`);
+  for (const w of warnings) console.log(`WARN ${w.file}:${w.line}: ${w.message}\n  fix: ${w.fix}`);
+  console.log(`Summary: ${skills.length} skills, ${agents.length} agents, ${mdFiles.length} Markdown files checked, ${errors.length} error(s)${warnings.length ? `, ${warnings.length} warning(s)` : ''}.`);
 }
 process.exit(errors.length ? 1 : 0);

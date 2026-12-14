@@ -238,7 +238,9 @@ test('sound StyleKit data adds no error, and absent data is not checked', () => 
   withStylekitPlugin({}, (dir) => {
     const r = run(dir);
     assert.equal(r.code, 0, r.out);
-    assert.doesNotMatch(r.out, /stylekit/i);
+    assert.doesNotMatch(r.out, /ERROR[^\n]*stylekit/i);
+    // The fixture has no scripts/, so the full check could not run; that is said, not passed over (#60).
+    assert.match(r.out, /WARN scripts\/stylekit-shortlist\.mjs:1: [^\n]*is missing/);
   });
   withStylekitPlugin({ 'references/stylekit/index.md': null, 'references/stylekit/annotations.yaml': null }, (dir) => {
     const r = run(dir);
@@ -348,4 +350,30 @@ test('a manifest that is null or a list is an error, not a crash, and an unknown
   });
   const typo = spawnSync(process.execPath, [script, repo, '--jsn'], { encoding: 'utf8' });
   assert.equal(typo.status, 3, typo.stdout + typo.stderr);
+});
+
+test('--no-exec runs no script from the checked folder and says so; a missing delegated script is a warning (#60)', () => {
+  withCopy((dir) => {
+    // A planted script that leaves a marker when it runs.
+    const marker = join(dir, 'ran-marker');
+    writeFileSync(join(dir, 'scripts', 'inspo-candidates.mjs'), `import { writeFileSync } from 'node:fs';\nwriteFileSync(${JSON.stringify(marker)}, 'x');\n`);
+    const r = spawnSync(process.execPath, [script, dir, '--no-exec'], { encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.ok(!existsSync(marker), 'no script of the checked folder ran');
+    assert.match(r.stdout, /^WARN --no-exec: no script from the checked folder was run/m);
+    assert.match(r.stdout, /WARN scripts\/inspo-candidates\.mjs:1: not run \(--no-exec\)/);
+    assert.match(r.stdout, /WARN scripts\/stylekit-shortlist\.mjs:1: not run \(--no-exec\)/);
+    assert.match(r.stdout, /0 error\(s\), 2 warning\(s\)\./);
+    const json = JSON.parse(spawnSync(process.execPath, [script, dir, '--no-exec', '--json'], { encoding: 'utf8' }).stdout);
+    assert.equal(json.no_exec, true);
+    assert.equal(json.warning_count, 2);
+    // Without the flag the same folder's script does run: that is the documented default.
+    spawnSync(process.execPath, [script, dir], { encoding: 'utf8' });
+    assert.ok(existsSync(marker), 'the default run executes the delegated script');
+  });
+  withCopy((dir) => {
+    rmSync(join(dir, 'scripts', 'stylekit-shortlist.mjs'));
+    const r = run(dir);
+    assert.match(r.out, /WARN scripts\/stylekit-shortlist\.mjs:1: scripts\/stylekit-shortlist\.mjs is missing, so the StyleKit data was checked only by check-plugin's own subset/);
+  });
 });
