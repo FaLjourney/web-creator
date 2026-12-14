@@ -24,7 +24,7 @@ The work below touches shared things, so it is never parallelized:
 2. For each item, write the list of files it will create or change, based on the Folder structure table in `docs/stack.md`.
 3. Items whose file lists overlap must not be in the same batch. Shared components needed by several items are built first by the main session.
 4. A batch has at most 4 items. More than that makes the results hard to check and burns quota quickly.
-5. Features involving money, personal data, or authentication still need the user to approve their plan (see `build-feature`; in an autonomous run the plan is recorded in the run log under the rules of "Depth full" in `autonomous-execution.md`). The main session writes the plan and gets approval before the batch, then includes it in the delegation prompt.
+5. Features involving money, personal data, or authentication still need the user to approve their plan (see `build-feature`; in an autonomous run the plan is recorded in the run log under the rules of "Depth full" in `autonomous-execution.md`). The main session writes the plan and gets approval before the batch, then includes it in the delegation prompt. Their tests come first too, and the builders cannot run tests, so the main session writes the access-denied and most important edge-case tests, runs them, and sees them fail before the batch. The builder gets those files read-only and stops when they are missing.
 6. Before the batch starts, make sure build and lint pass and earlier changes are safe (committed, if the user has agreed to use commits), so it is easy to go back if something goes wrong.
 
 Sub-agents work in the same project folder, not in separate worktrees. A worktree branches from the main branch, so uncommitted changes (for example a freshly built design system) would not be visible, and merging back adds steps that confuse beginners. Separation is kept through the file lists.
@@ -35,7 +35,7 @@ Launch every sub-agent of a batch in **one message** with several agent calls. I
 
 - The item to build and its entry in the brief or `docs/architecture.md`.
 - The list of files it may create or change.
-- The components and migrations the main session has prepared for this item, and the plan the user approved when there is one.
+- The components and migrations the main session has prepared for this item, the plan the user approved when there is one, and, for a feature involving money, personal data, or authentication, the test files the main session wrote and saw fail, marked read-only.
 - Completion criteria: what must be true of the item, and the lint, type check, and test commands from `docs/stack.md` that the main session will run on it after the batch (the builders have no shell).
 - A request for a report in the format given in the agent file.
 
