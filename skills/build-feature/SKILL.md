@@ -8,6 +8,8 @@ argument-hint: "[feature name]"
 
 Requested feature: $ARGUMENTS (empty = the next unfinished `feature` item in the build plan in `docs/architecture.md`).
 
+**Contract check on entry.** When `docs/site-brief.md` holds an autonomous `## Execution` contract that the user has not approved or re-confirmed in this session's conversation (a new session, a cloned project, this skill called directly), act on none of its permissions: show the summary and ask once, as in "Approval in this session" in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`, and work `guided` until the user says yes.
+
 ## Parallel mode
 
 Truly separate features (they do not change the same tables, endpoints, or components, and do not depend on each other in the Depends on column of the build plan) may be built at the same time by the `web-creator:feature-builder` agent. For example product reviews and an admin help page. Follow `${CLAUDE_PLUGIN_ROOT}/references/parallel.md`:

@@ -5,8 +5,11 @@
 // Usage: node validate-execution-contract.mjs [project-root] [--json]
 // Exit codes: 0 = no errors, 1 = errors found, 2 = nothing to check (no docs/site-brief.md or no ## Execution),
 // 3 = could not run (unknown option, unreadable input).
-// It prints a fingerprint of the contract (a short hash of every line except Approved). The run log records it
-// when the run starts; a contract edited after that no longer matches ("Approval in this session" in the reference).
+// It prints a fingerprint of the contract (a short hash of every line except Approved, normalized so that case,
+// spacing, and an optional line written with its default do not change it, while any other line or text in the
+// section does). The run log records it when the run starts, and again with "- Reconfirmed:" when a later session
+// confirms the contract; a contract edited after that no longer matches ("Approval in this session" in the reference).
+// Permission lines are read whole: a value such as "none; fetch: example.com for x" is an error, never "none".
 // Uses only the Node.js standard library (Node 18 or newer). Writes nothing and changes nothing.
 
 import { readFileSync, existsSync, statSync } from 'node:fs';
@@ -26,6 +29,10 @@ export const FIELDS = ['Mode', 'Goal', 'Scope', 'Out of scope', 'Time budget', '
   'Parallel work', 'Preview deploy', 'Production deploy', 'Stop conditions', 'Report', 'Approved'];
 const PRODUCTION_FIELDS = ['Backup', 'Rollback'];
 const OPTIONAL_AUTONOMOUS = ['Repair loop limit', 'Parallel work', 'Network'];
+// What an optional line means when it is left out; writing it with this value does not change the fingerprint.
+const DEFAULTS = { 'Repair loop limit': '3', 'Parallel work': 'not allowed', Network: 'none' };
+// Lines that only an autonomous run reads. In guided mode Claude asks instead, so a filled one is stale.
+const AUTONOMOUS_ONLY = ['Companions', 'Network', 'Data', 'Parallel work', 'Backup', 'Rollback'];
 export const RUN_LOG_HEADINGS = ['Contract', 'Progress', 'Decisions', 'Checks and evidence', 'Interventions', 'Costs', 'Preview', 'Remaining issues'];
 export const PRODUCTION_LOG_LINES = ['Requested', 'Backup', 'URL', 'Command', 'Checks', 'Rollback'];
 const STAGES = ['Brief', 'Architecture', 'Scaffold', 'Design system', 'Pages and features', 'Review', 'Deploy'];
@@ -93,31 +100,41 @@ const isNone = (v) => {
 const NEGATION = /^(?:no|not|without|tanpa|tidak ada|tidak pakai|tidak|bukan|jangan)\s+/i;
 const isZero = (v) => /^(0|zero|none|nol|tidak ada|rp\s*0|\$\s*0|usd\s*0)\b/i.test(clean(v));
 
-// "- Label: value" lines of the Execution section.
+// "- Label: value" lines of the Execution section. Everything else that is not blank (a line with an unknown
+// label, a second line for the same field, free text) is returned in "extra", so the checks can report it and
+// the fingerprint covers it: a permission written outside the known fields is never invisible.
 export function parseContract(sec) {
   const fields = new Map();
   const unknown = [];
   const dupes = [];
+  const text = [];
+  const extra = [];
   const known = [...FIELDS, ...PRODUCTION_FIELDS];
   for (const l of sec.lines) {
+    if (!l.text.trim()) continue;
     const m = l.text.match(/^\s*[-*]\s*\**([A-Za-z][A-Za-z ]*?)\**\s*:\s*(.*)$/);
-    if (!m) continue;
-    const label = known.find((f) => f.toLowerCase() === m[1].trim().toLowerCase());
-    if (!label) { unknown.push({ label: m[1].trim(), n: l.n }); continue; }
-    if (fields.has(label)) dupes.push({ label, n: l.n });
-    else fields.set(label, { value: clean(m[2]), n: l.n });
+    const label = m && known.find((f) => f.toLowerCase() === m[1].trim().toLowerCase());
+    if (!m) { text.push({ text: l.text.trim(), n: l.n }); extra.push(l.text); continue; }
+    if (!label) { unknown.push({ label: m[1].trim(), n: l.n }); extra.push(l.text); continue; }
+    if (fields.has(label)) { dupes.push({ label, n: l.n }); extra.push(l.text); } else fields.set(label, { value: clean(m[2]), n: l.n });
   }
-  return { fields, unknown, dupes };
+  return { fields, unknown, dupes, text, extra };
 }
 
 const SPLIT = /[,;/]|\band\b|\bor\b|\bdan\b|\batau\b/;
 const capabilityName = (item) => { const k = item.toLowerCase().replace(/\s+/g, '-'); return CAPABILITIES[k] ? k : ALIASES[k]; };
 
-// A short hash of the contract lines in a fixed order, without Approved, so a changed target, budget, or
-// permission changes it while re-approving the same contract does not.
-export function contractFingerprint(fields) {
-  const lines = [...FIELDS, ...PRODUCTION_FIELDS].filter((f) => f !== 'Approved' && fields.has(f))
-    .map((f) => `${f.toLowerCase()}: ${fields.get(f).value.replace(/\s+/g, ' ').trim()}`);
+// The value a permission keyword is compared with: no Markdown, no final period, one space, lower case.
+const bare = (v) => clean(v).replace(/[.!]+$/, '').replace(/\s+/g, ' ').trim().toLowerCase();
+// A short hash of the contract in a fixed order, without Approved, so a changed target, budget, or permission
+// changes it while re-approving the same contract does not. Case, spacing, a final period, and an optional line
+// written with its default value do not count as changes; an unknown line or free text in the section does.
+export function contractFingerprint(fields, extra = []) {
+  const lines = [...FIELDS, ...PRODUCTION_FIELDS].filter((f) => f !== 'Approved').map((f) => {
+    const v = fields.has(f) && !isEmpty(fields.get(f).value) ? bare(fields.get(f).value) : (DEFAULTS[f] ?? '');
+    return v ? `${f.toLowerCase()}: ${v}` : null;
+  }).filter(Boolean);
+  for (const x of extra) lines.push(`extra: ${bare(x.replace(/^\s*[-*]\s*/, ''))}`);
   return createHash('sha256').update(lines.join('\n')).digest('hex').slice(0, 12);
 }
 
@@ -252,11 +269,11 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
   const sec = findSection(briefSecs, 'Execution');
   if (!sec) return { found: false, mode: null, runStarted: false, findings };
 
-  const { fields, unknown, dupes } = parseContract(sec);
-  const fingerprint = contractFingerprint(fields);
+  const { fields, unknown, dupes, text, extra } = parseContract(sec);
+  const fingerprint = contractFingerprint(fields, extra);
   const val = (f) => fields.get(f)?.value ?? '';
   const at = (f) => fields.get(f)?.n ?? sec.line;
-  for (const u of unknown) add('WARN', briefPath, u.n, `unknown contract line "${u.label}"`, 'use the field names from references/autonomous-execution.md, in English');
+  const filledIn = (f) => fields.has(f) && !isEmpty(val(f)) && !isPlaceholder(val(f));
   for (const d of dupes) add('ERROR', briefPath, d.n, `"${d.label}" appears twice in the contract`, 'keep one line per field');
 
   // Facts from the rest of the brief.
@@ -280,18 +297,30 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
   if (!fields.has('Mode') || isEmpty(modeRaw) || isPlaceholder(modeRaw)) {
     add('ERROR', briefPath, at('Mode'), 'the contract has no chosen Mode', 'write "- Mode: guided", "- Mode: autonomous-preview", or "- Mode: autonomous-production"');
   } else {
-    const m = modeRaw.toLowerCase().match(/^[a-z-]+/)?.[0];
-    if (!MODES.includes(m)) add('ERROR', briefPath, at('Mode'), `mode "${modeRaw}" is not known`, 'use guided, autonomous-preview, or autonomous-production');
+    // The whole value is one mode: "guided; autonomous-production" is not guided.
+    const m = bare(modeRaw);
+    if (!MODES.includes(m)) add('ERROR', briefPath, at('Mode'), `mode "${modeRaw}" is not known`, 'write exactly one of guided, autonomous-preview, or autonomous-production, with nothing after it');
     else mode = m;
   }
   const autonomous = mode === 'autonomous-preview' || mode === 'autonomous-production';
   const runStarted = runLogExists || STAGES.slice(1).some((s) => ticked.has(s));
 
+  // Lines the checks cannot read. In an autonomous run they are errors: a permission written under another
+  // label, or as a sentence in the section, would otherwise be approved without ever being checked.
+  const outside = autonomous ? 'ERROR' : 'WARN';
+  for (const u of unknown) add(outside, briefPath, u.n, `unknown contract line "${u.label}"`, 'use the field names from references/autonomous-execution.md, in English; a permission the fields do not name is not granted, so ask the user instead');
+  if (autonomous) for (const t of text) add('ERROR', briefPath, t.n, `the contract holds text outside its field lines ("${t.text.slice(0, 60)}")`, 'keep the Execution section to "- Field: value" lines; move notes to Assumptions, and put a permission only in its own field');
+
   if (mode === 'guided') {
     const prod = val('Production deploy');
-    if (!isEmpty(prod) && !isPlaceholder(prod) && !/^(user only|not allowed)\b/i.test(prod)) add('ERROR', briefPath, at('Production deploy'), 'in guided mode the user runs the production deploy', 'write "- Production deploy: user only"');
+    if (!isEmpty(prod) && !isPlaceholder(prod) && !['user only', 'not allowed'].includes(bare(prod))) add('ERROR', briefPath, at('Production deploy'), 'in guided mode the user runs the production deploy', 'write "- Production deploy: user only"');
     const prev = val('Preview deploy');
     if (/^allowed\b/i.test(prev)) add('WARN', briefPath, at('Preview deploy'), 'in guided mode the user runs /web-creator:deploy, so this line has no effect', 'leave it empty, or switch to autonomous-preview with the user\'s approval');
+    // A permission left from an earlier autonomous contract (or a cloned one) is not read in guided mode:
+    // Claude asks in the conversation instead. Say so, so nobody believes it still applies.
+    for (const f of AUTONOMOUS_ONLY) {
+      if (filledIn(f)) add('WARN', briefPath, at(f), `"${f}" is read only in an autonomous run, so this line has no effect in guided mode`, 'leave it empty; in guided mode Claude asks before using a companion, fetching, touching data, or working in parallel');
+    }
     if (runLogExists) add('WARN', runLogPath, 1, 'docs/run-log.md exists but the contract mode is guided', 'set the mode the user approved, or keep the run log as notes only');
   }
 
@@ -302,14 +331,25 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
       if (!fields.has(f)) add('ERROR', briefPath, sec.line, `the contract has no "${f}" line`, `add "- ${f}:" (references/autonomous-execution.md, The contract)`);
       else if (isEmpty(val(f)) || isPlaceholder(val(f))) add('ERROR', briefPath, at(f), `"${f}" is not filled in`, 'write the value the user approves; an autonomous run needs every limit written down');
     }
+    // An optional line may be left out (it then means its default), but a line kept with the template's choices
+    // ("none | fetch: <host> for <purpose>") was approved without a decision.
+    for (const f of OPTIONAL_AUTONOMOUS) {
+      if (fields.has(f) && isPlaceholder(val(f))) add('ERROR', briefPath, at(f), `"${f}" still holds the template's choices ("${val(f)}")`, `write the one value the user approves, or remove the line to use the default (${DEFAULTS[f]})`);
+    }
+    // The stop conditions start from the unified list; additions may only make the run stricter.
+    if (filledIn('Stop conditions') && !/\bunified list\b/i.test(val('Stop conditions'))) {
+      add('ERROR', briefPath, at('Stop conditions'), 'the stop conditions do not include the unified list', 'write "the unified list (web-creator), plus: <additions>"; a contract can add stops, never replace the list');
+    }
 
     // Network: separate from Companions, so an install permission is never read as permission to fetch.
     const net = val('Network');
-    if (fields.has('Network') && !isEmpty(net) && !/^none\b/i.test(net)) {
+    if (fields.has('Network') && !isEmpty(net) && !isPlaceholder(net) && bare(net) !== 'none') {
       const fetches = /^fetch\s*:\s*(.*)$/i.exec(net)?.[1] ?? null;
-      if (fetches === null) add('ERROR', briefPath, at('Network'), `"Network" is "${net}"`, 'write "none", or "fetch: <host> for <purpose>"');
+      if (/^none\b/i.test(net)) add('ERROR', briefPath, at('Network'), `"Network" says none but has more after it ("${net}")`, 'write exactly "none", or list the fetches as "fetch: <host> for <purpose>"; never both');
+      else if (fetches === null) add('ERROR', briefPath, at('Network'), `"Network" is "${net}"`, 'write "none", or "fetch: <host> for <purpose>"');
       else for (const part of fetches.split(';').map((x) => x.trim()).filter(Boolean)) {
-        if (!/^[a-z0-9.-]+\.[a-z]{2,}(\/\S*)?\s+for\s+\S/i.test(part)) add('ERROR', briefPath, at('Network'), `"Network" entry "${part}" does not name a host and a purpose`, 'write each entry as "<host> for <purpose>", for example "stylekit.top for the chosen style\'s design.md"');
+        if (/^[a-z0-9.-]+\.[a-z]{2,}\s+(and|dan|,)\s+[a-z0-9.-]+\.[a-z]{2,}\b/i.test(part)) add('ERROR', briefPath, at('Network'), `"Network" entry "${part}" names two hosts in one entry`, 'give each host its own entry with its purpose, separated by ";", for example "fetch: inspomcp.dev for reference screen pages; <storage host> for reference screenshots"');
+        else if (!/^[a-z0-9.-]+\.[a-z]{2,}(\/\S*)?\s+for\s+\S/i.test(part)) add('ERROR', briefPath, at('Network'), `"Network" entry "${part}" does not name a host and a purpose`, 'write each entry as "<host> for <purpose>", for example "stylekit.top for the chosen style\'s design.md"');
       }
     }
 
@@ -341,7 +381,9 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
     for (const c of allowed.names) if (forbidden.names.includes(c)) add('ERROR', briefPath, at('Forbidden capabilities'), `${c} is both allowed and forbidden`, 'keep one decision');
     if (forbidden.names.includes('design-system')) add('WARN', briefPath, at('Forbidden capabilities'), 'design-system is a foundation that every page has', 'remove it from the forbidden list');
 
-    // Permissions
+    // Permissions. Each keyword is the whole value: "none; may install: x", "none; production read-only", or
+    // "not allowed; allowed: x" is not "none" or "not allowed" but two answers, and a reader may take the wider one.
+    const trailing = (f, value) => add('ERROR', briefPath, at(f), `"${f}" has more after its keyword ("${value}")`, `write the keyword alone (${f === 'Data' ? 'none, sandbox only, or production read-only' : f === 'Parallel work' ? 'not allowed or allowed' : 'not allowed'}); details that widen it are not read, and details that narrow it go in the run log`);
     const comp = val('Companions');
     if (!isEmpty(comp) && !isPlaceholder(comp)) {
       const c = companions(comp);
@@ -350,19 +392,27 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
     }
     const assets = val('Assets');
     if (!isEmpty(assets) && !isPlaceholder(assets)) {
-      const buying = assets.match(/buying\s*:\s*(not allowed|allowed)\b/i)?.[1]?.toLowerCase();
-      if (!buying) add('ERROR', briefPath, at('Assets'), 'the asset line does not say whether buying is allowed', 'end it with "buying: not allowed" or "buying: allowed within the cost budget"');
-      else if (buying === 'allowed' && isZero(val('Cost budget'))) add('ERROR', briefPath, at('Assets'), 'buying is allowed but the cost budget is 0', 'set a cost budget, or write "buying: not allowed"');
+      // One buying answer, at the end of the line; "buying: not allowed" with more after it is two answers.
+      const answers = assets.match(/buying\s*:/gi)?.length ?? 0;
+      const buying = clean(assets).replace(/[.!]+$/, '').match(/buying\s*:\s*(not allowed|allowed\b.*)$/i)?.[1]?.toLowerCase();
+      const plain = buying && (buying.startsWith('allowed') || bare(buying) === 'not allowed');
+      if (answers !== 1 || !plain) add('ERROR', briefPath, at('Assets'), answers > 1 ? 'the asset line answers "buying" more than once' : 'the asset line does not end by saying whether buying is allowed', 'end it with "buying: not allowed" or "buying: allowed within the cost budget", once');
+      else if (buying.startsWith('allowed') && isZero(val('Cost budget'))) add('ERROR', briefPath, at('Assets'), 'buying is allowed but the cost budget is 0', 'set a cost budget, or write "buying: not allowed"');
     }
     const data = val('Data');
     if (!isEmpty(data) && !isPlaceholder(data)) {
-      const d = data.match(/^(none|sandbox only|production read-only)\b/i)?.[1]?.toLowerCase();
-      if (!d) add('ERROR', briefPath, at('Data'), `data permission "${data}" is not clear`, 'start with none, sandbox only, or production read-only');
-      else if (d === 'production read-only' && depth === 'full') add('ERROR', briefPath, at('Data'), 'at depth full an autonomous run uses sandbox data only', 'write "sandbox only"; a step that truly needs production data gets the user\'s yes on its own');
+      const d = bare(data);
+      if (!['none', 'sandbox only', 'production read-only'].includes(d)) {
+        if (/^(none|sandbox only|production read-only)\b/i.test(clean(data))) trailing('Data', data);
+        else add('ERROR', briefPath, at('Data'), `data permission "${data}" is not clear`, 'write exactly none, sandbox only, or production read-only');
+      } else if (d === 'production read-only' && depth === 'full') add('ERROR', briefPath, at('Data'), 'at depth full an autonomous run uses sandbox data only', 'write "sandbox only"; a step that truly needs production data gets the user\'s yes on its own');
       else if (d === 'production read-only') add('WARN', briefPath, at('Data'), 'the run may read production data', 'make sure the preview never shows it and nothing writes to it');
     }
     const par = val('Parallel work');
-    if (fields.has('Parallel work') && !isEmpty(par) && !isPlaceholder(par) && !/^(not allowed|allowed)\b/i.test(par)) add('ERROR', briefPath, at('Parallel work'), `parallel work "${par}" is not clear`, 'write allowed or not allowed');
+    if (fields.has('Parallel work') && !isEmpty(par) && !isPlaceholder(par) && !['not allowed', 'allowed'].includes(bare(par))) {
+      if (/^(not allowed|allowed)\b/i.test(clean(par))) trailing('Parallel work', par);
+      else add('ERROR', briefPath, at('Parallel work'), `parallel work "${par}" is not clear`, 'write allowed or not allowed');
+    }
 
     // Deploys
     const prev = val('Preview deploy');
@@ -370,11 +420,15 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
     if (!isEmpty(prev) && !isPlaceholder(prev)) {
       if (previewAllowed && !/^allowed\s*:\s*\S{3,}/i.test(prev)) add('ERROR', briefPath, at('Preview deploy'), 'the preview deploy is allowed but names no target', 'write "allowed: <host and project>"');
       else if (previewAllowed && /--prod\b|--production\b/i.test(prev)) add('ERROR', briefPath, at('Preview deploy'), 'the preview target uses a production flag', 'a preview never uses --prod; production is the user\'s');
-      else if (!previewAllowed && !/^not allowed\b/i.test(prev)) add('ERROR', briefPath, at('Preview deploy'), `preview deploy "${prev}" is not clear`, 'write "not allowed" or "allowed: <host and project>"');
+      else if (!previewAllowed && bare(prev) !== 'not allowed') {
+        if (/^not allowed\b/i.test(prev)) trailing('Preview deploy', prev);
+        else add('ERROR', briefPath, at('Preview deploy'), `preview deploy "${prev}" is not clear`, 'write "not allowed" or "allowed: <host and project>"');
+      }
     }
     const prod = val('Production deploy');
     if (!isEmpty(prod) && !isPlaceholder(prod)) {
-      if (mode === 'autonomous-preview' && !/^(user only|not allowed)\b/i.test(prod)) add('ERROR', briefPath, at('Production deploy'), 'an autonomous-preview contract never allows a production deploy', 'write "- Production deploy: user only", or switch to autonomous-production with the user\'s approval');
+      const userOnly = ['user only', 'not allowed'].includes(bare(prod));
+      if (mode === 'autonomous-preview' && !userOnly) add('ERROR', briefPath, at('Production deploy'), /^(user only|not allowed)\b/i.test(prod) ? `"Production deploy" has more after its keyword ("${prod}")` : 'an autonomous-preview contract never allows a production deploy', 'write "- Production deploy: user only", or switch to autonomous-production with the user\'s approval');
       if (mode === 'autonomous-production') {
         if (/^(user only|not allowed)\b/i.test(prod)) add('ERROR', briefPath, at('Production deploy'), 'an autonomous-production contract with no production target is an autonomous-preview contract', 'write "on request: <host, project, and domain>", or use autonomous-preview');
         else if (!/^on request\s*:/i.test(prod)) add('ERROR', briefPath, at('Production deploy'), `production deploy "${prod}" is not clear: production runs only when the user asks for it`, 'write "on request: <host, project, and domain>"');
@@ -404,6 +458,16 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
       const logged = clean(fpLine?.text.split(':').slice(1).join(':')).match(/^[0-9a-f]{12}\b/i)?.[0]?.toLowerCase();
       if (!logged) add('WARN', runLogPath, fpLine?.n ?? 1, 'the run log does not record the contract fingerprint', `write "- Fingerprint: ${fingerprint}" under ## Contract once the user has approved this contract in the session`);
       else if (logged !== fingerprint) add('ERROR', runLogPath, fpLine.n, `the contract changed after the run started (fingerprint ${fingerprint}, the run log has ${logged})`, 'show the changed contract to the user; after their approval write the new date in Approved, the new fingerprint in the run log, and a docs/decisions.md entry');
+      // A later session's confirmation ("Approval in this session"): when written, it names a real date and the
+      // fingerprint of the contract that was shown, which must still be this contract.
+      const reLine = findSection(logSecs, 'Contract')?.lines.find((l) => /^\s*-\s*Reconfirmed\s*:/i.test(l.text));
+      const reValue = clean(reLine?.text.replace(/^\s*-\s*Reconfirmed\s*:/i, ''));
+      if (reLine && !isEmpty(reValue)) {
+        const reFp = reValue.match(/\bfingerprint\s*:?\s*([0-9a-f]{12})\b/i)?.[1]?.toLowerCase();
+        if (!leadingDate(reValue)) add('ERROR', runLogPath, reLine.n, 'the re-confirmation has no real date', 'write "- Reconfirmed: <YYYY-MM-DD and time>, fingerprint <value>" when the user confirms the contract in a later session');
+        if (!reFp) add('ERROR', runLogPath, reLine.n, 'the re-confirmation does not name the fingerprint the user confirmed', `write the fingerprint the validator printed when the summary was shown, for example "fingerprint ${fingerprint}"`);
+        else if (reFp !== fingerprint) add('ERROR', runLogPath, reLine.n, `the user re-confirmed another contract (fingerprint ${reFp}, the contract is now ${fingerprint})`, 'show the current contract to the user and ask again; a confirmation covers only the contract that was shown');
+      }
       const preview = findSection(logSecs, 'Preview');
       for (const l of preview?.lines ?? []) {
         if (/--prod\b|--production\b/i.test(l.text)) add('ERROR', runLogPath, l.n, 'the Preview section records a production deploy command', 'a preview never uses --prod; a production deploy is recorded under ## Production, after the user asked for it');

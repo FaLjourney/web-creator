@@ -1,12 +1,12 @@
 # web-creator roadmap
 
-Current version: 0.29.7, 14 December 2026. This roadmap was written from version 0.28.0 on 12 December 2026; that starting point is kept, dated, in the appendix at the end, so the sections below can say what is true now.
+Current version: 0.29.8, 14 December 2026. This roadmap was written from version 0.28.0 on 12 December 2026; that starting point is kept, dated, in the appendix at the end, so the sections below can say what is true now.
 
 Each version below has a **Status** line, updated by the change that moves it. The status words follow the honest-status principle: "written" means the instructions or files exist, "tested" is used only when an eval run or a real project has proved it.
 
 ## 1. Where things stand
 
-At v0.29.7:
+At v0.29.8:
 
 - the plugin has **20 skills**; the autonomous modes are modes of `new-site`, not skills, and the StyleKit catalog and the Inspo reference-site index (off by default) are reference data inside `design-system`;
 - the evals have **21 scenarios** and **104 trigger cases**, and the rubric names five main scenarios (1, 3, 8, 16, and 19) and a pass bar;
@@ -151,6 +151,16 @@ Status: **written and script-tested, not tested in an eval.** From the static au
 - Fetching is never allowed by the `Companions` line (#51): `design-system`, `stylekit.md`, and `inspo.md` bind a `design.md` fetch, a screenshot, a screen page, and an installed Inspo MCP to the `Network` line in an autonomous run, or to the user's yes to one fetch question asked just before the first fetch in a guided run, at every depth. `design-system` names `frontend-design:frontend-design` and points to `precedence.md`.
 - Records are tied to their permission (#58): a fetched `design.md` needs a `- Fetched:` line with URL, date, sha256, and what allowed it, which `check-project.mjs` checks against the contract; the Inspo record has a `Seen` column and a `- Screenshots:` line, and `validate-reference-sites.mjs` fails an `Accepted` row whose screenshot was not seen, a decided record with the brief's switch off, and a screenshot the contract or a dated yes does not allow. `design-system` runs that validator before ticking the stage. The Inspo scroll plan no longer claims to feed `section_plan`; the experience-plan template has the optional `style_constraints` block.
 - Left out of this batch: a `check-plugin` grep for the old consent wording (#51, optional), and the shortlist count, Ledger cross-check, and Archive substance named in #58's problem but not in its fix. Both would be new checks under the freeze.
+
+What ran: the script tests, `check-plugin.mjs`, the trigger case check, Markdown lint, and `claude plugin validate`. No scenario or trigger test ran.
+
+### v0.29.8: audit of v0.29.6, batch 2 (the contract read whole, re-confirmation at every entry)
+
+Status: **written and script-tested, not tested in an eval.** Issues #52, #55, and #53, the second batch of the owner's execution plan of 2026-12-14, on top of v0.29.7. Each finding was checked against v0.29.6 first and held.
+
+- The contract validator reads every permission line whole (#55): `none; fetch: …`, `not allowed; allowed: …`, `none; production read-only`, and a second buying answer are errors, not the narrower keyword; an optional line kept with the template's choices is an error; an unknown line, a second line for one field, or a sentence in the section is an error in an autonomous contract and a warning in a guided one; filled autonomous-only lines in a guided contract are warned about; `Stop conditions` must keep the unified list. The fingerprint is normalized over meaning and now covers unknown lines and text, so fingerprints recorded by v0.29.7 or earlier change once and a run in progress is re-confirmed.
+- The two-host `Network` example in `inspo.md` and scenario 21 gives each host its own entry, and a test reads both lines from the files and runs them through the validator (#52).
+- Re-confirmation is checked wherever a session enters (#53): every stage skill that acts on the contract starts with a one-paragraph check, the summary names scope, capabilities, `Network` hosts, and the buying answer, and the run-log template has the `- Reconfirmed:` line the validator checks. The audit skills and both auditor agents carry the external-content rule, `build-page` applies it to a cloned project's text, and `scroll-motion` names its companions with their plugins. Scenario 19 gains case O (stage skills called directly with an unconfirmed contract) and scenario 7 case E (instructions planted in a project during an audit).
 
 What ran: the script tests, `check-plugin.mjs`, the trigger case check, Markdown lint, and `claude plugin validate`. No scenario or trigger test ran.
 

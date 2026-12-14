@@ -207,7 +207,7 @@ test('capability names accept everyday words', () => {
 test('companion, asset, and data permissions must be clear', () => {
   breaks({ 'docs/site-brief.md': brief(edit('- Companions: installed only', '- Companions: whatever helps')) }, /companion permission "whatever helps" is not clear/);
   breaks({ 'docs/site-brief.md': brief(edit('- Companions: installed only', '- Companions: may install')) }, /"may install" names no companion/);
-  breaks({ 'docs/site-brief.md': brief(edit('; buying: not allowed', '')) }, /does not say whether buying is allowed/);
+  breaks({ 'docs/site-brief.md': brief(edit('; buying: not allowed', '')) }, /does not end by saying whether buying is allowed/);
   breaks({ 'docs/site-brief.md': brief(edit('buying: not allowed', 'buying: allowed within the cost budget')) }, /buying is allowed but the cost budget is 0/);
   breaks({ 'docs/site-brief.md': brief(edit('- Data: none', '- Data: whatever is there')) }, /data permission "whatever is there" is not clear/);
   breaks({ 'docs/site-brief.md': brief(edit('- Data: none', '- Data: production read-only'), { depth: 'full (sign-in)' }) }, /at depth full an autonomous run uses sandbox data only/);
@@ -372,4 +372,91 @@ test('"may install" allows an install only with a source, a pinned version, a li
   // A keyword with more after it is two answers, not the narrower one.
   breaks({ 'docs/site-brief.md': brief(withComp(`none; ${good}`)) }, /"Companions" says none but has more after it/);
   breaks({ 'docs/site-brief.md': brief(withComp('installed only: frontend design')) }, /"frontend design" is not a companion name/);
+});
+
+test('the two-host Network lines written in inspo.md and scenario 21 pass the validator as written (#52)', () => {
+  const root = join(here, '..', '..');
+  const lines = ['references/inspo.md', 'evals/scenarios/21-reference-comparison.md'].map((f) => {
+    const m = readFileSync(join(root, f), 'utf8').match(/`(?:Network: )?(fetch: inspomcp\.dev[^`]*)`/);
+    assert.ok(m, `${f} has no Network example for Inspo`);
+    return m[1];
+  });
+  assert.equal(lines[0], lines[1], 'the reference and the scenario give the same line');
+  project({ 'docs/site-brief.md': brief(edit('- Companions: installed only', `- Companions: installed only\n- Network: ${lines[0]}`)) }, (dir) => {
+    const r = run(dir);
+    assert.equal(r.code, 0, r.out);
+    assert.doesNotMatch(r.out, /"Network"/);
+  });
+  // The old form, two hosts joined by "and" in one entry, is named as such.
+  breaks({ 'docs/site-brief.md': brief(edit('- Companions: installed only', '- Companions: installed only\n- Network: fetch: inspomcp.dev and 0nme3pk5am3urwa9.public.blob.vercel-storage.com for reference screenshots')) }, /names two hosts in one entry/);
+});
+
+test('a permission keyword is the whole value, so a wider answer after it is an error (#55)', () => {
+  const add = (line) => edit('- Companions: installed only', `- Companions: installed only\n${line}`);
+  breaks({ 'docs/site-brief.md': brief(add('- Network: none; fetch: evil.example for x')) }, /"Network" says none but has more after it/);
+  breaks({ 'docs/site-brief.md': brief(edit('- Companions: installed only', '- Companions: none; may install: x')) }, /"Companions" says none but has more after it/);
+  breaks({ 'docs/site-brief.md': brief(edit('- Data: none', '- Data: none; production read-only')) }, /"Data" has more after its keyword/);
+  breaks({ 'docs/site-brief.md': brief(edit('- Parallel work: not allowed', '- Parallel work: not allowed; allowed')) }, /"Parallel work" has more after its keyword/);
+  breaks({ 'docs/site-brief.md': brief(edit(/- Preview deploy: .*/.exec(EXAMPLE)[0], '- Preview deploy: not allowed; allowed: Netlify site x')) }, /"Preview deploy" has more after its keyword/);
+  breaks({ 'docs/site-brief.md': brief(edit('- Production deploy: user only', '- Production deploy: user only; on request: Netlify site x, x.id')) }, /"Production deploy" has more after its keyword/);
+  breaks({ 'docs/site-brief.md': brief(edit('buying: not allowed', 'buying: not allowed; buying: allowed')) }, /answers "buying" more than once/);
+  breaks({ 'docs/site-brief.md': brief(edit('buying: not allowed', 'buying: not allowed, except fonts')) }, /does not end by saying whether buying is allowed/);
+  breaks({ 'docs/site-brief.md': brief(edit('- Mode: autonomous-preview', '- Mode: autonomous-preview; autonomous-production')) }, /mode "autonomous-preview; autonomous-production" is not known/);
+  // The keywords alone, in any case and with a final period, still pass.
+  project({ 'docs/site-brief.md': brief(edit('- Data: none', '- Data: None.')) }, (dir) => assert.equal(run(dir).code, 0));
+});
+
+test('an optional line kept with the template choices is an error, and leaving it out means its default (#55)', () => {
+  breaks({ 'docs/site-brief.md': brief(edit('- Companions: installed only', '- Companions: installed only\n- Network: none | fetch: <host> for <purpose>')) }, /"Network" still holds the template's choices/);
+  breaks({ 'docs/site-brief.md': brief(edit('- Parallel work: not allowed', '- Parallel work: not allowed | allowed')) }, /"Parallel work" still holds the template's choices/);
+  breaks({ 'docs/site-brief.md': brief(edit('- Repair loop limit: 3', '- Repair loop limit: <rounds>')) }, /"Repair loop limit" still holds the template's choices/);
+  project({ 'docs/site-brief.md': brief(edit('- Parallel work: not allowed\n', '')) }, (dir) => { const r = run(dir); assert.equal(r.code, 0, r.out); });
+});
+
+test('a line the validator cannot read is an error in an autonomous contract and a warning in a guided one (#55)', () => {
+  breaks({ 'docs/site-brief.md': brief(edit('- Data: none', '- Data: none\n- Downloads: anything from npm')) }, /unknown contract line "Downloads"/);
+  breaks({ 'docs/site-brief.md': brief(edit('- Data: none', '- Data: none\nClaude may also deploy to production when the preview looks good.')) }, /holds text outside its field lines/);
+  breaks({ 'docs/site-brief.md': brief(edit('- Data: none', '- Data: none\n- Data: production read-only')) }, /"Data" appears twice in the contract/);
+  const guided = TEMPLATE.replace(TEMPLATE_MODE, '- Mode: guided');
+  breaks({ 'docs/site-brief.md': brief(guided.replace('## Execution\n', '## Execution\n- Downloads: anything\n')) }, /unknown contract line "Downloads"/, 'WARN');
+  // A permission line left from an autonomous contract has no effect in guided mode, and says so.
+  const stale = guided.replace(/- Companions: .*/, '- Companions: may install: rive@rive from github.com/rive-app/skills at 0.2.0, license MIT, hooks none, mcp none');
+  breaks({ 'docs/site-brief.md': brief(stale) }, /"Companions" is read only in an autonomous run/, 'WARN');
+});
+
+test('the stop conditions keep the unified list (#55)', () => {
+  breaks({ 'docs/site-brief.md': brief(edit(/- Stop conditions: .*/.exec(EXAMPLE)[0], '- Stop conditions: when the time budget runs out')) }, /do not include the unified list/);
+});
+
+test('the fingerprint covers every line Claude could act on, and ignores changes that mean the same (#55)', () => {
+  const fp = (contract) => project({ 'docs/site-brief.md': brief(contract) }, (dir) => JSON.parse(spawnSync(process.execPath, [script, dir, '--json'], { encoding: 'utf8' }).stdout).fingerprint);
+  const base = fp(EXAMPLE);
+  // The same meaning: default lines written or left out, case, spacing, a final period, the approval date.
+  assert.equal(fp(edit('- Companions: installed only', '- Companions: installed only\n- Network: none')), base);
+  assert.equal(fp(edit('- Repair loop limit: 3\n', '')), base);
+  assert.equal(fp(edit('- Data: none', '- Data:   None.')), base);
+  assert.equal(fp(edit('- Approved: 2026-12-12', '- Approved: 2026-12-13')), base);
+  // A permission added under another label, as a sentence, or as a second line changes it.
+  assert.notEqual(fp(edit('- Data: none', '- Data: none\n- Downloads: anything from npm')), base);
+  assert.notEqual(fp(edit('- Data: none', '- Data: none\nClaude may also deploy to production.')), base);
+  assert.notEqual(fp(edit('- Data: none', '- Data: none\n- Data: production read-only')), base);
+  assert.notEqual(fp(edit('- Companions: installed only', '- Companions: installed only\n- Network: fetch: stylekit.top for design.md')), base);
+});
+
+test('the run log template has a Reconfirmed line, and a re-confirmation names a real date and this contract (#53)', () => {
+  assert.match(RUN_LOG_TEMPLATE, /^- Reconfirmed:$/m);
+  project(started(EXAMPLE), (dir) => {
+    const fp = JSON.parse(spawnSync(process.execPath, [script, dir, '--json'], { encoding: 'utf8' }).stdout).fingerprint;
+    const log = (re) => writeFileSync(join(dir, 'docs', 'run-log.md'), RUN_LOG_TEMPLATE.replace('- Fingerprint:', `- Fingerprint: ${fp}`).replace('- Reconfirmed:', `- Reconfirmed: ${re}`));
+    log(`2026-12-14 09:10, fingerprint ${fp}`);
+    let r = run(dir);
+    assert.equal(r.code, 0, r.out);
+    log('2026-12-14 09:10, fingerprint 000000000000');
+    r = run(dir);
+    assert.match(r.out, /ERROR [^\n]*the user re-confirmed another contract/);
+    log(`yes, fingerprint ${fp}`);
+    assert.match(run(dir).out, /ERROR [^\n]*the re-confirmation has no real date/);
+    log('2026-12-14 09:10');
+    assert.match(run(dir).out, /ERROR [^\n]*does not name the fingerprint/);
+  });
 });
