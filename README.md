@@ -2,7 +2,7 @@
 
 A Claude Code plugin for building a website from start to finish: brief, architecture, scaffold, design system, pages, features, quality review, and deploy.
 
-Version: 0.29.8. What each version changed is in the dated Version notes of the skills and references; the plan is in [docs/roadmap.md](docs/roadmap.md).
+Version: 0.29.9. What each version changed is in the dated Version notes of the skills and references; the plan is in [docs/roadmap.md](docs/roadmap.md).
 
 The plugin is not tied to one kind of website or one stack:
 
@@ -209,10 +209,13 @@ Repository checks, which CI runs on every pull request (`.github/workflows/check
 
 ```shell
 node scripts/check-plugin.mjs            # frontmatter, description length and trigger, links, anchors, plugin paths, inventories
+node scripts/check-plugin.mjs <path> --no-exec   # the same for a plugin you do not trust: runs none of its scripts
 node --test scripts/tests/*.test.mjs     # tests for the check scripts
 npx markdownlint-cli2                    # Markdown lint, configured in .markdownlint-cli2.jsonc
 node evals/run-triggers.mjs --check      # structure of the skill trigger tests
 ```
+
+`check-plugin.mjs` runs two scripts from the folder it checks (`scripts/stylekit-shortlist.mjs` and `scripts/inspo-candidates.mjs`, with `--validate-data`), so the catalog data is checked by its real readers. That executes code from that folder; for a copy you do not trust, pass `--no-exec`, which skips both and says in a warning that the data had only the checker's own subset.
 
 How the plugin itself is evaluated (21 fixed scenarios, a scoring rubric, and skill trigger tests) is in [evals/README.md](evals/README.md). The trigger tests and scenario 1 have run once, on v0.29.2; the other 20 scenarios have not. The results are in [evals/results](evals/results). Planned work and its status are in the [roadmap](docs/roadmap.md).
 

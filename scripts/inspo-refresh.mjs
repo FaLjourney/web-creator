@@ -13,31 +13,51 @@
 // Usage:
 //   node scripts/inspo-refresh.mjs --source <inspo>/packages/db/src/static-screens.json \
 //     --commit <upstream commit sha> [--snapshot YYYY-MM-DD] [--out references/inspo/sites.tsv]
-// Exit codes: 0 = written; 1 = the source is not the expected shape; 3 = the script itself failed.
+// Exit codes: 0 = written; 1 = the source is not the expected shape, or the index built from it breaks the rules
+// in scripts/lib/inspo.mjs (nothing is written then); 3 = the script itself failed.
+// Upstream text is never trusted: a row whose slug is not a slug or whose url is not a public http(s) address is
+// dropped, a title or font name that is too long, uses other characters, or reads like an instruction is left
+// out, and the whole index is checked with the same rules inspo-candidates.mjs applies before it is written.
 // Node built-ins only.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { IMAGE_BASE, SCREEN_PAGE, COLUMNS, SLUG, textProblem, urlProblem } from './lib/inspo.mjs';
+import { parseIndex, validateIndex } from './inspo-candidates.mjs';
+import { isDate } from './lib/cli.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-export const IMAGE_BASE = 'https://0nme3pk5am3urwa9.public.blob.vercel-storage.com/captures/';
-export const SCREEN_PAGE = 'https://inspomcp.dev/screens/';
+export { IMAGE_BASE, SCREEN_PAGE, COLUMNS };
 // A page whose capture shows an error, a blank or loading screen, or is cut off cannot show
 // proportions; a score under this line is a capture problem upstream, not a design judgement.
 const DROP_FLAGS = ['error-page', 'blank-or-loading', 'cut-off'];
 const MIN_QUALITY = 60;
 
 const versionOf = (url) => (String(url ?? '').match(/[?&]v=(\d+)/) ?? [])[1] ?? null;
+const escapeRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const oneLine = (v) => String(v ?? '').replace(/[\t\r\n]+/g, ' ').trim();
+// A title is cut to the index's width before it is checked, so a long but plain title is kept, shortened.
+const cutTitle = (t) => (t.length > 48 ? `${t.slice(0, 47)}…` : t);
 const ramp = (row, role) => (row.designSystem?.typeRamp ?? []).find((t) => t.role === role) ?? null;
 
 // One upstream page row -> the facts web-creator keeps, or null when the capture is unusable.
-export function slimRow(row) {
+export function slimRow(row, neutralized = { title: 0, fonts: 0 }) {
   const flags = (row.qualityFlags ?? []).filter((f) => typeof f === 'string');
   if (flags.some((f) => DROP_FLAGS.includes(f))) return null;
-  if (!Number.isFinite(row.qualityScore) || row.qualityScore < MIN_QUALITY) return null;
-  const expected = new RegExp(`^${IMAGE_BASE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}${row.slug}/hero\\.png\\?v=\\d+$`);
+  if (!Number.isFinite(row.qualityScore) || row.qualityScore < MIN_QUALITY || row.qualityScore > 100) return null;
+  // The slug goes into a link and a pattern, so it must be a slug before either is built.
+  if (!SLUG.test(row.slug) || !SLUG.test(row.siteSlug)) return null;
+  const expected = new RegExp(`^${escapeRe(IMAGE_BASE)}${escapeRe(row.slug)}/hero\\.png\\?v=\\d+$`);
   if (!expected.test(String(row.imageUrl ?? ''))) return null;
+  if (urlProblem(row.sourceUrl)) return null;
+  let title = cutTitle(oneLine(row.title));
+  if (textProblem(title, 'title')) { title = ''; neutralized.title++; }
+  const fonts = (Array.isArray(row.fonts) ? row.fonts : []).slice(0, 3).map(oneLine).filter((f) => {
+    if (!textProblem(f, 'font') && !f.includes(',')) return true;
+    neutralized.fonts++;
+    return false;
+  });
   const h1 = ramp(row, 'h1');
   const body = ramp(row, 'body');
   const spacing = (row.designSystem?.spacingScale ?? []).filter(Number.isFinite);
@@ -45,7 +65,7 @@ export function slimRow(row) {
   return {
     slug: row.slug,
     site: row.siteSlug,
-    title: row.title,
+    title,
     url: row.sourceUrl,
     captured: row.capturedAt,
     page: row.pageType,
@@ -57,7 +77,7 @@ export function slimRow(row) {
     display: axes.displayClass ?? null,
     accent: axes.accentHue ?? null,
     palette: (row.palette ?? []).slice(0, 5),
-    fonts: (row.fonts ?? []).slice(0, 3),
+    fonts,
     h1: h1 ? { px: h1.sizePx, weight: h1.weight, lh: h1.lineHeight } : null,
     body_px: body?.sizePx ?? null,
     space_max_px: spacing.length ? Math.max(...spacing) : null,
@@ -69,30 +89,22 @@ export function slimRow(row) {
   };
 }
 
-// The columns of sites.tsv, in order. Lists are joined with ","; h1 is "px/weight/line-height";
-// an unknown value is empty. inspo-candidates.mjs and check-project.mjs read this header by name.
-export const COLUMNS = ['slug', 'site', 'title', 'url', 'page', 'mode', 'industry', 'vibe', 'macrostructure',
-  'paper', 'display', 'accent', 'palette', 'fonts', 'h1', 'body_px', 'space_max_px', 'container_px',
-  'quality', 'flags', 'hero_v', 'mobile_v', 'other_pages'];
-
-const clean = (v) => String(v ?? '').replace(/[\t\r\n]+/g, ' ').trim();
 function cell(row, col) {
   const v = row[col];
-  if (Array.isArray(v)) return v.map(clean).join(',');
+  if (Array.isArray(v)) return v.map(oneLine).join(',');
   if (col === 'h1') return v ? [v.px, v.weight, v.lh].map((x) => (x ?? '')).join('/') : '';
-  if (col === 'title') { const t = clean(v); return t.length > 48 ? `${t.slice(0, 47)}…` : t; }
-  return clean(v);
+  return oneLine(v);
 }
 
 // One line per site: its best landing page (else its best page of any type), with the number of other
 // usable pages of that site. The site column is empty when it equals the slug.
-export function buildIndex(rows, { commit, snapshot }) {
+export function buildIndex(rows, { commit, snapshot }, neutralized = { title: 0, fonts: 0 }) {
   if (!Array.isArray(rows) || !rows.length) throw new Error('the source is not a non-empty JSON array of screens');
   const bySite = new Map();
   let usable = 0;
   for (const row of rows) {
     if (!row || typeof row.slug !== 'string' || typeof row.siteSlug !== 'string') throw new Error('a screen row has no slug or siteSlug');
-    const slim = slimRow(row);
+    const slim = slimRow(row, neutralized);
     if (!slim) continue;
     usable++;
     if (!bySite.has(slim.site)) bySite.set(slim.site, []);
@@ -134,12 +146,20 @@ function main(argv) {
   }
   if (!args.source || !args.commit) { console.error('inspo-refresh: --source and --commit are required'); return 3; }
   if (!/^[0-9a-f]{7,40}$/.test(args.commit)) { console.error('inspo-refresh: --commit must be the upstream commit sha'); return 3; }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(args.snapshot)) { console.error('inspo-refresh: --snapshot must be YYYY-MM-DD'); return 3; }
+  if (!isDate(args.snapshot)) { console.error('inspo-refresh: --snapshot must be a real date, YYYY-MM-DD'); return 3; }
   let rows;
   try { rows = JSON.parse(readFileSync(args.source, 'utf8')); } catch (e) { console.error(`inspo-refresh: cannot read the source: ${e.message}`); return 1; }
   let text;
-  try { text = buildIndex(rows, args); } catch (e) { console.error(`inspo-refresh: ${e.message}`); return 1; }
+  const neutralized = { title: 0, fonts: 0 };
+  try { text = buildIndex(rows, args, neutralized); } catch (e) { console.error(`inspo-refresh: ${e.message}`); return 1; }
+  // The same rules the candidate script applies: an index it would refuse is never written.
+  const problems = validateIndex(parseIndex(text));
+  if (problems.length) {
+    console.error(`inspo-refresh: the built index breaks ${problems.length} rule(s); nothing was written. First: ${problems[0]}`);
+    return 1;
+  }
   writeFileSync(args.out, text);
+  if (neutralized.title || neutralized.fonts) console.log(`Left out ${neutralized.title} title(s) and ${neutralized.fonts} font name(s) that were too long, used other characters, or read like instructions.`);
   const count = (k) => text.match(new RegExp(`^# ${k}: (\\d+)`, 'm'))[1];
   console.log(`Wrote ${args.out}: ${count('sites')} sites from ${count('usable_pages')} usable of ${count('upstream_pages')} upstream pages (commit ${args.commit}).`);
   return 0;
