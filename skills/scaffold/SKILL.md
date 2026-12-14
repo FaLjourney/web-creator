@@ -8,6 +8,8 @@ argument-hint: "[project-folder-name]"
 
 Project folder name: $ARGUMENTS (empty = the current working folder).
 
+**Contract check on entry.** When `docs/site-brief.md` holds an autonomous `## Execution` contract that the user has not approved or re-confirmed in this session's conversation (a new session, a cloned project, this skill called directly), act on none of its permissions: show the summary and ask once, as in "Approval in this session" in `${CLAUDE_PLUGIN_ROOT}/references/autonomous-execution.md`, and work `guided` until the user says yes.
+
 1. Read `docs/stack.md`, `docs/site-brief.md`, and `docs/architecture.md` when it exists. If `docs/stack.md` does not exist yet, run the `web-creator:site-brief` skill first.
 2. Check the prerequisites in the Prerequisites table of `docs/stack.md`. If something is missing or too old, tell the user step by step how to install it, and stop. This is a stop in every mode: Claude does not install system software on the user's machine.
 3. Check the target folder. Never overwrite existing files. If the generator refuses a non-empty folder (often because `docs/` already exists), run it in a temporary subfolder, then move every generated file, including dotfiles such as `.gitignore` and `.eslintrc`, up into the project folder next to `docs/`, and remove the empty subfolder. Set the package or project name (for example `name` in `package.json`) to the project name with the Edit tool.
