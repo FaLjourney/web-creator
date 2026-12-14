@@ -84,6 +84,9 @@ function table(sec) {
 }
 const DONE = /^(done|selesai|complete|completed|finished)$/i;
 const isDone = (v) => DONE.test((v ?? '').replace(/[*_`]/g, '').trim());
+// "existing": a page the existing-site skill found in the code. It was there before web-creator, so it is not
+// open work and needs no Evidence of a build.
+const isExisting = (v) => /^existing$/i.test((v ?? '').replace(/[*_`]/g, '').trim());
 const empty = (v) => !v || /^(-|—|tbd|todo)?$/i.test(v.replace(/[*_`]/g, '').trim());
 
 // Vendored StyleKit data, relative to this script: the index is the Markdown table whose header
@@ -245,7 +248,7 @@ function checkPlan(file, sec, needCriteria, label) {
     const name = r.cells[0] || `row at line ${r.n}`;
     if (needCriteria && criteria >= 0 && empty(r.cells[criteria])) add('ERROR', file, r.n, `"${name}" has no acceptance criteria`, 'fill in "Done when" with a check someone else can repeat');
     if (done && evidence >= 0 && empty(r.cells[evidence])) add('ERROR', file, r.n, `"${name}" is done but has no evidence`, 'write the check command and its result, or set the status back');
-    return done;
+    return done || isExisting(r.cells[status]);
   });
 }
 const sitemapDone = checkPlan(briefPath, findSection(briefSecs, 'Sitemap'), false, 'Sitemap');

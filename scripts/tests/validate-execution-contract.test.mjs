@@ -460,3 +460,19 @@ test('the run log template has a Reconfirmed line, and a re-confirmation names a
     assert.match(run(dir).out, /ERROR [^\n]*does not name the fingerprint/);
   });
 });
+
+test('a freshly approved brief with "Architecture: not needed" ticked has not started the run (#57)', () => {
+  // site-brief writes this tick together with Brief when the user approves a site without a backend.
+  const approved = brief(EXAMPLE, { ticked: ['Brief', 'Architecture'] });
+  for (const s of [script, checkProject]) {
+    project({ 'docs/site-brief.md': approved }, (dir) => {
+      const { out } = run(dir, s);
+      assert.doesNotMatch(out, /the autonomous run has started/, out);
+      if (s === script) assert.match(out, /run not started/);
+    });
+  }
+  // The first real stage after it starts the run.
+  project({ 'docs/site-brief.md': brief(EXAMPLE, { ticked: ['Brief', 'Architecture', 'Scaffold'] }) }, (dir) => {
+    assert.match(run(dir).out, /ERROR [^\n]*the autonomous run has started but docs\/run-log\.md is missing/);
+  });
+});

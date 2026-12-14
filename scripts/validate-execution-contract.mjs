@@ -283,10 +283,14 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
   const energyValue = energyLine ? clean(energyLine.text.split(':').slice(1).join(':')) : '';
   const briefEnergy = !isPlaceholder(energyValue) ? energyValue.match(/^(calm|lively|cinematic)\b/i)?.[1]?.toLowerCase() : undefined;
   const ticked = new Set();
+  // "- [x] Architecture: not needed" is written when the brief is approved, for a site without a backend: it
+  // records a decision, not a stage that ran, so it does not start the run.
+  let archNotNeeded = false;
   for (const l of findSection(briefSecs, 'Progress')?.lines ?? []) {
     const m = l.text.match(/^\s*-\s*\[(x|X)\]\s*(.+)$/);
     const stage = m && STAGES.find((s) => startsWithWord(m[2], s));
     if (stage) ticked.add(stage);
+    if (stage === 'Architecture' && /not needed/i.test(m[2]) && !/\(or: not needed\)/i.test(m[2])) archNotNeeded = true;
   }
   const runLogPath = join(root, 'docs', 'run-log.md');
   const runLogExists = existsSync(runLogPath);
@@ -303,7 +307,7 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
     else mode = m;
   }
   const autonomous = mode === 'autonomous-preview' || mode === 'autonomous-production';
-  const runStarted = runLogExists || STAGES.slice(1).some((s) => ticked.has(s));
+  const runStarted = runLogExists || STAGES.slice(1).some((s) => ticked.has(s) && !(s === 'Architecture' && archNotNeeded));
 
   // Lines the checks cannot read. In an autonomous run they are errors: a permission written under another
   // label, or as a sentence in the section, would otherwise be approved without ever being checked.

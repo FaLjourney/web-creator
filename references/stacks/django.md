@@ -27,7 +27,7 @@
 | First admin | `python manage.py createsuperuser` |
 | Lint and format | `ruff check .` and `ruff format .` |
 | Test | `python manage.py test` or `pytest` with pytest-django |
-| Static assets for production | `python manage.py collectstatic` |
+| Production build | None; Django runs from source. For production, collect the static files with `python manage.py collectstatic` |
 | Production readiness check | `python manage.py check --deploy` |
 | Queue worker | Depends on the choice, for example `celery -A config worker` |
 

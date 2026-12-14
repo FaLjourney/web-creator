@@ -45,7 +45,7 @@ Short explanations for beginners:
 | Create a migration | `npx supabase migration new <name>` (SQL files in `supabase/migrations/`) |
 | Reapply all migrations and seed locally | `npx supabase db reset` |
 | Generate TypeScript types from the database | `npx supabase gen types typescript --local > src/types/database.ts` |
-| Application tests | Vitest (unit), Playwright (end-to-end) |
+| Test | Vitest (unit) and Playwright (end-to-end) for the application; the database tests are on the next row |
 | Database and RLS tests | `npx supabase test db` (pgTAP, files in `supabase/tests/`) |
 | Link to the online Supabase project | `npx supabase login`, then `npx supabase link --project-ref <ref>` (run by the user) |
 | Apply migrations online | `npx supabase db push` |

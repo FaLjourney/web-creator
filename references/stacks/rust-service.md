@@ -34,7 +34,7 @@ For pages, ordinary CRUD, sign-in, and checkout, Rust adds a second language, bu
 |---|---|
 | Create project | `cargo new <name>` |
 | Add a dependency | `cargo add <crate>`; check the needed features (for example Tokio runtime features and the SQLx Postgres driver) in the crate documentation |
-| Dev | `cargo run` (optionally `cargo watch` for automatic reload) |
+| Dev server | `cargo run` (optionally `cargo watch` for automatic reload) |
 | Production build | `cargo build --release` |
 | Format | `cargo fmt` |
 | Lint | `cargo clippy -- -D warnings` |

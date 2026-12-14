@@ -878,3 +878,25 @@ test('a fetched design.md names what allowed the fetch, and the contract must al
     assert.match(run(dir).out, /ERROR [^\n]*does not give an https URL, a date, a sha256 hash/);
   });
 });
+
+test('official paths pass: every stack guide copied as docs/stack.md, and existing pages on a taken-over site (#57)', () => {
+  const stacks = join(dirname(script), '..', 'references', 'stacks');
+  const guides = readdirSync(stacks).filter((f) => f.endsWith('.md') && f !== 'README.md' && !f.startsWith('_'));
+  assert.ok(guides.length >= 9, guides.join(', '));
+  for (const g of guides) {
+    withProject({ 'docs/stack.md': readFileSync(join(stacks, g), 'utf8') }, (dir) => {
+      assert.doesNotMatch(run(dir).out, /Commands table has no/, `${g} copied as the project's stack contract`);
+    });
+  }
+  // existing-site writes the routes it found with Status existing; they are not open work and need no Evidence.
+  const taken = BRIEF.replace('| Home | / | Hero, schedule, prices | public | done | build passed; responsive-check 3/3 |',
+    '| Home | / | Hero, schedule, prices | public | existing | |\n| Blog | /blog | Posts | public | existing | |\n| Promo | /promo | Offer | public | done | build passed; responsive-check 3/3 |');
+  withProject({ 'docs/site-brief.md': taken }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 0, out);
+    assert.doesNotMatch(out, /not done|has no evidence/);
+  });
+  withProject({ 'docs/site-brief.md': taken.replace('| Blog | /blog | Posts | public | existing |', '| Blog | /blog | Posts | public | in progress |') }, (dir) => {
+    assert.match(run(dir).out, /Pages and features is ticked but 1 item\(s\) are not done/);
+  });
+});
