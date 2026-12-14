@@ -322,7 +322,14 @@ Two exceptions were made before the gate: the StyleKit catalog in v0.29.2 and th
 
 A request for new scope that arrives before the gate (a catalog, reference data, an index, a skill, a profile, a stack, or a companion) is written here with its date and who asked for it, and is not worked on. Catalog requests are weighed only after scenario 21 has shown whether the catalogs that exist help.
 
-None yet.
+**2026-12-14, asked by the owner (FaL).** From a list of 30 Claude Code plugins and skills the owner shared, checked against this repository at v0.29.6 with v0.29.7 to v0.29.9 open: 12 were already taken in as patterns or companions (superpowers, impeccable, ponytail, and `frontend-design` from anthropics/skills) or are matched by web-creator's own stages (BMAD, GSD, mattpocock/skills, addyosmani/agent-skills, ui-ux-pro-max, taste-skill, andrej-karpathy-skills, claude-mem); 3 overlap in part and need nothing (gstack, archify, diagram-design); 10 are not website abilities. Four gaps remain, queued here, each with its source, the place it would go, and the evidence that would justify it:
+
+| Gap | Pattern or companion source | Where it would go | Evidence needed before it is weighed |
+|---|---|---|---|
+| Copy that reads as AI-written: a short list of tells, in English and in at least Indonesian, because the source covers English only | blader/humanizer (MIT), rewritten like the other patterns | "Voice and copy" in `references/content-and-assets.md`, and one item in the Content check of `audit-frontend` | An eval report or real build where the copy, not the look, is the failure |
+| A page-level conversion review before release, visibility in AI answer engines, and comparison pages; A/B tests, analytics, structured data, and site structure already exist | coreyhaines31/marketingskills (MIT) | The SEO and Design and UX sections of `audit-frontend`, and `content-and-assets` | A live site whose conversion or search results are the recorded problem; the answer-engine part has the weakest evidence |
+| Rendering a video from HTML and GSAP, as an alternative to Remotion for MG-24 | heygen-com/hyperframes (Apache-2.0), a companion | The Motion graphics rows of `companions.md`, and `motion-formats.md` | A brief that needs a rendered video, where Remotion's license or setup is the obstacle |
+| A read-only code graph for surveying a large existing codebase | Graphify or Egonex-AI/Understand-Anything, a companion | `companions.md`, and "Survey, read-only" in `existing-site` | An `existing-site` run where the read-only survey missed or could not cover part of the codebase |
 
 ## 12. Risks
 
