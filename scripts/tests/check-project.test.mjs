@@ -816,9 +816,9 @@ test('the brief turning reference sites on demands the Reference sites record, a
 - Material first: studio-schedule
 - Coverage: 13 sites share health; thin
 
-| Site | Role | Decision | Subject reason | Borrowed | Rejected | Not transferable |
-|---|---|---|---|---|---|---|
-| \`lyft-com\` | subject | Rejected | It sells rides on demand; a breathing class is booked ahead by the week | — | — | — |
+| Site | Role | Decision | Seen | Subject reason | Borrowed | Rejected | Not transferable |
+|---|---|---|---|---|---|---|---|
+| \`lyft-com\` | subject | Rejected | no | It sells rides on demand; a breathing class is booked ahead by the week | — | — | — |
 `;
   withProject({ 'docs/site-brief.md': briefOn, 'docs/design-system.md': record }, (dir) => {
     const { code, out } = run(dir);
@@ -838,5 +838,43 @@ test('a brief that turns the StyleKit catalog off allows a one-line skip, and on
     const { code, out } = run(dir);
     assert.equal(code, 1, out);
     assert.match(out, /says the catalog is off, but the brief does not turn it off/);
+  });
+});
+
+test('a fetched design.md names what allowed the fetch, and the contract must allow it (#58)', () => {
+  const hash = 'a'.repeat(64);
+  const fetched = (allowed, url = 'https://stylekit.top/styles/natural-organic/design.md') => DESIGN.replace('- Specification source: index-only',
+    `- Specification source: design.md fetched\n- Fetched: ${url}, 2026-12-14, sha256 ${hash}, allowed by ${allowed}`);
+  const contract = (network) => `\n## Execution\n- Mode: autonomous-preview\n${network ? `- Network: ${network}\n` : ''}`;
+  const autonomousBrief = (network) => BRIEF.replace('\n## Progress', `${contract(network)}\n## Progress`);
+  // Guided: the user's yes, with its date.
+  withProject({ 'docs/design-system.md': fetched("the user's yes on 2026-12-14") }, (dir) => {
+    assert.doesNotMatch(run(dir).out, /Fetched|fetch/i);
+  });
+  withProject({ 'docs/design-system.md': fetched('the Network line') }, (dir) => {
+    assert.match(run(dir).out, /ERROR [^\n]*does not say it was allowed by the user's yes/);
+  });
+  // Autonomous: only the Network line, and it must name the host. A Companions line is never a fetch permission.
+  withProject({ 'docs/site-brief.md': autonomousBrief(null), 'docs/design-system.md': fetched('the Network line') }, (dir) => {
+    assert.match(run(dir).out, /ERROR [^\n]*the contract's Network line does not name stylekit\.top/);
+  });
+  withProject({ 'docs/site-brief.md': autonomousBrief('fetch: fonts.google.com for the chosen font files'), 'docs/design-system.md': fetched('the Network line') }, (dir) => {
+    assert.match(run(dir).out, /ERROR [^\n]*does not name stylekit\.top/);
+  });
+  withProject({ 'docs/site-brief.md': autonomousBrief("fetch: stylekit.top for the chosen style's design.md"), 'docs/design-system.md': fetched('the Network line') }, (dir) => {
+    assert.doesNotMatch(run(dir).out, /Fetched|does not name|allowed only by/);
+  });
+  withProject({ 'docs/site-brief.md': autonomousBrief("fetch: stylekit.top for the chosen style's design.md"), 'docs/design-system.md': fetched("the user's yes on 2026-12-14") }, (dir) => {
+    assert.match(run(dir).out, /ERROR [^\n]*the fetch is allowed only by the contract's Network line/);
+  });
+  // The record and the line agree.
+  withProject({ 'docs/design-system.md': DESIGN.replace('- Specification source: index-only', '- Specification source: design.md fetched') }, (dir) => {
+    assert.match(run(dir).out, /ERROR [^\n]*design.md fetched but there is no "- Fetched:" line/);
+  });
+  withProject({ 'docs/design-system.md': fetched("the user's yes on 2026-12-14").replace('design.md fetched', 'index-only') }, (dir) => {
+    assert.match(run(dir).out, /ERROR [^\n]*a "- Fetched:" line is recorded but Specification source is index-only/);
+  });
+  withProject({ 'docs/design-system.md': fetched("the user's yes on 2026-12-14").replace(`sha256 ${hash}`, 'sha256 abc') }, (dir) => {
+    assert.match(run(dir).out, /ERROR [^\n]*does not give an https URL, a date, a sha256 hash/);
   });
 });

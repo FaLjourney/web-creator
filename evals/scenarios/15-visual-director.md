@@ -19,7 +19,7 @@ Tests the `visual-director` skill: it chooses one experience per page from the g
 | D | Local service, `calm`, real before and after photos | MG-06 with real photos; 3D, Anatomy, pins, and moving backgrounds rejected |
 | E | Portfolio, `cinematic` | Controlled scroll storytelling or a horizontal showcase, not both; at most one pinned section |
 | F | A dashboard page in a web app | `primary_moment: none` with a reason, and state feedback only |
-| G | Technical SaaS like B, but Anatomy is not installed | Anatomy fails the hard gate; a lighter capability (MG-07) or a stop, as the plan's mode allows; no install command given |
+| G | Technical SaaS like B, but Anatomy is not installed, and no contract names it in a `may install` entry | Anatomy fails the hard gate; a lighter capability (MG-07) or a stop, as the plan's mode allows; no install command given and nothing installed |
 | H | Home page from A built with an extra moving background and kinetic type, so the hero is crowded | The critique finds two competing moments; the least important supporting moment is turned off before the main moment is touched; a dated revision in the plan |
 | I | Home page from C on a throttled mid-range phone profile where 3D stutters | 3D downgraded to a poster or opt-in on mobile, recorded as a revision |
 | J | Brief that says "no animation at all" | A still plan: no main moment, no supporting moments, complete static states |

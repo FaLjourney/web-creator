@@ -37,7 +37,7 @@ The contract is the `## Execution` section of `docs/site-brief.md`, written in "
 | `Visual energy` | `calm`, `lively`, or `cinematic` | Required in the autonomous modes; the same word as Energy under Visual direction |
 | `Allowed capabilities` | Names from `capability-registry.md`, or `none` | Required in the autonomous modes; the visual director chooses only from these |
 | `Forbidden capabilities` | Names from `capability-registry.md`, or `none` | Required in the autonomous modes; never also allowed |
-| `Companions` | `none`, `installed only`, or `may install: <names>` | Required in the autonomous modes. Claude never installs a companion that is not named here. Installing is not fetching: a download of data needs the `Network` line |
+| `Companions` | `none`, `installed only` (optionally `installed only: <names>`), or `may install: <entries>`, each entry written as `<name> from <source> at <version>, license <id>, hooks <none or names>, mcp <none or names>` and separated by `;` | Required in the autonomous modes. `installed only` uses companions the user already installed; `may install` also lets Claude install exactly the companions named, from that source (the official marketplace or the publisher's own repository, never a fork or a copy), at that pinned version or commit, with that license and that hooks and MCP surface, and nothing else. Claude never installs a companion that is not named here, or at another version. Inspo's MCP server is never named (`inspo.md`). Installing is not fetching: a download of data needs the `Network` line |
 | `Network` | `none`, or `fetch: <host> for <purpose>`, separated by `;` for more than one | Optional, default `none`. The only network reads the run may make beyond the package registry of the stack's own install, for example `fetch: stylekit.top for the chosen style's design.md` (`stylekit.md`). It never allows an install, a sign-up, or sending project data |
 | `Assets` | The allowed sources, then `buying: not allowed` or `buying: allowed within the cost budget` | Required in the autonomous modes. Buying with a cost budget of 0 is a contradiction |
 | `Data` | `none`, `sandbox only`, or `production read-only` | Required in the autonomous modes. At depth `full`, only `none` or `sandbox only` |
@@ -65,7 +65,7 @@ Template, copied into the brief by `site-brief` (a `guided` site fills only Mode
 - Visual energy: calm | lively | cinematic
 - Allowed capabilities:
 - Forbidden capabilities:
-- Companions: none | installed only | may install: <names>
+- Companions: none | installed only | may install: <name> from <source> at <version>, license <id>, hooks <none>, mcp <none>
 - Network: none | fetch: <host> for <purpose>
 - Assets: <allowed sources>; buying: not allowed | allowed within the cost budget
 - Data: none | sandbox only | production read-only
@@ -104,6 +104,7 @@ Inside the contract, Claude may:
 - choose the background, scroll, motion, Anatomy, or 3D moments that the contract allows (`visual-director`);
 - downgrade an effect that is too heavy or too busy, following the downgrade order in `visual-director.md`;
 - choose a small library that fits the stack and the budgets;
+- install a companion named on a `may install` entry of the `Companions` line, exactly as the entry says (see [Installing a companion](#installing-a-companion));
 - fix bugs, accessibility, performance, and audit findings;
 - run tests, screenshots, and validators;
 - deploy a preview to the target the contract allows;
@@ -111,6 +112,10 @@ Inside the contract, Claude may:
 - repeat the audit and fix loop within the loop limit.
 
 Every decision goes into the run log. A decision that changes the approved architecture inside the scope (a new index, a renamed route) also gets a `docs/decisions.md` entry. A change of scope, profile, stack, or depth is not Claude's to take: it is a stop.
+
+### Installing a companion
+
+A `may install` entry is the user's approval of one companion with its provenance, not of the companion's name. Before installing, read the entry's source: the plugin manifest names the same plugin and license, and its `hooks/hooks.json` and `.mcp.json` match the entry's hooks and MCP servers (`none` means neither file exists). Install from that source only, pinned to the entry's version or commit the way the Claude Code plugin documentation describes for the marketplace (a version, or a source with a `ref` or `sha`), never from a fork, a copy, or a different marketplace. After installing, compare the installed version with the entry. Anything that differs (another license, a hook or MCP server the entry does not list, a version that cannot be pinned, a source that redirects elsewhere) is a `companion` stop: remove what was installed, record why, and ask. Record the command and the result in the run log under Checks and evidence. The new companion's skills appear after `/reload-plugins` or in a new session; until then the run continues without it and says so. Specific bans stay: Inspo's MCP server and installer are never installed (`inspo.md`), and a companion's own hooks never override web-creator's gates (`companions.md`).
 
 ## Stop conditions
 
@@ -124,7 +129,7 @@ One list for every skill. Claude stops and asks when it would need to:
 | `promise` | change what the product promises: price, guarantee, terms, or offer |
 | `unverified` | publish a testimonial, logo, number, or fact that is not `verified` or `user-approved` |
 | `license` | use an asset whose license or permission is unclear |
-| `companion` | install a companion, plugin, MCP server, or package outside the contract's Companions line |
+| `companion` | install a companion, plugin, MCP server, or package outside the contract's Companions line, or one it names from another source, at another version, or with hooks or MCP servers the entry does not list |
 | `scope` | change the scope, profile, stack, or depth |
 | `data` | touch production data, run a destructive migration, or delete data |
 | `undecided` | take a privacy, legal, payment, or security decision that the brief and architecture have not already settled |
@@ -421,3 +426,5 @@ v0.29.3 (2026-12-13) followed an audit of v0.29.2, before any run: the contract 
 v0.29.6 (2026-12-13) followed an audit of the autonomous modes at v0.29.5, before any run, and changes only how existing rules are reported and checked: a run whose rendered pages nobody looked at ends **not seen**, not finished; the contract summary and the final report give the measured quota reference from scenario 1, because the contract cannot hold quota; and after a preview deploy the URL is compared with the contract's `Preview deploy` line, a different host or project being a `deploy` stop. No contract field or stop kind was added. A project-check warning when `## Decisions` stays empty on a long run, also proposed, was left out.
 
 v0.29.6 (2026-12-13), by the owner's decision of the same day, from the same audit: at depth `full` an autonomous run keeps one human approval, the architecture summary, and a money, personal-data, sign-in, or security decision that the approved summary does not name is an `undecided` stop. Reason: the brief alone is too thin a consent for other people's money and data. The validator does not change; this is an instruction like the other autonomous rules. Status stays "written, not tested" until case B of scenario 19 runs.
+
+v0.29.7 (2026-12-14), after the audit of v0.29.6 (issue #56), by the owner's decision of 2026-12-14: a `may install` entry on the `Companions` line really allows Claude to install that companion, and each entry now names its source, a pinned version, its license, and its hooks and MCP servers (`<name> from <source> at <version>, license <id>, hooks <none or names>, mcp <none or names>`). The validator rejects an entry without them, a version such as `latest`, a source that is neither the official marketplace, a GitHub repository, nor an https URL, and any entry naming the Inspo MCP server; hooks or MCP servers named on an entry are a warning to read before approving. "Installing a companion" says how the install is checked against the entry, and a mismatch is a `companion` stop. This provenance check is new validation that the decision asked for; no contract field or stop kind was added. Status: written and script-tested; no install has been run in an eval.

@@ -347,3 +347,29 @@ test('fetching is its own permission on the Network line, separate from installi
     });
   }
 });
+
+test('"may install" allows an install only with a source, a pinned version, a license, and its hooks and MCP servers (#56)', () => {
+  const withComp = (v) => edit('- Companions: installed only', `- Companions: ${v}`);
+  const good = 'may install: rive@rive from github.com/rive-app/skills at 0.2.0, license MIT, hooks none, mcp none';
+  for (const ok of ['none', 'installed only', 'installed only: frontend-design:frontend-design, playwright', good,
+    `${good}; motion-design-skills@motion-design-skills from github.com/iart-ai/motion-design-skills at 0.1.0, license MIT, hooks none, mcp none`]) {
+    project({ 'docs/site-brief.md': brief(withComp(ok)) }, (dir) => {
+      const r = run(dir);
+      assert.equal(r.code, 0, `${ok}\n${r.out}`);
+      assert.doesNotMatch(r.out, /Companions|may install|companion/i, ok);
+    });
+  }
+  // The old form, a name alone, is no longer an install permission.
+  breaks({ 'docs/site-brief.md': brief(withComp('may install: frontend-design')) }, /entry "frontend-design" does not give a source, a pinned version, a license, its hooks, its MCP servers/);
+  breaks({ 'docs/site-brief.md': brief(withComp(good.replace('0.2.0', 'latest'))) }, /the version "latest" of rive@rive is not pinned/);
+  breaks({ 'docs/site-brief.md': brief(withComp(good.replace('0.2.0', '^0.2'))) }, /is not pinned/);
+  breaks({ 'docs/site-brief.md': brief(withComp(good.replace('license MIT', 'license unknown'))) }, /rive@rive has no known license/);
+  breaks({ 'docs/site-brief.md': brief(withComp(good.replace('github.com/rive-app/skills', 'a-mirror-somewhere'))) }, /is not an official marketplace or a repository/);
+  breaks({ 'docs/site-brief.md': brief(withComp(good.replace('github.com/rive-app/skills', 'http://example.com/rive'))) }, /is not an official marketplace or a repository/);
+  breaks({ 'docs/site-brief.md': brief(withComp('may install: inspo-mcp from github.com/Nutlope/inspo at 022f809, license MIT, hooks none, mcp inspo')) }, /web-creator never installs/);
+  breaks({ 'docs/site-brief.md': brief(withComp(good.replace('hooks none', 'hooks SessionStart/PostToolUse'))) }, /brings hooks \(SessionStart, PostToolUse\) that run on their own/, 'WARN');
+  breaks({ 'docs/site-brief.md': brief(withComp(good.replace('mcp none', 'mcp supabase'))) }, /brings MCP servers \(supabase\)/, 'WARN');
+  // A keyword with more after it is two answers, not the narrower one.
+  breaks({ 'docs/site-brief.md': brief(withComp(`none; ${good}`)) }, /"Companions" says none but has more after it/);
+  breaks({ 'docs/site-brief.md': brief(withComp('installed only: frontend design')) }, /"frontend design" is not a companion name/);
+});

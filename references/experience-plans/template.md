@@ -23,6 +23,12 @@ profile: landing-page
 execution_mode: guided          # guided | autonomous-preview | autonomous-production; the same as the brief's Execution mode
 energy: lively                  # calm | lively | cinematic, the same word as the brief
 primary_goal: "One sentence: what the visitor must understand or do."
+style_constraints:              # optional; written by visual-director for design-system's catalog choice ("style_constraints" in ../visual-director.md)
+  temperatures: [warm, calm]
+  energy_ceiling: lively        # never above energy
+  forbidden_color_behavior: [neon-dark]
+  forbidden_texture: [grain]
+  conflicts: [busy-texture-vs-explanatory-moment]
 
 primary_moment:
   capability: motion-graphics   # a capability from the registry, or none
