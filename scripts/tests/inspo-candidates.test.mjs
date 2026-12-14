@@ -303,3 +303,12 @@ test('refresh drops a row whose slug or address cannot be trusted, leaves out in
     assert.match(bad.stderr, /real date/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('an unknown option or an option without its value means the script could not run: exit 3, as in lib/cli.mjs (#66)', () => {
+  const unknown = spawnSync(process.execPath, [script, '--querry', 'docs/reference-query.json'], { encoding: 'utf8' });
+  assert.equal(unknown.status, 3, unknown.stderr);
+  assert.match(unknown.stderr, /unknown option "--querry"/);
+  const missing = spawnSync(process.execPath, [script, '--query'], { encoding: 'utf8' });
+  assert.equal(missing.status, 3, missing.stderr);
+  assert.match(missing.stderr, /option --query needs a value/);
+});

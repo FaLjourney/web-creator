@@ -175,3 +175,26 @@ test('the result is recomputed from units and rates, and the design follows dire
   withDoc(down(6000), (dir) => { const { out } = run(dir); assert.match(out, /6000 per variant is too few to detect a 20 % decrease from 0\.05 \(about 6745 needed\)/); });
   withDoc(down(6745, '1.2'), (dir) => { const { out } = run(dir); assert.match(out, /a 120 % decrease from 0\.05 aims at a rate of -0\.01, which is not between 0 and 1/); });
 });
+
+test('a named method never skips the recompute, and a ship needs every guardrail and one comparison per variant (#59)', () => {
+  // The fabricated narrow interval of #37, now with a method named: still recomputed from units and rates.
+  const withMethod = (doc) => edit('      notes: "Sample ratio', '      method: bootstrap\n      notes: "Sample ratio', doc);
+  breaks('          ci_low: 0.0022\n          ci_high: 0.011\n', '          ci_low: 0.006\n          ci_high: 0.0072\n',
+    /comparison no-card has the interval 0\.006 to 0\.0072, but the units and rates give 0\.0066 \(0\.0022 to 0\.011\)/, 'ERROR', withMethod(TEMPLATE));
+  // Without rates, a method cannot carry a ship decision.
+  breaks('      rates:\n        control: 0.042\n        no-card: 0.0486\n', '', /EXP-001 ships on comparison no-card, whose interval the units and rates cannot recompute/, 'ERROR', withMethod(TEMPLATE));
+  // A planned guardrail without its outcome blocks ship; it stays a warning for other decisions.
+  const noSpam = (doc) => edit('        - metric: "spam sign-ups"\n          outcome: ok\n', '', doc);
+  breaks('    decision: ship\n', '    decision: ship\n', /guardrail "spam sign-ups" has no outcome, and the experiment ships/, 'ERROR', noSpam(TEMPLATE));
+  breaks('    decision: ship\n', '    decision: iterate\n', /guardrail "spam sign-ups" has no outcome/, 'WARN', noSpam(TEMPLATE));
+  // A third variant without its comparison, and a variant compared twice.
+  const three = edit('        change: "Note \'No credit card needed\' under the button, phone field removed"\n',
+    '        change: "Note \'No credit card needed\' under the button, phone field removed"\n      - id: short-form\n        change: "Phone field removed, no note"\n')
+    .replace('    split:\n      - 50\n      - 50\n    baseline_rate: 0.042', '    split:\n      - 34\n      - 33\n      - 33\n    baseline_rate: 0.042');
+  withDoc(three, (dir) => assert.match(run(dir).out, /ERROR [^\n]*EXP-001: variant short-form has no comparison with the control/));
+  const twice = '        - variant: no-card\n          difference: 0.0066\n          ci_low: 0.0022\n          ci_high: 0.011\n';
+  breaks(twice, twice + twice, /EXP-001: variant no-card has 2 comparisons/);
+  // alpha or power written as text is an error, not the default.
+  breaks('    baseline_rate: 0.042\n', '    alpha: "0.05"\n    baseline_rate: 0.042\n', /EXP-001: alpha "0\.05" is not a number/);
+  breaks('    baseline_rate: 0.042\n', '    power: high\n    baseline_rate: 0.042\n', /EXP-001: power "high" is not a number/);
+});

@@ -28,7 +28,7 @@ import { checkExperiments } from './validate-experiments.mjs';
 import { checkExecution, contractPermissions, fetchPermission } from './validate-execution-contract.mjs';
 import { checkExperiencePlan } from './validate-experience-plan.mjs';
 import { checkReferenceSites } from './validate-reference-sites.mjs';
-import { cliArgs, exitOnCrash, isDate, listProjectFiles, redact, SECRETS, startsWithWord, tableCells } from './lib/cli.mjs';
+import { cliArgs, exitOnCrash, isDate, LABELLED_SECRET, listProjectFiles, redact, SECRETS, startsWithWord, tableCells } from './lib/cli.mjs';
 import { sameDirectionReasons } from './lib/stylekit.mjs';
 
 exitOnCrash('check-project');
@@ -84,6 +84,9 @@ function table(sec) {
 }
 const DONE = /^(done|selesai|complete|completed|finished)$/i;
 const isDone = (v) => DONE.test((v ?? '').replace(/[*_`]/g, '').trim());
+// "existing": a page the existing-site skill found in the code. It was there before web-creator, so it is not
+// open work and needs no Evidence of a build.
+const isExisting = (v) => /^existing$/i.test((v ?? '').replace(/[*_`]/g, '').trim());
 const empty = (v) => !v || /^(-|—|tbd|todo)?$/i.test(v.replace(/[*_`]/g, '').trim());
 
 // Vendored StyleKit data, relative to this script: the index is the Markdown table whose header
@@ -245,7 +248,7 @@ function checkPlan(file, sec, needCriteria, label) {
     const name = r.cells[0] || `row at line ${r.n}`;
     if (needCriteria && criteria >= 0 && empty(r.cells[criteria])) add('ERROR', file, r.n, `"${name}" has no acceptance criteria`, 'fill in "Done when" with a check someone else can repeat');
     if (done && evidence >= 0 && empty(r.cells[evidence])) add('ERROR', file, r.n, `"${name}" is done but has no evidence`, 'write the check command and its result, or set the status back');
-    return done;
+    return done || isExisting(r.cells[status]);
   });
 }
 const sitemapDone = checkPlan(briefPath, findSection(briefSecs, 'Sitemap'), false, 'Sitemap');
@@ -344,6 +347,8 @@ for (const f of files) {
   const lines = buf.toString('utf8').split(/\r?\n/);
   const isExample = f.endsWith('.env.example');
   const inDocs = rel(f).startsWith('docs/');
+  // The brief (with its contract) and the run log also get the labelled-value pattern, as in the contract validator.
+  const patterns = ['docs/site-brief.md', 'docs/run-log.md'].includes(rel(f)) ? [...SECRETS, LABELLED_SECRET] : SECRETS;
   lines.forEach((t, i) => {
     for (const kind of ['content', 'shortcut']) {
       if (!t.includes(`TODO(${kind})`) || inDocs) continue;
@@ -358,9 +363,9 @@ for (const f of files) {
         if (!remote.has(host)) remote.set(host, { f, n: i + 1 });
       }
     }
-    for (const [re, label] of SECRETS) {
+    for (const [re, label] of patterns) {
       const m = t.match(re);
-      if (m) add('ERROR', f, i + 1, `possible ${label}: ${m[0].slice(0, 8)}...`, 'move it to an environment variable that is not committed, and rotate the key if it was ever committed');
+      if (m) { add('ERROR', f, i + 1, `possible ${label}: ${m[0].slice(0, 8)}...`, 'move it to an environment variable that is not committed, and rotate the key if it was ever committed'); break; }
     }
     for (const jwt of t.matchAll(/eyJ[A-Za-z0-9_-]{8,}\.(eyJ[A-Za-z0-9_-]{8,})\.[A-Za-z0-9_-]{8,}/g)) {
       let role = '';

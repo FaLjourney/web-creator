@@ -224,6 +224,8 @@ export function checkExperiments(root, { today } = {}) {
     if (!split || !split.every(num) || split.length !== variants.length) add('ERROR', path, at('split'), `${name}: split must list one share per variant`, 'for example 50 and 50, in the order of the variants');
     else if (split.some((x) => x <= 0 || x >= 100)) add('ERROR', path, at('split'), `${name}: split ${split.join('/')} has a share that is not between 0 and 100`, 'give every variant a positive share; the shares add up to 100');
     else if (Math.abs(split.reduce((s, x) => s + x, 0) - 100) > 0.001) add('ERROR', path, at('split'), `${name}: split adds up to ${split.reduce((s, x) => s + x, 0)}, not 100`, 'write percentages that add up to 100');
+    // A value that is written but not a number is an error, not a silent fall back to the default.
+    for (const k of ['alpha', 'power']) if (filled(e[k]) && !num(e[k])) add('ERROR', path, at(k), `${name}: ${k} "${e[k]}" is not a number`, `write a number, or leave ${k} out for the default (${k === 'alpha' ? 0.05 : 0.8})`);
     const alpha = num(e.alpha) ? e.alpha : 0.05;
     const power = num(e.power) ? e.power : 0.8;
     if (!(alpha > 0 && alpha < 0.5)) add('ERROR', path, at('alpha'), `${name}: alpha ${e.alpha} is not between 0 and 0.5`, 'use 0.05 unless the owner chose otherwise');
@@ -285,11 +287,24 @@ export function checkExperiments(root, { today } = {}) {
         if (isMap(r.rates)) for (const [k, x] of Object.entries(r.rates)) if (!num(x) || x < 0 || x > 1) add('ERROR', path, at(`result.rates.${k}`), `${name}: rate for ${k} must be between 0 and 1`, 'write the rate, not a percentage');
         const comps = Array.isArray(r.comparisons) ? r.comparisons : [];
         if (!comps.length) add('ERROR', path, at('result'), `${name}: result has no comparisons`, 'write each variant against the control with difference, ci_low, and ci_high');
+        else {
+          // One comparison per variant against the control: a missing one hides a variant's result, and a second
+          // one lets a decision pick the interval it likes.
+          const named = comps.filter(isMap).map((c) => String(c.variant));
+          for (const v of vids.slice(1)) {
+            const n = named.filter((x) => x === v).length;
+            if (n === 0) add('ERROR', path, at('result.comparisons'), `${name}: variant ${v} has no comparison with the control`, 'write one comparison per variant, also for a variant that lost');
+            else if (n > 1) add('ERROR', path, at('result.comparisons'), `${name}: variant ${v} has ${n} comparisons`, 'keep one comparison per variant, computed once from the planned analysis');
+          }
+        }
+        // Units and rates are the evidence; when they are written, every interval is recomputed from them, whatever
+        // result.method says, so naming a method cannot carry an interval the data does not support.
+        const recomputable = (v) => [r.units?.[vids[0]], r.units?.[v], r.rates?.[vids[0]], r.rates?.[v]].every(num);
         for (const c of comps) {
           if (!isMap(c) || !vids.slice(1).includes(String(c.variant))) { add('ERROR', path, at('result.comparisons'), `${name}: a comparison names no known variant`, `use one of ${vids.slice(1).join(', ')}`); continue; }
           if (![c.difference, c.ci_low, c.ci_high].every(num)) add('ERROR', path, at('result.comparisons'), `${name}: comparison ${c.variant} needs difference, ci_low, and ci_high as numbers`, 'write the absolute difference and its interval (references/experiment-analysis.md)');
           else if (!(c.ci_low <= c.difference && c.difference <= c.ci_high)) add('ERROR', path, at('result.comparisons'), `${name}: comparison ${c.variant} has its difference outside its interval`, 'recompute the interval');
-          else if (!filled(r.method)) {
+          else {
             // Recompute the difference and its interval from the written units and rates, so an interval that is
             // narrower or shifted from what the data supports cannot carry a decision.
             const [n1, n2] = [r.units?.[vids[0]], r.units?.[String(c.variant)]];
@@ -302,13 +317,15 @@ export function checkExperiments(root, { today } = {}) {
               const shown = `${round(ci.difference)} (${round(ci.low)} to ${round(ci.high)}${comparisons > 1 ? `, alpha ${alpha}/${comparisons}` : ''})`;
               if (Math.abs(c.difference - ci.difference) > tol) add('ERROR', path, at('result.comparisons'), `${name}: comparison ${c.variant} says ${c.difference}, but the units and rates give ${shown}`, 'recompute with differenceInterval in this script (references/experiment-analysis.md)');
               else if (c.ci_high - c.ci_low < width * 0.8 || Math.abs(c.ci_low - ci.low) > tol || Math.abs(c.ci_high - ci.high) > tol) add('ERROR', path, at('result.comparisons'), `${name}: comparison ${c.variant} has the interval ${c.ci_low} to ${c.ci_high}, but the units and rates give ${shown}`, 'recompute the interval; a narrower interval than the data supports is not evidence');
-            } else add('WARN', path, at('result'), `${name}: comparison ${c.variant} cannot be recomputed`, 'write units and rates for the control and each variant, or name the method in result.method when the metric is not a rate');
+            } else add('WARN', path, at('result'), `${name}: comparison ${c.variant} cannot be recomputed`, 'write units and rates for the control and each variant; a method named in result.method does not replace them');
           }
         }
         const outcomes = Array.isArray(r.guardrails) ? r.guardrails.filter(isMap) : [];
         for (const g of outcomes) if (!OUTCOMES.includes(g.outcome)) add('ERROR', path, at('result.guardrails'), `${name}: guardrail "${g.metric ?? '?'}" has outcome "${g.outcome ?? ''}"`, `use ${OUTCOMES.join(', ')}`);
         const planned = Array.isArray(e.guardrails) ? e.guardrails.filter(filled).map(String) : [];
-        for (const g of planned) if (!outcomes.some((o) => String(o.metric ?? '').trim() === g.trim())) add('WARN', path, at('result.guardrails'), `${name}: guardrail "${g}" has no outcome`, 'record ok, harmed, or not-measured for every planned guardrail');
+        const unreported = planned.filter((g) => !outcomes.some((o) => String(o.metric ?? '').trim() === g.trim()));
+        const shipping = e.status === 'decided' && e.decision === 'ship';
+        for (const g of unreported) add(shipping ? 'ERROR' : 'WARN', path, at('result.guardrails'), `${name}: guardrail "${g}" has no outcome${shipping ? ', and the experiment ships' : ''}`, shipping ? 'record ok, harmed, or not-measured for every planned guardrail before shipping; an unreported guardrail is not a safe one' : 'record ok, harmed, or not-measured for every planned guardrail');
 
         if (e.status === 'decided') {
           if (!DECISIONS.includes(e.decision)) add('ERROR', path, at('decision'), `${name}: decision ${filled(e.decision) ? `"${e.decision}" is not known` : 'is missing'}`, `use ${DECISIONS.join(', ')}`);
@@ -317,6 +334,7 @@ export function checkExperiments(root, { today } = {}) {
             const up = (e.direction ?? 'increase') === 'increase';
             const wins = comps.filter((c) => isMap(c) && [c.ci_low, c.ci_high].every(num) && (up ? c.ci_low > 0 : c.ci_high < 0));
             if (comps.length && !wins.length) add('ERROR', path, at('decision'), `${name} ships, but no comparison's interval excludes zero in the wanted direction`, 'an interval that includes zero is not a win: decide inconclusive, iterate, or kill');
+            for (const c of wins) if (!recomputable(String(c.variant))) add('ERROR', path, at('decision'), `${name} ships on comparison ${c.variant}, whose interval the units and rates cannot recompute`, 'write units and rates for the control and the variant; a win is checked from the data, never taken from result.method');
             const base = r.rates?.[vids[0]];
             for (const c of wins) {
               const rel = num(base) && base > 0 && num(c.difference) ? Math.abs(c.difference) / base : null;

@@ -178,7 +178,7 @@ Payments always go through one interface with one adapter per provider (Xendit a
 
 ## 5. Skills and agents, and when to use each
 
-Run a skill by typing its command. Claude can also pick any skill except `deploy` on its own when your request fits it.
+Run a skill by typing its command. Claude can also pick any skill except `deploy` on its own when your request fits it, but how well it picks depends on the model (see "Which skill runs depends on the model" in [Limitations](#11-limitations)), so name the skill when it matters.
 
 | Skill | Use it when |
 |---|---|
@@ -460,7 +460,7 @@ On macOS or Linux, drop `cmd /c`. The version is pinned (0.4.6 was the latest wh
 These rules are built into the skills.
 
 - It never asks for, shows, or types passwords, API keys, or tokens in the chat. You sign in to services yourself, and secret values go only into environment variables that you fill in.
-- It does not deploy to production, buy a domain, or set production payment keys without your explicit approval. `deploy` only runs when you call it, and always does a preview first. The exceptions are the preview of an autonomous run, which Claude deploys only to the host and project named in the contract you approved, never with a production flag and never to your domain, and, in `autonomous-production`, the production deploy you ask Claude for, only to the target in the contract, with its backup and rollback.
+- It does not deploy to production, buy a domain, or set production payment keys without your explicit approval. `deploy` only runs when you call it, and in a guided run it deploys a preview before production. The exceptions are the preview of an autonomous run, which Claude deploys only to the host and project named in the contract you approved, never with a production flag and never to your domain, and, in `autonomous-production`, the production deploy you ask Claude for, only to the target in the contract, with its backup and rollback.
 - It does not install plugins, MCP servers, Blender add-ons, or system packages for you. It tells you what would help and continues without it. The one exception is a companion you named in a `may install` entry of an approved autonomous contract, with its source, pinned version, license, and hooks and MCP servers: Claude installs exactly that and stops when anything differs. Inspo's MCP server is never installed.
 - Other plugins' hooks do not override these rules. If another plugin injects an instruction such as "start immediately without questions" or reports design findings after each edit, Claude keeps the brief and approval steps, shows design findings to you as suggestions, and tells you once which plugin's instruction it set aside. It cannot turn those hooks off; if they keep getting in the way, disable that plugin for the project in `/plugin`.
 - It writes and changes files with its file tools, not shell commands, so your diff view and safety hooks see every change, and it keeps logs and temporary files inside the project folder.
@@ -506,7 +506,7 @@ Use these steps after changing the plugin, or to check that an install works. Re
    Try both stack paths: answer "pick for me" in one session, and name your own stack (for example Laravel) in another to make sure your choice is used. For the optional paths, say "the design is in Figma" (with a frame link) or "the design is in FigCraft" (with a file and frame name), or ask for one 3D element and run `/web-creator:add-3d`. Without the MCP server, Claude should explain the other options rather than stop.
 5. When editing plugin files while a session is running, run `/reload-plugins`. It reloads the changes without a restart and prints one `Reloaded:` line with the component counts. Then call the changed skill again to make sure the change was picked up.
 6. Optional trigger check after changing a skill's `description`: write three requests that should pick the skill and one near miss that should pick its neighbor (the skill named in its "Not for" clause). In a fresh session with the plugin loaded, send each request without naming a skill and note which skill Claude picks. A description that loses its near miss needs a sharper "Not for" clause.
-7. For a repeatable version of steps 4 and 6, use the files in [`evals/`](../evals/README.md): 21 fixed scenarios with prepared answers, a scoring rubric, and skill trigger test cases (at least three requests and one near miss per skill) with a runner that uses your signed-in Claude Code. The trigger tests and scenario 1 have run once, on v0.29.2; the other scenarios are written but have not been run yet.
+7. For a repeatable version of steps 4 and 6, use the files in [`evals/`](../evals/README.md): 22 fixed scenarios with prepared answers, a scoring rubric, and skill trigger test cases (at least three requests and one near miss per skill) with a runner that uses your signed-in Claude Code. The trigger tests and scenario 1 have run once, on v0.29.2; the other scenarios are written but have not been run yet.
 
 ### How the skills are written
 

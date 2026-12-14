@@ -90,6 +90,11 @@ export const SECRETS = [
   [/gh[pousr]_[A-Za-z0-9]{36,}/, 'GitHub token'],
 ];
 
+// A value written after a password, token, secret, or key label: letters and digits, 12 or more characters.
+// Too broad for code (`token = process.env.TOKEN_2`), so it is applied to the project documents where a secret
+// never belongs: the brief with its contract, and the run log.
+export const LABELLED_SECRET = [/\b(?:password|passwd|token|secret|api[ _-]?key|kata sandi)\s*[:=]\s*["']?(?=[^\s"'`]*\d)(?=[^\s"'`]*[A-Za-z])[A-Za-z0-9_\-./+=]{12,}/i, 'value after a password, token, secret, or key label'];
+
 // Masks anything in a text excerpt that looks like a secret, keeping only its first few characters.
 export function redact(text, patterns) {
   let out = String(text ?? '');

@@ -878,3 +878,42 @@ test('a fetched design.md names what allowed the fetch, and the contract must al
     assert.match(run(dir).out, /ERROR [^\n]*does not give an https URL, a date, a sha256 hash/);
   });
 });
+
+test('official paths pass: every stack guide copied as docs/stack.md, and existing pages on a taken-over site (#57)', () => {
+  const stacks = join(dirname(script), '..', 'references', 'stacks');
+  const guides = readdirSync(stacks).filter((f) => f.endsWith('.md') && f !== 'README.md' && !f.startsWith('_'));
+  assert.ok(guides.length >= 9, guides.join(', '));
+  for (const g of guides) {
+    withProject({ 'docs/stack.md': readFileSync(join(stacks, g), 'utf8') }, (dir) => {
+      assert.doesNotMatch(run(dir).out, /Commands table has no/, `${g} copied as the project's stack contract`);
+    });
+  }
+  // existing-site writes the routes it found with Status existing; they are not open work and need no Evidence.
+  const taken = BRIEF.replace('| Home | / | Hero, schedule, prices | public | done | build passed; responsive-check 3/3 |',
+    '| Home | / | Hero, schedule, prices | public | existing | |\n| Blog | /blog | Posts | public | existing | |\n| Promo | /promo | Offer | public | done | build passed; responsive-check 3/3 |');
+  withProject({ 'docs/site-brief.md': taken }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 0, out);
+    assert.doesNotMatch(out, /not done|has no evidence/);
+  });
+  withProject({ 'docs/site-brief.md': taken.replace('| Blog | /blog | Posts | public | existing |', '| Blog | /blog | Posts | public | in progress |') }, (dir) => {
+    assert.match(run(dir).out, /Pages and features is ticked but 1 item\(s\) are not done/);
+  });
+});
+
+test('a value after a password or token label in the brief or the run log fails the routine check, and code is not scanned for it (#61)', () => {
+  const value = 'Hunter2' + 'Kopi9Pagi4';
+  withProject({ 'docs/site-brief.md': BRIEF.replace('- Photos come later', `- Photos come later\n- Admin password: ${value}`) }, (dir) => {
+    const { code, out } = run(dir);
+    assert.equal(code, 1, out);
+    assert.match(out, /ERROR docs\/site-brief\.md:\d+: possible value after a password, token, secret, or key label/);
+    assert.ok(!out.includes(value), 'the value must not be printed');
+  });
+  withProject({ 'docs/run-log.md': `# Run log\n\n- token=${value}\n` }, (dir) => {
+    assert.match(run(dir).out, /ERROR docs\/run-log\.md:3: possible value after a password, token, secret, or key label/);
+  });
+  // In code the same shape is usually a reference to an environment variable, so only the key patterns apply there.
+  withProject({ 'src/config.js': 'const token = process.env.API_TOKEN_2;\n' }, (dir) => {
+    assert.doesNotMatch(run(dir).out, /value after a password/);
+  });
+});

@@ -27,7 +27,7 @@ If the user asks for several pages at once, or `$ARGUMENTS` names more than one 
 
 1. Make sure the design system is done and the first page has passed the first-page visual loop, or the user has been told it could not be checked.
 2. Map the files for each page. Shared components needed by more than one page are built first in the main session.
-3. Ask for quota approval if it has not been given yet (in an autonomous run, the contract's `Parallel work: allowed` line is that approval; without it, build one page at a time), then launch at most 4 page-builders in one message, each with its file list and its completion criteria.
+3. Ask for quota approval if it has not been given yet (in an autonomous run, the contract's `Parallel work: allowed` line is that approval; without it, build one page at a time), then launch at most 4 page-builders in one message. Each delegation prompt holds the five items under "Launching" in `parallel.md`: the page and its entry in the brief or architecture, its file list, the shared components prepared for it, the completion criteria with the commands the main session will run, and the request for a report in the agent's format. Name any motion the page should get; without a name, the builder leaves the page at its still end state.
 4. When all of them are done, the main session runs "After the page is done" for every page: build and lint, a browser check of the look, then the status.
 
 Pages with 3D elements are built with a poster box; their 3D elements are built with `add-3d` in the main session after the batch.

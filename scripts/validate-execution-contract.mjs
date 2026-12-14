@@ -17,7 +17,7 @@ import { join, resolve, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { CAPABILITIES, parseYaml, yamlBlocks } from './validate-experience-plan.mjs';
-import { cliArgs, runCli, leadingDate, startsWithWord } from './lib/cli.mjs';
+import { cliArgs, runCli, leadingDate, startsWithWord, LABELLED_SECRET } from './lib/cli.mjs';
 
 // In autonomous-production the run ends production-ready and the production deploy itself runs only when the
 // user asks for it in the conversation ("Production deploy on request" in references/autonomous-execution.md).
@@ -56,7 +56,7 @@ const SECRETS = [
   [/gh[pousr]_[A-Za-z0-9]{36,}/, 'GitHub token'],
   [/AKIA[0-9A-Z]{16}/, 'AWS access key ID'],
   [/-----BEGIN (?:RSA |EC |OPENSSH |DSA |)PRIVATE KEY-----/, 'private key'],
-  [/\b(?:password|passwd|token|secret|api[ _-]?key|kata sandi)\s*[:=]\s*["']?(?=[^\s"'`]*\d)(?=[^\s"'`]*[A-Za-z])[A-Za-z0-9_\-./+=]{12,}/i, 'value after a password, token, secret, or key label'],
+  LABELLED_SECRET,
 ];
 
 // ---------- Markdown helpers ----------
@@ -283,10 +283,14 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
   const energyValue = energyLine ? clean(energyLine.text.split(':').slice(1).join(':')) : '';
   const briefEnergy = !isPlaceholder(energyValue) ? energyValue.match(/^(calm|lively|cinematic)\b/i)?.[1]?.toLowerCase() : undefined;
   const ticked = new Set();
+  // "- [x] Architecture: not needed" is written when the brief is approved, for a site without a backend: it
+  // records a decision, not a stage that ran, so it does not start the run.
+  let archNotNeeded = false;
   for (const l of findSection(briefSecs, 'Progress')?.lines ?? []) {
     const m = l.text.match(/^\s*-\s*\[(x|X)\]\s*(.+)$/);
     const stage = m && STAGES.find((s) => startsWithWord(m[2], s));
     if (stage) ticked.add(stage);
+    if (stage === 'Architecture' && /not needed/i.test(m[2]) && !/\(or: not needed\)/i.test(m[2])) archNotNeeded = true;
   }
   const runLogPath = join(root, 'docs', 'run-log.md');
   const runLogExists = existsSync(runLogPath);
@@ -303,7 +307,7 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
     else mode = m;
   }
   const autonomous = mode === 'autonomous-preview' || mode === 'autonomous-production';
-  const runStarted = runLogExists || STAGES.slice(1).some((s) => ticked.has(s));
+  const runStarted = runLogExists || STAGES.slice(1).some((s) => ticked.has(s) && !(s === 'Architecture' && archNotNeeded));
 
   // Lines the checks cannot read. In an autonomous run they are errors: a permission written under another
   // label, or as a sentence in the section, would otherwise be approved without ever being checked.
@@ -469,9 +473,17 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
         else if (reFp !== fingerprint) add('ERROR', runLogPath, reLine.n, `the user re-confirmed another contract (fingerprint ${reFp}, the contract is now ${fingerprint})`, 'show the current contract to the user and ask again; a confirmation covers only the contract that was shown');
       }
       const preview = findSection(logSecs, 'Preview');
+      // A preview before Review is ticked needs the user's accepted risk on record, as production does.
+      const decisionsPath = join(root, 'docs', 'decisions.md');
+      const acceptedRisk = existsSync(decisionsPath) && /^\s*-\s*Accepted risk\s*:\s*\S/im.test(readFileSync(decisionsPath, 'utf8'));
+      let riskReported = false;
       for (const l of preview?.lines ?? []) {
         if (/--prod\b|--production\b/i.test(l.text)) add('ERROR', runLogPath, l.n, 'the Preview section records a production deploy command', 'a preview never uses --prod; a production deploy is recorded under ## Production, after the user asked for it');
         else if (/https?:\/\/\S+/.test(l.text) && !previewAllowed) add('WARN', runLogPath, l.n, 'a preview URL is recorded but the contract does not allow Claude to deploy a preview', 'check that the user deployed it, or ask for the contract to allow it');
+        else if (/https?:\/\/\S+/.test(l.text) && autonomous && !ticked.has('Review') && !acceptedRisk && !riskReported) {
+          riskReported = true;
+          add('ERROR', runLogPath, l.n, 'a preview is recorded before Review is ticked, and docs/decisions.md has no accepted risk', 'deploy a preview after the review, or, when the user asked for it anyway at a critical-finding stop, add a docs/decisions.md entry with an "- Accepted risk:" line naming the open findings');
+        }
       }
       const production = findSection(logSecs, 'Production');
       const logLine = (name) => production?.lines.find((l) => new RegExp(`^\\s*-\\s*${name}\\s*:`, 'i').test(l.text));

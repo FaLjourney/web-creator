@@ -1,17 +1,17 @@
 # web-creator roadmap
 
-Current version: 0.29.9, 14 December 2026. This roadmap was written from version 0.28.0 on 12 December 2026; that starting point is kept, dated, in the appendix at the end, so the sections below can say what is true now.
+Current version: 0.29.10, 14 December 2026. This roadmap was written from version 0.28.0 on 12 December 2026; that starting point is kept, dated, in the appendix at the end, so the sections below can say what is true now.
 
 Each version below has a **Status** line, updated by the change that moves it. The status words follow the honest-status principle: "written" means the instructions or files exist, "tested" is used only when an eval run or a real project has proved it.
 
 ## 1. Where things stand
 
-At v0.29.9:
+At v0.29.10:
 
 - the plugin has **20 skills**; the autonomous modes are modes of `new-site`, not skills, and the StyleKit catalog and the Inspo reference-site index (off by default) are reference data inside `design-system`;
-- the evals have **21 scenarios** and **104 trigger cases**, and the rubric names five main scenarios (1, 3, 8, 16, and 19) and a pass bar;
+- the evals have **22 scenarios** and **104 trigger cases**, and the rubric names five main scenarios (1, 3, 8, 16, and 19) and a pass bar;
 - validators exist for the execution contract and run log, content and assets, the experience plan, data migration, and growth experiments, with `check-project.mjs` and `check-plugin.mjs` above them, and CI runs their tests on Linux and Windows with Node 18 and 22;
-- data migration and growth experiments have sandbox evidence, and the booking capacity rule was run on PostgreSQL 16.15;
+- data migration and growth experiments have sandbox evidence, and the booking capacity, hold expiry, and reschedule rules were run on PostgreSQL 16.15;
 - **the first model eval results are recorded** (v0.29.2, 13 December 2026): the trigger tests ran once and passed 76 of 102 cases with Haiku, and scenario 1 was built and reviewed but stopped before the preview deploy; the other main scenarios have not run, so every skill's status is still "written";
 - the autonomous preview is written (v0.29.0) and has not run end to end.
 
@@ -174,6 +174,23 @@ Status: **written and script-tested, not tested in an eval.** Issues #54 and #60
 
 What ran: the script tests, `check-plugin.mjs` (with and without `--no-exec`), the trigger case check, Markdown lint, and `claude plugin validate`. No scenario or trigger test ran.
 
+### v0.29.10: audit of v0.29.6, batch 4 (official paths, validators, secrets, preview target, agents, evals, payments and booking, docs)
+
+Status: **written and script-tested, not tested in an eval.** Issues #57, #59, #61, #62, #63, #65, #66, and the non-eval part of #64, the fourth batch of the owner's execution plan of 2026-12-14, on top of v0.29.9. Each finding was checked against main first and held; #57 was wider than the audit said (the Next.js and Supabase and the Rust guides failed too).
+
+- Official paths pass the project check (#57): the Laravel, Django, Next.js and Supabase, and Rust guides use the row names `check-project.mjs` reads, a sitemap row `existing` needs no Evidence, and a freshly approved brief with "Architecture: not needed" ticked has not started the run. A test copies every stack guide into a project.
+- The experiments validator always recomputes (#59): a method named in `result.method` no longer skips the recompute; a ship needs one comparison per variant that can be recomputed and a planned guardrail with its outcome; `alpha` and `power` must be numbers.
+- Secret residuals (#61): auditors search for key patterns in files-with-matches mode only and never decode a JWT; one redaction rule (location, key type, at most 4 characters); the local database proof reads the host without `supabase status` or `.env`; the project check scans the brief and the run log for a value after a password or token label; the env deny rule uses bare names, which match at any depth.
+- The preview target is checked before the deploy (#62): the account, team, and project are read with the host's read-only commands first, a mismatch is a `deploy` stop, a preview on the wrong project is removed by its URL only after the user's yes, and a preview at a critical-finding stop needs an `- Accepted risk:` line, which the contract validator checks. Scenario 19 gains case P.
+- Agents follow their skills (#63): tests first for money, personal-data, and sign-in features stay with the main session in parallel mode, the page-builder reads the motion skills by hand and names the companions it skipped, the auditors take their skill's checklist as the source and report effort and the `Open Critical findings:` line, and the delegation prompts point to the five items in `parallel.md`.
+- Evals (#64): the first eval's failures are filed as #73 to #77 and linked from both reports; the rubric gains comparison scenarios (21), with when a brief is inconclusive and why a result of 21 is provisional until scenario 19's first cases pass; case scenarios name cases B to P of 19; scenario 22 covers parallel builders. Running the next eval round, the rest of #64, waits for the owner.
+- Payments and booking (#65): amounts cross the payment interface in the stored format for payments and refunds, the idempotency key is the row's ID, and a `payment.succeeded` webhook is checked for amount and currency. `book_capacity` sets the hold expiry, `reschedule_booking` moves a booking under the same lock without counting it against itself, both are `security definer` with an empty `search_path` and execute for the server role only, and `ends_at` includes the buffer. The SQL was run on a local PostgreSQL 16.15, with parallel races and a no-lock control.
+- Docs and manifest (#66): the description names the depth-full approval, the re-confirmation, the accepted-placeholder gate, and that every skill is written, not proven; the user guide, README, and `new-site` match the gates; the quota reference appears where approvals happen; the references index lists `inspo/`, has a regenerated "Read by" column, and states the working folder and the exit codes; the catalog scripts exit with 3 for an unknown option.
+- New validation, listed for the owner's decision under the freeze: the contract validator's accepted-risk check for an early preview; the experiments validator's ship checks (one comparison per variant, a winning comparison that can be recomputed, a planned guardrail with its outcome) and numeric `alpha` and `power`; the project check's labelled-value pattern in the brief and the run log; `check-plugin.mjs` comparing the references Folders table with the folders and the roadmap's current version and section 1 counts with the plugin; and the catalog scripts' exit code 3.
+- Left out: running any eval (scenarios 8, 16, 19, 21, 22 and the trigger tests wait for the owner), the CLI commands of the #62 target check (written from the hosts' documentation, not run), a check of the references "Read by" column, and the scripts printing a key's first 8 characters (only documented, #61).
+
+What ran: the script tests, `check-plugin.mjs` (with and without `--no-exec`), the trigger case check, Markdown lint, `claude plugin validate`, and the booking SQL on a local PostgreSQL 16.15. No scenario or trigger test ran.
+
 ### Not in this version
 
 - New skills, profiles, stacks, or companions.
@@ -184,7 +201,7 @@ What ran: the script tests, `check-plugin.mjs` (with and without `--no-exec`), t
 
 Goal: prove the triggers, the basic workflow, content, and autonomy.
 
-Status: started on 2026-12-13 with v0.29.2. Items 1 and 2 have run once; scenario 1 stopped before the preview deploy on purpose, and the trigger tests still have failures. Reports: [trigger tests](../evals/results/2026-12-13-v0.29.2-triggers.md) and [scenario 1](../evals/results/2026-12-13-v0.29.2-01-landing-page.md). Items 3 to 6 have not run, and the failures do not have issues yet. v0.29.5 answers four findings of these reports in writing (the brief's facts, the shortlist record, file edits and leftover processes, and the model limit); they count as fixed only when a scenario runs again.
+Status: started on 2026-12-13 with v0.29.2. Items 1 and 2 have run once; scenario 1 stopped before the preview deploy on purpose, and the trigger tests still have failures. Reports: [trigger tests](../evals/results/2026-12-13-v0.29.2-triggers.md) and [scenario 1](../evals/results/2026-12-13-v0.29.2-01-landing-page.md). Items 3 to 6 have not run. Since v0.29.10 every classified failure has an issue, linked from both reports: [#73](https://github.com/FaLjourney/web-creator/issues/73) (25 trigger cases, model or unstable), [#74](https://github.com/FaLjourney/web-creator/issues/74) (the ambiguous prompt), [#75](https://github.com/FaLjourney/web-creator/issues/75) (the runner), [#76](https://github.com/FaLjourney/web-creator/issues/76) (scenario 1's instruction findings), and [#77](https://github.com/FaLjourney/web-creator/issues/77) (the `TODO(content)` warning). v0.29.5 answers four findings of these reports in writing (the brief's facts, the shortlist record, file edits and leftover processes, and the model limit); they count as fixed only when a scenario runs again.
 
 ### Work
 
@@ -407,4 +424,4 @@ The new skills are on `main`:
 
 The previous roadmap placed the autonomous preview at v0.31.0, after the first evidence and its fixes. This roadmap moves it to v0.29.0, because autonomy is the main aim of the workflow: the user approves the brief and the contract once, and the agent builds to a preview.
 
-After v0.29.0: still 20 skills (the autonomous mode is a mode of `new-site`, not a new skill), 19 eval scenarios, 101 trigger cases, and a validator for the execution contract and the run log. After v0.29.2: still 20 skills (the StyleKit catalog is reference data inside `design-system`, not a skill), 20 eval scenarios, and 102 trigger cases. After v0.29.4: still 20 skills, 21 eval scenarios, and 104 trigger cases. The rest of this list has not changed.
+After v0.29.0: still 20 skills (the autonomous mode is a mode of `new-site`, not a new skill), 19 eval scenarios, 101 trigger cases, and a validator for the execution contract and the run log. After v0.29.2: still 20 skills (the StyleKit catalog is reference data inside `design-system`, not a skill), 20 eval scenarios, and 102 trigger cases. After v0.29.4: still 20 skills, 21 eval scenarios, and 104 trigger cases. After v0.29.10: still 20 skills, 22 eval scenarios (scenario 22 covers the parallel builders), and 104 trigger cases. The rest of this list has not changed.

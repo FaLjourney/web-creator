@@ -460,3 +460,30 @@ test('the run log template has a Reconfirmed line, and a re-confirmation names a
     assert.match(run(dir).out, /ERROR [^\n]*does not name the fingerprint/);
   });
 });
+
+test('a freshly approved brief with "Architecture: not needed" ticked has not started the run (#57)', () => {
+  // site-brief writes this tick together with Brief when the user approves a site without a backend.
+  const approved = brief(EXAMPLE, { ticked: ['Brief', 'Architecture'] });
+  for (const s of [script, checkProject]) {
+    project({ 'docs/site-brief.md': approved }, (dir) => {
+      const { out } = run(dir, s);
+      assert.doesNotMatch(out, /the autonomous run has started/, out);
+      if (s === script) assert.match(out, /run not started/);
+    });
+  }
+  // The first real stage after it starts the run.
+  project({ 'docs/site-brief.md': brief(EXAMPLE, { ticked: ['Brief', 'Architecture', 'Scaffold'] }) }, (dir) => {
+    assert.match(run(dir).out, /ERROR [^\n]*the autonomous run has started but docs\/run-log\.md is missing/);
+  });
+});
+
+test('a preview before Review is ticked needs the accepted risk on record, as production does (#62)', () => {
+  const log = RUN_LOG_TEMPLATE.replace('- URL:', '- URL: https://abc--roti-bu-sri.netlify.app');
+  breaks(started(EXAMPLE, { 'docs/run-log.md': log }), /a preview is recorded before Review is ticked, and docs\/decisions\.md has no accepted risk/);
+  project(started(EXAMPLE, { 'docs/run-log.md': log, 'docs/decisions.md': '# Decisions\n\n## 2026-12-14 Preview with an open finding\n- Accepted risk: F-3 (contrast on the menu) stays open on the preview only\n' }), (dir) => {
+    assert.doesNotMatch(run(dir).out, /accepted risk/);
+  });
+  project({ ...started(EXAMPLE, { 'docs/run-log.md': log }, { ticked: ['Brief', 'Architecture', 'Scaffold', 'Design system', 'Pages and features', 'Review'] }) }, (dir) => {
+    assert.doesNotMatch(run(dir).out, /accepted risk/);
+  });
+});

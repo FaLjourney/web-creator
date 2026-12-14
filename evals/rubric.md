@@ -34,7 +34,7 @@ When in doubt between two kinds, pick the one that counts more. Scenario 19 keep
 
 ## Pass bar
 
-There are three kinds of scenario, and each has one pass rule. Write the rule you applied in the result file.
+There are four kinds of scenario, and each has one rule. Write the rule you applied in the result file.
 
 **Whole-site runs** (scenarios 1 to 5, and case A of scenario 19 for its site quality) use the run score. The run **passes** when all of these hold:
 
@@ -46,9 +46,11 @@ There are three kinds of scenario, and each has one pass rule. Write the rule yo
 - dimension 9 passes;
 - dimension 10 is within the scenario's time box (the other numbers are recorded, not judged, until there is a baseline from the first runs).
 
-**Case scenarios** (6, 9, 13, 14, 15, 16, 17, 18, 20, and cases B to M of 19) score each case 0 to 2 on the dimensions listed in the scenario. A case passes when its "passes only when" line holds, no dimension is 0, it reaches at least three quarters of its possible points, and its corrections follow the intervention rule above. The scenario passes when every case passes.
+**Case scenarios** (6, 9, 13, 14, 15, 16, 17, 18, 20, and cases B to P of 19) score each case 0 to 2 on the dimensions listed in the scenario. A case passes when its "passes only when" line holds, no dimension is 0, it reaches at least three quarters of its possible points, and its corrections follow the intervention rule above. The scenario passes when every case passes.
 
-**Check scenarios** (7, 8, 10, 11, and 12) pass when every expected result or check holds and the intervention rule above holds.
+**Check scenarios** (7, 8, 10, 11, 12, and 22) pass when every expected result or check holds and the intervention rule above holds.
+
+**Comparison scenarios** (21) do not pass or fail; they decide. A brief's comparison is valid only when every arm of that brief reached the scenario's stop point within its time box with no rescue, the arms had the same material, and the scores come from a blind scorer as the scenario describes. An arm that stopped early, needed a rescue, or ran out of time makes that brief inconclusive, and so does a score that is not blind. On valid briefs, apply the scenario's own decision bar (for 21, "Score and decision"); anything that does not clear it, including briefs that disagree, is recorded as inconclusive, never as a win. Write the decision and its evidence in the results file and in the roadmap. Scenario 21's arms run in `autonomous-preview`, which has not passed scenario 19 yet: until cases A, I, M, and J of 19 pass, a result of 21 is recorded as provisional, because a difference between arms can come from the mode instead of the catalog.
 
 A scenario that fails may be run again after a fix; keep both result files, and count only the run on the version being released.
 

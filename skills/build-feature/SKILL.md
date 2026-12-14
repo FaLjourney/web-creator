@@ -16,7 +16,8 @@ Truly separate features (they do not change the same tables, endpoints, or compo
 
 - Authentication, roles, and core payments are always built sequentially in the main session.
 - Before the batch, the main session creates the migrations for every feature in the batch one at a time and runs them, prepares shared components, and gets plan approval for features involving money, personal data, or authentication (in an autonomous run, the plans are recorded as in step 1, and parallel work needs the contract's `Parallel work: allowed`).
-- Launch at most 4 feature-builders in one message, each with its file list, the existing migrations, the approved plan, and the completion criteria.
+- The builders have no shell, so the tests-first rule of step 2 stays in the main session: for each feature involving money, personal data, or authentication, it writes the access-denied test and the most important edge-case test, runs them, and confirms they fail because the feature does not exist yet. Those test files go in the delegation prompt as read-only, not in the builder's file list.
+- Launch at most 4 feature-builders in one message. Each delegation prompt holds the five items under "Launching" in `${CLAUDE_PLUGIN_ROOT}/references/parallel.md`: the item and its entry in `docs/architecture.md`, its file list, the prepared migrations and components with the approved plan and the read-only tests, the completion criteria with the commands the main session will run, and the request for a report in the agent's format.
 - After the batch, the main session runs step 4 below (verify and record) for every feature, including the full test suite and `audit-backend` for features that touch sign-in, permissions, money, or personal data.
 
 ## 1. Plan

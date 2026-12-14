@@ -24,7 +24,7 @@
 | Create project | `laravel new <name>` (check `laravel new --help` for non-interactive starter kit, testing, and database options). Alternative: `composer create-project laravel/laravel <name>` |
 | Install dependencies | `composer install` and `npm install` |
 | Dev server | `composer run dev` (runs the server, queue, Vite, and logs together), usually at <http://localhost:8000> |
-| Build assets | `npm run build` |
+| Production build | `npm run build` (Vite builds the front-end assets; the PHP code needs no build step) |
 | Lint and format | `./vendor/bin/pint` (check only: `./vendor/bin/pint --test`) |
 | Static analysis | Larastan (PHPStan) when installed: `./vendor/bin/phpstan analyse` |
 | Test | `php artisan test` |

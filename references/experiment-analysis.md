@@ -48,7 +48,7 @@ node --input-type=module -e "import { pathToFileURL } from 'node:url'; const { d
 
 For 719 of 17,120 against 830 of 17,085, the difference is +0.66 points (4.20 % to 4.86 %, +15.7 % relative), with an interval from +0.22 to +1.10 points: a win, because the whole interval is above zero. For revenue per visitor, use the analytics tool's or the data team's method (a t-test on revenue per user, or a bootstrap); record the method in `notes`.
 
-The validator recomputes every difference and interval from `result.units` and `result.rates` and refuses one that does not match: an interval narrower than the data supports, or a difference the rates do not give. When the primary metric is not a rate, write the method in `result.method`; the interval is then not recomputed, and the person who reads the report checks the method.
+The validator recomputes every difference and interval from `result.units` and `result.rates` and refuses one that does not match: an interval narrower than the data supports, or a difference the rates do not give. A method named in `result.method` never turns that off. When the primary metric is not a rate, record the method there and the data team's interval; the validator warns that it cannot recompute that interval, and refuses `ship` on it, because a win it cannot check from the data is not one it passes (the plan's `baseline_rate` is a rate, so this validator is built for rate metrics). Every variant has exactly one comparison with the control.
 
 Segments found after looking at the results are new hypotheses, not proof of a win. A result that is not significant is never written as "almost won": it means the evidence is not enough for the planned decision.
 
@@ -61,7 +61,7 @@ Segments found after looking at the results are new hypotheses, not proof of a w
 | **kill** | No benefit, harm to a guardrail, or the cost is higher than the value |
 | **inconclusive** | The data or the instrumentation is not enough to decide |
 
-The validator refuses `ship` when no interval excludes zero, when a guardrail was harmed or not measured, or when a variant has fewer units than planned.
+The validator refuses `ship` when no interval excludes zero, when the winning interval cannot be recomputed from units and rates, when a guardrail was harmed, not measured, or has no recorded outcome, or when a variant has fewer units than planned.
 
 Three more rules for `ship`:
 
@@ -84,3 +84,5 @@ In plain words and in the user's language: what was tested and why, how many peo
 ## Version notes
 
 Written on 2026-12-12 for v0.28.0. The interval is the normal approximation for two independent proportions (Wald, unpooled); it is reliable when each variant has at least about ten conversions and ten non-conversions, which every feasible experiment here has. `differenceInterval` and `srmPValue` in `scripts/validate-experiments.mjs` gave the same results as SciPy 1.18.1 (`scipy.stats.chisquare` and the same interval formula) on 2026-12-12.
+
+v0.29.10 (2026-12-14), after the audit of v0.29.6 (issue #59): `result.method` no longer skips the recompute; a ship needs a recomputable winning interval, an outcome for every planned guardrail, and one comparison per variant; `alpha` or `power` written as text is an error instead of the default.

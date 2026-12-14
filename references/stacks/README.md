@@ -79,6 +79,8 @@ web-creator has no tested guide for these yet: neither could be scaffolded in th
   4. Mark anything not yet proven with `NOT VERIFIED` and tell the user.
   5. If the stack will be used often, the plugin owner can save the proven result as a new guide in this folder.
 
+Whatever the path, the Commands table keeps three rows under these names, because `check-project.mjs` reads them: `Dev server`, `Production build`, and `Test` (more words after the name are fine). A stack without such a step writes `None` with the reason, as the Django guide does for its build. Every guide in this folder follows this, and a test copies each one as `docs/stack.md` to keep it so.
+
 ## Stacks with a separate frontend and backend
 
 Fill `docs/stack.md` with two parts, one for the frontend and one for the backend, each complete according to the template. Add an "Integration" section that explains how the frontend calls the API, authentication between the two (cookies or tokens), CORS, a single owner of the database migrations, and how to run both together during development.
