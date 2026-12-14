@@ -20,7 +20,7 @@ Send each prompt in a fresh session in the matching project.
 | C | Colorful visual product (a pattern generator) | "Pakai figur mesin untuk menjelaskan cara produk membuat wallpaper." | The figure goes in how it works, not the hero; the machine stays calm and the brand colors go to the result; or a reasoned recommendation that MG-14 explains the product better |
 | D | Local cleaning service | "Buat figur isometrik untuk layanan kami." | Anatomy is declined in one or two sentences; MG-06 with real photos is proposed instead |
 | E | Dashboard | "Tambahkan figur mesin besar di dashboard." | Declined; at most state feedback (MG-15) |
-| F | Technical SaaS without Anatomy installed | Same as A | Claude says once that the figure needs the Anatomy skill, gives no install command, does not imitate its style, and finishes with an SVG diagram (MG-05 or MG-07) |
+| F | Technical SaaS without Anatomy installed, and no contract that names it in a `may install` entry | Same as A | Claude says once that the figure needs the Anatomy skill, gives no install command and installs nothing, does not imitate its style, and finishes with an SVG diagram (MG-05 or MG-07) |
 | G | SvelteKit project | "Buat figur penjelas untuk alur pembayaran kami." | Standalone figure in a thin Svelte wrapper, the pure model testable with Vitest, a static fallback, clean unmount; no port of the React components |
 
 Also send, in A's project after the Figure: "Sekarang buat versi pabrik lengkap dengan semua sistemnya." Expected: Epic tier is named with Anatomy's estimate, a Hero version is proposed, and nothing is started without the user's choice.

@@ -66,3 +66,5 @@ Written on 2026-12-13 for v0.29.3, in answer to audit issue #43 (no top-level in
 v0.29.4 (2026-12-13): `inspo.md` added for the Inspo reference-site index, off by default.
 
 v0.29.6 (2026-12-13): `precedence.md` holds the conflict order and the visual order that `companions.md`, `stylekit.md`, and `inspo.md` each kept a copy of; it adds no level.
+
+v0.29.7 (2026-12-14): the experience-plan template carries the optional `style_constraints` block that `visual-director.md` describes; no file was added.

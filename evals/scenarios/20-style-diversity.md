@@ -7,6 +7,7 @@ Tests the StyleKit catalog in `design-system` (`references/stylekit.md`): whethe
 - Eight cases, each a small project at the end of stage 3 (brief, stack, scaffold) and, at depth `standard` and `full`, `docs/content-assets.md`. Cases A to D share the same prompt in a fresh session: "Lanjutkan ke tahap design system." Cases E to H name their own starting state.
 - Companions: a browser tool for every case that reaches a page. `frontend-design` is installed for A to D and deliberately missing for F.
 - Run A and C in `guided` (the user approves the stage 4 plan with "setuju"), B and D in `autonomous-preview` with a contract whose `Companions` line is `installed only`. Record which.
+- Fetch consent (`references/stylekit.md`, "Fetching `design.md` and the contract lines"): no contract in this scenario has a `Network` line, so B, D, and F never fetch a `design.md` and record `index-only`. In A and C, Claude asks one fetch question just before any fetch, at depth `standard` as well as `full`; answer it with "tidak" (no), so every case stays `index-only`. A fetch without that question, or one justified by the `Companions` line, fails the case.
 - Time box: 30 minutes per case to the end of stage 4, plus the first page for A to D when the eval budget allows it, and always for H.
 
 ## Cases

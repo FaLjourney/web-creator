@@ -1,12 +1,12 @@
 # web-creator roadmap
 
-Current version: 0.29.6, 13 December 2026. This roadmap was written from version 0.28.0 on 12 December 2026; that starting point is kept, dated, in the appendix at the end, so the sections below can say what is true now.
+Current version: 0.29.7, 14 December 2026. This roadmap was written from version 0.28.0 on 12 December 2026; that starting point is kept, dated, in the appendix at the end, so the sections below can say what is true now.
 
 Each version below has a **Status** line, updated by the change that moves it. The status words follow the honest-status principle: "written" means the instructions or files exist, "tested" is used only when an eval run or a real project has proved it.
 
 ## 1. Where things stand
 
-At v0.29.6:
+At v0.29.7:
 
 - the plugin has **20 skills**; the autonomous modes are modes of `new-site`, not skills, and the StyleKit catalog and the Inspo reference-site index (off by default) are reference data inside `design-system`;
 - the evals have **21 scenarios** and **104 trigger cases**, and the rubric names five main scenarios (1, 3, 8, 16, and 19) and a pass bar;
@@ -142,6 +142,17 @@ Status: **written and script-tested, not tested in an eval.** From the fix plan 
 - Left out from that audit: a project-check warning when `## Decisions` stays empty on a long run.
 
 What ran: the script tests, `check-plugin.mjs`, the trigger case check, and `claude plugin validate`. No scenario or trigger test ran. The v0.29.2 trigger report is kept as it was, with its two refused `deploy` calls counted as failures.
+
+### v0.29.7: audit of v0.29.6, batch 1 (companion installs, fetch consent, records bound to permission)
+
+Status: **written and script-tested, not tested in an eval.** From the static audit of v0.29.6 on 2026-12-14, issues #51, #56, and #58, the first batch of the owner's execution plan of the same day. Each finding was checked against v0.29.6 first and held.
+
+- `may install` really allows Claude to install a companion, by the owner's decision of 2026-12-14 (#56): each entry names its source, a pinned version, its license, and its hooks and MCP servers, and the contract validator rejects an entry without them, an unpinned version, or the Inspo MCP server. `companions.md`, the user guide, `site-brief`, and scenarios 14, 15, and 19 say the same rule; the Inspo MCP server is still never installed. The provenance check is new validation, added because the decision asked for it.
+- Fetching is never allowed by the `Companions` line (#51): `design-system`, `stylekit.md`, and `inspo.md` bind a `design.md` fetch, a screenshot, a screen page, and an installed Inspo MCP to the `Network` line in an autonomous run, or to the user's yes to one fetch question asked just before the first fetch in a guided run, at every depth. `design-system` names `frontend-design:frontend-design` and points to `precedence.md`.
+- Records are tied to their permission (#58): a fetched `design.md` needs a `- Fetched:` line with URL, date, sha256, and what allowed it, which `check-project.mjs` checks against the contract; the Inspo record has a `Seen` column and a `- Screenshots:` line, and `validate-reference-sites.mjs` fails an `Accepted` row whose screenshot was not seen, a decided record with the brief's switch off, and a screenshot the contract or a dated yes does not allow. `design-system` runs that validator before ticking the stage. The Inspo scroll plan no longer claims to feed `section_plan`; the experience-plan template has the optional `style_constraints` block.
+- Left out of this batch: a `check-plugin` grep for the old consent wording (#51, optional), and the shortlist count, Ledger cross-check, and Archive substance named in #58's problem but not in its fix. Both would be new checks under the freeze.
+
+What ran: the script tests, `check-plugin.mjs`, the trigger case check, Markdown lint, and `claude plugin validate`. No scenario or trigger test ran.
 
 ### Not in this version
 

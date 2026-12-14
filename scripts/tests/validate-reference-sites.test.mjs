@@ -21,12 +21,13 @@ const RECORD = `# Design system
 - Archive: Inspo snapshot 2026-12-13, query docs/reference-query.json
 - Material first: dome-photo-01 (user photo, approved), sky-calendar-2026 (made for the project, pending)
 - Coverage: 82 sites share education, culture, travel; 65% of the archive is commercial software and shops
+- Screenshots: allowed by the user's yes on 2026-12-13
 
-| Site | Role | Decision | Subject reason | Borrowed | Rejected | Not transferable |
-|---|---|---|---|---|---|---|
-| \`museum-wales\` | subject | Accepted | A public institution that sells visits by date, like the observatory | The visit date picker sits in the first screen next to the main image | Its red brand bar and the news grid | Its archive of exhibition photos; the observatory has one dome photo and a sky calendar |
-| \`lyft-com\` | subject | Rejected | Tagged travel, but it sells rides on demand, not an evening that is booked ahead | — | — | — |
-| \`archigreendesigns-com\` | structure-only | Rejected | Its calm comes from finished interiors the observatory does not have | — | — | — |
+| Site | Role | Decision | Seen | Subject reason | Borrowed | Rejected | Not transferable |
+|---|---|---|---|---|---|---|---|
+| \`museum-wales\` | subject | Accepted | yes | A public institution that sells visits by date, like the observatory | The visit date picker sits in the first screen next to the main image | Its red brand bar and the news grid | Its archive of exhibition photos; the observatory has one dome photo and a sky calendar |
+| \`lyft-com\` | subject | Rejected | no | Tagged travel, but it sells rides on demand, not an evening that is booked ahead | — | — | — |
+| \`archigreendesigns-com\` | structure-only | Rejected | no | Its calm comes from finished interiors the observatory does not have | — | — | — |
 
 - Scroll plan:
   - Sticks: the next clear-sky evening and its booking button stay at the top edge
@@ -93,7 +94,7 @@ test('material comes first and must be registered', () => {
 });
 
 test('every candidate is decided with a subject reason, and an accepted one fills three columns', () => {
-  withProject({ 'docs/design-system.md': RECORD.replace('| subject | Rejected | Tagged travel', '| subject | Maybe | Tagged travel') }, (dir) => {
+  withProject({ 'docs/design-system.md': RECORD.replace('| subject | Rejected | no | Tagged travel', '| subject | Maybe | no | Tagged travel') }, (dir) => {
     assert.match(errors(dir).join('\n'), /Decision "Maybe" for lyft-com is not Accepted or Rejected/);
   });
   withProject({ 'docs/design-system.md': RECORD.replace('| Its calm comes from finished interiors the observatory does not have |', '| — |') }, (dir) => {
@@ -105,7 +106,7 @@ test('every candidate is decided with a subject reason, and an accepted one fill
   withProject({ 'docs/design-system.md': RECORD.replace('`museum-wales`', '`teras-langit-dev`') }, (dir) => {
     assert.match(errors(dir).join('\n'), /site "teras-langit-dev" is not in the Inspo index/);
   });
-  withProject({ 'docs/design-system.md': RECORD.replace('| Not transferable |', '|').replace('|---|---|---|---|---|---|---|', '|---|---|---|---|---|---|') }, (dir) => {
+  withProject({ 'docs/design-system.md': RECORD.replace('| Not transferable |', '|').replace('|---|---|---|---|---|---|---|---|', '|---|---|---|---|---|---|---|') }, (dir) => {
     assert.match(errors(dir).join('\n'), /no "not transferable" column/);
   });
 });
@@ -129,6 +130,43 @@ test('an accepted reference needs all four scroll plan lines', () => {
 
 test('a page of an indexed site may be named by its Inspo page slug', () => {
   withProject({ 'docs/design-system.md': RECORD.replace('`lyft-com`', '`lyft-com--rider`') }, (dir) => {
+    assert.deepEqual(errors(dir), []);
+  });
+});
+
+test('a decided record follows the switch, an accepted candidate was seen, and a seen screenshot names its permission (#58)', () => {
+  // Accepted with the screenshot unseen.
+  withProject({ 'docs/design-system.md': RECORD.replace('| subject | Accepted | yes |', '| subject | Accepted | no |') }, (dir) => {
+    assert.match(errors(dir).join('\n'), /museum-wales is Accepted but its screenshot was not seen/);
+  });
+  withProject({ 'docs/design-system.md': RECORD.replace('| subject | Accepted | yes |', '| subject | Accepted | maybe |') }, (dir) => {
+    assert.match(errors(dir).join('\n'), /Seen "maybe" for museum-wales is not yes or no/);
+  });
+  // A decided record while the switch is off, or missing (off by default).
+  withProject({ 'docs/site-brief.md': BRIEF('off') }, (dir) => {
+    assert.match(errors(dir).join('\n'), /the record decides candidates but the brief's "Reference sites \(Inspo archive\)" is "off"/);
+  });
+  withProject({ 'docs/site-brief.md': '# Brief: Teras Langit\n' }, (dir) => {
+    assert.match(errors(dir).join('\n'), /is missing \(off by default\)/);
+  });
+  // A seen screenshot without a permission, or with one the contract does not give.
+  withProject({ 'docs/design-system.md': RECORD.replace("- Screenshots: allowed by the user's yes on 2026-12-13\n", '') }, (dir) => {
+    assert.match(errors(dir).join('\n'), /1 screenshot\(s\) marked seen, but the record does not say what allowed opening them/);
+  });
+  const autonomous = (network) => `${BRIEF()}\n## Execution\n- Mode: autonomous-preview\n${network ? `- Network: ${network}\n` : ''}`;
+  const viaNetwork = RECORD.replace("allowed by the user's yes on 2026-12-13", 'allowed by the Network line');
+  withProject({ 'docs/site-brief.md': autonomous(null), 'docs/design-system.md': viaNetwork }, (dir) => {
+    assert.match(errors(dir).join('\n'), /the contract's Network line does not name inspomcp\.dev or /);
+  });
+  withProject({ 'docs/site-brief.md': autonomous(null) }, (dir) => {
+    assert.match(errors(dir).join('\n'), /in autonomous-preview the fetch is allowed only by the contract's Network line/);
+  });
+  withProject({ 'docs/site-brief.md': autonomous('fetch: inspomcp.dev for reference screen pages; 0nme3pk5am3urwa9.public.blob.vercel-storage.com for reference screenshots'), 'docs/design-system.md': viaNetwork }, (dir) => {
+    assert.deepEqual(errors(dir), []);
+  });
+  // Nothing seen: no permission needed, and every candidate is rejected.
+  const unseen = RECORD.replace('| subject | Accepted | yes |', '| subject | Rejected | no |').replace("- Screenshots: allowed by the user's yes on 2026-12-13", '- Screenshots: not allowed');
+  withProject({ 'docs/design-system.md': unseen }, (dir) => {
     assert.deepEqual(errors(dir), []);
   });
 });

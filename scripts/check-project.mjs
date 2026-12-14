@@ -25,10 +25,10 @@ import { fileURLToPath } from 'node:url';
 import { checkContentAssets } from './validate-content-assets.mjs';
 import { checkDataMigration } from './validate-data-migration.mjs';
 import { checkExperiments } from './validate-experiments.mjs';
-import { checkExecution } from './validate-execution-contract.mjs';
+import { checkExecution, contractPermissions, fetchPermission } from './validate-execution-contract.mjs';
 import { checkExperiencePlan } from './validate-experience-plan.mjs';
 import { checkReferenceSites } from './validate-reference-sites.mjs';
-import { cliArgs, exitOnCrash, listProjectFiles, redact, SECRETS, startsWithWord, tableCells } from './lib/cli.mjs';
+import { cliArgs, exitOnCrash, isDate, listProjectFiles, redact, SECRETS, startsWithWord, tableCells } from './lib/cli.mjs';
 import { sameDirectionReasons } from './lib/stylekit.mjs';
 
 exitOnCrash('check-project');
@@ -458,6 +458,22 @@ if (ticked('Design system') && existsSync(designPath)) {
       else if (!specKind) add('ERROR', designPath, spec.n, `Specification source "${spec.value}" is not known`, 'write index-only, design.md fetched, or none');
       else if (sel && selectedNone !== (specKind === 'none')) {
         add('ERROR', designPath, spec.n, 'Specification source is none exactly when Selected is none', 'make the two lines agree');
+      }
+      // A fetched design.md names its URL, date, hash, and what allowed the fetch (#58); a record that says
+      // index-only or none fetched nothing.
+      const fetchedLines = sec.lines.filter((l) => /^\s*-\s*Fetched:/i.test(l.text));
+      if (specKind === 'design.md fetched' && !fetchedLines.length) {
+        add('ERROR', designPath, spec.n, 'Specification source says design.md fetched but there is no "- Fetched:" line', 'write "- Fetched: <https URL>, <YYYY-MM-DD>, sha256 <hash>, allowed by <the Network line | the user\'s yes on YYYY-MM-DD>" (references/stylekit.md)');
+      }
+      if (specKind && specKind !== 'design.md fetched' && fetchedLines.length) {
+        add('ERROR', designPath, fetchedLines[0].n, `a "- Fetched:" line is recorded but Specification source is ${specKind}`, 'make the two lines agree: a fetched specification is "design.md fetched"');
+      }
+      const perms = contractPermissions(brief);
+      for (const l of fetchedLines) {
+        const m = l.text.match(/^\s*-\s*Fetched:\s*(https:\/\/([a-z0-9.-]+)\S*?),\s*(\d{4}-\d{2}-\d{2}),\s*sha256\s+([0-9a-f]{64}),\s*(allowed by\s+.+)$/i);
+        if (!m) { add('ERROR', designPath, l.n, 'the "- Fetched:" line does not give an https URL, a date, a sha256 hash, and what allowed the fetch', 'write "- Fetched: <https URL>, <YYYY-MM-DD>, sha256 <64 hex characters>, allowed by <the Network line | the user\'s yes on YYYY-MM-DD>"'); continue; }
+        if (!isDate(m[3])) add('ERROR', designPath, l.n, `the fetch date "${m[3]}" is not a real date`, 'write the date of the fetch as YYYY-MM-DD');
+        for (const p of fetchPermission(m[5], [m[2]], perms)) add('ERROR', designPath, l.n, p.message, p.fix);
       }
 
       // Shortlist: catalog directions with scores, plus the no-catalog option or its omission.

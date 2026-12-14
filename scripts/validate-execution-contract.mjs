@@ -121,6 +121,102 @@ export function contractFingerprint(fields) {
   return createHash('sha256').update(lines.join('\n')).digest('hex').slice(0, 12);
 }
 
+// The Companions line, read whole (#56): "none", "installed only", "installed only: <names>", or
+// "may install: <entry>; <entry>", where every entry gives the provenance the user approves:
+//   <name> from <source> at <version>, license <id>, hooks <none or names>, mcp <none or names>
+// An install permission without a source, a pinned version, and a license would let any copy of a plugin, at
+// any later version, be installed under the user's approval; hooks and MCP servers act outside the workflow.
+const COMPANION_NAME = /^[a-z0-9][a-z0-9._-]*(?::[a-z0-9][a-z0-9._-]*)?$/i;
+const INSTALL_NAME = /^[a-z0-9][a-z0-9._-]*(?:@[a-z0-9][a-z0-9._-]*)?$/i;
+const INSTALL_ENTRY = /^(\S+)\s+from\s+(\S+)\s+at\s+(\S+)\s*,\s*license\s+(\S+)\s*,\s*hooks\s+(\S+)\s*,\s*mcp\s+(\S+)$/i;
+const SOURCE = /^(?:claude-plugins-official|github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+|https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+\/\S+)$/i;
+const PINNED = /^(?:v?\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?|[0-9a-f]{7,40})$/;
+const LICENSE = /^[A-Za-z0-9][A-Za-z0-9.+-]*$/;
+const NO_LICENSE = /^(unknown|none|n\/a|unlicensed|tbd|todo|-)$/i;
+const SURFACE = /^(?:none|[A-Za-z0-9_.:-]+(?:\/[A-Za-z0-9_.:-]+)*)$/;
+const ENTRY_FORM = '<name> from <source> at <version>, license <id>, hooks <none or names>, mcp <none or names>';
+export function companions(value) {
+  const problems = [];
+  const warnings = [];
+  const entries = [];
+  const v = clean(value).replace(/[.!]+$/, '').trim();
+  const lower = v.toLowerCase().replace(/\s+/g, ' ');
+  if (lower === 'none' || lower === 'installed only') return { kind: lower, entries, names: [], problems, warnings };
+  const named = /^installed only\s*:\s*(.*)$/i.exec(v);
+  if (named) {
+    const names = named[1].split(',').map((x) => x.trim()).filter(Boolean);
+    if (!names.length) problems.push({ message: '"installed only:" names no companion', fix: 'write "installed only" for any installed companion, or name them, for example installed only: frontend-design:frontend-design' });
+    for (const n of names) if (!COMPANION_NAME.test(n)) problems.push({ message: `"${n}" is not a companion name`, fix: 'name companions as <plugin> or <plugin>:<skill>, separated by commas (references/companions.md)' });
+    return { kind: 'installed only', entries, names, problems, warnings };
+  }
+  const install = /^may install\s*:?\s*(.*)$/i.exec(v);
+  if (!install) {
+    const lead = /^(none|installed only)\b/i.exec(v)?.[1];
+    problems.push(lead
+      ? { message: `"Companions" says ${lead.toLowerCase()} but has more after it ("${v}")`, fix: 'write the keyword alone, or "may install: <entries>" when the user allows installs; never both' }
+      : { message: `companion permission "${v}" is not clear`, fix: 'write none, installed only, installed only: <names>, or may install: <entries>' });
+    return { kind: null, entries, names: [], problems, warnings };
+  }
+  const parts = install[1].split(';').map((x) => x.trim()).filter(Boolean);
+  if (!parts.length) problems.push({ message: '"may install" names no companion', fix: `list each companion the user allows as "${ENTRY_FORM}"` });
+  for (const part of parts) {
+    const m = INSTALL_ENTRY.exec(part);
+    if (!m) {
+      const missing = [[/\sfrom\s/i, 'a source'], [/\sat\s/i, 'a pinned version'], [/\blicense\s/i, 'a license'], [/\bhooks\s/i, 'its hooks'], [/\bmcp\s/i, 'its MCP servers']]
+        .filter(([re]) => !re.test(` ${part} `)).map(([, label]) => label);
+      problems.push({ message: `"may install" entry "${part}" ${missing.length ? `does not give ${missing.join(', ')}` : 'is not in the entry form'}`, fix: `write it as "${ENTRY_FORM}", for example "rive@rive from github.com/rive-app/skills at 0.2.0, license MIT, hooks none, mcp none"` });
+      continue;
+    }
+    const [, name, source, version, license, hooks, mcp] = m;
+    const entry = { name, source, version, license, hooks: hooks.toLowerCase() === 'none' ? [] : hooks.split('/'), mcp: mcp.toLowerCase() === 'none' ? [] : mcp.split('/') };
+    entries.push(entry);
+    if (!INSTALL_NAME.test(name)) problems.push({ message: `"${name}" is not a plugin name`, fix: 'write the plugin as <plugin> or <plugin>@<marketplace>' });
+    if (/inspo/i.test(name) || /nutlope\/inspo/i.test(source)) problems.push({ message: `"${name}" is Inspo's MCP server or installer, which web-creator never installs`, fix: 'remove the entry; Inspo is used through its vendored index (references/inspo.md, "Inspo\'s own MCP server")' });
+    if (!SOURCE.test(source)) problems.push({ message: `the source "${source}" of ${name} is not an official marketplace or a repository`, fix: 'write claude-plugins-official, github.com/<owner>/<repo> of the publisher (not a fork or a copy), or an https URL of the publisher\'s repository' });
+    if (!PINNED.test(version)) problems.push({ message: `the version "${version}" of ${name} is not pinned`, fix: 'write an exact version such as 0.2.0 or a commit sha; never latest, a branch, or a range' });
+    if (!LICENSE.test(license) || NO_LICENSE.test(license)) problems.push({ message: `${name} has no known license ("${license}")`, fix: 'write the license from the companion\'s repository, for example MIT; a companion without a license is not installed' });
+    for (const [label, surface] of [['hooks', hooks], ['mcp', mcp]]) {
+      if (!SURFACE.test(surface)) problems.push({ message: `the ${label} of ${name} are not "none" or a list of names ("${surface}")`, fix: `write ${label} none, or the names separated by "/"` });
+    }
+    if (entry.hooks.length) warnings.push({ message: `${name} brings hooks (${entry.hooks.join(', ')}) that run on their own`, fix: 'they never override web-creator\'s gates ("Other plugins\' hooks" in references/companions.md); make sure the user approved them by name' });
+    if (entry.mcp.length) warnings.push({ message: `${name} brings MCP servers (${entry.mcp.join(', ')})`, fix: 'an MCP server that can change things is connected to development or a sandbox only (references/companions.md, rule 5)' });
+  }
+  return { kind: 'may install', entries, names: entries.map((e) => e.name), problems, warnings };
+}
+
+// The contract's mode and the hosts its Network line allows, for the record checks that tie a fetch to its
+// permission (#58): a fetched design.md and a seen reference screenshot name what allowed them.
+export function networkHosts(value) {
+  const list = /^fetch\s*:\s*(.*)$/i.exec(clean(value))?.[1];
+  if (!list) return [];
+  return list.split(';').map((p) => p.trim().match(/^([a-z0-9.-]+\.[a-z]{2,})(?:\/\S*)?\s+for\s+\S/i)?.[1]?.toLowerCase()).filter(Boolean);
+}
+export function contractPermissions(briefText) {
+  const sec = findSection(sections(briefText), 'Execution');
+  if (!sec) return { mode: 'guided', hosts: [] };
+  const { fields } = parseContract(sec);
+  const m = clean(fields.get('Mode')?.value).toLowerCase().match(/^[a-z-]+/)?.[0];
+  return { mode: MODES.includes(m) ? m : 'guided', hosts: networkHosts(fields.get('Network')?.value ?? '') };
+}
+
+// What a record says allowed a fetch ("allowed by the Network line", or "allowed by the user's yes on <date>"),
+// checked against the contract: guided mode asks the user, an autonomous run uses only its Network line, and that
+// line must name the host (or, with any: true, at least one of the hosts). Returns problems as { message, fix }.
+export function fetchPermission(allowedBy, hosts, perms, { any = false } = {}) {
+  const text = clean(allowedBy).replace(/^allowed by\s+/i, '');
+  const yes = /^the user'?s yes on (\d{4}-\d{2}-\d{2})\b/i.exec(text);
+  const problems = [];
+  if (perms.mode === 'guided') {
+    if (!yes || !leadingDate(yes[1])) problems.push({ message: `the fetch does not say it was allowed by the user's yes ("${text || 'nothing'}")`, fix: 'write "allowed by the user\'s yes on <YYYY-MM-DD>": in guided mode Claude asks once before the first fetch (references/stylekit.md, "Fetching design.md and the contract lines")' });
+  } else if (!/^(the )?network line\b/i.test(text)) {
+    problems.push({ message: `in ${perms.mode} the fetch is allowed only by the contract's Network line ("${text || 'nothing'}")`, fix: 'write "allowed by the Network line" after the line names the host, or record no fetch (index-only, or candidates unseen)' });
+  } else {
+    const missing = hosts.filter((h) => !perms.hosts.includes(h.toLowerCase()));
+    if (any ? missing.length === hosts.length : missing.length) problems.push({ message: `the contract's Network line does not name ${any ? hosts.join(' or ') : missing.join(', ')}`, fix: 'a fetch from a host the Network line does not name was not allowed; record no fetch, or ask the user to widen the contract (a new approval)' });
+  }
+  return problems;
+}
+
 export function capabilityList(value) {
   const names = [];
   const unknown = [];
@@ -248,8 +344,9 @@ export function checkExecution(root, { scanSecrets = true } = {}) {
     // Permissions
     const comp = val('Companions');
     if (!isEmpty(comp) && !isPlaceholder(comp)) {
-      if (!/^(none|installed only|may install)\b/i.test(comp)) add('ERROR', briefPath, at('Companions'), `companion permission "${comp}" is not clear`, 'start with none, installed only, or may install: <names>');
-      else if (/^may install\b/i.test(comp) && !/^may install\s*:\s*\S{2,}/i.test(comp)) add('ERROR', briefPath, at('Companions'), '"may install" names no companion', 'list the companions the user allows, for example may install: frontend-design');
+      const c = companions(comp);
+      for (const p of c.problems) add('ERROR', briefPath, at('Companions'), p.message, p.fix);
+      for (const w of c.warnings) add('WARN', briefPath, at('Companions'), w.message, w.fix);
     }
     const assets = val('Assets');
     if (!isEmpty(assets) && !isPlaceholder(assets)) {

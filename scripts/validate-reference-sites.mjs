@@ -4,7 +4,10 @@
 // It checks that the material came first (rule 4: every material ID is registered), that every candidate
 // is Accepted or Rejected with a reason from the subject (rule 1), that every accepted reference says what
 // was borrowed, what was rejected, and what cannot transfer because the material differs (rule 2), that a
-// scroll plan follows any accepted reference (rule 3), and that each site is in the vendored index.
+// scroll plan follows any accepted reference (rule 3), and that each site is in the vendored index. It also ties the
+// record to its permissions (#58): candidates are decided only when the brief's switch is on, an accepted candidate
+// was seen, and a seen screenshot names what allowed it (the contract's Network line naming a screenshot host in an
+// autonomous run, the user's yes in guided mode).
 // It cannot check that a reason is true, or that the page looks good: the rendered visual gate in
 // build-page owns that (rule 5).
 // Usage: node validate-reference-sites.mjs [project-root] [--json]
@@ -17,11 +20,15 @@ import { join, resolve, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { cliArgs, runCli, startsWithWord, tableCells } from './lib/cli.mjs';
 import { parseIndex, DEFAULT_INDEX } from './inspo-candidates.mjs';
+import { IMAGE_BASE, SCREEN_PAGE } from './inspo-refresh.mjs';
+import { contractPermissions, fetchPermission } from './validate-execution-contract.mjs';
 
 const read = (p) => readFileSync(p, 'utf8');
 const strip = (v) => String(v ?? '').replace(/[*_`]/g, '').trim();
 const blank = (v) => /^(|-|—|n\/a|none|tbd|todo)$/i.test(strip(v));
-export const COLUMNS = ['site', 'role', 'decision', 'subject reason', 'borrowed', 'rejected', 'not transferable'];
+export const COLUMNS = ['site', 'role', 'decision', 'seen', 'subject reason', 'borrowed', 'rejected', 'not transferable'];
+// The two hosts a screenshot is seen on: the screen pages and the image storage (references/inspo.md, step 4).
+export const SCREENSHOT_HOSTS = [new URL(SCREEN_PAGE).host, new URL(IMAGE_BASE).host];
 export const SCROLL = ['Sticks', 'Changes', 'Flows', 'Hero to action'];
 
 // The brief's switch: "- Reference sites (Inspo archive): off | on". Returns { value, n } or null.
@@ -99,6 +106,7 @@ export function checkReferenceSites(root, { indexPath = DEFAULT_INDEX } = {}) {
   // Rule 1 and 2: every candidate decided with a reason from the subject; accepted ones in three columns.
   const tableLines = sec.lines.filter((l) => /^\s*\|/.test(l.text));
   let accepted = 0;
+  const seenRows = [];
   if (tableLines.length < 2) {
     add('ERROR', designPath, sec.line, 'the Reference sites section has no decision table', `add "| ${COLUMNS.map((c) => c[0].toUpperCase() + c.slice(1)).join(' | ')} |" with one row per candidate the script printed`);
   } else {
@@ -125,6 +133,10 @@ export function checkReferenceSites(root, { indexPath = DEFAULT_INDEX } = {}) {
         if (!['subject', 'structure-only'].includes(role)) add('ERROR', designPath, r.n, `Role "${strip(cell('role'))}" is not subject or structure-only`, 'copy the role the candidate script printed');
         const decision = strip(cell('decision')).toLowerCase();
         if (!['accepted', 'rejected'].includes(decision)) add('ERROR', designPath, r.n, `Decision "${strip(cell('decision'))}" for ${site} is not Accepted or Rejected`, 'decide every candidate; a candidate left undecided is the archive deciding');
+        const seen = strip(cell('seen')).toLowerCase().match(/^(yes|no)\b/)?.[1];
+        if (!seen) add('ERROR', designPath, r.n, `Seen "${strip(cell('seen'))}" for ${site} is not yes or no`, 'write yes when its screenshot was looked at, no otherwise');
+        if (seen === 'yes') seenRows.push(r);
+        if (decision === 'accepted' && seen !== 'yes') add('ERROR', designPath, r.n, `${site} is Accepted but its screenshot was not seen`, 'a candidate whose screenshot was not seen may only be Rejected (references/inspo.md, step 4)');
         if (blank(cell('subject reason'))) add('ERROR', designPath, r.n, `${site} has no subject reason`, 'say why this site does or does not fit this subject and its material, not why it looks good');
         if (decision === 'accepted') {
           accepted++;
@@ -133,6 +145,20 @@ export function checkReferenceSites(root, { indexPath = DEFAULT_INDEX } = {}) {
           }
         }
       }
+    }
+  }
+
+  // The switch and the permission (#58). A decided record while the switch is off means the references ran without
+  // the user turning them on; a seen screenshot names what allowed the fetch, checked against the contract.
+  if (tableLines.length >= 2 && sw?.value !== 'on') {
+    add('ERROR', designPath, sec.line, `the record decides candidates but the brief's "Reference sites (Inspo archive)" is ${sw ? `"${sw.value}"` : 'missing (off by default)'}`, 'reference sites run only when the user turned them on in the brief; turn the switch on with the user, or replace the section with "- Skipped: <reason>"');
+  }
+  const shots = field('Screenshots');
+  if (seenRows.length) {
+    if (!shots || blank(shots.value) || /^not allowed\b/i.test(strip(shots.value))) {
+      add('ERROR', designPath, shots?.n ?? sec.line, `${seenRows.length} screenshot(s) marked seen, but the record does not say what allowed opening them`, 'write "- Screenshots: allowed by <the Network line | the user\'s yes on YYYY-MM-DD>", or mark the candidates unseen and reject them');
+    } else {
+      for (const p of fetchPermission(shots.value, SCREENSHOT_HOSTS, contractPermissions(brief), { any: true })) add('ERROR', designPath, shots.n, p.message, p.fix);
     }
   }
 
